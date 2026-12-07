@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Studio · Requirements · Option B, Triage</title>
+<link rel="stylesheet" href="./shared/symphony.css">
+<style>
+/* Option B, Triage. Only Symphony variables are used here. */
+html,body{height:100%}
+body{overflow-x:hidden}
+.app{display:flex;flex-direction:column;height:100vh;min-height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font-family:var(--font)}
+
+/* header */
+.sym-search{background:transparent;cursor:pointer;font-family:var(--font);text-align:left}
+.sym-search:hover{border-color:rgba(255,255,255,.5)}
+.sym-search span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sym-search kbd{background:transparent;color:var(--slate-200);border-color:rgba(255,255,255,.3)}
+.hdr-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r);border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--slate-0);cursor:pointer;flex:none}
+.hdr-btn:hover{background:rgba(255,255,255,.08)}
+.avatar{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px/1 var(--font);background:var(--aurum-400);color:var(--aurum-900);flex:none}
+.sym-userwrap{display:flex;align-items:center;gap:10px}
+
+/* bid context bar */
+.ctx{background:var(--container);border-bottom:1px solid var(--divider);padding:12px 20px 0}
+.ctx-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ctx-id{min-width:0;flex:1 1 320px}
+.ctx-id h1{font:700 18px/24px var(--font);color:var(--heading)}
+.ctx-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--body-soft);margin-top:2px}
+.ctx-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--slate-400)}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;gap:3px;min-width:0}
+.stat-l{font:700 11px/14px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat-v{font:700 16px/20px var(--font);color:var(--heading)}
+.stat-v small{font-weight:400;font-size:13px;color:var(--body-soft)}
+.stat-s{font-size:12px;line-height:16px;color:var(--body-soft)}
+.bar{height:6px;border-radius:3px;background:var(--slate-200);overflow:hidden;width:180px;max-width:100%}
+:root[data-theme="dark"] .bar{background:var(--border)}
+.bar i{display:block;height:100%;background:var(--aurum-700);border-radius:3px;transition:width .3s ease}
+.delta{font:700 11px/1 var(--font);padding:2px 5px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.delta.up{background:var(--ok-bg);color:var(--ok)} .delta.down{background:var(--err-bg);color:var(--err)}
+.ctx .tabs{margin-top:10px;border-bottom:0}
+.tabs [role=tab][aria-disabled=true]{color:var(--muted);cursor:default}
+.tabs [role=tab] .soon{font-weight:400;font-size:11px;color:var(--muted);margin-left:4px}
+
+/* workspace */
+.work{flex:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr) 372px}
+.pane{min-height:0;min-width:0;overflow:auto}
+.left{border-right:1px solid var(--divider);background:var(--container);display:flex;flex-direction:column;overflow:hidden}
+.left .list{overflow:auto;min-height:0}
+.right{border-left:1px solid var(--divider);background:var(--container)}
+
+/* lanes */
+.lanes{padding:14px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.lanes-h{display:flex;align-items:center;justify-content:space-between;padding:0 6px 8px}
+.eyebrow{font:700 11px/14px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lane{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:var(--r);background:transparent;color:var(--body);cursor:pointer;text-align:left;position:relative}
+.lane:hover{background:var(--row-hover)}
+.lane[aria-pressed=true]{background:var(--menu-selected);color:var(--menu-selected-txt)}
+.lane[aria-pressed=true]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--aurum-700)}
+.lane-n{font:700 14px/20px var(--font)}
+.lane-d{display:block;font-size:12px;line-height:16px;color:var(--body-soft)}
+.lane[aria-pressed=true] .lane-d{color:var(--menu-selected-txt);opacity:.85}
+.lane-c{font:700 13px/1 var(--font);min-width:30px;height:22px;padding:0 8px;border-radius:11px;display:inline-grid;place-items:center;background:var(--raised);border:1px solid var(--divider);color:var(--subheading);font-variant-numeric:tabular-nums}
+.lane-c.hot{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.lane-c.money{background:var(--err-bg);color:var(--err);border-color:transparent}
+.lane-c.tick{animation:tick .45s ease}
+@keyframes tick{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+.lane .icon{color:var(--icon)}
+.lane[aria-pressed=true] .icon{color:var(--menu-selected-txt)}
+
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--subheading);font:700 12px/1 var(--font);padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--menu-selected);color:var(--menu-selected-txt)}
+
+/* line list */
+.list-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px 6px;border-top:1px solid var(--divider)}
+.list{list-style:none;margin:0;padding:0 8px 12px;flex:1}
+.row{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:var(--r);padding:9px 10px 9px 12px;cursor:pointer;color:var(--body);position:relative}
+.row:hover{background:var(--row-hover)}
+.row[aria-current=true]{background:var(--row-selected)}
+.row[aria-current=true]::before{content:"";position:absolute;left:2px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--aurum-700)}
+.row-top{display:flex;align-items:center;gap:6px;margin-bottom:2px;min-width:0}
+.ref{font:700 12px/16px var(--font);color:var(--subheading);font-variant-numeric:tabular-nums}
+.row-t{font-size:13px;line-height:18px;color:var(--body-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row[aria-current=true] .row-t{color:var(--body)}
+.row-top .pill{height:18px;font-size:11px;padding:0 6px;margin-left:auto}
+.list-more{font-size:12px;color:var(--muted);padding:6px 12px 0}
+.list-empty{padding:18px 12px;color:var(--body-soft);font-size:13px}
+
+/* shimmer */
+.shim{display:block;height:9px;border-radius:5px;margin:6px 0;background:linear-gradient(90deg,var(--slate-100) 0%,var(--slate-50) 50%,var(--slate-100) 100%);background-size:200% 100%;animation:shim 1.6s linear infinite}
+:root[data-theme="dark"] .shim{background:linear-gradient(90deg,var(--border) 0%,var(--raised) 50%,var(--border) 100%);background-size:200% 100%}
+@keyframes shim{from{background-position:200% 0}to{background-position:0 0}}
+
+/* focus pane */
+.centre{display:flex;flex-direction:column;background:var(--bg)}
+.focus{flex:1;min-height:0;overflow:auto}
+.focus-in{max-width:780px;margin:0 auto;padding:22px 28px 28px}
+.focus-in.enter{animation:enter .16s ease-out}
+@keyframes enter{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--body-soft)}
+.meta .ref{font-size:13px}
+.meta .pos{margin-left:auto;color:var(--muted)}
+.owner{display:inline-flex;align-items:center;gap:6px}
+.owner .avatar{width:22px;height:22px;font-size:10px;background:var(--forest-100);color:var(--forest-800)}
+:root[data-theme="dark"] .owner .avatar{background:var(--brand-soft);color:var(--forest-200)}
+.req{font:400 20px/30px var(--font);color:var(--heading);margin:12px 0 18px;text-wrap:pretty}
+
+.flag{border-radius:10px;padding:12px 14px;margin:0 0 12px;display:grid;grid-template-columns:18px 1fr;gap:4px 10px;font-size:13px;line-height:20px;border:1px solid transparent}
+.flag .icon{margin-top:2px}
+.flag b{color:var(--heading)}
+.flag--warn{background:var(--warn-bg);color:var(--body)} .flag--warn .icon{color:var(--warn)}
+.flag--err{background:var(--err-bg);color:var(--body)} .flag--err .icon{color:var(--err)}
+.flag--info{background:var(--info-bg);color:var(--body)} .flag--info .icon{color:var(--info)}
+.flag-act{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.diff{grid-column:2;margin-top:6px;background:var(--container);border:1px solid var(--divider);border-radius:var(--r);padding:10px 12px;font-size:14px;line-height:22px;color:var(--body)}
+.diff del{background:var(--err-bg);color:var(--err);text-decoration:line-through;border-radius:3px;padding:0 2px}
+.diff ins{background:var(--ok-bg);color:var(--ok);text-decoration:none;border-radius:3px;padding:0 2px;font-weight:700}
+
+.card-a{background:var(--container);border:1px solid var(--divider);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.card-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--divider)}
+.card-h .eyebrow{margin-right:auto}
+.answer{padding:14px 16px 16px;font-size:16px;line-height:26px;color:var(--body);text-wrap:pretty}
+.answer mark.name{background:var(--warn-bg);color:var(--warn);font-weight:700;border-bottom:2px solid var(--warn);padding:0 2px;border-radius:2px}
+.answer sup{color:var(--link);font-weight:700;font-size:11px;margin-left:2px}
+.answer textarea.field{min-height:140px;font-size:15px;line-height:24px}
+.edit-act{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.edit-act .hint{font-size:12px;color:var(--muted);margin-left:auto}
+.caret{display:inline-block;width:2px;height:18px;background:var(--aurum-600);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{to{opacity:0}}
+.drafting-l{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--body-soft);margin-bottom:8px}
+
+.blank{margin:14px 16px 16px;border:1.5px dashed var(--border);border-radius:10px;padding:18px;text-align:center}
+.blank h3{font:700 16px/22px var(--font);margin-bottom:4px}
+.blank p{margin:0 0 12px;color:var(--body-soft);font-size:13px}
+.blank .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* fit picker */
+.sub{padding:12px 16px;border-top:1px solid var(--divider)}
+.sub-l{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.fit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 9px;border:1px solid var(--border);border-radius:var(--r);background:var(--container);color:var(--body);cursor:pointer;text-align:left;min-width:0}
+.fit:hover{border-color:var(--input-hover);background:var(--ghost-hover)}
+.fit[aria-checked=true]{border-color:var(--aurum-700);background:var(--menu-selected);color:var(--menu-selected-txt);box-shadow:inset 0 0 0 1px var(--aurum-700)}
+.fit-n{font:700 13px/18px var(--font);display:flex;align-items:center;gap:6px;width:100%;white-space:nowrap}
+.fit-n kbd{margin-left:auto;padding:2px 5px;min-width:18px;font-size:10px}
+.fit-d{font-size:11px;line-height:14px;color:var(--body-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fit[aria-checked=true] .fit-d{color:var(--menu-selected-txt)}
+
+/* consequence strip */
+.cons{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--divider);background:var(--raised)}
+.code{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:900 16px/1 var(--font);background:var(--brand-soft);color:var(--brand);flex:none}
+.code.c-C,.code.c-N{background:var(--err-bg);color:var(--err)}
+.code.c-E,.code.c-P{background:var(--warn-bg);color:var(--warn)}
+.code.c-none{background:var(--raised);color:var(--muted);border:1px dashed var(--border)}
+.cons-t{min-width:0;flex:1 1 220px}
+.cons-t b{color:var(--heading);font-size:14px}
+.cons-t div{font-size:12px;line-height:17px;color:var(--body-soft)}
+.cons-k{display:flex;gap:14px;flex-wrap:wrap}
+.kv{display:flex;flex-direction:column;font-size:12px;line-height:16px;color:var(--body-soft)}
+.kv b{font-size:14px;line-height:20px;color:var(--heading)}
+
+.why{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--aurum-500);background:var(--container);border-radius:0 var(--r) var(--r) 0;font-size:13px;line-height:20px;color:var(--body)}
+.why .eyebrow{display:block;margin-bottom:2px;color:var(--link)}
+
+.facts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--body-soft)}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts .icon{width:14px;height:14px}
+
+.retform{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--container)}
+.retform label{font:700 13px/18px var(--font);display:block;margin-bottom:6px;color:var(--heading)}
+.retform textarea.field{min-height:72px}
+
+/* verdict bar */
+.verdict{flex:none;border-top:1px solid var(--divider);background:var(--container);padding:10px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.verdict .btn kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.75;padding:2px 5px;min-width:18px;font-size:10px}
+.verdict .nav{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.iconbtn{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid var(--border);border-radius:var(--r);background:var(--container);color:var(--icon);cursor:pointer}
+.iconbtn:hover{background:var(--row-hover)}
+
+/* empty focus */
+.empty{text-align:center;padding:64px 24px;max-width:460px;margin:0 auto}
+.empty .ring{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.empty .ring .icon{width:28px;height:28px}
+.empty h2{font:700 20px/28px var(--font);margin-bottom:6px}
+.empty p{color:var(--body-soft);margin:0 0 18px}
+.empty .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* source panel */
+.src{padding:16px 18px 24px}
+.src-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.band{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:12px;border-radius:10px;background:var(--raised);border:1px solid var(--divider);margin-bottom:14px}
+.band p{grid-column:1/-1;margin:0;font-size:12px;line-height:17px;color:var(--body-soft)}
+.doc{border:1px solid var(--divider);border-radius:12px;overflow:hidden;background:var(--container)}
+.doc-h{padding:10px 14px;border-bottom:1px solid var(--divider);display:flex;gap:8px;align-items:flex-start}
+.doc-h .icon{margin-top:3px;color:var(--icon-action)}
+.doc-t{font:700 14px/20px var(--font);color:var(--heading)}
+.crumb{font-size:12px;line-height:17px;color:var(--body-soft);overflow-wrap:anywhere}
+.doc-b{padding:14px;font-size:14px;line-height:23px;color:var(--body-soft)}
+.doc-b p{margin:0 0 10px}
+mark.cite{color:var(--body);background:var(--aurum-100);border-radius:3px;padding:1px 2px;box-shadow:inset 0 -2px 0 var(--aurum-400);animation:citein .7s ease-out}
+:root[data-theme="dark"] mark.cite{background:rgba(223,186,101,.16);color:var(--heading)}
+@keyframes citein{from{background:var(--cite-from)}}
+:root{--cite-from:var(--aurum-300)}
+:root[data-theme="dark"]{--cite-from:rgba(223,186,101,.42)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cite-from:rgba(223,186,101,.42)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) mark.cite{background:rgba(223,186,101,.16);color:var(--heading)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shim{background:linear-gradient(90deg,var(--border) 0%,var(--raised) 50%,var(--border) 100%);background-size:200% 100%}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .owner .avatar{background:var(--brand-soft);color:var(--forest-200)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar{background:var(--border)}}
+.doc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--divider);font-size:12px;color:var(--body-soft)}
+.history{margin-top:18px}
+.history ol{list-style:none;margin:8px 0 0;padding:0}
+.history li{display:grid;grid-template-columns:10px 1fr;gap:10px;font-size:12px;line-height:17px;color:var(--body-soft);padding:5px 0}
+.history li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--slate-300);margin-top:5px}
+.history li b{color:var(--body)}
+.nosrc{border:1.5px dashed var(--border);border-radius:12px;padding:16px;font-size:13px;color:var(--body-soft)}
+.nosrc b{color:var(--heading);display:block;margin-bottom:4px;font-size:14px}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(6,30,41,.42);display:none;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;z-index:60}
+.scrim.open{display:flex}
+.dlg{width:min(560px,100%);max-height:80vh;overflow:auto;background:var(--container);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--divider)}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--divider)}
+.dlg-h h2{font:700 18px/24px var(--font)}
+.dlg-b{padding:16px 20px}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--divider);flex-wrap:wrap}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.keys div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--divider);font-size:13px}
+.keys span:last-child{display:flex;gap:4px}
+.cmd-in{width:100%;border:0;border-bottom:1px solid var(--divider);padding:16px 20px;font:400 16px/24px var(--font);background:transparent;color:var(--body)}
+.cmd-in:focus{outline:none}
+.cmd-list{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.cmd-list li button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--body);padding:9px 12px;border-radius:var(--r);cursor:pointer;text-align:left;font-size:14px}
+.cmd-list li button[aria-selected=true]{background:var(--menu-hover)}
+.cmd-list li button kbd{margin-left:auto}
+.cmd-list .grp{font:700 11px/14px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+.policy{background:var(--raised);border:1px solid var(--divider);border-radius:10px;padding:12px 14px;font-size:13px;line-height:20px;margin-bottom:14px}
+.policy ul{margin:6px 0 0;padding-left:18px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.num-card{border:1px solid var(--divider);border-radius:10px;padding:12px}
+.num-card b{display:block;font:900 26px/30px var(--font);color:var(--heading)}
+.num-card span{font-size:12px;line-height:16px;color:var(--body-soft)}
+.spot{font-size:13px;color:var(--body-soft)}
+.spot button{background:none;border:0;color:var(--link);font:700 13px var(--font);cursor:pointer;padding:0;text-decoration:underline}
+
+.toast{display:none;bottom:84px;width:max-content;max-width:calc(100vw - 32px)}
+.toast.show{display:flex}
+.toast kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.7}
+
+.bulkbox{margin:4px 8px 10px;padding:12px;border-radius:10px;background:var(--brand-soft);border:1px solid var(--divider)}
+.bulkbox p{margin:0 0 8px;font-size:12px;line-height:17px;color:var(--body-soft)}
+.bulkbox .btn{width:100%}
+
+/* responsive */
+@media (max-width:1240px){
+  .work{grid-template-columns:268px minmax(0,1fr) 320px}
+  .fits{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .app{height:auto;min-height:100vh}
+  .work{grid-template-columns:260px minmax(0,1fr)}
+  .right{grid-column:2;border-left:0;border-top:1px solid var(--divider)}
+  .pane,.left,.left .list{overflow:visible}
+  .focus{overflow:visible}
+  .verdict{position:sticky;bottom:0;z-index:20}
+}
+@media (max-width:760px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .right{grid-column:1}
+  .left{border-right:0;border-bottom:1px solid var(--divider)}
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .lanes-h{grid-column:1/-1}
+  .lane{border:1px solid var(--divider)}
+  .lane-d{display:none}
+  .left .list{max-height:300px;overflow:auto}
+  .bulkbox{margin:0 0 8px}
+  .focus-in{padding:16px}
+  .req{font-size:18px;line-height:27px}
+  .fits{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .verdict{padding:8px 12px}
+  .verdict .nav .hint{display:none}
+  .sym-header{gap:8px;padding:0 12px}
+  .sym-brand{font-size:15px}
+  .sym-search{width:36px;padding:0;justify-content:center}
+  .sym-search span,.sym-search kbd{display:none}
+  .sym-user{display:none}
+  .ctx{padding:10px 14px 0}
+  .stats{gap:14px 22px}
+  .bar{width:140px}
+  .keys{grid-template-columns:1fr}
+  .stats .stat:last-child{flex-basis:100%}
+}
+@media (max-width:420px){
+  .verdict .btn{padding:4px 10px}
+  .verdict .btn .lbl-x{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></symbol>
+    <symbol id="i-badge" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-diff" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-fileq" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M10 10.3c.2-.4.5-.8.9-1a2.1 2.1 0 0 1 2.6.4c.3.4.5.8.5 1.3 0 1.3-2 2-2 2"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="sym-header">
+    <div class="sym-brand"><b>eMACH.ai</b> Deal Studio</div>
+    <button class="sym-search" id="searchBtn" type="button" aria-label="Search lines and actions">
+      <svg class="icon"><use href="#i-search"/></svg><span>Search lines and actions</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="hdr-btn" id="themeBtn" type="button" aria-label="Switch to dark theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+    <button class="hdr-btn" id="keysBtn" type="button" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-keys"/></svg></button>
+    <div class="sym-userwrap">
+      <div class="sym-user">Asha Rao<small>Functional lead</small></div>
+      <span class="avatar" aria-hidden="true">AR</span>
+    </div>
+  </header>
+
+  <section class="ctx" aria-label="Bid">
+    <div class="ctx-row">
+      <div class="ctx-id">
+        <h1 id="bankName"></h1>
+        <div class="ctx-meta" id="ctxMeta"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Bid sections">
+      <button role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">Overview</button>
+      <button role="tab" aria-selected="true">Requirements</button>
+      <button role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">Kit</button>
+      <button role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">Room</button>
+      <button role="tab" aria-selected="false" aria-disabled="true" tabindex="-1">Commercial</button>
+    </div>
+  </section>
+
+  <main class="work">
+    <nav class="pane left" aria-label="Lanes and lines">
+      <div class="lanes" id="lanes"></div>
+      <div class="list-h">
+        <span class="eyebrow" id="listTitle">Lines</span>
+        <div class="seg" role="group" aria-label="Whose lines">
+          <button type="button" data-scope="all" aria-pressed="true">All</button>
+          <button type="button" data-scope="mine" aria-pressed="false">Mine</button>
+        </div>
+      </div>
+      <div id="bulkSlot"></div>
+      <ul class="list" id="list"></ul>
+    </nav>
+
+    <section class="pane centre" aria-label="Focused line">
+      <div class="focus" id="focus"></div>
+      <div class="verdict" id="verdict">
+        <button class="btn btn--primary btn--sm" id="vApprove" type="button"><svg class="icon"><use href="#i-check"/></svg>Approve <kbd>A</kbd></button>
+        <button class="btn btn--ghost btn--sm" id="vReturn" type="button"><svg class="icon"><use href="#i-return"/></svg><span class="lbl-x">Return</span> <kbd>R</kbd></button>
+        <button class="btn btn--quiet btn--sm" id="vEdit" type="button"><svg class="icon"><use href="#i-pencil"/></svg><span class="lbl-x">Edit</span> <kbd>E</kbd></button>
+        <div class="nav">
+          <span class="hint">Move</span>
+          <button class="iconbtn" id="vPrev" type="button" aria-label="Previous line (K)"><svg class="icon"><use href="#i-up"/></svg></button>
+          <button class="iconbtn" id="vNext" type="button" aria-label="Next line (J)"><svg class="icon"><use href="#i-down"/></svg></button>
+          <span class="hint"><kbd>K</kbd> <kbd>J</kbd> &nbsp;<kbd>?</kbd> all keys</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="pane right" aria-label="Source" id="source"></aside>
+  </main>
+</div>
+
+<!-- shortcuts sheet -->
+<div class="scrim" id="sheet" role="presentation">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <div class="dlg-h"><h2 id="sheetT">Keyboard shortcuts</h2><button class="iconbtn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-b"><div class="keys" id="keysList"></div></div>
+  </div>
+</div>
+
+<!-- command menu -->
+<div class="scrim" id="cmd" role="presentation">
+  <div class="dlg" role="dialog" aria-modal="true" aria-label="Command menu">
+    <input class="cmd-in" id="cmdIn" placeholder="Type a command or a line ref, like C.18" aria-label="Command" autocomplete="off">
+    <ul class="cmd-list" id="cmdList" role="listbox"></ul>
+  </div>
+</div>
+
+<!-- bulk accept policy -->
+<div class="scrim" id="bulk" role="presentation">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="bulkT">
+    <div class="dlg-h"><h2 id="bulkT">Accept confident lines</h2><button class="iconbtn" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-b" id="bulkBody"></div>
+    <div class="dlg-f">
+      <button class="btn btn--quiet" data-close type="button">Cancel</button>
+      <button class="btn btn--primary" id="bulkGo" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastUndo" type="button">Undo <kbd>Z</kbd></button></div>
+
+<script src="./shared/data.js"></script>
+<script>
+(function(){
+"use strict";
+const B = window.BID;
+const ME = "AR";
+const DAY_RATE = 1050;
+const FITS = [
+  {k:"Standard", d:"Works as it is"},
+  {k:"Configure", d:"Set up, no code"},
+  {k:"Extend", d:"We build it, priced"},
+  {k:"Roadmap", d:"Planned release"},
+  {k:"Partner", d:"Through a partner"},
+  {k:"Not supported", d:"We do not do this"}
+];
+const LANES = [
+  {id:"needs", name:"Needs you", d:"No source, returned, names, changes, checks", icon:"i-inbox", cls:"hot"},
+  {id:"costs", name:"Costs or promises", d:"Priced builds and dated releases", icon:"i-coins", cls:"money"},
+  {id:"confident", name:"Confident", d:"Strong matches waiting for approval", icon:"i-badge", cls:""},
+  {id:"done", name:"Done", d:"Approved by a person", icon:"i-check", cls:""}
+];
+const BANDS = {
+  strong:{l:B.bands.strong, why:"Matches an approved library answer for the current release.", pill:"pill--brand"},
+  check:{l:B.bands.check, why:"Written by AI, or the source only partly covers the requirement. Read it before you approve.", pill:"pill--warn"},
+  none:{l:B.bands.none, why:"Nothing in the library supports an answer. We left it blank on purpose.", pill:"pill--err"}
+};
+const ORIGIN = {library:"Library answer, used as is", ai:"Written by AI from the source", none:"No answer yet", edited:"Edited by you"};
+const STATUS = {drafted:"Drafted", in_edit:"In edit", ready:"Ready for review", returned:"Returned", approved:"Approved", changed:"Changed"};
+const secName = id => (B.sections.find(s=>s.id===id)||{}).name || "";
+const bankCode = fit => fit ? B.ourFit[fit] : null;
+const codeInfo = c => B.bankScale.codes.find(x=>x.code===c);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (id,extra) => `<svg class="icon" aria-hidden="true"${extra?" "+extra:""}><use href="#${id}"/></svg>`;
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const fmtMoney = n => "£" + n.toLocaleString("en-GB");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- state ---------- */
+const S = {
+  lines: B.lines.map(l => Object.assign({}, l, {flags:[...l.flags], approvedText: l.status==="approved"? l.draft : (l.prev||null), history: initHistory(l)})),
+  lane: "needs", scope: "all", cur: null, editing: false, returning: false,
+  offsets: {}, extra: {approved:0, sum:0}, drafting: {}, asked: {}
+};
+function initHistory(l){
+  const h = [];
+  if(l.origin==="library") h.push("Drafted from the library");
+  else if(l.origin==="ai") h.push("Drafted by AI");
+  else h.push("Flagged, not guessed: no source found");
+  if(l.flags.includes("changed")) h.push("Library answer updated in R26.3. Approval reset");
+  if(l.flags.includes("returned")) h.push("Returned by Daniel Mensah, product reviewer");
+  if(l.status==="approved") h.push("Approved by Asha Rao");
+  return h;
+}
+const isMine = l => l.owner === ME;
+function laneOf(l){
+  if(l.status==="approved") return "done";
+  if(l.flags.includes("costed")||l.flags.includes("dated")) return "costs";
+  if(l.flags.some(f=>["nosource","returned","name","changed"].includes(f)) || l.band!=="strong" || S.drafting[l.ref]) return "needs";
+  return "confident";
+}
+const NEED_ORDER = ["name","changed","returned","nosource"];
+function rank(l){
+  const i = NEED_ORDER.findIndex(f=>l.flags.includes(f));
+  return (i<0?9:i)*10 + (l.pri==="Must"?0:1);
+}
+function laneLines(lane, scope){
+  scope = scope || S.scope;
+  return S.lines.filter(l => laneOf(l)===lane && (scope==="all" || isMine(l)))
+    .sort((a,b)=> lane==="needs" ? (rank(a)-rank(b) || a.ref.localeCompare(b.ref)) : a.ref.localeCompare(b.ref));
+}
+// Lane totals in "All" are the whole bid: sample lines plus the lines further down the bid.
+(function initOffsets(){
+  const map = {needs:B.lanes.needsYou, costs:B.lanes.costs, confident:B.lanes.confident, done:B.lanes.done};
+  LANES.forEach(L => S.offsets[L.id] = Math.max(0, map[L.id] - laneLines(L.id,"all").length));
+})();
+const BASE = (function(){
+  const appr = S.lines.filter(l=>l.status==="approved");
+  const sum = appr.reduce((a,l)=>a+codeInfo(bankCode(l.fit)).score,0);
+  const costed = S.lines.filter(l=>l.flags.includes("costed"));
+  return {
+    approved: B.counts.approved - appr.length,
+    sum: B.score.now*B.counts.approved - sum,
+    costedLines: B.exposure.costedLines - costed.length,
+    costedDays: B.exposure.costedDays - costed.reduce((a,l)=>a+((l.cost&&l.cost.days)||0),0),
+    dated: B.exposure.datedPromises - S.lines.filter(l=>l.flags.includes("dated")).length
+  };
+})();
+function laneCount(id){ const n = laneLines(id).length; return S.scope==="all" ? n + S.offsets[id] : n; }
+function metrics(){
+  const appr = S.lines.filter(l=>l.status==="approved");
+  const approved = BASE.approved + appr.length + S.extra.approved;
+  const sum = BASE.sum + appr.reduce((a,l)=>a+codeInfo(bankCode(l.fit)).score,0) + S.extra.sum;
+  const costed = S.lines.filter(l=>l.flags.includes("costed"));
+  return {
+    approved, score: sum/approved,
+    costedLines: BASE.costedLines + costed.length,
+    costedDays: BASE.costedDays + costed.reduce((a,l)=>a+((l.cost&&l.cost.days)||0),0),
+    dated: BASE.dated + S.lines.filter(l=>l.flags.includes("dated")).length
+  };
+}
+const line = ref => S.lines.find(l=>l.ref===ref);
+
+/* ---------- undo ---------- */
+const undoStack = [];
+function snapshot(){ undoStack.push(JSON.stringify({lines:S.lines, offsets:S.offsets, extra:S.extra, cur:S.cur, lane:S.lane, asked:S.asked})); if(undoStack.length>30) undoStack.shift(); }
+function undo(){
+  const s = undoStack.pop(); if(!s){ toast("Nothing to undo.", false); return; }
+  const o = JSON.parse(s); S.lines=o.lines; S.offsets=o.offsets; S.extra=o.extra; S.cur=o.cur; S.lane=o.lane; S.asked=o.asked;
+  S.editing=false; S.returning=false; renderAll(true); toast("Undone.", false);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, withUndo){
+  const t = document.getElementById("toast");
+  document.getElementById("toastT").textContent = msg;
+  document.getElementById("toastUndo").style.display = withUndo===false ? "none" : "";
+  t.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), withUndo===false?2600:7000);
+}
+document.getElementById("toastUndo").addEventListener("click", undo);
+
+/* ---------- render: context ---------- */
+let lastScore = null, lastDelta = "";
+function renderCtx(){
+  const m = metrics();
+  document.getElementById("bankName").textContent = B.bank;
+  document.getElementById("ctxMeta").innerHTML =
+    `<span>${esc(B.rfp)}</span><i class="sep"></i><span class="pill pill--brand">${esc(B.stage)}</span><i class="sep"></i>
+     <span>Due ${esc(B.due)}</span><span class="pill pill--warn">${B.daysLeft} days left</span>`;
+  const pct = Math.round(m.approved / B.totalLines * 100);
+  const sc = m.score.toFixed(2);
+  // Show the last movement of the score, to three places, so a single verdict is visible.
+  if(lastScore!==null && Math.abs(m.score-lastScore) >= 0.0005){
+    const d = m.score - lastScore;
+    lastDelta = `<span class="delta ${d>0?"up":"down"}" title="Change from your last verdict">${d>0?"+":""}${d.toFixed(3)}</span>`;
+  }
+  const delta = lastDelta;
+  lastScore = m.score;
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><span class="stat-l">Progress</span>
+      <span class="stat-v num">${m.approved} <small>of ${B.totalLines} approved</small></span>
+      <span class="bar" role="progressbar" aria-label="Lines approved" aria-valuemin="0" aria-valuemax="${B.totalLines}" aria-valuenow="${m.approved}"><i style="width:${pct}%"></i></span></div>
+    <div class="stat"><span class="stat-l">Bank score</span>
+      <span class="stat-v num" id="scoreV">${sc} <small>of ${B.score.max}</small>${delta}</span>
+      <span class="stat-s">On approved lines, in the bank's scale</span></div>
+    <div class="stat"><span class="stat-l">Exposure</span>
+      <span class="stat-v num">${m.costedLines} <small>costed lines, ${m.costedDays} days</small></span>
+      <span class="stat-s">${m.dated} dated promises, earliest ${esc(B.exposure.earliest)}</span></div>`;
+}
+
+/* ---------- render: lanes ---------- */
+const prevCounts = {};
+function renderLanes(){
+  const el = document.getElementById("lanes");
+  el.innerHTML = `<div class="lanes-h"><span class="eyebrow">What each line needs</span></div>` + LANES.map(L=>{
+    const n = laneCount(L.id);
+    const tick = prevCounts[L.id]!==undefined && prevCounts[L.id]!==n ? " tick" : "";
+    prevCounts[L.id] = n;
+    const cls = n>0 ? L.cls : "";
+    return `<button class="lane" type="button" data-lane="${L.id}" aria-pressed="${S.lane===L.id}">
+      ${icon(L.icon)}<span><span class="lane-n">${L.name}</span><span class="lane-d">${L.d}</span></span>
+      <span class="lane-c ${cls}${tick}" aria-label="${n} lines">${n}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".lane").forEach(b=>b.addEventListener("click",()=>setLane(b.dataset.lane)));
+}
+
+/* ---------- render: list ---------- */
+function flagPill(l){
+  if(S.drafting[l.ref]) return `<span class="pill pill--info">Drafting</span>`;
+  const f = l.flags;
+  if(f.includes("name")) return `<span class="pill pill--warn">Name found</span>`;
+  if(f.includes("changed")) return `<span class="pill pill--info">Changed</span>`;
+  if(f.includes("returned")) return `<span class="pill pill--warn">Returned</span>`;
+  if(f.includes("nosource")) return S.asked[l.ref] ? `<span class="pill pill--neutral">With expert</span>` : `<span class="pill pill--err">No source</span>`;
+  if(f.includes("costed")) return `<span class="pill pill--err">${l.cost&&l.cost.days?l.cost.days+" days":"Costed"}</span>`;
+  if(f.includes("dated")) return `<span class="pill pill--warn">${l.promise?esc(l.promise.release):"Dated"}</span>`;
+  if(l.status==="approved") return `<span class="pill pill--neutral">${esc(l.fit)}</span>`;
+  if(l.band==="check") return `<span class="pill pill--warn">Check</span>`;
+  return `<span class="pill pill--neutral">${esc(l.fit)}</span>`;
+}
+function renderList(){
+  const items = laneLines(S.lane);
+  const L = LANES.find(x=>x.id===S.lane);
+  document.getElementById("listTitle").textContent = L.name;
+  const ul = document.getElementById("list");
+  // bulk box only in the Confident lane
+  const slot = document.getElementById("bulkSlot");
+  if(S.lane==="confident" && laneCount("confident")>0){
+    slot.innerHTML = `<div class="bulkbox"><p>Strong matches from the library with no flag. We can accept them together under a stated policy.</p>
+      <button class="btn btn--primary btn--sm" type="button" id="bulkOpen">${icon("i-layers")}Accept ${laneCount("confident")} under policy</button></div>`;
+    document.getElementById("bulkOpen").addEventListener("click", openBulk);
+  } else slot.innerHTML = "";
+  if(!items.length){
+    ul.innerHTML = `<li class="list-empty">${emptyCopy(S.lane).short}</li>`;
+    return;
+  }
+  ul.innerHTML = items.map(l=>{
+    const drafting = S.drafting[l.ref];
+    const body = drafting ? `<span class="shim" style="width:92%"></span><span class="shim" style="width:64%"></span>` : `<span class="row-t">${esc(l.req)}</span>`;
+    return `<li><button class="row" type="button" data-ref="${l.ref}" aria-current="${S.cur===l.ref}">
+      <span class="row-top"><span class="ref">${l.ref}</span><span class="bs">${esc(l.pri)}</span>${flagPill(l)}</span>${body}</button></li>`;
+  }).join("") + (S.scope==="all" && S.offsets[S.lane] ? `<li class="list-more">${S.offsets[S.lane]} more in this lane, further down the bid</li>` : "");
+  ul.querySelectorAll(".row").forEach(b=>b.addEventListener("click",()=>{ S.cur=b.dataset.ref; S.editing=false; S.returning=false; renderAll(true); }));
+  const curEl = ul.querySelector('[aria-current="true"]'); if(curEl) curEl.scrollIntoView({block:"nearest"});
+}
+function emptyCopy(lane){
+  return {
+    needs:{t:"Nothing needs you right now", p:"Every line with a flag or a weak source is handled. The confident lane is next.", short:"Nothing needs you right now.", go:"confident"},
+    costs:{t:"No costs or promises here", p:"None of these lines carry a priced build or a dated release.", short:"No costed or dated lines here.", go:"needs"},
+    confident:{t:"No confident lines waiting", p:"Every strong match is approved. Check what still needs you.", short:"No confident lines waiting.", go:"needs"},
+    done:{t:"Nothing approved yet", p:"Approved lines land here, so you can see what we have committed to.", short:"Nothing approved yet.", go:"needs"}
+  }[lane];
+}
+
+/* ---------- render: focus ---------- */
+function wordDiff(a,b){
+  const A=a.split(/\s+/), Bw=b.split(/\s+/), n=A.length, m=Bw.length;
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) dp[i][j]= A[i]===Bw[j]? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
+  const out=[]; let i=0,j=0;
+  while(i<n&&j<m){ if(A[i]===Bw[j]){out.push(esc(A[i]));i++;j++;} else if(dp[i+1][j]>=dp[i][j+1]){out.push(`<del>${esc(A[i])}</del>`);i++;} else {out.push(`<ins>${esc(Bw[j])}</ins>`);j++;} }
+  while(i<n) out.push(`<del>${esc(A[i++])}</del>`); while(j<m) out.push(`<ins>${esc(Bw[j++])}</ins>`);
+  return out.join(" ");
+}
+function answerHtml(l){
+  let h = esc(l.draft);
+  if(l.flags.includes("name")) h = h.replace(/Northgate Bank/g,'<mark class="name">Northgate Bank</mark>');
+  if(l.src && l.draft) h += `<sup title="Cited source">[1]</sup>`;
+  return h;
+}
+function flagsHtml(l){
+  const out = [];
+  const f = l.flags;
+  if(f.includes("name")) out.push(`<div class="flag flag--warn">${icon("i-shield")}<div><b>Another client's name is in this answer.</b> "Northgate Bank" came in with the library text. It must not reach ${esc(B.short)}.</div>
+    <div class="flag-act"><button class="btn btn--primary btn--sm" type="button" data-act="fixname">Remove the sentence</button><button class="btn btn--quiet btn--sm" type="button" data-act="edit">Edit it myself</button></div></div>`);
+  if(f.includes("changed")) out.push(`<div class="flag flag--info">${icon("i-diff")}<div><b>Changed since it was approved.</b> The library answer moved to the new release, so approval was reset. Here is what changed.</div>
+    <div class="diff" aria-label="Changes against the last approved text">${wordDiff(l.prev||"", l.draft)}</div></div>`);
+  if(f.includes("returned") && l.note) out.push(`<div class="flag flag--warn">${icon("i-note")}<div><b>Returned by ${esc(l.noteBy||"Daniel Mensah, product reviewer")}</b><br>${esc(cap(l.note.replace(/^Product reviewer:\s*/,"")))}</div></div>`);
+  if(f.includes("costed")) out.push(`<div class="flag flag--err">${icon("i-coins")}<div><b>Costed: ${l.cost&&l.cost.days? l.cost.days+" days":"days not set yet"}.</b> ${l.cost&&l.cost.note? esc(l.cost.note)+"." : "Ask sizing for an estimate before we approve."} This goes into the commercial.</div></div>`);
+  if(f.includes("dated")) out.push(`<div class="flag flag--err">${icon("i-cal")}<div><b>Dated promise: ${l.promise? esc(l.promise.release)+", "+esc(l.promise.date) : "release not set yet"}.</b> If we miss this date, the bank can claim it as free customisation.</div></div>`);
+  return out.join("");
+}
+function whyHtml(l){
+  const code = bankCode(l.fit); if(!code) return "";
+  const ci = codeInfo(code);
+  if(l.flags.includes("costed")){
+    const days = l.cost&&l.cost.days;
+    return `<div class="why"><span class="eyebrow">Why this matters</span>Extend shows as ${code} to the bank and scores ${ci.score} of 5, not 5.
+      ${days? `The ${days} days are about ${fmtMoney(days*DAY_RATE)} at our day rate, and must be priced.` : "The days must be priced before submission."}
+      Calling it Configure would score higher, but we would build it for free.</div>`;
+  }
+  if(l.flags.includes("dated")){
+    return `<div class="why"><span class="eyebrow">Why this matters</span>Roadmap shows as ${code} and scores ${ci.score} of 5. The date becomes part of the contract. A slip turns it into customisation we pay for, so check the release with product before we approve.</div>`;
+  }
+  return "";
+}
+function renderFocus(animate){
+  const host = document.getElementById("focus");
+  const l = S.cur && line(S.cur);
+  const vb = document.getElementById("verdict");
+  if(!l){
+    const e = emptyCopy(S.lane), goL = LANES.find(x=>x.id===e.go);
+    host.innerHTML = `<div class="empty"><div class="ring">${icon("i-check")}</div><h2>${e.t}</h2><p>${e.p}</p>
+      <div class="acts"><button class="btn btn--primary btn--sm" type="button" data-golane="${e.go}">Go to ${goL.name}${icon("i-arrow")}</button></div></div>`;
+    host.querySelector("[data-golane]").addEventListener("click",ev=>setLane(ev.currentTarget.dataset.golane));
+    vb.querySelectorAll("button").forEach(b=>b.disabled = true);
+    return;
+  }
+  vb.querySelectorAll("button").forEach(b=>b.disabled = false);
+  const list = laneLines(S.lane), pos = list.findIndex(x=>x.ref===l.ref);
+  const drafting = S.drafting[l.ref];
+  const code = bankCode(l.fit), ci = code && codeInfo(code);
+  const band = BANDS[l.band];
+  const person = (B.people[l.owner]||"").split(",")[0];
+
+  let answer;
+  if(drafting){
+    const words = drafting.text.split(" ").slice(0, drafting.n).join(" ");
+    answer = `<div class="answer" aria-busy="true"><div class="drafting-l">${icon("i-spark")}Drafting from the source. You can move on, it will be here when you come back.</div>
+      ${words? esc(words)+'<span class="caret"></span>' : `<span class="shim" style="width:96%"></span><span class="shim" style="width:88%"></span><span class="shim" style="width:52%"></span>`}</div>`;
+  } else if(S.editing){
+    answer = `<div class="answer"><label class="sr" for="draftEd">Draft answer</label><textarea class="field" id="draftEd">${esc(l.draft)}</textarea>
+      <div class="edit-act"><button class="btn btn--primary btn--sm" type="button" data-act="save">Save</button><button class="btn btn--quiet btn--sm" type="button" data-act="cancel">Cancel</button><span class="hint">Ctrl Enter saves, Esc cancels</span></div></div>`;
+  } else if(!l.draft){
+    const asked = S.asked[l.ref];
+    answer = `<div class="blank"><h3>Flagged, not guessed</h3><p>${asked ? "Sent to "+esc(asked)+". The answer comes back to this line." : "We found no source for this, so we left the answer blank."}</p>
+      <div class="acts">${asked? "" : `<button class="btn btn--primary btn--sm" type="button" data-act="ask">${icon("i-ask")}Ask an expert</button>`}
+      <button class="btn btn--ghost btn--sm" type="button" data-act="edit">${icon("i-pencil")}Write it myself</button></div></div>`;
+  } else {
+    answer = `<div class="answer" id="answerText">${answerHtml(l)}</div>`;
+  }
+
+  host.innerHTML = `<div class="focus-in${animate&&!reduceMotion?" enter":""}">
+    <div class="meta"><span class="ref">${l.ref}</span><span>${esc(secName(l.sec))}</span>
+      <span class="pill ${l.pri==="Must"?"pill--neutral":"pill--neutral"}">${esc(l.pri)}</span>
+      <span class="owner"><span class="avatar" aria-hidden="true">${l.owner}</span>${esc(person)}</span>
+      <span class="pill pill--neutral">${STATUS[l.status]||l.status}</span>
+      <span class="pos">${pos>=0? (pos+1)+" of "+list.length+" in "+LANES.find(x=>x.id===S.lane).name : "Now in "+LANES.find(x=>x.id===laneOf(l)).name}</span></div>
+    <h2 class="req">${esc(l.req)}</h2>
+    ${drafting? "" : flagsHtml(l)}
+    <div class="card-a">
+      <div class="card-h"><span class="eyebrow">Our answer</span>
+        <span class="pill pill--neutral">${icon(l.origin==="library"?"i-book":l.origin==="ai"?"i-spark":"i-pencil")}${ORIGIN[l.origin]||ORIGIN.edited}</span>
+        <span class="pill ${band.pill}" title="${esc(band.why)}">${band.l}</span>
+        ${l.origin==="ai" && !S.editing ? `<button class="btn btn--quiet btn--sm" type="button" data-act="redraft">${icon("i-redo")}Re-draft</button>` : ""}
+      </div>
+      ${answer}
+      <div class="sub"><div class="sub-l"><span class="eyebrow" id="fitL">Our fit</span><span class="bs">Keys 1 to 6</span></div>
+        <div class="fits" role="radiogroup" aria-labelledby="fitL">${FITS.map((f,i)=>`<button class="fit" type="button" role="radio" aria-checked="${l.fit===f.k}" data-fit="${f.k}">
+          <span class="fit-n">${f.k}<kbd>${i+1}</kbd></span><span class="fit-d">${f.d}</span></button>`).join("")}</div></div>
+      <div class="cons">
+        <span class="code c-${code||"none"}" aria-hidden="true">${code||"?"}</span>
+        <div class="cons-t"><b>${ci? "Bank sees "+code+", "+esc(ci.label) : "No fit picked yet"}</b>
+          <div>${ci? (ci.note? esc(ci.note)+"." : "Scores nothing for this line.") : "Pick our fit and we show the bank's code, its score and the cost."}</div></div>
+        <div class="cons-k">
+          <div class="kv"><b class="num">${ci? ci.score+" of 5" : "None"}</b>Bank score</div>
+          ${l.cost&&l.flags.includes("costed")? `<div class="kv"><b class="num">${l.cost.days||"?"} days</b>To price</div>`:""}
+          ${l.promise&&l.flags.includes("dated")? `<div class="kv"><b>${esc(l.promise.release)}</b>${esc(l.promise.date)}</div>`:""}
+        </div>
+      </div>
+    </div>
+    ${whyHtml(l)}
+    ${S.returning? `<div class="retform"><label for="retNote">Why are you returning ${l.ref}?</label>
+      <textarea class="field" id="retNote" placeholder="Say what needs to change. The owner sees this note."></textarea>
+      <div class="edit-act"><button class="btn btn--primary btn--sm" type="button" data-act="doreturn">Return line</button><button class="btn btn--quiet btn--sm" type="button" data-act="cancelret">Cancel</button><span class="hint">Enter sends, Esc cancels</span></div></div>` : ""}
+  </div>`;
+
+  host.querySelectorAll("[data-fit]").forEach(b=>b.addEventListener("click",()=>setFit(b.dataset.fit)));
+  host.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act)));
+  if(S.editing){ const t=document.getElementById("draftEd"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }
+  if(S.returning){ document.getElementById("retNote").focus(); }
+  if(animate) host.scrollTop = 0;
+}
+function act(a){
+  ({fixname, edit:startEdit, save:saveEdit, cancel:cancelEdit, ask:askExpert, redraft:()=>startDraft(S.cur), doreturn:doReturn, cancelret:()=>{S.returning=false;renderFocus();}})[a]();
+}
+
+/* ---------- render: source ---------- */
+function renderSource(){
+  const host = document.getElementById("source");
+  const l = S.cur && line(S.cur);
+  if(!l){ host.innerHTML = `<div class="src"><div class="src-h"><span class="eyebrow">Source</span></div><p class="bs">Pick a line to see where its answer comes from.</p></div>`; return; }
+  const band = BANDS[l.band];
+  let doc;
+  if(l.src){
+    const parts = l.src.where.split(" · ");
+    doc = `<div class="doc"><div class="doc-h">${icon("i-book")}<div><div class="doc-t">${esc(cap(parts.length>2? parts.slice(1).join(", ") : parts[parts.length-1]))}</div><div class="crumb">${esc(parts[0])}</div></div></div>
+      <div class="doc-b"><p>From the ${esc(B.productLine)} product library.</p><p><mark class="cite">${esc(l.src.passage)}</mark></p></div>
+      <div class="doc-f"><span>Cited as [1] in our answer</span><span class="pill pill--neutral">Release ${esc(l.src.rel)}</span></div></div>`;
+  } else {
+    doc = `<div class="nosrc"><b>No source found</b>We searched the product library and the ${esc(B.release)} release notes. Nothing covers this requirement, so we did not write an answer.
+      ${S.asked[l.ref]? `<p class="bs" style="margin:10px 0 0">Asked: ${esc(S.asked[l.ref])}.</p>` : `<div style="margin-top:12px"><button class="btn btn--ghost btn--sm" type="button" id="srcAsk">${icon("i-ask")}Ask an expert</button></div>`}</div>`;
+  }
+  host.innerHTML = `<div class="src">
+    <div class="src-h"><span class="eyebrow">Source</span><span class="bs">${esc(l.ref)}</span></div>
+    <div class="band"><span class="pill ${band.pill}">${band.l}</span><span class="bs">${ORIGIN[l.origin]||ORIGIN.edited}</span><p>${esc(band.why)}</p></div>
+    ${doc}
+    <div class="history"><span class="eyebrow">Line history</span><ol>${l.history.map(h=>`<li><span>${esc(h)}</span></li>`).join("")}</ol></div>
+  </div>`;
+  const a = document.getElementById("srcAsk"); if(a) a.addEventListener("click", askExpert);
+}
+
+function renderAll(animate){ renderCtx(); renderLanes(); renderList(); renderFocus(animate); renderSource(); syncScope(); }
+function syncScope(){ document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.scope===S.scope)); }
+
+/* ---------- navigation ---------- */
+function setLane(id){
+  S.lane = id; S.editing=false; S.returning=false;
+  const items = laneLines(id); S.cur = items.length ? items[0].ref : null;
+  renderAll(true);
+}
+function move(d){
+  const items = laneLines(S.lane); if(!items.length) return;
+  let i = items.findIndex(x=>x.ref===S.cur);
+  i = i<0 ? 0 : Math.min(items.length-1, Math.max(0, i+d));
+  if(items[i].ref===S.cur) return;
+  S.cur = items[i].ref; S.editing=false; S.returning=false; renderAll(true);
+}
+// After a verdict, the next line in the lane is already in focus.
+function advanceFrom(prevList, ref){
+  const idx = prevList.findIndex(x=>x.ref===ref);
+  const now = laneLines(S.lane);
+  if(now.find(x=>x.ref===ref)){ S.cur = (now[now.findIndex(x=>x.ref===ref)+1] || now[now.findIndex(x=>x.ref===ref)]).ref; }
+  else S.cur = now.length ? now[Math.min(Math.max(idx,0), now.length-1)].ref : null;
+}
+
+/* ---------- verdicts ---------- */
+function guard(l){
+  if(S.drafting[l.ref]) return "The AI is still drafting this line.";
+  if(!l.draft) return "There is no answer yet. Ask an expert or write it first.";
+  if(l.flags.includes("name")) return "Remove the other client's name first.";
+  if(!l.fit) return "Pick our fit first.";
+  if(l.flags.includes("costed") && !(l.cost&&l.cost.days)) return "Add the days before approving a costed line.";
+  if(l.flags.includes("dated") && !l.promise) return "Add the release and date before approving a promise.";
+  return null;
+}
+function approve(){
+  const l = S.cur && line(S.cur); if(!l) return;
+  if(l.status==="approved"){ toast(l.ref+" is already approved.", false); return; }
+  const g = guard(l); if(g){ toast(g, false); return; }
+  snapshot();
+  const prevList = laneLines(S.lane);
+  l.status = "approved"; l.approvedText = l.draft; l.prevFit = l.fit;
+  l.flags = l.flags.filter(f=>f!=="changed" && f!=="returned");
+  l.history.push("Approved by Asha Rao");
+  S.editing=false; S.returning=false;
+  advanceFrom(prevList, l.ref);
+  renderAll(true);
+  toast(`Approved ${l.ref}.`);
+}
+function startReturn(){ const l = S.cur && line(S.cur); if(!l) return; S.editing=false; S.returning=true; renderFocus(); }
+function doReturn(){
+  const l = line(S.cur); const t = document.getElementById("retNote"); const note = t.value.trim();
+  if(!note){ t.focus(); toast("Add a short note so the owner knows what to fix.", false); return; }
+  snapshot();
+  const prevList = laneLines(S.lane);
+  l.status="returned"; l.note=note; l.noteBy="Asha Rao, functional lead";
+  if(!l.flags.includes("returned")) l.flags.push("returned");
+  l.history.push("Returned by Asha Rao: "+note);
+  S.returning=false;
+  advanceFrom(prevList, l.ref);
+  renderAll(true);
+  toast(`Returned ${l.ref} with your note.`);
+}
+function startEdit(){ const l = S.cur && line(S.cur); if(!l || S.drafting[l.ref]) return; S.returning=false; S.editing=true; renderFocus(); }
+function cancelEdit(){ S.editing=false; renderFocus(); }
+function saveEdit(){
+  const l = line(S.cur); const v = document.getElementById("draftEd").value.trim();
+  S.editing=false;
+  if(v===l.draft){ renderFocus(); return; }
+  snapshot();
+  applyText(l, v, "Edited by Asha Rao");
+  renderAll();
+  toast(`Saved ${l.ref}.`);
+}
+function applyText(l, v, why){
+  if(l.status==="approved"){ l.status="changed"; l.prev=l.approvedText; if(!l.flags.includes("changed")) l.flags.push("changed"); l.history.push(why+". Approval reset"); }
+  else { l.history.push(why); if(l.status!=="changed") l.status="in_edit"; }
+  l.draft = v;
+  l.origin = "edited";
+  if(v && l.flags.includes("nosource")){ l.flags = l.flags.filter(f=>f!=="nosource"); l.band="check"; }
+  if(!/Northgate/.test(v)) l.flags = l.flags.filter(f=>f!=="name");
+}
+function fixname(){
+  const l = line(S.cur);
+  const sentences = l.draft.match(/[^.!?]+[.!?]+/g) || [l.draft];
+  const v = sentences.filter(s=>!/Northgate Bank/.test(s)).join("").trim();
+  snapshot();
+  applyText(l, v, "Removed another client's name");
+  l.origin = "library";
+  // Stay on the line so the fix can be seen. It has left this lane; A approves it, J moves on.
+  S.cur = l.ref;
+  renderAll();
+  toast(`Removed the sentence naming Northgate Bank from ${l.ref}.`);
+}
+function setFit(f){
+  const l = S.cur && line(S.cur); if(!l || S.drafting[l.ref]) return;
+  if(l.fit===f) return;
+  snapshot();
+  const old = l.fit; l.fit = f;
+  l.flags = l.flags.filter(x=>x!=="costed" && x!=="dated");
+  if(f==="Extend"){ l.flags.push("costed"); if(!l.cost) l.cost = {days:null, note:""}; }
+  if(f==="Roadmap"){ l.flags.push("dated"); }
+  if(l.status==="approved"){ l.status="changed"; l.prev=l.approvedText; if(!l.flags.includes("changed")) l.flags.push("changed"); }
+  l.history.push(`Fit set to ${f}${old? " (was "+old+")":""}`);
+  renderAll();
+  toast(`${l.ref} fit is now ${f}. The bank sees ${bankCode(f)}.`);
+}
+function askExpert(){
+  const l = line(S.cur);
+  snapshot();
+  const who = "the library owner for " + secName(l.sec).toLowerCase();
+  S.asked[l.ref] = who;
+  l.history.push("Asked "+who);
+  renderAll();
+  toast(`Sent ${l.ref} to ${who}.`);
+}
+
+/* ---------- AI drafting, streamed ---------- */
+function startDraft(ref, delay){
+  const l = line(ref); if(!l || !l.draft) return;
+  const full = l.draft;
+  S.drafting[ref] = {text: full, n: 0};
+  renderAll();
+  const words = full.split(" ").length;
+  const step = () => {
+    const d = S.drafting[ref]; if(!d) return;
+    d.n = reduceMotion ? words : d.n + 1;
+    if(d.n >= words){ delete S.drafting[ref]; renderAll(); return; }
+    if(S.cur===ref && !S.editing && !S.returning) renderFocus();
+    setTimeout(step, 170);
+  };
+  setTimeout(step, delay||600);
+}
+
+/* ---------- bulk accept ---------- */
+function eligible(){ return laneLines("confident","all").filter(l=>l.band==="strong" && !l.flags.length && (l.fit==="Standard"||l.fit==="Configure")); }
+function openBulk(){
+  const el = eligible(), total = el.length + (S.scope==="all"? S.offsets.confident : 0);
+  const held = laneCount("needs") + laneCount("costs");
+  const spot = el.slice(0,3);
+  document.getElementById("bulkBody").innerHTML = `
+    <div class="policy"><b>Our policy for this bid</b>
+      <ul><li>Strong match, taken from the library for the current release.</li><li>Our fit is Standard or Configure, so the bank sees A.</li><li>Never costed, dated, flagged or no-source lines. Those stay with a person.</li></ul></div>
+    <div class="nums"><div class="num-card"><b class="num">${total}</b><span>lines will be approved, in one step you can undo</span></div>
+      <div class="num-card"><b class="num">${held}</b><span>held back: ${laneCount("needs")} need you, ${laneCount("costs")} cost money or carry a date</span></div></div>
+    <p class="spot">Before you accept, a quick look at a few helps: ${spot.map(l=>`<button type="button" data-spot="${l.ref}">${l.ref}</button>`).join(", ")}.
+      The approval is recorded as accepted in bulk by Asha Rao under this policy.</p>`;
+  document.getElementById("bulkGo").textContent = `Accept ${total} lines`;
+  document.querySelectorAll("[data-spot]").forEach(b=>b.addEventListener("click",()=>{ closeModal(); S.lane="confident"; S.cur=b.dataset.spot; renderAll(true); }));
+  openModal("bulk");
+}
+document.getElementById("bulkGo").addEventListener("click", ()=>{
+  const el = eligible(); const fromOffset = S.scope==="all"? S.offsets.confident : 0;
+  const held = laneCount("needs") + laneCount("costs");
+  snapshot();
+  el.forEach(l=>{ l.status="approved"; l.approvedText=l.draft; l.history.push("Accepted in bulk by Asha Rao under the confident policy"); });
+  S.offsets.confident -= fromOffset; S.offsets.done += fromOffset;
+  S.extra.approved += fromOffset; S.extra.sum += fromOffset*5;
+  closeModal();
+  S.cur = null;
+  renderAll(true);
+  toast(`Accepted ${el.length+fromOffset} lines under policy. ${held} held back.`);
+});
+
+/* ---------- modals ---------- */
+let openId = null, lastFocus = null;
+function openModal(id){
+  lastFocus = document.activeElement; openId = id;
+  const m = document.getElementById(id); m.classList.add("open");
+  const f = m.querySelector("input,button:not([data-close]),[data-close]"); if(f) f.focus();
+}
+function closeModal(){
+  if(!openId) return; document.getElementById(openId).classList.remove("open"); openId=null;
+  if(lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+document.querySelectorAll(".scrim").forEach(s=>{
+  s.addEventListener("click",e=>{ if(e.target===s || e.target.closest("[data-close]")) closeModal(); });
+  s.addEventListener("keydown",e=>{
+    if(e.key!=="Tab") return;
+    const f=[...s.querySelectorAll("button,input,textarea")].filter(x=>!x.disabled && x.offsetParent);
+    if(!f.length) return; const a=f[0], z=f[f.length-1];
+    if(e.shiftKey && document.activeElement===a){ e.preventDefault(); z.focus(); }
+    else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); }
+  });
+});
+const KEYS = [["J","Next line"],["K","Previous line"],["A","Approve"],["R","Return with a note"],["E","Edit the answer"],["1 to 6","Set our fit"],["Z","Undo"],["Ctrl K","Command menu"],["?","This sheet"],["Esc","Close or cancel"]];
+document.getElementById("keysList").innerHTML = KEYS.map(k=>`<div><span>${k[1]}</span><span>${k[0].split(" ").map(x=>x==="to"?"to":`<kbd>${x}</kbd>`).join(" ")}</span></div>`).join("");
+function openSheet(){ openModal("sheet"); }
+
+/* command menu */
+let cmdItems = [], cmdSel = 0;
+function commands(){
+  const c = [
+    ...LANES.map(L=>({g:"Go to", t:L.name, run:()=>setLane(L.id)})),
+    {g:"This line", t:"Approve", k:"A", run:approve},
+    {g:"This line", t:"Return with a note", k:"R", run:startReturn},
+    {g:"This line", t:"Edit the answer", k:"E", run:startEdit},
+    {g:"Bid", t:"Accept confident lines under policy", run:()=>{setLane("confident"); openBulk();}},
+    {g:"Bid", t:"Show only my lines", run:()=>setScope("mine")},
+    {g:"Bid", t:"Show all lines", run:()=>setScope("all")},
+    {g:"View", t:"Switch light or dark theme", run:toggleTheme},
+    {g:"View", t:"Keyboard shortcuts", k:"?", run:openSheet},
+    ...S.lines.map(l=>({g:"Lines", t:`${l.ref}  ${l.req}`, run:()=>{ S.lane=laneOf(l); S.cur=l.ref; S.editing=false; S.returning=false; renderAll(true);} }))
+  ];
+  return c;
+}
+function renderCmd(){
+  const q = document.getElementById("cmdIn").value.trim().toLowerCase();
+  cmdItems = commands().filter(c=>!q || c.t.toLowerCase().includes(q) || c.g.toLowerCase().includes(q)).slice(0,40);
+  cmdSel = Math.min(cmdSel, Math.max(0,cmdItems.length-1));
+  let g = null, html = "";
+  cmdItems.forEach((c,i)=>{ if(c.g!==g){ g=c.g; html += `<li class="grp" role="presentation">${esc(g)}</li>`; }
+    html += `<li role="presentation"><button type="button" role="option" data-i="${i}" aria-selected="${i===cmdSel}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.t)}</span>${c.k?`<kbd>${c.k}</kbd>`:""}</button></li>`; });
+  const ul = document.getElementById("cmdList");
+  ul.innerHTML = html || `<li class="list-empty">No match. Try a line ref, like B.22.</li>`;
+  ul.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>runCmd(+b.dataset.i)));
+  const s = ul.querySelector('[aria-selected="true"]'); if(s) s.scrollIntoView({block:"nearest"});
+}
+function runCmd(i){ const c = cmdItems[i]; if(!c) return; closeModal(); c.run(); }
+function openCmd(){ document.getElementById("cmdIn").value=""; cmdSel=0; renderCmd(); openModal("cmd"); }
+document.getElementById("cmdIn").addEventListener("input",()=>{ cmdSel=0; renderCmd(); });
+document.getElementById("cmdIn").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); cmdSel=Math.min(cmdItems.length-1,cmdSel+1); renderCmd(); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); cmdSel=Math.max(0,cmdSel-1); renderCmd(); }
+  else if(e.key==="Enter"){ e.preventDefault(); runCmd(cmdSel); }
+});
+
+/* ---------- theme, scope ---------- */
+function isDark(){ const a=document.documentElement.dataset.theme; return a ? a==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function syncThemeBtn(){ const b=document.getElementById("themeBtn"); const d=isDark(); b.innerHTML = icon(d?"i-sun":"i-moon"); b.setAttribute("aria-label", d?"Switch to light theme":"Switch to dark theme"); }
+function toggleTheme(){ document.documentElement.dataset.theme = isDark()? "light":"dark"; syncThemeBtn(); }
+document.getElementById("themeBtn").addEventListener("click", toggleTheme);
+function setScope(s){ S.scope=s; const items=laneLines(S.lane); if(!items.find(x=>x.ref===S.cur)) S.cur = items.length? items[0].ref : null; renderAll(true); }
+document.querySelectorAll("[data-scope]").forEach(b=>b.addEventListener("click",()=>setScope(b.dataset.scope)));
+document.getElementById("searchBtn").addEventListener("click", openCmd);
+document.getElementById("keysBtn").addEventListener("click", openSheet);
+document.getElementById("vApprove").addEventListener("click", approve);
+document.getElementById("vReturn").addEventListener("click", startReturn);
+document.getElementById("vEdit").addEventListener("click", startEdit);
+document.getElementById("vPrev").addEventListener("click", ()=>move(-1));
+document.getElementById("vNext").addEventListener("click", ()=>move(1));
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openId==="cmd"? closeModal() : (closeModal(), openCmd()); return; }
+  if(openId){ if(e.key==="Escape"){ e.preventDefault(); closeModal(); } return; }
+  const t = e.target;
+  if(t.closest && t.closest("input,textarea,select,[contenteditable='true']")){
+    if(t.id==="draftEd"){ if(e.key==="Escape"){ e.preventDefault(); cancelEdit(); } else if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); saveEdit(); } }
+    if(t.id==="retNote"){ if(e.key==="Escape"){ e.preventDefault(); S.returning=false; renderFocus(); } else if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); doReturn(); } }
+    return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const k = e.key;
+  if(k==="j"||k==="J"){ e.preventDefault(); move(1); }
+  else if(k==="k"||k==="K"){ e.preventDefault(); move(-1); }
+  else if(k==="a"||k==="A"){ e.preventDefault(); approve(); }
+  else if(k==="r"||k==="R"){ e.preventDefault(); startReturn(); }
+  else if(k==="e"||k==="E"){ e.preventDefault(); startEdit(); }
+  else if(k==="z"||k==="Z"||k==="u"){ e.preventDefault(); undo(); }
+  else if(k==="?"){ e.preventDefault(); openSheet(); }
+  else if(/^[1-6]$/.test(k)){ e.preventDefault(); setFit(FITS[+k-1].k); }
+  else if(k==="Escape"){ if(S.returning||S.editing){ S.returning=false; S.editing=false; renderFocus(); } }
+});
+
+/* ---------- start ---------- */
+syncThemeBtn();
+S.cur = laneLines("needs")[0].ref;
+renderAll(false);
+// One line arrives still drafting, to show the streaming state.
+startDraft("D.21", 1400);
+})();
+</script>
+</body>
+</html>
