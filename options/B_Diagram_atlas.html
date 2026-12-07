@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intellect Deal Studio · Option B · Diagram atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g950:#14361e; --g900:#21552f; --g700:#47815a; --g500:#81b58e; --g300:#b5d2ba; --g100:#d4e8d7; --g50:#eef6ef;
+  --au900:#7a5c2e; --au700:#bf9659; --au300:#dbbb8f; --au100:#fbf1e2;
+  --p700:#6a3fa0; --p100:#efeaf7;
+  --bg:#f4f6f3; --surface:#fff; --surface-2:#f1f4f1; --line:#dfe5df; --ink:#1f2a22; --muted:#55615a;
+  --brand:var(--g900); --brand-ink:#fff; --accent:var(--au900); --ai:var(--p700); --ai-bg:var(--p100); --ai-line:#cdbbe9;
+  --band-1:#e6f1e8; --band-2:#eaf0f7; --band-3:#fbf1e2; --band-4:#efeaf7;
+  --band-1i:#21552f; --band-2i:#2a4d78; --band-3i:#7a5c2e; --band-4i:#5b3a8e;
+  --hd:'Poppins','Segoe UI',Arial,sans-serif; --bd:'Open Sans','Segoe UI',Arial,sans-serif;
+  --r:16px; --sh:0 1px 2px rgba(16,40,24,.06),0 8px 24px rgba(16,40,24,.06);
+}
+[data-theme="dark"]{
+  --bg:#0c140f; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --brand-ink:#0c140f; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#241d31; --ai-line:#4a3b66; --g50:#17271d; --g100:#1f3427;
+  --band-1:#16271c; --band-2:#16212e; --band-3:#272116; --band-4:#211b2c;
+  --band-1i:#9fd0ac; --band-2i:#9dbde6; --band-3i:#e2c393; --band-4i:#c8b2ec; --au100:#2b2416;
+  --sh:0 1px 2px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c140f; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --brand-ink:#0c140f; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#241d31; --ai-line:#4a3b66; --g50:#17271d; --g100:#1f3427;
+  --band-1:#16271c; --band-2:#16212e; --band-3:#272116; --band-4:#211b2c;
+  --band-1i:#9fd0ac; --band-2i:#9dbde6; --band-3i:#e2c393; --band-4i:#c8b2ec; --au100:#2b2416;
+  --sh:0 1px 2px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--bd);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:inherit}
+:focus-visible{outline:2px solid var(--au700);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;padding:16px 0 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:600 17px var(--hd)}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:var(--brand-ink);font:700 13px var(--hd);font-style:normal}
+.top .sp{flex:1}
+.chipbtn{border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;background:var(--surface-2);white-space:nowrap;text-decoration:none;color:var(--ink)}
+nav.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tab{padding:11px 14px 10px;font:500 14px var(--hd);color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tab .n{font-size:11px;color:var(--accent);margin-right:6px}
+.tab[aria-disabled="true"]{opacity:.55;cursor:default}
+
+main.wrap{padding-top:28px;padding-bottom:56px}
+.head{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.head h1{font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.01em;max-width:860px}
+.head p{color:var(--muted);margin-top:6px;max-width:760px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;margin-top:22px;align-items:start}
+.canvas{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px;min-width:0}
+.detail{position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px;min-width:0}
+.detail .k{font:600 11px/1 var(--hd);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.detail h2{font-size:21px;font-weight:600;margin-top:8px}
+.detail p{color:var(--muted);margin-top:8px;font-size:14.5px}
+.detail ol{margin-top:14px;padding:0;list-style:none;counter-reset:l;display:grid;gap:2px}
+.detail li{counter-increment:l;display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.detail li::before{content:counter(l,decimal-leading-zero);font:600 11px/1.9 var(--hd);color:var(--muted)}
+.detail .meta{margin-top:14px;display:grid;gap:8px;font-size:13px}
+.detail .meta div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+.detail .meta span{color:var(--muted)}
+.detail .empty{display:grid;gap:10px}
+.detail .empty .big{font:600 40px/1 var(--hd);color:var(--brand)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+
+/* capability map (HTML diagram: reflows on small screens) */
+.cmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.col{position:relative;background:var(--bt);border-radius:14px;padding:14px;min-width:0}
+.col:not(:last-child)::after{content:"";position:absolute;right:-21px;top:34px;width:16px;height:16px;background:var(--g500);clip-path:polygon(0 15%,60% 15%,60% 0,100% 50%,60% 100%,60% 85%,0 85%)}
+.col h3{font-size:15px;font-weight:600;color:var(--bi)}
+.col .s{font-size:12.5px;color:var(--muted);margin-top:2px;min-height:2.6em}
+.col .num{font:600 11px/1 var(--hd);color:var(--bi);opacity:.8;letter-spacing:.1em}
+.cbox{display:block;width:100%;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.cbox:hover{border-color:var(--bi);transform:translateY(-1px)}
+.cbox[aria-pressed="true"]{border-color:var(--bi);box-shadow:0 0 0 2px var(--bi) inset}
+.cbox b{display:block;font:600 14.5px/1.3 var(--hd)}
+.cbox small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.4}
+.cbox .cnt{display:inline-block;margin-top:8px;font:600 11px var(--hd);color:var(--bi)}
+.base{margin-top:18px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.base b{font:600 13px var(--hd);color:var(--ink)}
+
+/* technical diagram */
+.svgwrap{overflow-x:auto}
+.svgwrap svg{display:block;width:100%;min-width:860px;height:auto}
+svg .band{fill:var(--surface-2)}
+svg .band.ai{fill:var(--ai-bg)}
+svg .bl{font:600 16px var(--hd);fill:var(--ink)}
+svg .bs{font:400 13.5px var(--bd);fill:var(--muted)}
+svg .box{cursor:pointer;outline:none}
+svg .box rect{fill:var(--surface);stroke:var(--line);stroke-width:1.2;transition:fill .15s,stroke .15s}
+svg .box.ai rect{stroke:var(--ai-line)}
+svg .box text.t{font:600 16.5px var(--hd);fill:var(--ink);pointer-events:none}
+svg .box text.d{font:400 13.5px var(--bd);fill:var(--muted);pointer-events:none}
+svg .box:hover rect{stroke:var(--brand);stroke-width:1.8}
+svg .box:focus-visible rect{stroke:var(--au700);stroke-width:2.5}
+svg .box.sel rect{stroke:var(--brand);stroke-width:2.5;fill:var(--g50)}
+svg .arrow{stroke:var(--g500);stroke-width:2;fill:none}
+svg .ah{fill:var(--g500)}
+svg .rail rect.r{fill:var(--au100)}
+svg .rail .rb{cursor:pointer}
+svg .rail .rb rect{fill:transparent}
+svg .rail .rb:hover rect,svg .rail .rb.sel rect{fill:rgba(191,150,89,.18)}
+svg .rail text{font:600 15px var(--hd);fill:var(--accent);pointer-events:none}
+svg .rail line{stroke:var(--au300);stroke-dasharray:3 4}
+svg .pl rect{fill:var(--g900)}
+[data-theme="dark"] svg .pl rect{fill:#2c5a3a}
+svg .pl text{font:500 13.5px var(--bd);fill:#fff}
+.hint{display:none;font-size:13px;color:var(--muted);margin-top:8px}
+
+.foot{color:var(--muted);font-size:13px;padding-bottom:40px}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media (max-width:900px){.cmap{grid-template-columns:repeat(2,minmax(0,1fr))}.col:nth-child(2)::after{display:none}}
+@media (max-width:560px){.cmap{grid-template-columns:minmax(0,1fr);gap:22px}.col::after{right:auto!important;left:50%;top:auto!important;bottom:-20px;transform:translateX(-50%) rotate(90deg);display:block!important}.col:last-child::after{display:none!important}.hint{display:block}.col .s{min-height:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="logo"><i>DS</i>Intellect Deal Studio</div>
+    <span class="sp"></span>
+    <a class="chipbtn" href="index.html">Option B of 3</a>
+    <button class="chipbtn" id="theme" type="button">Dark mode</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Architecture views">
+    <button class="tab" role="tab" id="t-cap" aria-controls="p-cap" aria-selected="true"><span class="n">01</span>Capability map</button>
+    <button class="tab" role="tab" id="t-tech" aria-controls="p-tech" aria-selected="false" tabindex="-1"><span class="n">02</span>Technical architecture</button>
+    <span class="tab" aria-disabled="true"><span class="n">03</span>Consoles</span>
+    <span class="tab" aria-disabled="true"><span class="n">04</span>Configuration</span>
+    <span class="tab" aria-disabled="true"><span class="n">05</span>Journeys</span>
+    <span class="tab" aria-disabled="true"><span class="n">06</span>Data model</span>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section id="p-cap" role="tabpanel" aria-labelledby="t-cap">
+    <div class="head"><div>
+      <h1>Twelve capabilities, in the order a deal moves.</h1>
+      <p>Know the prospect, compose the room, decide the deal, then learn from it. Pick any capability to see what sits inside it.</p>
+    </div></div>
+    <div class="layout">
+      <div class="canvas">
+        <div class="cmap" id="cmap"></div>
+        <div class="base"><b>Under every capability</b><span>Lists of values and metadata</span><span>Workflow and approvals</span><span>Roles and permissions</span><span>Audit</span><span>Languages</span></div>
+      </div>
+      <aside class="detail" id="d-cap" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="p-tech" role="tabpanel" aria-labelledby="t-tech" hidden>
+    <div class="head"><div>
+      <h1>One platform on the eMACH.ai stack. Product lines plug in through four adapters.</h1>
+      <p>Fourteen building blocks in seven layers. Security, configuration, observability and audit run across all of them. Pick a block or a rail item.</p>
+    </div></div>
+    <div class="layout">
+      <div class="canvas">
+        <div class="svgwrap"><svg id="dia" role="group" aria-label="Technical architecture"></svg></div>
+        <p class="hint">Scroll sideways to see the whole picture.</p>
+        <div class="legend"><span><i style="background:var(--surface-2)"></i>Platform layer</span><span><i style="background:var(--ai-bg)"></i>AI on Purple Fabric</span><span><i style="background:var(--au100)"></i>Runs across every layer</span><span><i style="background:var(--g900)"></i>Product line</span></div>
+      </div>
+      <aside class="detail" id="d-tech" aria-live="polite"></aside>
+    </div>
+  </section>
+</main>
+<footer class="foot wrap">Concept for discussion, December 2026. Option B shows two views. The other tabs follow the same pattern.</footer>
+
+<script>
+(function(){
+  const root=document.documentElement,btn=document.getElementById('theme');
+  const saved=localStorage.getItem('ids-theme'); if(saved) root.dataset.theme=saved;
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  const label=()=>btn.textContent=isDark()?'Light mode':'Dark mode'; label();
+  btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';localStorage.setItem('ids-theme',root.dataset.theme);label();};
+})();
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('.tab[role=tab]')];
+function show(id){
+  tabs.forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});
+  history.replaceState(null,'','#'+id.slice(2));
+}
+tabs.forEach((t,i)=>{t.onclick=()=>show(t.id);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.id)}}});
+if(location.hash==='#tech') show('t-tech');
+
+/* ---------- capability map ---------- */
+const CAP=[
+ {band:'Know',s:'What we sell and who we sell to',items:[
+  ['Product knowledge','The source of every product line’s capabilities, journeys and proof.',['Product line registry','Capability taxonomy, any depth','Journeys and agents','Proof point library','Collateral and assets','RFP answer library','Sync with each release'],'Product managers','Knowledge and content studio'],
+  ['Prospect intelligence','What we can learn before the first meeting.',['Website and brand reading','Firmographics and news','Regulatory and market triggers','Buying committee','Incumbent and competitor','Existing relationship check'],'Sellers','Seller workspace'],
+  ['Pipeline and opportunity','Where each deal stands, with stages each business defines.',['Lead capture from CRM, campaign or partner','Opportunity types per product line','Stages and exit criteria','Value and forecast','Territory and ownership','CRM sync'],'Sales operations','Seller workspace, leadership']
+ ]},
+ {band:'Compose',s:'Build the room and show the fit',items:[
+  ['Deal room studio','Turns a prospect and a template into a branded room.',['Intake wizard','Template and page library','Rule-based assembly','AI copy with sources','Review and approval','Publish with expiring sign-in','Versions and snapshots','Pages that unlock by stage'],'Sellers, presales','Deal studio'],
+  ['Requirements and fit','Reads what was asked and traces it to what we deliver.',['RFP ingest','Requirement extraction','Matching to product knowledge','Fit: standard, configure, extend, roadmap, partner','Confidence and source','Compliance matrix export','Recommendations beyond the RFP'],'Presales','Presales workbench'],
+  ['Solution experience','Lets the buying team see and try it their way.',['Journeys by opportunity type','Feature selection','Spatial graph views','Guided demos and tours','Brand studio','Agents at work'],'Prospect','Prospect deal room']
+ ]},
+ {band:'Decide',s:'Price it, agree it, try it',items:[
+  ['Proposal and commercials','Prices the scope and produces the papers to sign.',['Pricing models and price books','Infrastructure sizing','Discount approval matrix','Functional, technical and commercial BRDs','Proposal states and validity','3-year total cost','Acceptance and e-signature'],'Deal desk','Deal desk console'],
+  ['Mutual collaboration','One place where both teams work to Day 0.',['Mutual action plan','Document room with NDA gate','Questions and assistant','Buying team management','Meetings and recordings','Digests'],'Seller and prospect','Prospect deal room'],
+  ['Sandbox and environments','A working product in their brand, with only what they chose.',['Request and approval','Entity on a shared sandbox','Feature flags from the selection','Data packs by region','Live provisioning tracker','Developer kit','Branded mobile builds','Day 0 conversion'],'Platform operations','Sandbox console']
+ ]},
+ {band:'Learn and run',s:'Get smarter, stay governed',items:[
+  ['Engagement intelligence','Turns every click into a signal a seller can act on.',['Event tracking','Engagement scoring','Buying signals','Next best action','Live presence, with consent','Win and loss learning'],'Sellers, leadership','Leadership command centre'],
+  ['Enablement','Sellers who can run a room without an expert on every call.',['Playbooks per product line','Battle cards','LMS link or embed','Seller certification','Practice deal rooms','Coaching assistant'],'Enablement team','Enablement hub'],
+  ['Governance and configuration','The control plane that keeps everything configurable.',['Metadata and lists of values','Workflow designer','Roles and permissions','Privacy, retention and residency','Languages and terminology','Impact preview before activation','Audit and evidence'],'Administrators','Admin and configuration']
+ ]}
+];
+const cmap=document.getElementById('cmap'),dCap=document.getElementById('d-cap');
+let n=0;
+cmap.innerHTML=CAP.map((b,bi)=>`<div class="col" style="--bt:var(--band-${bi+1});--bi:var(--band-${bi+1}i)"><span class="num">BAND ${bi+1}</span><h3>${b.band}</h3><p class="s">${b.s}</p>${b.items.map((it,ii)=>{n++;return `<button class="cbox" type="button" aria-pressed="false" data-b="${bi}" data-i="${ii}"><b>${it[0]}</b><small>${it[1]}</small><span class="cnt">${it[2].length} features</span></button>`}).join('')}</div>`).join('');
+function capEmpty(){dCap.innerHTML=`<div class="empty"><span class="k">At a glance</span><span class="big">12</span><p>capability areas and ${CAP.reduce((a,b)=>a+b.items.reduce((x,i)=>x+i[2].length,0),0)} features. Every feature can be switched on or off per product line, region or template.</p><p>Pick a capability on the left.</p></div>`}
+function capShow(bi,ii){
+  const it=CAP[bi].items[ii];
+  cmap.querySelectorAll('.cbox').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b==bi&&c.dataset.i==ii));
+  dCap.innerHTML=`<span class="k">${CAP[bi].band}</span><h2>${it[0]}</h2><p>${it[1]}</p><ol>${it[2].map(f=>`<li>${f}</li>`).join('')}</ol><div class="meta"><div><span>Owned by</span><b>${it[3]}</b></div><div><span>Lives in</span><b>${it[4]}</b></div></div>`;
+}
+cmap.addEventListener('click',e=>{const c=e.target.closest('.cbox');if(c)capShow(+c.dataset.b,+c.dataset.i)});
+capShow(1,0);
+
+/* ---------- technical architecture ---------- */
+const BANDS=[
+  {label:'Channels',sub:'Where people meet it',h:92,boxes:[
+    ['Prospect deal room','Private and branded, one per prospect','The room the buying team signs in to. Pages unlock as the deal moves.',['Web, responsive to phone','Pages from the room’s template','Prospect brand applied at runtime','Embeds for demos and tours']],
+    ['Intellect consoles','Seller, presales, deal desk, leadership','Nine internal consoles on one shell, each page switched on by role.',['Seller workspace','Deal studio','Presales workbench','Deal desk','Leadership command centre','Sandbox, knowledge, enablement, admin']]]},
+  {label:'Edge and identity',sub:'Who gets in, to what',h:76,boxes:[
+    ['Gateway and identity','Staff single sign-on. Prospect magic link, one-time code and MFA','Every request passes one gateway. Staff and prospects sign in differently.',['CDN, firewall and bot protection','API gateway','Staff SSO through OIDC or SAML','Prospect magic link, one-time code, MFA','Expiring access per room','Policy-based access by role and attribute']]]},
+  {label:'Experience',sub:'Built from data',h:76,boxes:[
+    ['Page renderer','Pages assembled from JSON blocks and brand tokens per room','No page is hand-built. The renderer reads a template and the room’s data.',['JSON page templates','Block library','Brand tokens per room','Symphony design system','Languages and right-to-left','Accessible components']]]},
+  {label:'Domain services',sub:'One per business idea',h:92,boxes:[
+    ['Studio and templates','','Builds a room from a template and the prospect’s intake.',['Intake and website reading','Template selection by rule','Assembly and preview','Publish and versions']],
+    ['Proposal and pricing','','Prices the selection and moves the proposal through its states.',['Price books by region and currency','Pricing models','Discount limits and approvals','Proposal states and validity']],
+    ['Sandbox orchestrator','','Turns an approved selection into a working sandbox.',['Entity on a shared sandbox','Feature flags from the selection','Data packs and brand','Expiry, extension and reclaim']],
+    ['Engagement and scoring','','Turns room activity into scores and signals.',['Event capture','Scoring rules per product line','Needs-attention queue','Next best action']]]},
+  {label:'AI and knowledge',sub:'On Purple Fabric',h:92,ai:1,boxes:[
+    ['Agents','Brand reader, RFP extractor, fit matcher, writer, guardrail','AI drafts and checks. A named person approves anything a prospect sees.',['Brand reader','RFP extractor','Fit matcher','Proposal writer','Guardrail checker','Deal room assistant']],
+    ['Product knowledge','MSOCK graph per product line, retrieval with citations','What every room is allowed to say, with its source.',['MSOCK graph per product line','Vector index for retrieval','Answers carry citations','Re-indexed with each release','Model gateway with logs and redaction']]]},
+  {label:'Data',sub:'Isolated per room',h:84,boxes:[
+    ['Deal room data','Row-level isolation, object store, search','Each room’s data is fenced from every other room.',['Relational store with row-level security','Object store for documents','Search index','Residency by region']],
+    ['Events and audit','Event stream, analytics, immutable audit','Everything that happens becomes an event. Audit cannot be edited.',['Event stream','Analytics store','Immutable audit','Retention by policy']]]},
+  {label:'Connect',sub:'Through iTurmeric',h:92,boxes:[
+    ['Enterprise integrations','CRM, e-signature, LMS, email and calendar','The studio engages. The CRM stays the record of the deal.',['CRM, both ways','E-signature','LMS link or embed','Email, calendar, Teams','Marketing automation']],
+    ['Product-line adapters','Knowledge, sandbox, pricing, demo','Four contracts a product line meets to join. No code changes in the studio.',['Knowledge adapter','Sandbox adapter','Pricing adapter','Demo adapter']]]}
+];
+const RAIL=[
+  ['Security','Isolation by room, encryption, secrets in a vault, prospect access that expires.',['Encryption at rest and in transit','Secrets vault','Expiring prospect access','Bot and abuse protection']],
+  ['Configuration','Every list, rule, page and threshold is data with a scope, a version and an owner.',['Scope chain: global to deal room','Maker-checker on changes','Effective dates','Impact preview before activation']],
+  ['Observability','Traces, logs and metrics for every service and agent.',['OpenTelemetry traces','Agent cost and latency','Sandbox spend','Alerts to platform operations']],
+  ['Audit','Who saw, changed or approved what, kept as evidence.',['Immutable audit store','Approval evidence','Consent records','Export for review']]
+];
+function wrapTxt(s,max){if(s.length<=max)return[s];const w=s.split(' ');let a='',L=[];w.forEach(x=>{if((a+' '+x).trim().length>max){L.push(a.trim());a=x}else a+=' '+x});L.push(a.trim());return L}
+const svg=document.getElementById('dia'),dTech=document.getElementById('d-tech');
+const ALL=[];
+(function draw(){
+  const X0=8,LW=178,CX=X0+LW,CW=812,RX=1030,RW=150,GAP=22;
+  let y=8,o='',top=y;
+  o+='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>';
+  BANDS.forEach((b,bi)=>{
+    o+=`<rect class="band${b.ai?' ai':''}" x="${X0}" y="${y}" width="${LW+CW+12}" height="${b.h}" rx="14"/><text class="bl" x="${X0+16}" y="${y+b.h/2-3}">${b.label}</text><text class="bs" x="${X0+16}" y="${y+b.h/2+15}">${b.sub}</text>`;
+    const n=b.boxes.length,g=14,bw=(CW-g*(n-1))/n,bh=b.h-20;
+    b.boxes.forEach((bx_,i)=>{
+      const [t,d]=bx_,id=ALL.length;ALL.push({band:b.label,box:bx_});
+      const bx=CX+i*(bw+g),by=y+10,tl=wrapTxt(t,Math.floor((bw-24)/9.6)),dl=d?wrapTxt(d,Math.floor((bw-24)/7.2)).slice(0,2):[];
+      let ty=by+bh/2-((tl.length+dl.length-1)*18)/2+6;
+      o+=`<g class="box${b.ai?' ai':''}" data-id="${id}" tabindex="0" role="button" aria-label="${t}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/>`;
+      tl.forEach(l=>{o+=`<text class="t" x="${bx+bw/2}" y="${ty}" text-anchor="middle">${l}</text>`;ty+=19});
+      dl.forEach(l=>{o+=`<text class="d" x="${bx+bw/2}" y="${ty}" text-anchor="middle">${l}</text>`;ty+=15});
+      o+='</g>';
+    });
+    y+=b.h;
+    if(bi<BANDS.length-1){o+=`<line class="arrow" x1="${CX+CW/2}" y1="${y+3}" x2="${CX+CW/2}" y2="${y+GAP-5}" marker-end="url(#ah)"/>`;y+=GAP}
+  });
+  const bottom=y,seg=(bottom-top)/RAIL.length;
+  o+=`<g class="rail"><rect class="r" x="${RX}" y="${top}" width="${RW}" height="${bottom-top}" rx="14"/>`;
+  RAIL.forEach((r,i)=>{const sy=top+seg*i;o+=`<g class="rb" data-rail="${i}" tabindex="0" role="button" aria-label="${r[0]}"><rect x="${RX+6}" y="${sy+6}" width="${RW-12}" height="${seg-12}" rx="10"/><text x="${RX+RW/2}" y="${sy+seg/2+5}" text-anchor="middle">${r[0]}</text></g>`;if(i)o+=`<line x1="${RX+18}" x2="${RX+RW-18}" y1="${sy}" y2="${sy}"/>`});
+  o+='</g>';
+  const PL=['Wealth','Custody','Fund Accounting','Lending','Cards','Payments','Core Banking','Treasury','Insurance','+ any product line'];
+  let px=CX,py=bottom+24;o+=`<text class="bs" x="${X0+16}" y="${py+17}">Product lines</text>`;
+  PL.forEach(p=>{const w=Math.round(p.length*7.2+22);if(px+w>CX+CW){px=CX;py+=36}o+=`<g class="pl"><rect x="${px}" y="${py}" width="${w}" height="28" rx="14"/><text x="${px+w/2}" y="${py+19}" text-anchor="middle">${p}</text></g>`;px+=w+8});
+  svg.setAttribute('viewBox',`0 0 1188 ${py+36}`);svg.innerHTML=o;
+})();
+function clearSel(){svg.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'))}
+function techShow(id){
+  clearSel();svg.querySelector(`.box[data-id="${id}"]`).classList.add('sel');
+  const {band,box}=ALL[id];
+  dTech.innerHTML=`<span class="k">${band}</span><h2>${box[0]}</h2><p>${box[2]}</p><ol>${box[3].map(f=>`<li>${f}</li>`).join('')}</ol>`;
+}
+function railShow(i){
+  clearSel();svg.querySelector(`.rb[data-rail="${i}"]`).classList.add('sel');
+  const r=RAIL[i];dTech.innerHTML=`<span class="k">Runs across every layer</span><h2>${r[0]}</h2><p>${r[1]}</p><ol>${r[2].map(f=>`<li>${f}</li>`).join('')}</ol>`;
+}
+svg.addEventListener('click',e=>{const b=e.target.closest('.box');if(b)return techShow(+b.dataset.id);const r=e.target.closest('.rb');if(r)railShow(+r.dataset.rail)});
+svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const b=e.target.closest('.box');if(b)return techShow(+b.dataset.id);const r=e.target.closest('.rb');if(r)railShow(+r.dataset.rail)});
+techShow(8);
+</script>
+</body>
+</html>

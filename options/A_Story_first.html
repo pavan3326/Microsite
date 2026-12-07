@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intellect Deal Studio · Option A · Story first</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g950:#14361e; --g900:#21552f; --g700:#47815a; --g500:#81b58e; --g300:#b5d2ba; --g100:#d4e8d7; --g50:#eef6ef;
+  --au900:#7a5c2e; --au700:#bf9659; --au300:#dbbb8f; --au100:#fbf1e2;
+  --p700:#6a3fa0; --p100:#efeaf7; --p300:#bfa6e6;
+  --bg:#f7f8f6; --surface:#fff; --surface-2:#f1f4f1; --line:#dfe5df; --ink:#1f2a22; --muted:#55615a;
+  --brand:var(--g900); --accent:var(--au900); --ai:var(--p700); --ai-bg:var(--p100);
+  --hero-bg:var(--g950); --hero-ink:#f3f7f4; --hero-muted:#b9cdbf;
+  --hd:'Poppins','Segoe UI',Arial,sans-serif; --bd:'Open Sans','Segoe UI',Arial,sans-serif;
+  --r:16px; --r-s:10px; --sh:0 1px 2px rgba(16,40,24,.06),0 8px 28px rgba(16,40,24,.08);
+  --sh-lg:0 2px 4px rgba(0,0,0,.12),0 24px 60px rgba(0,0,0,.28);
+  /* prospect brand used inside the generated room (fictional bank) */
+  --pb-1:#1d2a44; --pb-2:#a5622f; --pb-tint:#f4ece4;
+}
+[data-theme="dark"]{
+  --bg:#0e1712; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#251d33; --g50:#17271d; --g100:#1f3427;
+  --hero-bg:#09110c; --sh:0 1px 2px rgba(0,0,0,.3); --pb-tint:#2a241e;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1712; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#251d33; --g50:#17271d; --g100:#1f3427;
+  --hero-bg:#09110c; --sh:0 1px 2px rgba(0,0,0,.3); --pb-tint:#2a241e;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--bd);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);line-height:1.15;text-wrap:balance}
+p{text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--au700);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(1200px 520px at 85% -10%,rgba(129,181,142,.22),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(191,150,89,.16),transparent 60%),var(--hero-bg);color:var(--hero-ink);padding:22px 0 64px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px}
+.mark{font:600 12px/1 var(--hd);letter-spacing:.2em;text-transform:uppercase;color:var(--au300)}
+.bar .sp{flex:1}
+.pill-btn{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--hero-ink);white-space:nowrap}
+.pill-btn:hover{background:rgba(255,255,255,.08)}
+.hero h1{font-size:clamp(34px,5.2vw,62px);font-weight:600;letter-spacing:-.02em;margin-top:56px;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--au300)}
+.hero .lede{font-size:clamp(16px,1.6vw,19px);color:var(--hero-muted);max-width:720px;margin-top:16px}
+
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:44px;align-items:stretch}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r);padding:22px;backdrop-filter:blur(6px);min-width:0}
+.panel h2{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--au300)}
+.field{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.field span{color:var(--hero-muted)}
+.field b{font-weight:600;overflow-wrap:anywhere}
+.field b.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--au300);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps{list-style:none;margin-top:18px;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:12px;transition:background .3s}
+.step .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);display:grid;place-items:center;font:600 12px var(--hd);color:var(--hero-muted)}
+.step b{display:block;font:600 15px/1.3 var(--hd)}
+.step small{display:block;color:var(--hero-muted);font-size:13px;margin-top:2px}
+.step.on{background:rgba(255,255,255,.08)}
+.step.on .dot{border-color:var(--au300);color:var(--au300)}
+.step.on .dot::before{content:"";position:absolute}
+.step.done .dot{background:var(--g500);border-color:var(--g500);color:#0d2214}
+.step.done .dot span{display:none}
+.step.done .dot::after{content:"";width:9px;height:5px;border-left:2px solid #0d2214;border-bottom:2px solid #0d2214;transform:rotate(-45deg) translate(1px,-1px)}
+.step.ai b::after{content:"AI";font:600 10px/1 var(--hd);letter-spacing:.06em;margin-left:8px;padding:3px 6px;border-radius:6px;background:rgba(191,166,230,.18);color:var(--p300);vertical-align:2px}
+.ctrl{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ctrl button{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px;font:500 13px var(--hd);color:var(--hero-ink)}
+.ctrl button.primary{background:var(--au300);border-color:var(--au300);color:#2a1f0e}
+.ctrl button:hover{filter:brightness(1.08)}
+
+/* generated room preview */
+.browser{background:var(--surface);color:var(--ink);border-radius:var(--r);box-shadow:var(--sh-lg);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.chrome{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.url{flex:1;min-width:0;margin-left:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-head{padding:20px 22px;background:var(--surface-2);transition:background .6s,color .6s;display:flex;align-items:center;gap:14px;min-height:88px}
+.logo{width:44px;height:44px;border-radius:10px;background:var(--line);display:grid;place-items:center;font:700 15px var(--hd);color:transparent;transition:all .6s;flex:none}
+.room-head h3{font-size:19px;font-weight:600}
+.room-head p{font-size:13px;opacity:.8}
+.room-head .sw{margin-left:auto;display:flex;gap:6px;opacity:0;transition:opacity .5s}
+.room-head .sw i{width:16px;height:16px;border-radius:5px;border:1px solid rgba(255,255,255,.4)}
+.ph{display:inline-block;height:10px;border-radius:5px;background:var(--line)}
+.room.branded .room-head{background:var(--pb-1);color:#fff}
+.room.branded .logo{background:var(--pb-2);color:#fff}
+.room.branded .sw{opacity:1}
+.room-body{padding:18px 22px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1;align-content:center}
+.blk{border:1px dashed var(--line);border-radius:12px;padding:14px;min-height:112px;position:relative;transition:border-color .4s,background .4s}
+.blk .lbl{font:600 11px/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.blk .ghost{margin-top:12px;display:grid;gap:7px}
+.blk .real{display:none}
+.blk.in{border-style:solid;border-color:var(--line);background:var(--surface);animation:rise .5s ease both}
+.blk.in .ghost{display:none}
+.blk.in .real{display:block}
+@keyframes rise{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+.big{font:600 30px/1 var(--hd);margin-top:10px}
+.big small{font-size:14px;font-weight:500;color:var(--muted);margin-left:6px}
+.fit{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:12px;background:var(--surface-2)}
+.fit i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--c)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--pb-tint);color:var(--ink);border:1px solid var(--line)}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:600 14px var(--hd)}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--au700))}
+.status.live{--c:#2f9a55}
+.status.wait::before{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stamp{position:absolute;right:12px;top:12px;font:700 11px/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:#2f7d4a;border:2px solid #2f7d4a;border-radius:6px;padding:5px 7px;transform:rotate(-6deg);opacity:0;transition:opacity .3s}
+.blk.approved .stamp{opacity:1}
+[data-theme="dark"] .stamp{color:#7fd39b;border-color:#7fd39b}
+.mini{font-size:13px;color:var(--muted);margin-top:6px}
+.btn-s{display:inline-block;margin-top:12px;font:600 12.5px var(--hd);padding:7px 12px;border-radius:8px;background:var(--pb-1);color:#fff}
+.caption{margin-top:14px;font-size:12.5px;color:var(--hero-muted)}
+
+/* ---------- sections ---------- */
+section.s{padding:72px 0 8px}
+.kicker{font:600 12px/1 var(--hd);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.s h2{font-size:clamp(26px,3vw,36px);font-weight:600;margin-top:10px;max-width:820px;letter-spacing:-.01em}
+.s .sub{color:var(--muted);margin-top:10px;max-width:760px;font-size:16px}
+
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:36px;counter-reset:f}
+.fs{position:relative;padding:0 14px 0 0}
+.fs .ic{width:48px;height:48px;border-radius:14px;background:var(--g50);border:1px solid var(--g100);display:grid;place-items:center;color:var(--brand);position:relative;z-index:1}
+.fs.ai .ic{background:var(--ai-bg);border-color:transparent;color:var(--ai)}
+.fs::before{content:"";position:absolute;left:48px;right:0;top:24px;height:2px;background:linear-gradient(90deg,var(--line),var(--line))}
+.fs:last-child::before{display:none}
+.fs h3{font-size:16px;font-weight:600;margin-top:16px}
+.fs p{font-size:14px;color:var(--muted);margin-top:4px;max-width:200px}
+.fs .who{display:inline-block;margin-top:10px;font:600 11px/1 var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+/* diagram */
+.dia-wrap{margin-top:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;overflow-x:auto}
+.dia-wrap svg{display:block;width:100%;min-width:880px;height:auto}
+.hint{display:none;font-size:13px;color:var(--muted);margin-top:8px}
+svg .band{fill:var(--surface-2)}
+svg .band.ai{fill:var(--ai-bg)}
+svg .bl{font:600 14px var(--hd);fill:var(--ink)}
+svg .bs{font:400 12px var(--bd);fill:var(--muted)}
+svg .box rect{fill:var(--surface);stroke:var(--line);stroke-width:1.2;transition:fill .2s,stroke .2s}
+svg .box.ai rect{stroke:#cdbbe9}
+[data-theme="dark"] svg .box.ai rect{stroke:#4a3b66}
+svg .box text.t{font:600 14px var(--hd);fill:var(--ink)}
+svg .box text.d{font:400 12px var(--bd);fill:var(--muted)}
+svg .box:hover rect,svg .box.hl rect{stroke:var(--brand);stroke-width:2;fill:var(--g50)}
+svg .arrow{stroke:var(--g500);stroke-width:2;fill:none}
+svg .ah{fill:var(--g500)}
+svg .rail rect.r{fill:var(--au100);stroke:none}
+[data-theme="dark"] svg .rail rect.r{fill:#2b2416}
+svg .rail text{font:600 13px var(--hd);fill:var(--accent);letter-spacing:.04em}
+svg .rail line{stroke:var(--au300);stroke-dasharray:3 4}
+svg .pl rect{fill:var(--g900)}
+[data-theme="dark"] svg .pl rect{fill:#2c5a3a}
+svg .pl text{font:500 12px var(--bd);fill:#fff}
+
+.foot{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 40px;color:var(--muted);font-size:13px}
+.opt{position:fixed;left:16px;bottom:16px;z-index:50;background:var(--ink);color:var(--bg);font:600 12px var(--hd);padding:8px 12px;border-radius:999px;box-shadow:var(--sh);text-decoration:none}
+
+@media (max-width:980px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  .fs::before{display:none}
+}
+@media (max-width:560px){
+  .hero h1{margin-top:36px}
+  .room-body{grid-template-columns:minmax(0,1fr)}
+  .room-head .sw{display:none}
+  .field{grid-template-columns:92px minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .hint{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.ctrl,.pill-btn,.opt{display:none}.hero{background:#14361e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bar"><span class="mark">Intellect Deal Studio</span><span class="sp"></span><a class="pill-btn" href="index.html" style="text-decoration:none">Option A of 3</a><button class="pill-btn" id="theme" type="button">Dark mode</button></div>
+    <h1>One prospect in. <em>A branded deal room out.</em></h1>
+    <p class="lede">A seller gives us a website and an RFP. We read both, match them to the right Intellect product line and build a private room with a working sandbox behind it.</p>
+
+    <div class="stage">
+      <div class="panel" aria-label="Studio input and progress">
+        <h2>The seller enters</h2>
+        <div class="field"><span>Prospect</span><b id="f-name"></b></div>
+        <div class="field"><span>Website</span><b id="f-web"></b></div>
+        <div class="field"><span>Opportunity</span><b id="f-opp"></b></div>
+        <div class="field"><span>RFP</span><b id="f-rfp"></b></div>
+        <ol class="steps" id="steps"></ol>
+        <div class="ctrl">
+          <button class="primary" id="play" type="button">Play</button>
+          <button id="replay" type="button">Replay</button>
+        </div>
+      </div>
+
+      <div class="browser room" id="room" aria-live="polite">
+        <div class="chrome"><i></i><i></i><i></i><div class="url" id="url">deals.intellect.example / new room</div></div>
+        <div class="room-head">
+          <div class="logo" id="logo">AH</div>
+          <div style="min-width:0">
+            <h3 id="rh">Your deal room</h3>
+            <p id="rp">Waiting for the studio</p>
+          </div>
+          <div class="sw" aria-hidden="true"><i style="background:var(--pb-1)"></i><i style="background:var(--pb-2)"></i><i style="background:#e9e2d8"></i></div>
+        </div>
+        <div class="room-body">
+          <div class="blk" id="b-req">
+            <div class="lbl">Your requirements</div>
+            <div class="ghost"><span class="ph" style="width:70%"></span><span class="ph" style="width:45%"></span><span class="ph" style="width:85%"></span></div>
+            <div class="real">
+              <div class="big">48 <small>read from your RFP</small></div>
+              <div class="fit" id="fitbar"><i style="width:0;background:#2f9a55"></i><i style="width:0;background:#c99a4e"></i><i style="width:0;background:#c8574a"></i></div>
+              <div class="legend" id="fitlg" hidden><span style="--c:#2f9a55">41 product</span><span style="--c:#c99a4e">5 configuration</span><span style="--c:#c8574a">2 to discuss</span></div>
+            </div>
+          </div>
+          <div class="blk" id="b-jrn">
+            <div class="lbl">Journeys for private banking</div>
+            <div class="ghost"><span class="ph" style="width:60%"></span><span class="ph" style="width:80%"></span></div>
+            <div class="real">
+              <div class="tags"><span class="tag">Client onboarding</span><span class="tag">Discretionary mandate</span><span class="tag">Lombard lending</span><span class="tag">Family office view</span></div>
+              <p class="mini">With proof points from similar banks, used with consent.</p>
+            </div>
+          </div>
+          <div class="blk" id="b-prop">
+            <span class="stamp">Approved</span>
+            <div class="lbl">Proposal</div>
+            <div class="ghost"><span class="ph" style="width:50%"></span><span class="ph" style="width:75%"></span></div>
+            <div class="real">
+              <div class="status" id="propst">Draft for your seller</div>
+              <p class="mini">Scope, price and plan in one place. Valid for 30 days.</p>
+            </div>
+          </div>
+          <div class="blk" id="b-sbx">
+            <div class="lbl">Your sandbox</div>
+            <div class="ghost"><span class="ph" style="width:65%"></span><span class="ph" style="width:40%"></span></div>
+            <div class="real">
+              <div class="status wait" id="sbxst">Setting up your features</div>
+              <p class="mini">Only the features you selected, in your brand.</p>
+              <span class="btn-s" id="sbxbtn" hidden>Open sandbox</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Ashcombe &amp; Hale is a fictional bank. The sequence is shortened to a few seconds.</p>
+  </div>
+</header>
+
+<main>
+  <section class="s"><div class="wrap">
+    <span class="kicker">What just happened</span>
+    <h2>Six steps. AI does the reading and drafting. People approve.</h2>
+    <p class="sub">The same six steps run for every product line. What changes is the configuration: templates, journeys, price books and sandbox features.</p>
+    <div class="flow" id="flow"></div>
+  </div></section>
+
+  <section class="s"><div class="wrap">
+    <span class="kicker">What it runs on</span>
+    <h2>One platform on the eMACH.ai stack. Each product line plugs in through four adapters.</h2>
+    <p class="sub">Point at a box to see where it sits. Security, configuration, observability and audit run across every layer.</p>
+    <div class="dia-wrap"><svg id="dia" viewBox="0 0 1200 790" role="img" aria-label="Technical architecture of Intellect Deal Studio"></svg></div>
+    <p class="hint">Scroll sideways to see the whole picture.</p>
+  </div></section>
+</main>
+<footer class="foot"><div class="wrap">Concept for discussion, December 2026. Names, figures and the fictional bank are illustrative.</div></footer>
+
+<script>
+/* ---------- theme ---------- */
+(function(){
+  const root=document.documentElement,btn=document.getElementById('theme');
+  const saved=localStorage.getItem('ids-theme');
+  if(saved) root.dataset.theme=saved;
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  const label=()=>btn.textContent=isDark()?'Light mode':'Dark mode';
+  label();
+  btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';localStorage.setItem('ids-theme',root.dataset.theme);label();};
+})();
+
+/* ---------- story ---------- */
+const STEPS=[
+  {t:'Read the website',d:'Brand colours, logo and client segments',ai:1},
+  {t:'Read the RFP',d:'48 requirements pulled out and grouped',ai:1},
+  {t:'Match the fit',d:'Each requirement mapped to product knowledge',ai:1},
+  {t:'Compose the room',d:'Template, journeys and proof for private banking',ai:1},
+  {t:'Seller approves',d:'Claims checked, price inside the approval limit'},
+  {t:'Sandbox goes live',d:'Selected features only, in the prospect brand'}
+];
+const FIELDS=[['f-name','Ashcombe & Hale Private Bank'],['f-web','ashcombehale.example'],['f-opp','Private banking, United Kingdom'],['f-rfp','Wealth platform RFP, 64 pages']];
+const stepsEl=document.getElementById('steps');
+stepsEl.innerHTML=STEPS.map((s,i)=>`<li class="step${s.ai?' ai':''}" id="st${i}"><span class="dot"><span>${i+1}</span></span><div><b>${s.t}</b><small>${s.d}</small></div></li>`).join('');
+const $=id=>document.getElementById(id);
+const room=$('room');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers=[],running=false;
+
+function reset(){
+  timers.forEach(clearTimeout);timers=[];running=false;
+  FIELDS.forEach(([id])=>{$(id).textContent='';$(id).classList.remove('typing')});
+  STEPS.forEach((_,i)=>$('st'+i).className='step'+(STEPS[i].ai?' ai':''));
+  room.classList.remove('branded');
+  ['b-req','b-jrn','b-prop','b-sbx'].forEach(id=>$(id).classList.remove('in','approved'));
+  [...$('fitbar').children].forEach(i=>i.style.width='0');$('fitlg').hidden=true;
+  $('rh').textContent='Your deal room';$('rp').textContent='Waiting for the studio';
+  $('url').textContent='deals.intellect.example / new room';
+  $('propst').textContent='Draft for your seller';$('propst').classList.remove('live');
+  $('sbxst').textContent='Setting up your features';$('sbxst').className='status wait';$('sbxbtn').hidden=true;
+  $('play').textContent='Play';
+}
+const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+function type(id,text,start,speed){
+  const el=$(id);el.classList.add('typing');
+  for(let i=1;i<=text.length;i++) at(start+i*speed,()=>{el.textContent=text.slice(0,i)});
+  at(start+text.length*speed+60,()=>el.classList.remove('typing'));
+  return start+text.length*speed+120;
+}
+const ACT=[
+  ()=>{room.classList.add('branded');$('rh').textContent='Welcome, Ashcombe & Hale';$('rp').textContent='Prepared for your wealth platform review';$('url').textContent='deals.intellect.example / ashcombe-hale';},
+  ()=>{$('b-req').classList.add('in');},
+  ()=>{const w=['85.4%','10.4%','4.2%'];[...$('fitbar').children].forEach((i,k)=>{i.style.transition='width .9s ease';i.style.width=w[k]});$('fitlg').hidden=false;},
+  ()=>{$('b-jrn').classList.add('in');$('b-prop').classList.add('in');},
+  ()=>{$('b-prop').classList.add('approved');$('propst').textContent='Approved, ready to share';$('propst').classList.add('live');$('b-sbx').classList.add('in');},
+  ()=>{$('sbxst').textContent='Live';$('sbxst').className='status live';$('sbxbtn').hidden=false;}
+];
+function finalState(){
+  reset();
+  FIELDS.forEach(([id,v])=>$(id).textContent=v);
+  STEPS.forEach((_,i)=>$('st'+i).classList.add('done'));
+  ACT.forEach(f=>f());
+  $('play').textContent='Play';
+}
+function play(){
+  if(running){return}
+  reset();running=true;$('play').textContent='Playing';
+  let t=200;
+  FIELDS.forEach(([id,v])=>{t=type(id,v,t,22)});
+  t+=250;
+  STEPS.forEach((s,i)=>{
+    at(t,()=>{$('st'+i).classList.add('on')});
+    at(t+900,()=>{ACT[i]();$('st'+i).classList.remove('on');$('st'+i).classList.add('done')});
+    t+=1250;
+  });
+  at(t,()=>{running=false;$('play').textContent='Play'});
+}
+$('play').onclick=play;
+$('replay').onclick=()=>{running=false;play()};
+if(reduce) finalState(); else play();
+
+/* ---------- flow ---------- */
+const ICON={
+  read:'<path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4z"/><path d="M20 5h-4"/><path d="M20 9h-4"/><path d="M20 13h-4"/>',
+  match:'<circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/>',
+  compose:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+  guard:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  approve:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  launch:'<path d="M5 19l4-1 9-9a3 3 0 0 0-4-4l-9 9z"/><path d="M14 6l4 4"/>'
+};
+const FLOW=[
+  ['read','Intake','Website, opportunity type, region and the RFP if there is one.','Seller',0],
+  ['match','Enrich and classify','Brand read, needs extracted, product line and journeys picked.','AI agents',1],
+  ['compose','Assemble','Template filled from product knowledge and approved proof.','AI agents',1],
+  ['guard','Guard','Every claim checked against an approved source. Price checked against limits.','AI with rules',1],
+  ['approve','Approve','Seller signs off. Deal desk joins when price or scope needs it.','People',0],
+  ['launch','Publish and provision','Room shared with an expiring sign-in. Sandbox built from the selection.','Platform',0]
+];
+document.getElementById('flow').innerHTML=FLOW.map(([ic,t,d,w,ai])=>`<div class="fs${ai?' ai':''}"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[ic]}</svg></div><h3>${t}</h3><p>${d}</p><span class="who">${w}</span></div>`).join('');
+
+/* ---------- technical architecture diagram ---------- */
+const BANDS=[
+  {label:'Channels',sub:'Where people meet it',h:92,boxes:[['Prospect deal room','Private and branded, one per prospect'],['Intellect consoles','Seller, presales, deal desk, leadership']]},
+  {label:'Edge and identity',sub:'Who gets in, to what',h:76,boxes:[['Gateway and identity','Staff single sign-on. Prospect magic link, one-time code and MFA']]},
+  {label:'Experience',sub:'Built from data',h:76,boxes:[['Page renderer','Pages assembled from JSON blocks and brand tokens per room']]},
+  {label:'Domain services',sub:'One per business idea',h:92,boxes:[['Studio and templates',''],['Proposal and pricing',''],['Sandbox orchestrator',''],['Engagement and scoring','']]},
+  {label:'AI and knowledge',sub:'On Purple Fabric',h:92,ai:1,boxes:[['Agents','Brand reader, RFP extractor, fit matcher, writer, guardrail'],['Product knowledge','MSOCK graph per product line, retrieval with citations']]},
+  {label:'Data',sub:'Isolated per room',h:84,boxes:[['Deal room data','Row-level isolation, object store, search'],['Events and audit','Event stream, analytics, immutable audit']]},
+  {label:'Connect',sub:'Through iTurmeric',h:92,boxes:[['Enterprise integrations','CRM, e-signature, LMS, email and calendar'],['Product-line adapters','Knowledge, sandbox, pricing, demo']]}
+];
+function wrapTxt(s,max){
+  if(s.length<=max) return [s];
+  const words=s.split(' ');let a='',lines=[];
+  words.forEach(w=>{if((a+' '+w).trim().length>max){lines.push(a.trim());a=w}else a+=' '+w});
+  lines.push(a.trim());return lines;
+}
+function drawArch(svg){
+  const X0=16,LW=176,CX=X0+LW,CW=830,RX=1046,RW=138,GAP=22;
+  let y=12,out='',top=y;
+  out+='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>';
+  BANDS.forEach((b,bi)=>{
+    out+=`<rect class="band${b.ai?' ai':''}" x="${X0}" y="${y}" width="${LW+CW+16}" height="${b.h}" rx="14"/>`;
+    out+=`<text class="bl" x="${X0+18}" y="${y+b.h/2-3}">${b.label}</text><text class="bs" x="${X0+18}" y="${y+b.h/2+15}">${b.sub}</text>`;
+    const n=b.boxes.length,g=14,bw=(CW-g*(n-1))/n,bh=b.h-20;
+    b.boxes.forEach(([t,d],i)=>{
+      const bx=CX+i*(bw+g),by=y+10;
+      const maxT=Math.floor((bw-24)/8.2),maxD=Math.floor((bw-24)/6.3);
+      const tl=wrapTxt(t,maxT),dl=d?wrapTxt(d,maxD).slice(0,2):[];
+      const lines=tl.length+dl.length,lh=17;
+      let ty=by+bh/2-((lines-1)*lh)/2+5;
+      out+=`<g class="box${b.ai?' ai':''}" tabindex="0"><title>${t}${d?': '+d:''}</title><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/>`;
+      tl.forEach(l=>{out+=`<text class="t" x="${bx+bw/2}" y="${ty}" text-anchor="middle">${l}</text>`;ty+=lh});
+      dl.forEach(l=>{out+=`<text class="d" x="${bx+bw/2}" y="${ty}" text-anchor="middle">${l}</text>`;ty+=lh-2});
+      out+='</g>';
+    });
+    y+=b.h;
+    if(bi<BANDS.length-1){out+=`<line class="arrow" x1="${CX+CW/2}" y1="${y+3}" x2="${CX+CW/2}" y2="${y+GAP-5}" marker-end="url(#ah)"/>`;y+=GAP;}
+  });
+  const bottom=y;
+  // cross-cutting rail
+  out+='<g class="rail">';
+  out+=`<rect class="r" x="${RX}" y="${top}" width="${RW}" height="${bottom-top}" rx="14"/>`;
+  const R=['Security','Configuration','Observability','Audit'],seg=(bottom-top)/R.length;
+  R.forEach((r,i)=>{
+    const cy=top+seg*i+seg/2;
+    out+=`<text x="${RX+RW/2}" y="${cy+5}" text-anchor="middle">${r}</text>`;
+    if(i) out+=`<line x1="${RX+18}" x2="${RX+RW-18}" y1="${top+seg*i}" y2="${top+seg*i}"/>`;
+  });
+  out+='</g>';
+  // product lines under adapters
+  const PL=['Wealth','Custody','Fund Accounting','Lending','Cards','Payments','Core Banking','Treasury','Insurance','+ any product line'];
+  let px=CX,py=bottom+26;
+  out+=`<text class="bs" x="${X0+18}" y="${py+17}">Product lines</text>`;
+  PL.forEach(p=>{const w=Math.round(p.length*6.4+22);if(px+w>CX+CW){px=CX;py+=36}out+=`<g class="pl"><rect x="${px}" y="${py}" width="${w}" height="26" rx="13"/><text x="${px+w/2}" y="${py+17}" text-anchor="middle">${p}</text></g>`;px+=w+8});
+  const H=py+26+12;
+  svg.setAttribute('viewBox',`0 0 1200 ${H}`);
+  svg.innerHTML=out;
+}
+drawArch(document.getElementById('dia'));
+</script>
+</body>
+</html>

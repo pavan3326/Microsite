@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intellect Deal Studio · Three directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--surface:#fff;--line:#dfe5df;--ink:#1f2a22;--muted:#55615a;--brand:#21552f;--accent:#7a5c2e;--rec:#fbf1e2;
+  --hd:'Poppins','Segoe UI',Arial,sans-serif;--bd:'Open Sans','Segoe UI',Arial,sans-serif;--sh:0 1px 2px rgba(16,40,24,.06),0 10px 30px rgba(16,40,24,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0c140f;--surface:#15221a;--line:#2a3d31;--ink:#e7efe9;--muted:#a6b6ab;--brand:#81b58e;--accent:#dbbb8f;--rec:#2b2416;--sh:0 1px 2px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--bd)}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 24px 56px}
+.k{font:600 12px/1 var(--hd);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 clamp(28px,3.4vw,42px)/1.15 var(--hd);margin-top:10px;letter-spacing:-.015em;text-wrap:balance}
+.sub{color:var(--muted);margin-top:10px;max-width:720px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:32px}
+a.opt{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.opt:hover{transform:translateY(-3px);border-color:var(--brand)}
+a.opt:focus-visible{outline:2px solid #bf9659;outline-offset:3px}
+a.opt img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:1px solid var(--line)}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body .l{font:600 12px/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.body h2{font:600 20px/1.2 var(--hd)}
+.body p{color:var(--muted);font-size:14.5px}
+.body .best{margin-top:auto;padding-top:8px;font-size:13.5px}
+.body .best b{font-family:var(--hd)}
+.rec{display:inline-block;align-self:flex-start;font:600 11px/1 var(--hd);letter-spacing:.08em;text-transform:uppercase;background:var(--rec);color:var(--accent);padding:5px 8px;border-radius:6px}
+.note{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:14.5px;max-width:900px}
+.note b{font-family:var(--hd)}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){a.opt{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="k">Intellect Deal Studio</span>
+  <h1>Three directions for the concept page</h1>
+  <p class="sub">Each one shows the opening and the technical architecture, built from the same content. Open each one, click around, and pick the one we take forward.</p>
+  <div class="grid">
+    <a class="opt" href="A_Story_first.html">
+      <img src="img/A.png" alt="Option A: a dark green opening that plays the deal room being generated">
+      <div class="body"><span class="l">Option A</span><h2>Story first</h2><p>Opens by playing the moment a website and an RFP become a branded deal room. Steps and architecture follow below.</p><p class="best"><b>Best for:</b> sponsors and leadership, first impressions</p></div>
+    </a>
+    <a class="opt" href="B_Diagram_atlas.html">
+      <img src="img/B.png" alt="Option B: a large clickable architecture diagram with a detail panel">
+      <div class="body"><span class="l">Option B</span><h2>Diagram atlas</h2><p>Each tab is one large diagram. Click any box and the detail opens beside it. The detail replaces the pill walls.</p><p class="best"><b>Best for:</b> architects, product heads, working sessions</p></div>
+    </a>
+    <a class="opt" href="C_Product_in_hand.html">
+      <img src="img/C.png" alt="Option C: a clickable studio mock-up with numbered pins showing what runs behind">
+      <div class="body"><span class="l">Option C</span><h2>Product in hand</h2><p>A clickable studio for a fictional bank. Switch on the X-ray and numbered pins show the service or agent behind each part.</p><p class="best"><b>Best for:</b> sellers and business heads who think in screens</p></div>
+    </a>
+  </div>
+  <p class="note"><b>Our recommendation:</b> open with A, use B for the architecture tabs, and bring in C's X-ray as the "Portals and consoles" tab. The content of the current page carries over into B's detail panels, so nothing is lost.</p>
+</div>
+</body>
+</html>

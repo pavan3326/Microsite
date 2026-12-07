@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intellect Deal Studio · Option C · Product in hand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g950:#14361e; --g900:#21552f; --g700:#47815a; --g500:#81b58e; --g300:#b5d2ba; --g100:#d4e8d7; --g50:#eef6ef;
+  --au900:#7a5c2e; --au700:#bf9659; --au300:#dbbb8f; --au100:#fbf1e2;
+  --p700:#6a3fa0; --p100:#efeaf7;
+  --bg:#e9eee9; --surface:#fff; --surface-2:#f4f6f3; --line:#dfe5df; --ink:#1f2a22; --muted:#55615a;
+  --brand:var(--g900); --brand-ink:#fff; --accent:var(--au900); --ai:var(--p700); --ai-bg:var(--p100);
+  --ok:#2f7d4a; --ok-bg:#e5f3ea; --warn:#8a5a12; --warn-bg:#fbefd9;
+  --pin:#6a3fa0;
+  --pb-1:#1d2a44; --pb-2:#a5622f; --pb-tint:#f4ece4;
+  --hd:'Poppins','Segoe UI',Arial,sans-serif; --bd:'Open Sans','Segoe UI',Arial,sans-serif;
+  --r:14px; --sh:0 1px 2px rgba(16,40,24,.06),0 6px 20px rgba(16,40,24,.06); --sh-lg:0 4px 10px rgba(16,40,24,.08),0 30px 70px rgba(16,40,24,.16);
+}
+[data-theme="dark"]{
+  --bg:#0a110c; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --brand-ink:#0a110c; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#241d31; --g50:#17271d; --g100:#1f3427;
+  --ok:#7fd39b; --ok-bg:#16301f; --warn:#e7c27f; --warn-bg:#2d2412; --pin:#a786dc; --pb-tint:#2a241e;
+  --sh:0 1px 2px rgba(0,0,0,.3); --sh-lg:0 30px 70px rgba(0,0,0,.5);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a110c; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --brand-ink:#0a110c; --accent:#dbbb8f; --ai:#bfa6e6; --ai-bg:#241d31; --g50:#17271d; --g100:#1f3427;
+  --ok:#7fd39b; --ok-bg:#16301f; --warn:#e7c27f; --warn-bg:#2d2412; --pin:#a786dc; --pb-tint:#2a241e;
+  --sh:0 1px 2px rgba(0,0,0,.3); --sh-lg:0 30px 70px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--bd);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--au700);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+.intro{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:36px 0 22px}
+.intro .k{font:600 12px/1 var(--hd);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.intro h1{font-size:clamp(28px,3.4vw,44px);font-weight:600;letter-spacing:-.015em;margin-top:10px;max-width:820px}
+.intro p{color:var(--muted);margin-top:8px;max-width:700px;font-size:16px}
+.intro .sp{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.chipbtn{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;background:var(--surface);white-space:nowrap;text-decoration:none;color:var(--ink)}
+.switch{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;background:var(--surface);font:600 13px var(--hd)}
+.switch .tr{width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background .2s}
+.switch .tr::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"] .tr{background:var(--pin)}
+.switch[aria-checked="true"] .tr::after{transform:translateX(16px)}
+
+/* app frame */
+.app{background:var(--surface);border-radius:18px;box-shadow:var(--sh-lg);overflow:hidden;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:640px;border:1px solid var(--line)}
+.side{background:var(--g950);color:#dce8df;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+[data-theme="dark"] .side{background:#0d1a12}
+.side .lg{display:flex;align-items:center;gap:10px;font:600 15px var(--hd);color:#fff;padding:4px 8px 18px}
+.side .lg i{width:28px;height:28px;border-radius:8px;background:var(--au300);color:#2a1f0e;display:grid;place-items:center;font:700 12px var(--hd);font-style:normal}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:14px;color:#c4d6c9}
+.nav svg{flex:none;opacity:.8}
+.nav.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav .b{margin-left:auto;font:600 11px var(--hd);background:var(--au300);color:#2a1f0e;border-radius:999px;padding:1px 7px}
+.side .sp{flex:1}
+.side .me{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.side .me i{width:28px;height:28px;border-radius:50%;background:var(--g700);display:grid;place-items:center;font:600 11px var(--hd);font-style:normal;color:#fff}
+
+.mainc{display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.topbar .sp{flex:1}
+.stepper{display:flex;gap:6px;list-style:none}
+.stepper button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;font:500 13px var(--hd);color:var(--muted)}
+.stepper .n{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px}
+.stepper button[aria-current="step"]{background:var(--g50);color:var(--brand)}
+.stepper button[aria-current="step"] .n{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.stepper button.done .n{background:var(--g500);border-color:var(--g500);color:#0d2214}
+.stepper button:disabled{cursor:default;opacity:.6}
+.content{padding:22px;flex:1;min-width:0}
+.view[hidden]{display:none}
+
+/* intake */
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:var(--surface);position:relative;min-width:0}
+.card h3{font-size:15px;font-weight:600}
+.card .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.fld{margin-top:14px}
+.fld label{display:block;font:600 12px var(--hd);color:var(--muted);margin-bottom:6px}
+.inp{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;background:var(--surface-2);overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--surface)}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.file{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.file i{width:30px;height:36px;border-radius:5px;background:#c8574a;color:#fff;display:grid;place-items:center;font:700 9px var(--hd);font-style:normal;flex:none}
+.read{display:grid;gap:12px;margin-top:14px}
+.read .row{display:flex;align-items:center;gap:12px;font-size:14px}
+.sw{display:flex;gap:6px}
+.sw i{width:26px;height:26px;border-radius:7px;display:block;border:1px solid var(--line)}
+.ai-tag{display:inline-block;font:600 10px/1 var(--hd);letter-spacing:.06em;padding:4px 6px;border-radius:6px;background:var(--ai-bg);color:var(--ai);margin-left:6px;vertical-align:2px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;font-size:13.5px;margin-top:12px}
+.kv span{color:var(--muted)}
+.cta{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{border-radius:10px;padding:10px 18px;font:600 14px var(--hd);border:1px solid var(--line);background:var(--surface)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn:hover{filter:brightness(1.05)}
+
+/* review */
+.rev{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px}
+.pages{list-style:none;display:grid;gap:4px;margin-top:10px}
+.pages li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:13.5px}
+.pages li.cur{background:var(--g50);font-weight:600}
+.tg{margin-left:auto;width:30px;height:17px;border-radius:9px;background:var(--g500);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.off{background:var(--line)}
+.tg.off::after{right:auto;left:2px}
+.lock{font-size:11px;color:var(--muted);margin-left:auto}
+.prev{border:1px solid var(--line);border-radius:var(--r);min-width:0;position:relative}
+.prev .ph{border-radius:var(--r) var(--r) 0 0}
+.prev .ph{background:var(--pb-1);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.prev .ph .lgo{width:38px;height:38px;border-radius:9px;background:var(--pb-2);display:grid;place-items:center;font:700 13px var(--hd)}
+.prev .ph h3{font-size:17px;color:#fff}
+.prev .ph p{font-size:12.5px;opacity:.85}
+.prev .ph .who{margin-left:auto;font-size:12px;background:rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.prev .pb{padding:18px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;min-width:0}
+.tile .l{font:600 10.5px/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font:600 24px/1 var(--hd);margin-top:8px}
+.tile p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.note{grid-column:1/-1;background:var(--pb-tint);border-radius:12px;padding:14px;font-size:14px;position:relative}
+.note b{font-family:var(--hd)}
+.src{display:inline-block;font:600 10.5px var(--hd);color:var(--ai);background:var(--ai-bg);padding:1px 6px;border-radius:5px;margin-left:4px}
+
+/* approve */
+.checks{display:grid;gap:10px;margin-top:12px}
+.chk{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:10px;background:var(--surface-2);font-size:14px}
+.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 12px var(--hd)}
+.chk.ok .ic{background:var(--ok-bg);color:var(--ok)}
+.chk.w .ic{background:var(--warn-bg);color:var(--warn)}
+.chk small{display:block;color:var(--muted);font-size:12.5px}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.feat span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--g50);color:var(--brand);border:1px solid var(--g100)}
+.done-banner{display:none;margin-top:16px;border-radius:12px;background:var(--ok-bg);color:var(--ok);padding:14px 16px;font:600 14px var(--hd)}
+.done-banner.show{display:block}
+.done-banner small{display:block;font:400 13px var(--bd);color:var(--ink);margin-top:4px}
+
+/* pins */
+.pin{position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;background:var(--pin);color:#fff;font:700 12px var(--hd);display:none;place-items:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--pin) 25%,transparent);animation:ping 2.2s ease-out infinite}
+body.xray .pin{display:grid}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pin) 45%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+body.xray .card,body.xray .tile,body.xray .note,body.xray .prev{outline:1px dashed color-mix(in srgb,var(--pin) 45%,transparent);outline-offset:2px}
+.pop{position:fixed;z-index:60;width:min(320px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);padding:16px}
+.pop[hidden]{display:none}
+.pop .k{font:600 11px/1 var(--hd);letter-spacing:.12em;text-transform:uppercase;color:var(--pin)}
+.pop h3{font-size:16px;margin-top:6px}
+.pop p{font-size:13.5px;color:var(--muted);margin-top:6px}
+.pop dl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 10px;margin-top:10px;font-size:13px}
+.pop dt{color:var(--muted)}
+.pop .x{position:absolute;right:10px;top:8px;font-size:18px;color:var(--muted);padding:2px 6px}
+
+/* behind the screen */
+.behind{padding:56px 0 24px}
+.behind .k{font:600 12px/1 var(--hd);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.behind h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin-top:10px;max-width:800px}
+.behind p.sub{color:var(--muted);margin-top:8px;max-width:720px}
+.layers{margin-top:24px;display:grid;gap:8px}
+.lay{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.lay.ai{background:var(--ai-bg);border-color:transparent}
+.lay b{font:600 14px var(--hd)}
+.lay .its{display:flex;flex-wrap:wrap;gap:8px}
+.it{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 10px 5px 5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.lay.ai .it{background:var(--surface)}
+.it i{width:20px;height:20px;border-radius:50%;background:var(--pin);color:#fff;display:grid;place-items:center;font:700 10.5px var(--hd);font-style:normal}
+.it.np{padding-left:10px}
+.foot{color:var(--muted);font-size:13px;padding:24px 0 40px}
+
+@media (max-width:1080px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.cols,.rev{grid-template-columns:minmax(0,1fr)}.prev .pb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.topbar{flex-wrap:wrap}.stepper{width:100%;overflow-x:auto}.stepper .t{display:none}.stepper button[aria-current="step"] .t{display:inline}.prev .pb{grid-template-columns:minmax(0,1fr)}.content{padding:14px}.lay{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:100px minmax(0,1fr)}.prev .ph .who{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <div>
+      <span class="k">Intellect Deal Studio</span>
+      <h1>Try the studio. Then switch on the X-ray to see what runs behind it.</h1>
+      <p>Click through the three steps a seller takes for a fictional bank. Turn on "Show what runs behind" and each numbered pin opens the service, agent or setting doing the work.</p>
+    </div>
+    <span class="sp"></span>
+    <div class="tools">
+      <a class="chipbtn" href="index.html">Option C of 3</a>
+      <button class="chipbtn" id="theme" type="button">Dark mode</button>
+      <button class="switch" id="xray" role="switch" aria-checked="false" type="button"><span class="tr"></span>Show what runs behind</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="side" aria-label="Studio navigation">
+      <div class="lg"><i>DS</i>Deal Studio</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>My deals<span class="b">3</span></div>
+      <div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>New deal room</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Templates</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7l8 1M7 8l2 8M16 10l-5 6"/></svg>Product knowledge</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l4 4 10-10"/></svg>Approvals<span class="b">1</span></div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>Sandboxes</div>
+      <div class="nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Engagement</div>
+      <span class="sp"></span>
+      <div class="me"><i>SK</i>Sam Keller<br>Seller, UK</div>
+    </aside>
+
+    <div class="mainc">
+      <div class="topbar">
+        <div class="crumb">New deal room / <b>Ashcombe &amp; Hale Private Bank</b></div>
+        <span class="sp"></span>
+        <ol class="stepper" id="stepper">
+          <li><button type="button" data-s="0" aria-current="step"><span class="n">1</span><span class="t">Intake</span></button></li>
+          <li><button type="button" data-s="1" disabled><span class="n">2</span><span class="t">Review the room</span></button></li>
+          <li><button type="button" data-s="2" disabled><span class="n">3</span><span class="t">Approve and publish</span></button></li>
+        </ol>
+      </div>
+
+      <div class="content">
+        <!-- step 1 -->
+        <section class="view" id="v0" aria-label="Intake">
+          <div class="cols">
+            <div class="card">
+              <span class="pin" data-pin="1" style="right:-10px;top:-10px">1</span>
+              <h3>Who is the prospect?</h3>
+              <p class="sub">The studio fills the rest from configuration.</p>
+              <div class="fld"><label>Prospect</label><div class="inp">Ashcombe &amp; Hale Private Bank</div></div>
+              <div class="fld"><label>Website</label><div class="inp">ashcombehale.example</div></div>
+              <div class="fld"><label>Product line</label><div class="seg" data-seg><button aria-pressed="true" type="button">Wealth</button><button aria-pressed="false" type="button">Custody</button><button aria-pressed="false" type="button">Lending</button><button aria-pressed="false" type="button">Payments</button></div></div>
+              <div class="fld"><label>Opportunity type</label><div class="seg" data-seg><button aria-pressed="false" type="button">Retail wealth</button><button aria-pressed="true" type="button">Private banking</button><button aria-pressed="false" type="button">Trust</button><button aria-pressed="false" type="button">Islamic wealth</button></div></div>
+              <div class="fld"><label>RFP (optional)</label><div class="file"><i>PDF</i><div>Wealth platform RFP.pdf<br><small style="color:var(--muted)">64 pages, uploaded</small></div></div></div>
+            </div>
+            <div class="card">
+              <span class="pin" data-pin="2" style="right:-10px;top:-10px">2</span>
+              <h3>What we read <span class="ai-tag">AI</span></h3>
+              <p class="sub">From the website and the RFP. You can correct anything.</p>
+              <div class="read">
+                <div class="row"><div class="sw"><i style="background:var(--pb-1)"></i><i style="background:var(--pb-2)"></i><i style="background:#e9e2d8"></i></div>Brand colours and logo found</div>
+              </div>
+              <div class="kv">
+                <span>Segments</span><b>Private clients, family offices</b>
+                <span>Region</span><b>United Kingdom, Jersey</b>
+                <span>Requirements</span><b>48 found in the RFP</b>
+                <span>Template</span><b>Private banking, UK</b>
+                <span>Journeys</span><b>4 suggested</b>
+              </div>
+              <div class="cta"><button class="btn p" type="button" id="gen">Generate the room</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- step 2 -->
+        <section class="view" id="v1" aria-label="Review the room" hidden>
+          <div class="rev">
+            <div class="card">
+              <span class="pin" data-pin="3" style="right:-10px;top:-10px">3</span>
+              <h3>Pages in this room</h3>
+              <p class="sub">From the template. Switch any page off.</p>
+              <ul class="pages">
+                <li class="cur">Welcome<span class="tg"></span></li>
+                <li>Your requirements<span class="tg"></span></li>
+                <li>Journeys<span class="tg"></span></li>
+                <li>Try it<span class="tg"></span></li>
+                <li>Partners<span class="tg off"></span></li>
+                <li>Proposal<span class="lock">after step 3</span></li>
+                <li>Sandbox<span class="lock">after approval</span></li>
+              </ul>
+            </div>
+            <div class="prev">
+              <span class="pin" data-pin="4" style="left:-10px;top:-10px">4</span>
+              <div class="ph"><div class="lgo">AH</div><div style="min-width:0"><h3>Welcome, Ashcombe &amp; Hale</h3><p>Prepared for your wealth platform review</p></div><span class="who">Preview as: Head of Wealth</span></div>
+              <div class="pb">
+                <div class="note"><span class="pin" data-pin="5" style="right:10px;top:-12px">5</span><b>What we understand.</b> You want one platform for private clients and family offices across the UK and Jersey, with discretionary mandates and Lombard lending on the same book.<span class="src">RFP p.4</span><span class="src">Website</span></div>
+                <div class="tile"><span class="pin" data-pin="6" style="right:8px;top:8px">6</span><div class="l">Fit</div><div class="v">41 of 48</div><p>in the product today. 5 by configuration, 2 to discuss.</p></div>
+                <div class="tile"><div class="l">Journeys</div><div class="v">4</div><p>Onboarding, mandate, lending, family office view.</p></div>
+                <div class="tile"><div class="l">Proof</div><div class="v">3</div><p>Similar banks, approved for use.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="cta"><button class="btn" type="button" data-go="0">Back</button><button class="btn p" type="button" data-go="2">Send for approval</button></div>
+        </section>
+
+        <!-- step 3 -->
+        <section class="view" id="v2" aria-label="Approve and publish" hidden>
+          <div class="cols">
+            <div class="card">
+              <span class="pin" data-pin="7" style="right:-10px;top:-10px">7</span>
+              <h3>Checks before anything reaches the prospect</h3>
+              <div class="checks">
+                <div class="chk ok"><span class="ic">&#10003;</span><div>12 of 12 claims have an approved source<small>Checked by the guardrail agent</small></div></div>
+                <div class="chk ok"><span class="ic">&#10003;</span><div>No other client named without consent<small>3 proof points cleared for use</small></div></div>
+                <div class="chk w"><span class="ic">!</span><div>Discount of 12% needs the deal desk<small>Your limit is 10%. Routed automatically.</small></div></div>
+                <div class="chk ok"><span class="ic">&#10003;</span><div>Data stays in the UK region<small>Residency rule for this template</small></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <span class="pin" data-pin="8" style="right:-10px;top:-10px">8</span>
+              <h3>Sandbox from the selection</h3>
+              <p class="sub">One entity on the shared Wealth sandbox, in their brand.</p>
+              <div class="feat"><span>Client onboarding</span><span>Discretionary mandates</span><span>Lombard lending</span><span>Family office view</span><span>RM workspace</span><span>UK data pack</span></div>
+              <div class="kv"><span>Access</span><b>4 people, sign-in expires in 14 days</b><span>Approvers</span><b>You, then the deal desk</b></div>
+              <div class="cta"><button class="btn" type="button" data-go="1">Back</button><button class="btn p" type="button" id="pub">Approve and publish</button></div>
+              <div class="done-banner" id="done" role="status">Published. The sandbox is being built.<small>The buying team gets their invitation now. You will see them arrive in Engagement.</small></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="behind">
+    <span class="k">Behind the screen</span>
+    <h2>Every pin maps to one part of the platform.</h2>
+    <p class="sub">The studio is a thin screen over shared services. Product lines plug in underneath through four adapters, so the same screens work for Wealth, Custody, Lending or Payments.</p>
+    <div class="layers" id="layers"></div>
+  </section>
+  <footer class="foot">Concept for discussion, December 2026. Ashcombe &amp; Hale and Sam Keller are fictional.</footer>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="pop-h" hidden><button class="x" id="popx" type="button" aria-label="Close">&times;</button><span class="k" id="pop-k"></span><h3 id="pop-h"></h3><p id="pop-p"></p><dl id="pop-d"></dl></div>
+
+<script>
+(function(){
+  const root=document.documentElement,btn=document.getElementById('theme');
+  const saved=localStorage.getItem('ids-theme'); if(saved) root.dataset.theme=saved;
+  const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  const label=()=>btn.textContent=isDark()?'Light mode':'Dark mode'; label();
+  btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';localStorage.setItem('ids-theme',root.dataset.theme);label();};
+})();
+const $=id=>document.getElementById(id);
+
+/* steps */
+const stepBtns=[...document.querySelectorAll('#stepper button')];
+function go(s){
+  [0,1,2].forEach(i=>{$('v'+i).hidden=i!==s});
+  stepBtns.forEach((b,i)=>{b.toggleAttribute('aria-current',i===s);if(i===s)b.setAttribute('aria-current','step');b.classList.toggle('done',i<s);if(i<=s)b.disabled=false});
+  hidePop();
+}
+stepBtns.forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$('gen').onclick=()=>{const b=$('gen');b.textContent='Generating';b.disabled=true;setTimeout(()=>{b.textContent='Generate the room';b.disabled=false;go(1)},700)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('pub').onclick=()=>{$('done').classList.add('show');$('pub').disabled=true;$('pub').textContent='Published'};
+document.querySelectorAll('[data-seg]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+
+/* x-ray */
+const PINS={
+ 1:['Domain service','Studio and templates','Holds the intake. Product lines and opportunity types are lists of values, not code.',[['Layer','Domain services'],['Configured by','Lists per product line and region']]],
+ 2:['AI agents','Brand reader and RFP extractor','Read the website and the RFP, then suggest the template by rule.',[['Layer','AI on Purple Fabric'],['Approval','Seller can correct every field']]],
+ 3:['Experience','Page renderer and templates','Pages come from the template as JSON blocks. Locked pages open as the deal moves.',[['Layer','Experience'],['Configured by','Template library']]],
+ 4:['Experience','Brand tokens per room','The prospect brand is applied at runtime. Preview as each buying-team persona.',[['Layer','Experience'],['Source','Brand reader output']]],
+ 5:['AI agents','Proposal writer with citations','Drafts the welcome note. Every sentence carries its source.',[['Layer','AI on Purple Fabric'],['Knowledge','Product knowledge, RFP']]],
+ 6:['AI and knowledge','Fit matcher on product knowledge','Maps each requirement to the product line’s knowledge graph, with confidence.',[['Layer','AI and knowledge'],['Adapter','Knowledge adapter']]],
+ 7:['Rules and guardrails','Guardrail checker and approval matrix','Claims, consent, discount limits and residency are checked before anything is shared.',[['Layer','Domain services, AI'],['Configured by','Approval matrix per region']]],
+ 8:['Domain service','Sandbox orchestrator','Creates one entity on the shared sandbox with only the selected features.',[['Layer','Domain services'],['Adapter','Sandbox adapter']]]
+};
+const xray=$('xray');
+xray.onclick=()=>{const on=xray.getAttribute('aria-checked')!=='true';xray.setAttribute('aria-checked',on);document.body.classList.toggle('xray',on);if(!on)hidePop()};
+document.querySelectorAll('.pin').forEach(p=>{p.setAttribute('role','button');p.tabIndex=0;p.setAttribute('aria-label','What runs here, pin '+p.dataset.pin)});
+const pop=$('pop');let curPin=null;
+function place(){
+  if(!curPin||pop.hidden)return;
+  const r=curPin.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=Math.min(Math.max(12,r.left+r.width/2-pw/2),innerWidth-pw-12),y=r.bottom+10;
+  if(y+ph>innerHeight-12) y=Math.max(12,r.top-ph-10);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+function showPop(pin){
+  const d=PINS[pin.dataset.pin];curPin=pin;
+  $('pop-k').textContent=d[0];$('pop-h').textContent=d[1];$('pop-p').textContent=d[2];
+  $('pop-d').innerHTML=d[3].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  pop.hidden=false;place();
+}
+function hidePop(){pop.hidden=true;curPin=null}
+document.addEventListener('click',e=>{const p=e.target.closest('.pin');if(p){e.stopPropagation();showPop(p);return}if(!e.target.closest('.pop'))hidePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();const p=e.target.closest&&e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showPop(p)}});
+$('popx').onclick=hidePop;
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+
+/* behind the screen */
+const LAYERS=[
+ ['Channels','',[[0,'Prospect deal room'],[0,'Intellect consoles']]],
+ ['Experience','',[[3,'Page renderer'],[4,'Brand tokens per room']]],
+ ['Domain services','',[[1,'Studio and templates'],[7,'Approvals and rules'],[8,'Sandbox orchestrator'],[0,'Proposal and pricing'],[0,'Engagement and scoring']]],
+ ['AI on Purple Fabric','ai',[[2,'Brand reader, RFP extractor'],[5,'Proposal writer'],[6,'Fit matcher'],[7,'Guardrail checker']]],
+ ['Data and events','',[[0,'Deal room data, isolated'],[0,'Event stream'],[0,'Immutable audit']]],
+ ['Connect','',[[0,'CRM, e-signature, LMS'],[6,'Knowledge adapter'],[8,'Sandbox adapter'],[0,'Pricing and demo adapters']]]
+];
+$('layers').innerHTML=LAYERS.map(([n,c,its])=>`<div class="lay ${c}"><b>${n}</b><div class="its">${its.map(([p,t])=>p?`<span class="it"><i>${p}</i>${t}</span>`:`<span class="it np">${t}</span>`).join('')}</div></div>`).join('');
+</script>
+</body>
+</html>
