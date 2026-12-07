@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intellect Deal Studio Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Plan: cool blueprint paper, navy ink. One colour per capability band (Know cobalt, Compose teal, Decide amber, Learn plum), magenta only for AI. Zoom idea: context -> L0 map -> L1 detail -> layers. */
+:root{
+  --bg:#F1F4F9;--surface:#FFFFFF;--ink:#0E1A35;--muted:#56637E;--line:#D8DFEB;
+  --k1:#2F4FE0;--k2:#0A8F86;--k3:#CF6A06;--k4:#8B3FC4;--ai:#D0206B;--gate:#0E1A35;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1120;--surface:#131B31;--ink:#E7ECF8;--muted:#9AA7C4;--line:#25304E;
+  --k1:#8197FF;--k2:#3FD0C5;--k3:#FFA64D;--k4:#C98CFF;--ai:#FF73AC;--gate:#E7ECF8;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0B1120;--surface:#131B31;--ink:#E7ECF8;--muted:#9AA7C4;--line:#25304E;
+  --k1:#8197FF;--k2:#3FD0C5;--k3:#FFA64D;--k4:#C98CFF;--ai:#FF73AC;--gate:#E7ECF8;color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em;line-height:1.1}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.lede{color:var(--muted);max-width:62ch;margin-top:12px;font-size:17px}
+section{padding:60px 0 12px}
+.b1{--c:var(--k1)}.b2{--c:var(--k2)}.b3{--c:var(--k3)}.b4{--c:var(--k4)}
+:focus-visible{outline:2px solid var(--k1);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font:500 11px/1 var(--mono);padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--c,var(--muted)) 16%,var(--surface));color:var(--c,var(--muted))}
+.fine{color:var(--muted);font-size:13px;margin-top:10px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:52px}
+.brand{font:800 17px var(--display);white-space:nowrap}
+.brand i{font-style:normal;color:var(--k1)}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.top nav a{padding:6px 11px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+.top nav a:hover{background:var(--surface);color:var(--ink)}
+
+/* hero */
+.hero{padding-top:44px}
+.hero h1{font-size:clamp(38px,6.4vw,76px);font-weight:800;max-width:15ch}
+.hero .lede{font-size:19px;max-width:56ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:15px}
+.facts b{font-family:var(--display);font-size:22px;margin-right:5px}
+.facts span{color:var(--muted)}
+.ctx{margin-top:34px;padding:18px}
+.ctx svg{display:block;min-width:900px;width:100%;height:auto}
+.ctx text{fill:var(--ink);font:500 13px var(--body)}
+.ctx .sm{fill:var(--muted);font-size:11.5px}
+.ctx .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.ctx .core{fill:color-mix(in srgb,var(--k1) 7%,var(--surface));stroke:var(--k1);stroke-width:2}
+.ctx .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.ctx .ttl{font:800 20px var(--display)}
+.ctx .grp{font:700 12px var(--display);fill:var(--muted)}
+.cap{font-size:14px;color:var(--muted);margin:12px 4px 0}
+
+/* principles */
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.pr .card{padding:16px 18px}
+.pr h3{font-size:16px}
+.pr p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.pr .n{display:block;font:500 12px var(--mono);color:var(--k1);margin-bottom:8px}
+
+/* capability map */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.band{display:flex;flex-direction:column;gap:10px}
+.bh{padding:12px 14px;border-radius:12px 12px 4px 4px;background:color-mix(in srgb,var(--c) 14%,var(--surface));border-top:4px solid var(--c)}
+.bh b{font:800 20px var(--display);color:var(--c)}
+.bh span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.tile{display:block;width:100%;text-align:left;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--c) 60%,transparent)}
+.tile[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 12%,var(--surface));border-color:var(--c)}
+.tile .code{font:500 11px var(--mono);color:var(--c)}
+.tile b{display:block;font:700 15.5px/1.25 var(--display);margin-top:2px}
+.tile small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.under{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px;padding:12px 14px;border:1px dashed var(--muted);border-radius:10px;color:var(--muted);font-size:14px}
+.under .chip{border-style:dashed}
+.detail{margin-top:14px;padding:20px 22px;border-top:4px solid var(--c)}
+.detail h3{font-size:22px}
+.detail p{color:var(--muted);margin:6px 0 14px;max-width:70ch}
+.detail .chip{border-color:color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+
+/* layers */
+.layers{margin-top:28px;display:flex;flex-direction:column}
+.layer{display:grid;grid-template-columns:210px 1fr;gap:18px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;align-items:start}
+.layer .lh b{font:800 18px var(--display);display:block}
+.layer .lh span{font-size:13.5px;color:var(--muted)}
+.layer.hl{border-color:color-mix(in srgb,var(--k1) 50%,var(--line));background:color-mix(in srgb,var(--k1) 5%,var(--surface))}
+.layer.ail{border-color:color-mix(in srgb,var(--ai) 50%,var(--line));background:color-mix(in srgb,var(--ai) 5%,var(--surface))}
+.chip.ai{border-color:color-mix(in srgb,var(--ai) 45%,var(--line))}
+.chip.l0{border-left:4px solid var(--c)}
+.dn{height:20px;display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:12px}
+.sub{font:700 22px var(--display);margin:46px 0 4px}
+
+/* pipeline */
+.pipe{margin-top:16px;padding:20px 8px}
+.pipe .in{min-width:980px;position:relative}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);position:relative}
+.track{position:absolute;left:6.25%;right:6.25%;top:19px;height:3px;background:var(--line)}
+.packet{position:absolute;top:12px;width:16px;height:16px;border-radius:50%;background:var(--ai);box-shadow:0 0 0 5px color-mix(in srgb,var(--ai) 22%,transparent);left:6.25%;transform:translateX(-50%);animation:run 10s linear infinite}
+@keyframes run{0%{left:6.25%}100%{left:93.75%}}
+.st{text-align:center;padding:0 8px;position:relative}
+.st .dot{width:40px;height:40px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:800 15px var(--display);background:var(--surface);border:2px solid var(--ink);position:relative}
+.st.ai .dot{border-color:var(--ai);color:var(--ai)}
+.st.gate .dot{background:var(--ink);color:var(--bg)}
+.st b{display:block;font:700 15px var(--display)}
+.st p{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+.st .tag{margin-top:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 6px 0;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--ink)}
+.legend i.a{border-color:var(--ai)}.legend i.g{background:var(--ink)}
+
+/* tech */
+.tech{display:grid;grid-template-columns:1fr 78px;gap:14px;margin-top:28px}
+.rail{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;border:2px dashed var(--muted);border-radius:12px;padding:12px 6px;font:700 15px var(--display);color:var(--muted);letter-spacing:.02em}
+.adp{display:grid;grid-template-columns:230px 1fr 1.1fr;gap:34px;margin-top:18px;align-items:center}
+.adp .core{padding:20px;border:2px solid var(--k1);background:color-mix(in srgb,var(--k1) 7%,var(--surface));border-radius:12px;text-align:center}
+.adp .core b{font:800 20px var(--display)}
+.adp .core span{display:block;color:var(--muted);font-size:13.5px;margin-top:6px}
+.adps{display:flex;flex-direction:column;gap:10px;position:relative}
+.ad{padding:12px 14px;position:relative}
+.ad::before,.ad::after{content:"";position:absolute;top:50%;width:34px;border-top:2px solid var(--muted)}
+.ad::before{right:100%}.ad::after{left:100%}
+.ad b{font:700 15px var(--display);color:var(--k1)}
+.ad span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pls{padding:16px}
+.pls h3{margin-bottom:10px}
+
+/* matrix */
+.mx{margin-top:26px;padding:6px 6px 14px}
+table.matrix{border-collapse:collapse;min-width:820px;width:100%}
+.matrix th,.matrix td{padding:0;text-align:center}
+.matrix thead th{vertical-align:bottom}
+.matrix .rot{height:178px;width:56px}
+.matrix .rot button{writing-mode:vertical-rl;transform:rotate(180deg);background:none;border:0;padding:8px 4px;height:100%;font:600 13.5px var(--body);color:var(--muted);text-align:left}
+.matrix .rot button:hover,.matrix .rot button[aria-pressed="true"]{color:var(--k1)}
+.matrix .rot.ext button::after{content:" external";font:500 11px var(--mono);color:var(--ai)}
+.matrix .rot[data-sel="1"]{background:color-mix(in srgb,var(--k1) 9%,transparent);border-radius:10px 10px 0 0}
+.matrix tbody th{text-align:left;font:600 14px var(--body);padding:0 12px 0 10px;white-space:nowrap;position:sticky;left:0;background:var(--surface)}
+.matrix td{height:42px;border-top:1px solid var(--line)}
+.matrix tbody th{border-top:1px solid var(--line)}
+.matrix td[data-sel="1"]{background:color-mix(in srgb,var(--k1) 9%,transparent)}
+.pd{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
+.pd.p{background:var(--k1)}
+.pd.v{border:2px solid var(--k1)}
+.pd.n{width:5px;height:5px;background:var(--line)}
+.legend .pd{width:13px;height:13px;margin-right:6px}
+.cdet{margin-top:14px;padding:20px 22px;border-top:4px solid var(--k1)}
+.cdet h3{font-size:22px}
+.cdet p{color:var(--muted);margin:6px 0 4px;max-width:70ch}
+.cdet .who{font-size:14px;color:var(--muted);margin-bottom:12px}
+.cdet .who b{color:var(--ink)}
+
+/* lifecycle */
+.moments{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.mo{padding:16px 18px;border-top:4px solid var(--c)}
+.mo h3{font-size:22px;color:var(--c)}
+.mo>span{font-size:13.5px;color:var(--muted)}
+.mo ol{list-style:none;margin:14px 0 0;padding:0 0 0 22px;border-left:2px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.mo li{position:relative;padding-bottom:14px}
+.mo li:last-child{padding-bottom:0}
+.mo li::before{content:"";position:absolute;left:-29px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--c)}
+.mo li b{display:block;font:700 15px var(--display)}
+.mo li span{font-size:13px;color:var(--muted)}
+.states{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
+.states .chip{font-weight:600;padding:6px 14px}
+.states .chip.b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.states .ar{color:var(--muted)}
+details{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+details summary{padding:14px 18px;cursor:pointer;font:700 16px var(--display)}
+.jr{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:0 14px 16px}
+.jr div{padding:12px 14px;border:1px solid var(--line);border-radius:8px}
+.jr b{font:700 14.5px var(--display);display:block}
+.jr span{font-size:13px;color:var(--muted);display:block;margin-top:3px}
+
+/* config */
+.cfg{display:grid;grid-template-columns:minmax(300px,.8fr) 1.4fr;gap:26px;margin-top:28px;align-items:start}
+.stairs{display:flex;flex-direction:column;gap:6px}
+.sc{padding:10px 14px;border-radius:8px;background:color-mix(in srgb,var(--k1) calc(var(--i)*2.8% + 5%),var(--surface));border:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-left:calc(var(--i)*14px)}
+.sc b{font:700 15px var(--display)}
+.sc span{font-size:12.5px;color:var(--muted);text-align:right}
+.doms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dm{padding:12px 14px}
+.dm b{font:700 15px var(--display);display:block}
+.dm small{display:block;color:var(--muted);font-size:12.5px;margin:3px 0 8px}
+.dm em{font-style:normal;font-size:12.5px;color:var(--k1)}
+
+/* data model */
+.er{margin-top:26px;padding:16px}
+.er svg{display:block;min-width:820px;width:100%;height:auto}
+.er text{fill:var(--ink);font:600 13.5px var(--body)}
+.er .lb{font:500 11.5px var(--body);fill:var(--muted)}
+.er rect.e{fill:var(--surface);stroke-width:2}
+.er .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+.ents{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.ents .card{padding:12px 14px;border-top:4px solid var(--c,var(--muted))}
+.ents h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between}
+.ents h3 span{font:500 12px var(--mono);color:var(--muted)}
+.ents .chip{font-size:12px;padding:2px 8px}
+
+/* trust + nfr */
+.tr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.tr .card{padding:14px 16px}
+.tr h3{font-size:15.5px;display:flex;gap:8px;align-items:center}
+.tr h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k2);flex:none}
+.tr p{font-size:13.5px;color:var(--muted);margin-top:6px}
+.nfr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.nfr .card{padding:14px 16px}
+.nfr b{display:block;font:800 26px var(--display);color:var(--k1);line-height:1.1}
+.nfr span{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.nfr small{display:block;font-size:12px;color:var(--muted)}
+
+/* decisions + roadmap */
+.dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:28px}
+.dec .card{padding:16px 18px}
+.dec h3{font-size:16px;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts .chip{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.opts .chip.on{background:var(--k2);color:#fff;border-color:var(--k2);text-decoration:none;font-weight:600}
+:root[data-theme="dark"] .opts .chip.on{color:#05241f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .opts .chip.on{color:#05241f}}
+.dec p{font-size:14px;margin-top:10px;color:var(--muted)}
+.waves{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px;align-items:start}
+.wv{padding:14px 16px;margin-top:calc(var(--i)*26px);border-top:4px solid var(--c)}
+.wv small{font:500 12px var(--mono);color:var(--c)}
+.wv h3{font-size:19px;margin-bottom:10px}
+.wv ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--muted)}
+.wv li{margin-bottom:5px}
+.open{width:100%;border-collapse:collapse;font-size:14px}
+.open th,.open td{text-align:left;padding:9px 14px;border-top:1px solid var(--line);vertical-align:top}
+.open th{font-weight:600}
+.open td:nth-child(2){white-space:nowrap}
+footer{padding:50px 0 60px;color:var(--muted);font-size:14px}
+
+@media (max-width:980px){
+  .map,.moments,.tr{grid-template-columns:repeat(2,1fr)}
+  .pr{grid-template-columns:repeat(2,1fr)}
+  .waves{grid-template-columns:1fr 1fr}.wv{margin-top:0}
+  .adp{grid-template-columns:1fr;gap:16px}.ad::before,.ad::after{display:none}
+  .cfg{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .map,.moments,.tr,.pr,.waves{grid-template-columns:1fr}
+  .layer{grid-template-columns:1fr;gap:10px}
+  .tech{grid-template-columns:1fr}.rail{writing-mode:horizontal-tb;transform:none}
+  .top .wrap{gap:10px}
+  .sc{margin-left:calc(var(--i)*6px)}
+  .dec{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">Deal Studio <i>/</i> Architecture</div>
+  <nav aria-label="Sections">
+    <a href="#context">Context</a><a href="#capabilities">Capabilities</a><a href="#functional">Functional</a><a href="#technical">Technical</a><a href="#consoles">Consoles</a><a href="#lifecycle">Lifecycle</a><a href="#configuration">Configuration</a><a href="#data">Data</a><a href="#trust">Trust</a><a href="#roadmap">Roadmap</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero" id="context"><div class="wrap">
+  <h1>Intellect Deal Studio</h1>
+  <p class="lede">One platform that reads a prospect's website and RFP, builds a branded deal room, checks the fit, prices it, and hands the accepted scope to delivery.</p>
+  <div class="facts"><div><b>12</b><span>capability areas</span></div><div><b>11</b><span>consoles</span></div><div><b>4</b><span>adapters per product line</span></div><div><b>14</b><span>product lines at launch</span></div><div><b>5</b><span>delivery waves</span></div></div>
+
+  <figure class="card ctx scroll" style="margin:34px 0 0">
+    <svg id="ctxsvg" viewBox="0 0 1100 520" role="img" aria-label="System context: six kinds of people use Intellect Deal Studio, which connects to six outside systems"></svg>
+  </figure>
+  <p class="cap">Level 0, system context. People on the left use the studio. Systems on the right feed it or are driven by it.</p>
+
+  <div class="pr" id="principles"></div>
+</div></section>
+
+<section id="capabilities"><div class="wrap">
+  <h2>Twelve capabilities, in the order a deal moves</h2>
+  <p class="lede">Level 0 is the map. Pick a capability to see its level 1 features.</p>
+  <div class="map" id="map"></div>
+  <div class="under"><b>Under every capability</b><span class="chip">Lists of values and metadata</span><span class="chip">Workflow and approvals</span><span class="chip">Roles and permissions</span><span class="chip">Audit</span><span class="chip">Languages</span></div>
+  <div class="card detail" id="detail" aria-live="polite"></div>
+</div></section>
+
+<section id="functional"><div class="wrap">
+  <h2>Functional architecture</h2>
+  <p class="lede">People reach eleven portals. The portals share twelve capabilities, which run on common engines over one knowledge base.</p>
+  <div class="layers" id="fa"></div>
+  <h3 class="sub">How a deal room is generated</h3>
+  <p class="fine" style="margin:0">Eight steps. AI reads and drafts. A named person approves before anything is published.</p>
+  <div class="card pipe scroll"><div class="in">
+    <div class="steps" id="pipe"><div class="track"></div><div class="packet" aria-hidden="true"></div></div>
+  </div></div>
+  <div class="legend"><span><i></i>Step</span><span><i class="a"></i>AI does the work</span><span><i class="g"></i>Approval gate</span></div>
+</div></section>
+
+<section id="technical"><div class="wrap">
+  <h2>Technical architecture</h2>
+  <p class="lede">Eight layers on the eMACH.ai stack. Behaviour sits in engines and services. Meaning sits in data.</p>
+  <div class="tech">
+    <div class="layers" id="ta"></div>
+    <div class="rail" aria-label="Runs across every layer">Across every layer: security, configuration, observability, audit</div>
+  </div>
+  <h3 class="sub">Any product line plugs in through four adapters</h3>
+  <p class="fine" style="margin:0">A new product line is a row of configuration plus these four adapters. It needs no change to the core.</p>
+  <div class="adp" id="adp"></div>
+</div></section>
+
+<section id="consoles"><div class="wrap">
+  <h2>Who uses which console</h2>
+  <p class="lede">Ten kinds of people, eleven consoles. Pick a console to see what it does.</p>
+  <div class="card mx scroll"><table class="matrix" id="matrix"></table></div>
+  <div class="legend"><span><span class="pd p"></span>Main console</span><span><span class="pd v"></span>Can view</span></div>
+  <div class="card cdet" id="cdet" aria-live="polite"></div>
+</div></section>
+
+<section id="lifecycle"><div class="wrap">
+  <h2>From first lead to renewal</h2>
+  <p class="lede">The same link follows the client through four moments. The room changes mode, not address.</p>
+  <div class="moments" id="moments"></div>
+  <h3 class="sub">States a deal room moves through</h3>
+  <div class="states" id="states"></div>
+  <details><summary>Eleven scenarios the design must handle</summary><div class="jr" id="jr"></div></details>
+</div></section>
+
+<section id="configuration"><div class="wrap">
+  <h2>Everything is configuration</h2>
+  <p class="lede">No list, rule or page lives in code. Each setting has a scope, a version and an owner.</p>
+  <div class="cfg">
+    <div><h3 style="margin-bottom:10px">Seven scopes, broad to narrow</h3><div class="stairs" id="stairs"></div></div>
+    <div><h3 style="margin-bottom:10px">Thirteen settings areas and who owns them</h3><div class="doms" id="doms"></div></div>
+  </div>
+  <h3 class="sub">Joining a new product line</h3>
+  <div class="steps" id="join" style="margin-top:12px;grid-template-columns:repeat(6,1fr);gap:10px"></div>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <h2>Data model</h2>
+  <p class="lede">Six relationships carry the whole story from opportunity to sandbox.</p>
+  <figure class="card er scroll" style="margin:26px 0 0"><svg id="ersvg" viewBox="0 0 1000 520" role="img" aria-label="Entity relationships from opportunity through deal room, fit, proposal and sandbox"></svg></figure>
+  <p class="cap">Every record also carries its business unit, scope, version and audit fields.</p>
+  <div class="ents" id="ents"></div>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <h2>Trust and targets</h2>
+  <p class="lede">A prospect-facing product has to be safe to show. These are design targets, not measured results.</p>
+  <div class="tr" id="tr"></div>
+  <div class="nfr" id="nfr"></div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <h2>Decisions and roadmap</h2>
+  <p class="lede">Six decisions are made. The highlighted option is the one chosen.</p>
+  <div class="dec" id="dec"></div>
+  <h3 class="sub">Five delivery waves</h3>
+  <div class="waves" id="waves"></div>
+  <details><summary>Seven open questions with a proposed default</summary>
+    <div class="scroll" style="padding:0 6px 10px"><table class="open" id="open"></table></div></details>
+  <h3 class="sub">Added beyond the brief</h3>
+  <p class="fine" style="margin:0 0 12px">A deal room used across Intellect needs these as well.</p>
+  <div class="chips" id="added"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Concept for discussion, December 2026. Intellect Deal Studio is a working name. Figures are design targets. Ashcombe and Hale, the fictional bank in the demo, is not a real client.</div></footer>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const chips=(a,cls)=>a.map(x=>'<span class="chip '+(cls||"")+'">'+esc(x)+'</span>').join("");
+
+/* ---------- data ---------- */
+const PRODUCT_LINES=["Wealth","Capital Markets: Custody","Fund Accounting","Transfer Agency","Brokerage","Core Banking","Lending","Cards","Payments","Transaction Banking: Cash, Trade, Liquidity","Treasury","Central Banking","Insurance","Purple Fabric AI"];
+const PRINCIPLES=[
+ ["Metadata first","Lists, rules, pages and thresholds are data, each with a scope, version and owner."],
+ ["One knowledge source","Content comes from each product line's MSOCK and approved libraries."],
+ ["AI drafts, people approve","Nothing reaches a prospect without a named approver."],
+ ["Prospect-safe by design","Isolated rooms, approved claims, no client named without consent."],
+ ["The sale becomes the delivery","The scope a client accepts is the Day 0 baseline."],
+ ["Product-line agnostic","A product line plugs in through four adapters."]
+];
+const ADDED=["Multi-product deals in one room","Existing-client upsell rooms","Partner and SI co-sell","Events and campaign rooms","NDA and e-signature","Brand-use approval","Claims governance","Privacy, consent and retention","Languages and right-to-left","CRM sync, no double entry","Win/loss learning loop","Sandbox cost control","Handover to delivery","PDF and slide export","Certification before publishing","Seller mobile view"];
+const L0=[
+ {band:"Know",sub:"What we sell and who we sell to",c:"b1",items:[
+  ["L0-01","Product knowledge and catalogue","The single source of every product line's capabilities, journeys, agents and proof.",["Product line registry","Capability taxonomy, any depth","Journeys and domain agents","Proof point library","Collateral and assets","RFP answer library","MSOCK sync per release"]],
+  ["L0-02","Prospect intelligence","Everything we can learn about a prospect before the first meeting.",["Website and brand reading","Firmographics and news","Regulatory and market triggers","Buying committee and org chart","Incumbent and competitor","Existing relationship check"]],
+  ["L0-03","Pipeline and opportunity","Where each deal stands, with stages each business unit defines.",["Lead capture: manual, CRM, campaign, partner","Opportunity types per product line","Stages and exit criteria","Value and forecast","Territory and ownership","CRM sync"]]]},
+ {band:"Compose",sub:"Build the room and show the fit",c:"b2",items:[
+  ["L0-04","Deal room studio","Turns a prospect and a template into a branded deal room.",["Intake wizard","Template and page library","Rule-based assembly","AI personalisation with sources","Review and approval","Publish, credentials, expiry","Versions and snapshots","Pages that unlock as steps complete"]],
+  ["L0-05","Requirements and fit","Reads what the prospect asked for and traces it to what we deliver.",["RFP and document ingest","Requirement extraction","Matching to MSOCK","Fitment: Standard, Configure, Extend, Roadmap, Partner","Confidence and source","Compliance matrix export","Change impact","Recommendations beyond the RFP"]],
+  ["L0-06","Solution experience","Lets the buying team see and try the product on their own terms.",["Journeys by opportunity type","Feature selection","Spatial graph views","Guided demos and try-it","Brand studio","Agents at work"]]]},
+ {band:"Decide",sub:"Price it, agree it, try it",c:"b3",items:[
+  ["L0-07","Proposal and commercials","Prices the selected scope and produces the papers to sign.",["Pricing models and price books","Infrastructure sizing","Discount approval matrix","Functional, technical and commercial BRDs","SOW, MSA and NDA","Proposal states, reference and validity","3-year total cost","Versions and redlines","Acceptance and e-signature"]],
+  ["L0-08","Mutual collaboration","One place where both teams work to Day 0.",["Mutual action plan","Document room with NDA gate","Q&A threads and assistant","Buying team management","Meetings and recordings","Notifications and digests"]],
+  ["L0-09","Sandbox and environments","A working product in the prospect's brand, with only what they chose.",["Request and approval","Tenant on a shared sandbox","Feature flags from the selection","Data packs by region and segment","Brand applied","Expiry, extension, reclaim","Live provisioning tracker","Developer kit: keys, API collection, SDKs","Branded mobile app builds","Day 0 conversion"]]]},
+ {band:"Learn and run",sub:"Get smarter, stay governed",c:"b4",items:[
+  ["L0-10","Engagement intelligence","Turns every click into a signal the seller can act on.",["Event tracking","Engagement scoring","Buying signals","Next best action","Live presence and device","Leadership dashboards","Win/loss learning"]],
+  ["L0-11","Enablement","Sellers who don't need an expert on every call.",["Playbooks per product line","Battle cards","LMS link or embed","Seller certification","Practice deal rooms","Deal coaching assistant"]],
+  ["L0-12","Governance and configuration","The control plane that makes everything else configurable.",["Metadata and lists of values","Workflow designer","Roles and permissions","Privacy, retention, residency, credential policies","Languages and terminology","Impact preview before activation","Audit and evidence","Integration hub"]]]}
+];
+const FA=[
+ ["Who","External and internal users",["Prospect buying team","Existing clients","Partners and SIs","Sellers","Presales and architects","Deal desk and legal","BU and regional heads","Platform operations","Product and marketing","Administrators"],""],
+ ["Portals","Eleven consoles, one experience",["Prospect deal room","Seller workspace","Deal studio","Presales workbench","Deal desk console","Leadership command centre","Sandbox console","Knowledge and content studio","Enablement hub","Partner portal","Admin and configuration"],"hl"],
+ ["Capabilities","The twelve L0 areas","L0",""],
+ ["Shared engines","Behaviour lives here, meaning lives in data",["Rules engine","Workflow and approvals","Generation engine","Pricing engine","Scoring engine","Provisioning orchestrator","Notification engine","Search"],"ail"],
+ ["Knowledge and data","Sources of truth",["MSOCK per product line","Approved libraries: proof, answers, collateral, prices","Prospect and deal records","Engagement events","Configuration store"],"hl"],
+ ["Connections","Through the integration layer",["CRM","Email and calendar","E-signature","LMS","Product sandboxes","Cloud providers","Delivery tooling","Marketing automation"],""]
+];
+const PIPE=[
+ ["Intake","Prospect, website, product line, opportunity type, region, any RFP.",""],
+ ["Enrich","Read the website for brand and leadership. Add news and triggers.","ai"],
+ ["Classify","Confirm product line and segment. Pick the template by rule.","ai"],
+ ["Assemble","Pull journeys, features, agents, proof and team from configuration.",""],
+ ["Personalise","Draft the welcome note and what we understand, each claim sourced.","ai"],
+ ["Guard","Check claims, brand use, other-client names and internal terms.","gate"],
+ ["Approve","A named approver previews the room as each buying-team persona.","gate"],
+ ["Publish","Issue link and credentials with expiry. Start tracking.",""]
+];
+const CONSOLES=[
+ {n:"Prospect deal room",ext:1,who:"Prospect buying team, existing clients",p:"The private, branded room where the client decides, then onboards and grows.",f:["Personalised home and welcome note","Step tracker that unlocks pages","Requirements map and fit","Journeys and agents","Feature selection with presets","Try-it demos","Brand studio","Self-serve infrastructure with live price","Proposal versions","Mutual action plan","Document room with NDA gate","Q&A with grounded assistant","Live deployment tracker","Developer kit: API key, collection, SDKs","Accept and e-sign","Onboard and grow mode after signature"]},
+ {n:"Seller workspace",who:"Sellers, account executives",p:"The seller's cockpit: every room, every signal, the next thing to do.",f:["Needs-attention queue","My deals and next actions","Quick create from a website","Invite with email preview and SMS password","Engagement feed and alerts","Stakeholder coverage map","Next best action","Active-now presence","AI-drafted replies","View as the prospect","Forecast inputs","CRM sync status","Mobile view"]},
+ {n:"Deal studio",who:"Sellers, presales",p:"Composes, previews and publishes a deal room from a template.",f:["Intake wizard","Website reading and brand preview","Template picker with recommendation","Page and block editor","AI copy with sources","Claims check","Preview as each persona","Approval request","Publish now or schedule","Compare versions","Clone from a won deal","Multi-product composition"]},
+ {n:"Presales workbench",who:"Presales, solution architects",p:"Where the fit is worked out and the BRD is drafted.",f:["RFP ingest","Requirement extraction review","Fitment workbench","Answer library reuse","Spatial graph templates","Change impact","Demo script builder","BRD drafting","Effort hints","Hand-off to deal desk"]},
+ {n:"Deal desk console",who:"Commercial, finance, legal",p:"Prices the deal, routes approvals and produces the contract.",f:["Proposal queue","Proposal states","Price books by region and currency","Pricing models","Deal pricing builder","3-year total cost","Discount approval chain","Margin and total cost of ownership","Contract templates","Redlines","E-signature","Commercial audit"]},
+ {n:"Leadership command centre",who:"BU heads, regional heads, CXOs",p:"The whole pursuit book across Intellect, down to one deal.",f:["Pipeline by BU, product line, region","Value in deal rooms","Engagement heatmap","Stage velocity","Win/loss and reasons","Presales load","Sandbox spend","Forecast","Drill to any deal"]},
+ {n:"Sandbox console",who:"Platform operations, DevOps",p:"Runs every sandbox request from approval to reclaim.",f:["Request queue","Approvals","Tenant registry","Feature-flag view","Data pack catalogue","Live provisioning log","Health and smoke tests","Branded mobile app builds","Extend, expire and reclaim","Cost per deal","Day 0 packaging","Adapter registry per product line"]},
+ {n:"Knowledge and content studio",who:"Product managers, marketing",p:"Curates what every deal room is allowed to say.",f:["Onboard a product line","Capability taxonomy","Journeys and agents","Proof points with owner and expiry","Collateral","Answer library curation","Template and page library","MSOCK sync review","Re-index on each release","Content performance"]},
+ {n:"Enablement hub",who:"Sellers, enablement team",p:"Gets sellers ready to run a deal room alone.",f:["Playbooks","Battle cards","LMS courses, linked or embedded","Certification, optionally required to publish","Practice deal rooms","Coaching assistant"]},
+ {n:"Partner portal",ext:1,who:"SIs, consultants, resellers",p:"Co-sell with partners without opening the whole book.",f:["Co-branded deal rooms","Deal registration","Shared action plan","Partner content","Commission view","Restricted analytics"]},
+ {n:"Admin and configuration",who:"Platform administrators",p:"The control plane. No list or rule lives in code.",f:["Metadata and lists of values","Scope hierarchy","Workflow designer","Roles and permissions","Policies","Integrations","Languages and terminology","Notification templates","Business unit set-up","Config versioning and promotion","Preview a rule change on a live proposal","Audit"]}
+];
+const PERSONAS=["Prospect buying team","Existing client","Partner","Seller","Presales or architect","Deal desk or legal","BU or regional head","Platform operations","Product or marketing","Administrator"];
+const ACCESS=[[2,0,0,0,0,0,0,0,0,0,0],[2,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,2,0],[1,2,2,1,1,1,0,1,2,0,0],[1,1,2,2,1,1,1,1,1,0,0],[1,0,0,1,2,1,0,0,0,0,0],[1,1,1,1,1,2,1,1,0,1,0],[0,0,0,0,0,1,2,0,0,0,1],[0,0,1,1,0,1,0,2,1,0,0],[0,0,0,0,1,1,1,1,1,1,2]];
+const TECH=[
+ ["Channels","Where people meet it",["Deal room web app","Internal consoles","Seller mobile","Embeds: CRM, LMS, Teams","Email, SMS, WhatsApp"],""],
+ ["Experience","Server-driven, themeable",["Micro-frontends","Page renderer from JSON templates","Runtime brand tokens per room","Symphony design system","Languages and right-to-left","WCAG 2.2 AA components"],""],
+ ["Edge and identity","Who gets in, and to what",["CDN and WAF","Bot protection","API gateway","Own link per deal room","Workforce SSO: OIDC, SAML","Prospect sign-in: magic link, OTP, password, MFA","Policy-based access: roles and attributes"],"hl"],
+ ["Domain services","One service per business concept",["Catalogue","Configuration and metadata","Prospect and opportunity","Studio and templates","Content and assets","Requirements and fit","Proposal and pricing","Document generation","Collaboration","Workflow and approvals","Sandbox orchestrator","Engagement and scoring","Notification","Search","Audit"],""],
+ ["AI and knowledge","On Purple Fabric",["Agent orchestration","Research agent","Brand reader","RFP extractor","Fit matcher","Proposal writer","Deal room assistant","Next best action","Guardrail checker","Retrieval with citations","MSOCK graph per product line","Model gateway: policy, logs, redaction"],"ail"],
+ ["Data","Isolated by tenant and deal room",["PostgreSQL with row-level security","Graph store","Vector index","Object store","Event stream: Kafka","Cache: Redis","Search: OpenSearch","Analytics lakehouse","Immutable audit store"],""],
+ ["Integration","Through iTurmeric",["CRM: Salesforce, Dynamics","Microsoft 365, Google","E-signature","LMS","Jira","Marketing automation","Web reading service","Cloud providers","CI/CD and GitOps","Product sandbox adapters"],"hl"],
+ ["Platform and operations","Built and run the eMACH.ai way",["Kubernetes","Terraform","GitOps with Argo CD","Secrets vault","OpenTelemetry","Backup and DR","Regional deployments for residency","AIDLC engineering","PROSE30 NFR gates"],""]
+];
+const ADAPTERS=[["Knowledge adapter","Exports capabilities, journeys, agents and features from the MSOCK each release."],["Sandbox adapter","Creates a tenant, sets feature flags, loads data, applies brand, exports a Day 0 package."],["Pricing adapter","Supplies the price book, pricing models and sizing rules."],["Demo adapter","Provides try-it components and guided tours."]];
+const MOMENTS=[
+ ["Pursue","From lead to a published room","b1",[["Capture the lead","CRM, campaign, partner or seller"],["Compose the room","Studio drafts it in minutes"],["Review and publish","Named approver, credentials sent"],["Engage the buying team","Tracked, scored, nudged"]]],
+ ["Decide","From interest to a signed proposal","b2",[["Share the RFP","Fit mapped to MSOCK with sources"],["Choose and try","Features, journeys, brand studio"],["Price and approve","Discount routed by role"],["Accept and sign","Snapshot kept as evidence"]]],
+ ["Onboard","From signature to Day 0","b3",[["Sandbox goes live","Shared tenant with chosen features"],["Baseline the scope","BRD and map become the plan"],["Day 0 package","Tenant config ships to the client cloud"],["Hand over to delivery","AIDLC starts from the same graph"]]],
+ ["Grow","From go-live to renewal","b4",[["Release notes and reviews","Same link, new mode"],["Health and adoption","Signals from usage"],["Upsell rooms","Next product line, same client"],["Renew","History and value in one place"]]]
+];
+const STATES=[["Draft",0],["In review",0],["Published",1],["Active",1],["Dormant",0],["Won",1],["Onboarding",1],["Grow",1]];
+const JOURNEYS=[
+ ["Website to deal room in minutes","A branded draft, reviewed and published"],
+ ["RFP to fit","Fit by requirement with confidence and source"],
+ ["Choose and try","A demo and a price that match the selection"],
+ ["Discount over the limit","Routed to the right approver, logged"],
+ ["Changes requested","Prospect revises and resubmits; version 2 keeps the history"],
+ ["Approval to sandbox","A tenant with only the chosen features, in the client's brand"],
+ ["Silent stakeholder","A suggested next step and a ready message"],
+ ["Two product lines, one room","One room, one plan, one combined proposal"],
+ ["Partner-led deal","A co-branded room with partner rights"],
+ ["Won to Day 0","Sandbox tenant converted to the Day 0 environment"],
+ ["New product line joins","Live by configuration, with no code change"]
+];
+const SCOPES=[["Global","Intellect-wide defaults"],["Business unit","Consumer Banking"],["Product line","Wealth, Custody"],["Region and country","GCC, UAE"],["Opportunity type","Private Banking"],["Template","A deal room design"],["Deal room","One prospect"]];
+const CONFIG=[
+ ["Organisation","Capital Markets > Custody","Platform admin"],
+ ["Product knowledge","Fitment: Standard, Configure, Extend, Roadmap, Partner","Product manager"],
+ ["Pipeline","Wealth: Private Banking, Trust, Retail, Islamic","Sales operations"],
+ ["Deal room","Brand mode: prospect, co-brand, Intellect","Presales lead"],
+ ["Commercial","Payment plan: 30 / 40 / 30","Deal desk"],
+ ["Infrastructure","UK pack keeps client data in the UK","Platform operations"],
+ ["Sandbox","Lifetime 30 days, one extension","Platform operations"],
+ ["Engagement","CFO silent for 5 days: suggest a commercial walkthrough","Sales operations"],
+ ["Documents","Commercial BRD, Arabic, GCC","Legal and presales"],
+ ["Access and policy","Prospect link expires in 14 days, MFA on","Security"],
+ ["Communication","Daily digest at 08:00 local","Marketing operations"],
+ ["AI","Fit below 70% confidence goes to presales","AI governance"],
+ ["Language","Profit rate for Islamic entities","Platform admin"]
+];
+const JOIN=[["Register","Product line, opportunity types, regions, owners"],["Connect knowledge","Knowledge adapter to its MSOCK"],["Load libraries","Proof, answers, price book, templates, documents"],["Connect sandbox","Adapter, data packs, lifetime, cost caps"],["Set controls","Approval chains, roles, discount limits"],["Pilot, then open","One room end to end, then every seller"]];
+const ENTITIES=[
+ ["Organisation and control","",["Business unit","Product line","Region","Config item","List of values","Policy","Role","User"]],
+ ["Knowledge","b1",["Capability","Feature","Journey","Agent","Proof point","Asset","Answer","Price book","Template","Page block"]],
+ ["Pursuit","b2",["Account","Contact","Buying team member","Opportunity","Deal room","Deal room version","Requirement","Fitment","Feature selection"]],
+ ["Commercial","b3",["Proposal","Price line","Approval","Document","Signature"]],
+ ["Collaboration","",["Action step","Thread","Message","Meeting","Notification"]],
+ ["Environment","b4",["Sandbox request","Tenant","Feature flag set","Data pack","Day 0 package"]],
+ ["Insight and audit","",["Engagement event","Score","Signal","Outcome","Audit event"]]
+];
+const TRUST=[
+ ["Isolation","Each room is its own data scope. No search across rooms."],
+ ["Prospect identity","Magic link or OTP plus password, optional MFA, expiry, device record."],
+ ["Document control","NDA gate, watermarks, view-only and download rules."],
+ ["Claims governance","Numbers come only from the proof library. Client names need consent."],
+ ["Brand use","Prospect brand needs approval. Logos can be removed."],
+ ["Privacy","Consent set per law: GDPR, UK GDPR, PDPA, DPDP, PDPL. Data deleted after close."],
+ ["AI governance","Cited answers, human approval to publish, logs and redaction."],
+ ["Audit and evidence","Every view, change, approval and acceptance in an immutable store."]
+];
+const NFR=[
+ ["Under 5 min","Draft deal room","Under 60 seconds without an RFP"],
+ ["Under 2 s","Page load","On a 4G connection"],
+ ["99.9%","Availability","For deal rooms"],
+ ["2,000","Active rooms","20,000 external users"],
+ ["About 1 hour","Sandbox on a shared tenant","Within 24 hours at most"],
+ ["15 min","Most data lost","Back up within 4 hours"],
+ ["4 regions","Residency","UK and EU, Middle East, India, APAC"],
+ ["WCAG 2.2 AA","Accessibility","Keyboard-first, right-to-left"],
+ ["7 years","Audit retention","Configurable"],
+ ["AIDLC","Engineering","Through PROSE30 gates"]
+];
+const DECISIONS=[
+ ["Sandbox tenancy",["Dedicated per deal","Shared, entity per room","Shared, user per room","Warm pool"],1,"Shared by default, warm pool for big deals. Cost grows with product lines, not deals."],
+ ["How pages are built",["Hand-built microsites","Fixed app with toggles","Server-driven pages from blocks"],2,"A new product line or layout is configuration, not a release."],
+ ["Where content comes from",["Typed per deal","A separate CMS","MSOCK plus approved libraries"],2,"One source, versioned per release, already trusted by engineering."],
+ ["CRM relationship",["Replace the CRM","Run standalone","CRM is the record, studio is engagement"],2,"Sellers keep their CRM. No double entry."],
+ ["Generation and publishing",["Fully automatic","AI drafts, a person approves"],1,"Fast drafts, accountable publishing."],
+ ["Engagement tracking",["Third-party analytics tag","Our own event stream"],1,"Prospect behaviour never leaves Intellect."]
+];
+const WAVES=[
+ ["Wave 1","Foundation","b1",["Configuration model","Catalogue for the first product line","Studio intake and templates","Deal room: pursue pages","Engagement tracking","Seller workspace basics","Sandbox request by form"]],
+ ["Wave 2","Decide","b2",["RFP fit from MSOCK","Feature selection","Proposal and pricing with approvals","BRD and contract generation","NDA and e-signature","Leadership dashboards"]],
+ ["Wave 3","Automate","b3",["Website reading and AI personalisation","Shared-sandbox automation","Next best action","CRM sync","LMS link"]],
+ ["Wave 4","Across Intellect","b4",["Second and third product lines by configuration","Multi-product rooms","Partner portal","Campaign and event rooms"]],
+ ["Wave 5","Day 0","b1",["Tenant converts to the client environment","Onboard and grow mode","Win/loss learning into templates"]]
+];
+const OPEN=[
+ ["Can we show a prospect's own brand?","Legal","Co-brand by default. Prospect brand only with an approver."],
+ ["Which CRM is the record in each region?","Sales operations","Salesforce adapter first; same contract for the others."],
+ ["Does each product line support many entities in one sandbox?","Each product line","Entity per room where supported; warm pool where not."],
+ ["Which proposal and BRD samples are the base?","Presales","A standard template set that product lines remap."],
+ ["Which pricing model per product line?","Deal desk","Fixed implementation plus subscription; others configured."],
+ ["Which LMS?","Enablement","Link-out with single sign-on; embed where the LMS allows."],
+ ["Where is the studio hosted?","Platform operations","Regional deployments, data kept in region."]
+];
+
+/* ---------- context diagram ---------- */
+(function(){
+  const people=[["Prospect buying team","views the room",1],["Sellers","compose and monitor",1],["Presales and architects","work the fit",1],["Deal desk and legal","price and approve",1],["Leadership","track the pipeline",1],["Partners and SIs","co-sell",1]];
+  const systems=[["CRM","syncs deals",1],["Product knowledge (MSOCK)","feeds content",0],["Product sandboxes","provisions tenants",1],["E-signature","signs contracts",1],["LMS","trains sellers",1],["Cloud providers","hosts sandboxes",1]];
+  const ys=[70,148,226,304,382,460];
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>';
+  s+='<text class="grp" x="10" y="22">PEOPLE</text><text class="grp" x="900" y="22">OUTSIDE SYSTEMS</text>';
+  s+='<rect class="core" x="400" y="34" width="300" height="470" rx="18"/>';
+  s+='<text class="ttl" x="550" y="68" text-anchor="middle">Intellect Deal Studio</text><text class="sm" x="550" y="88" text-anchor="middle">Configuration, not code</text>';
+  const bands=[["Know","b1","Product knowledge, prospect, pipeline"],["Compose","b2","Deal room, fit, solution"],["Decide","b3","Commercials, collaboration, sandbox"],["Learn and run","b4","Engagement, enablement, governance"]];
+  const cs=["var(--k1)","var(--k2)","var(--k3)","var(--k4)"];
+  bands.forEach((b,i)=>{const y=112+i*82;
+    s+='<rect x="424" y="'+y+'" width="252" height="68" rx="10" fill="color-mix(in srgb,'+cs[i]+' 13%,var(--surface))" stroke="'+cs[i]+'" stroke-width="1.5"/>';
+    s+='<text x="440" y="'+(y+28)+'" style="font:800 17px var(--display);fill:'+cs[i]+'">'+b[0]+'</text>';
+    s+='<text class="sm" x="440" y="'+(y+50)+'">'+b[2]+'</text>';});
+  s+='<rect x="424" y="444" width="252" height="40" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/><text class="sm" x="550" y="469" text-anchor="middle">Security, audit and AI run across all</text>';
+  people.forEach((p,i)=>{const y=ys[i];
+    s+='<rect class="box" x="10" y="'+(y-24)+'" width="200" height="48" rx="10"/><text x="110" y="'+(y+5)+'" text-anchor="middle">'+p[0]+'</text>';
+    s+='<line class="ln" x1="210" y1="'+y+'" x2="398" y2="'+y+'" marker-end="url(#ah)" style="color:var(--muted)"/>';
+    s+='<text class="sm" x="304" y="'+(y-8)+'" text-anchor="middle">'+p[1]+'</text>';});
+  systems.forEach((p,i)=>{const y=ys[i];
+    s+='<rect class="box" x="890" y="'+(y-24)+'" width="200" height="48" rx="10"/><text x="990" y="'+(y+5)+'" text-anchor="middle">'+p[0]+'</text>';
+    s+=p[2]?'<line class="ln" x1="702" y1="'+y+'" x2="888" y2="'+y+'" marker-end="url(#ah)" style="color:var(--muted)"/>':'<line class="ln" x1="888" y1="'+y+'" x2="702" y2="'+y+'" marker-end="url(#ah)" style="color:var(--muted)"/>';
+    s+='<text class="sm" x="795" y="'+(y-8)+'" text-anchor="middle">'+p[1]+'</text>';});
+  $("ctxsvg").innerHTML=s;
+})();
+
+/* ---------- principles ---------- */
+$("principles").innerHTML=PRINCIPLES.map((p,i)=>'<div class="card"><span class="n">P'+(i+1)+'</span><h3>'+esc(p[0])+'</h3><p>'+esc(p[1])+'</p></div>').join("");
+
+/* ---------- capability map ---------- */
+let curL0="L0-04";
+function drawMap(){
+  $("map").innerHTML=L0.map(b=>'<div class="band '+b.c+'"><div class="bh"><b>'+esc(b.band)+'</b><span>'+esc(b.sub)+'</span></div>'+b.items.map(i=>'<button class="tile" data-id="'+i[0]+'" aria-pressed="'+(i[0]===curL0)+'"><span class="code">'+i[0]+'</span><b>'+esc(i[1])+'</b><small>'+i[3].length+' features</small></button>').join("")+'</div>').join("");
+  let it,bc;L0.forEach(b=>b.items.forEach(i=>{if(i[0]===curL0){it=i;bc=b.c}}));
+  const d=$("detail");d.className="card detail "+bc;
+  d.innerHTML='<span class="tag">'+it[0]+'</span><h3 style="margin-top:8px">'+esc(it[1])+'</h3><p>'+esc(it[2])+'</p><div class="chips">'+chips(it[3])+'</div>';
+}
+$("map").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b){curL0=b.dataset.id;drawMap();}});
+drawMap();
+
+/* ---------- layers ---------- */
+function layerRow(l,i){
+  let body;
+  if(l[2]==="L0"){body='<div class="chips">'+L0.map(b=>b.items.map(it=>'<span class="chip l0 '+b.c+'" style="--c:var(--'+({b1:"k1",b2:"k2",b3:"k3",b4:"k4"}[b.c])+')">'+esc(it[1])+'</span>').join("")).join("")+'</div>';}
+  else body='<div class="chips">'+chips(l[2],l[3]==="ail"?"ai":"")+'</div>';
+  return (i?'<div class="dn" aria-hidden="true">&#9660;</div>':'')+'<div class="layer '+l[3]+'"><div class="lh"><b>'+esc(l[0])+'</b><span>'+esc(l[1])+'</span></div>'+body+'</div>';
+}
+$("fa").innerHTML=FA.map(layerRow).join("");
+$("ta").innerHTML=TECH.map(layerRow).join("");
+$("pipe").insertAdjacentHTML("beforeend",PIPE.map((p,i)=>'<div class="st '+p[2]+'"><div class="dot">'+(i+1)+'</div><b>'+p[0]+'</b><p>'+esc(p[1])+'</p>'+(p[2]==="ai"?'<span class="tag" style="--c:var(--ai)">AI</span>':p[2]==="gate"?'<span class="tag" style="--c:var(--ink)">Approval</span>':'')+'</div>').join(""));
+
+/* ---------- adapters ---------- */
+$("adp").innerHTML='<div class="core"><b>Deal Studio core</b><span>Engines, consoles, configuration, audit</span></div>'+
+ '<div class="adps">'+ADAPTERS.map(a=>'<div class="card ad"><b>'+a[0]+'</b><span>'+esc(a[1])+'</span></div>').join("")+'</div>'+
+ '<div class="card pls"><h3>Product lines</h3><div class="chips">'+chips(PRODUCT_LINES)+'</div></div>';
+
+/* ---------- consoles matrix ---------- */
+let curC=0;
+function drawMatrix(){
+  let h='<thead><tr><th></th>'+CONSOLES.map((c,j)=>'<th class="rot'+(c.ext?' ext':'')+'" data-sel="'+(j===curC?1:0)+'"><button data-c="'+j+'" aria-pressed="'+(j===curC)+'">'+esc(c.n)+'</button></th>').join("")+'</tr></thead><tbody>';
+  h+=PERSONAS.map((p,i)=>'<tr><th scope="row">'+esc(p)+'</th>'+ACCESS[i].map((v,j)=>'<td data-sel="'+(j===curC?1:0)+'" title="'+esc(p+' / '+CONSOLES[j].n+(v===2?': main console':v===1?': can view':''))+'"><span class="pd '+(v===2?'p':v===1?'v':'n')+'"></span></td>').join("")+'</tr>').join("")+'</tbody>';
+  $("matrix").innerHTML=h;
+  const c=CONSOLES[curC];
+  $("cdet").innerHTML='<h3>'+esc(c.n)+(c.ext?' <span class="tag" style="--c:var(--ai);vertical-align:middle">external</span>':'')+'</h3><p>'+esc(c.p)+'</p><div class="who"><b>Used by</b> '+esc(c.who)+'</div><div class="chips">'+chips(c.f)+'</div>';
+}
+$("matrix").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b){curC=+b.dataset.c;drawMatrix();}});
+drawMatrix();
+
+/* ---------- lifecycle ---------- */
+$("moments").innerHTML=MOMENTS.map(m=>'<div class="card mo '+m[2]+'"><h3>'+m[0]+'</h3><span>'+m[1]+'</span><ol>'+m[3].map(s=>'<li><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></li>').join("")+'</ol></div>').join("");
+$("states").innerHTML=STATES.map((s,i)=>(i?'<span class="ar" aria-hidden="true">&rarr;</span>':'')+'<span class="chip'+(s[1]?' b':'')+'">'+s[0]+'</span>').join("");
+$("jr").innerHTML=JOURNEYS.map(j=>'<div><b>'+esc(j[0])+'</b><span>'+esc(j[1])+'</span></div>').join("");
+
+/* ---------- configuration ---------- */
+$("stairs").innerHTML=SCOPES.map((s,i)=>'<div class="sc" style="--i:'+i+'"><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>').join("");
+$("doms").innerHTML=CONFIG.map(c=>'<div class="card dm"><b>'+c[0]+'</b><small>'+esc(c[1])+'</small><em>Owner: '+esc(c[2])+'</em></div>').join("");
+$("join").innerHTML=JOIN.map((j,i)=>'<div class="card" style="padding:12px 14px"><span class="tag" style="--c:var(--k1)">Step '+(i+1)+'</span><b style="display:block;font:700 15px var(--display);margin-top:8px">'+j[0]+'</b><span style="font-size:12.5px;color:var(--muted)">'+esc(j[1])+'</span></div>').join("");
+
+/* ---------- data model ---------- */
+(function(){
+  const W=200,H=52;
+  const E={opp:[40,40,"Opportunity","b2"],room:[400,40,"Deal room","b2"],tpl:[760,40,"Template version","b1"],
+    req:[40,170,"Requirement","b2"],fit:[400,170,"Fitment","b2"],cap:[760,170,"Capability","b1"],
+    sel:[40,310,"Feature selection","b2"],prop:[400,310,"Proposal","b3"],sbx:[760,310,"Sandbox request","b4"],
+    pb:[400,430,"Price book","b1"],ten:[760,430,"Tenant","b4"]};
+  const col={b1:"var(--k1)",b2:"var(--k2)",b3:"var(--k3)",b4:"var(--k4)"};
+  let s='<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+  const mid=k=>[E[k][0]+W/2,E[k][1]+H/2];
+  function link(a,b,label,dir){ // horizontal or vertical
+    const A=E[a],B=E[b];let x1,y1,x2,y2,lx,ly;
+    if(A[1]===B[1]){const r=A[0]<B[0];x1=r?A[0]+W:A[0];x2=r?B[0]:B[0]+W;y1=y2=A[1]+H/2;lx=(x1+x2)/2;ly=y1-8;}
+    else{x1=x2=A[0]+W/2;y1=A[1]+H;y2=B[1];lx=x1+10;ly=(y1+y2)/2+4;}
+    s+='<line class="ln" x1="'+x1+'" y1="'+y1+'" x2="'+(x2)+'" y2="'+y2+'" marker-end="url(#ah2)"/>';
+    s+='<text class="lb" x="'+lx+'" y="'+ly+'" text-anchor="'+(A[1]===B[1]?'middle':'start')+'">'+label+'</text>';
+  }
+  link("opp","room","one or more");
+  link("room","tpl","built from");
+  link("req","fit","maps through");
+  link("fit","cap","to, with confidence");
+  link("prop","sel","prices");
+  link("prop","pb","against");
+  link("prop","sbx","approved, raises");
+  link("sbx","ten","becomes");
+  Object.keys(E).forEach(k=>{const e=E[k];
+    s+='<rect class="e" x="'+e[0]+'" y="'+e[1]+'" width="'+W+'" height="'+H+'" rx="10" stroke="'+col[e[3]]+'"/>';
+    s+='<text x="'+(e[0]+W/2)+'" y="'+(e[1]+H/2+5)+'" text-anchor="middle">'+e[2]+'</text>';});
+  s+='<text class="lb" x="680" y="84" text-anchor="middle">every publish keeps a snapshot</text>';
+  $("ersvg").innerHTML=s;
+})();
+$("ents").innerHTML=ENTITIES.map(g=>'<div class="card '+g[1]+'"><h3>'+g[0]+'<span>'+g[2].length+'</span></h3><div class="chips">'+chips(g[2])+'</div></div>').join("");
+
+/* ---------- trust + nfr ---------- */
+$("tr").innerHTML=TRUST.map(t=>'<div class="card"><h3>'+t[0]+'</h3><p>'+esc(t[1])+'</p></div>').join("");
+$("nfr").innerHTML=NFR.map(n=>'<div class="card"><b>'+esc(n[0])+'</b><span>'+esc(n[1])+'</span><small>'+esc(n[2])+'</small></div>').join("");
+
+/* ---------- decisions + roadmap ---------- */
+$("dec").innerHTML=DECISIONS.map(d=>'<div class="card"><h3>'+d[0]+'</h3><div class="opts">'+d[1].map((o,i)=>'<span class="chip'+(i===d[2]?' on':'')+'">'+esc(o)+'</span>').join("")+'</div><p>'+esc(d[3])+'</p></div>').join("");
+$("waves").innerHTML=WAVES.map((w,i)=>'<div class="card wv '+w[2]+'" style="--i:'+i+'"><small>'+w[0]+'</small><h3>'+w[1]+'</h3><ul>'+w[3].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("");
+$("open").innerHTML='<thead><tr><th>Question</th><th>Owner</th><th>Proposed default</th></tr></thead><tbody>'+OPEN.map(o=>'<tr><td>'+esc(o[0])+'</td><td>'+esc(o[1])+'</td><td>'+esc(o[2])+'</td></tr>').join("")+'</tbody>';
+$("added").innerHTML=chips(ADDED);
+
+/* ---------- nav follows scroll ---------- */
+(function(){
+  const links=[...document.querySelectorAll(".top nav a")];
+  const secs=links.map(a=>document.getElementById(a.getAttribute("href").slice(1)));
+  function spy(){
+    let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)cur=i;});
+    links.forEach((a,i)=>{const on=i===cur;a.style.background=on?"var(--surface)":"";a.style.color=on?"var(--ink)":"";a.style.fontWeight=on?"600":"";if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});
+  }
+  addEventListener("scroll",spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
