@@ -101,11 +101,45 @@ Slice: **1** = first build (Track 1 core), **2** = next, **F** = formal-bid trac
 |---|---|---|---|---|---|
 | D1 | Price and approve | Price book, discount rules, approve the proposal | DR | Covered | 2 |
 
-### Product manager and library owner
+### Product line owner group (prerequisite: nothing generates without it)
+A room can only be generated for a product line that has been set up. Each product line has an **owner group**, not one person, and the group's roles split the work:
+
+| Role in the group | Owns | Typical person |
+|---|---|---|
+| Product line admin | The setup as a whole, membership of the group, readiness | Product owner for the line |
+| Content editor | Journeys, features, answers, media, uploads | Product manager or presales lead |
+| Approver | Publishing a new version of the line's content to sellers | Product head |
+| Commercial owner | Price book, licence model, discount rules | Deal desk for the line |
+| Sandbox owner | Mapping features to sandbox flags, demo personas, data sets | Platform team |
+| Regional owner | "Your team" by region, region-only content and rules | Regional sales operations |
+
+What the group configures or uploads, per product line:
+
+| # | Area | What goes in | How it arrives |
+|---|---|---|---|
+| 1 | Registration | Name, business unit, regions, opportunity types (trust, private banking, retail, Islamic), owner group | Form |
+| 2 | Product knowledge | Capabilities, journeys, features and agents for each release | Connected to the line's MSOCK and refreshed each release. The MSOCK is generated from code, so it is never edited here. Sales-facing curation (hide, rename, add media) sits in the studio as a layer on top. A line without an MSOCK yet uses a standard upload template instead |
+| 3 | Journeys by opportunity type | Which journeys show for each type, in what order, with screens, short videos, flow pictures, and "show me" links into the sandbox | Picked from the knowledge, with media uploaded |
+| 4 | Feature catalogue | What a prospect can pick, groups, dependencies (A needs B), the matching sandbox flag, price effect | Picked from the knowledge, then curated |
+| 5 | Answer and security library | Standard answers, security and privacy answers, each with an owner and a review date | Upload of past responses, then curated |
+| 6 | Proof library | References and case studies (with client consent recorded), awards | Upload |
+| 7 | Commercials | Price book, licence models, implementation estimates, discount limits | Upload or form, by the commercial owner |
+| 8 | Infrastructure and sizing | Hosting options, regions, sizing template, cost rules | Upload of the sizing template, plus a form |
+| 9 | Templates | Room templates, spatial-graph templates (a fixed set), proposal and BRD templates, the standard commitment lines | Upload, approved by the approver |
+| 10 | Sandbox mapping | Which sandbox, demo personas, data sets, feature flags | Sandbox owner |
+| 11 | Team by region | Who appears as "your Intellect team" in each region | Regional owner |
+| 12 | Learning | LMS links per product and journey | Form |
+
+Shared across all lines and owned centrally: Intellect company profile, certifications, financials, delivery governance and CVs (the standard annexures).
+
+Rules for every area: changes go draft, then approved, then published as a version. Every change is audited. Settings follow the scope ladder (global, business unit, product line, region, opportunity type, template, room). The line shows a **readiness check**, and sellers can only generate rooms for it once the minimum set is in place (registration, knowledge, journeys, features, commercials, sandbox mapping). A **preview** shows a sample room for the line before anything is published.
+
 | # | Journey | Steps | Source | Status | Slice |
 |---|---|---|---|---|---|
-| K1 | Keep product knowledge current | Each release refreshes journeys, features and answers. Retire what is stale | R, E | Covered | 2 |
-| K2 | Manage templates | Room templates and spatial-graph templates, a fixed set to pick from | R | Thin | 2 |
+| K0 | Set up a product line | Studio admin registers the line and names the owner group. The group connects knowledge, curates journeys and features, loads libraries, maps the sandbox, previews a sample room, passes the readiness check, publishes | R (journeys by type, features, templates), E | Thin: concept only, no screens | **1** |
+| K1 | Keep product knowledge current | A new release arrives. The studio shows what changed (new, changed, retired features and journeys), and which answers and rooms are affected. The group reviews and publishes | R, E | Covered | **1** |
+| K2 | Manage templates | Room, spatial-graph, proposal and BRD templates, a fixed set to pick from | R | Thin | 2 |
+| K3 | Curate the answer library | Approve, merge duplicates, retire stale answers, scrub client names | E | Covered | 2 (F for the formal track) |
 
 ### Administrator
 | # | Journey | Steps | Source | Status | Slice |
@@ -115,6 +149,6 @@ Slice: **1** = first build (Track 1 core), **2** = next, **F** = formal-bid trac
 
 ## 5. What changes in our plan if we agree
 
-1. The first slice becomes Track 1: S1 to S5, P1 to P7, T1, O1, B1, A1 and M1.
+1. The first slice becomes Track 1: K0 and K1 for the pilot product line first, then S1 to S5, P1 to P7, T1, O1, B1, A1 and M1.
 2. The workbench options carry on as the formal-bid track. Their fit view becomes the light RFP block in Track 1.
 3. The next design pass covers the four hardest screens of Track 1: the seller intake and generated-room review (S1), the prospect room home and feature selection (P1, P4), the seller's engagement view (S2, B1), and the sandbox request (S3, O1).
