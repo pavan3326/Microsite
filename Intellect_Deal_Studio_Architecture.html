@@ -334,6 +334,29 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
 .probs p,.measures p{color:var(--muted);font-size:14px;margin-top:6px}
 .probs .card{border-top:3px solid var(--gold)}
 .measures .card{border-top:3px solid var(--k1)}
+.ev{display:flex;flex-wrap:wrap;gap:10px 28px;padding:14px 18px;margin-top:10px}
+.ev div{font-size:13.5px;color:var(--muted);flex:1 1 170px;min-width:0}
+.ev b{display:block;font:700 26px/1.1 var(--hd);color:var(--k1)}
+.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.kit .card{padding:12px 14px;border-left:3px solid var(--k2)}
+.kit b{font:600 14.5px var(--hd);display:block}
+.kit span{font-size:13px;color:var(--muted);display:block;margin-top:4px}
+.fitmap td:last-child{color:var(--muted)}
+.fitmap td.code{font:600 14px var(--hd)}
+.stages6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.stg{padding:14px 16px;border-top:4px solid var(--c);min-width:0}
+.stg-h{display:flex;align-items:baseline;gap:10px}
+.stg .code{font:700 24px/1 var(--hd);color:var(--c)}
+.stg h3{font-size:16px}
+.stg .own{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.stg .gate{font-size:13px;margin:9px 0 0;padding:7px 9px;border-radius:6px;background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.stg .gate b{font:600 11px var(--hd);text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-right:6px}
+.stg ul{margin:9px 0 0;padding-left:18px;font-size:13.5px}
+.stg li{margin-top:3px}
+.stg .tag{margin-top:9px}
+.moments.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:980px){.stages6,.kit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.stages6,.kit,.moments.two{grid-template-columns:minmax(0,1fr)}}
 .ba{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
 .ba th,.ba td{text-align:left;padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
 .ba thead th{border-top:0;font:600 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -420,13 +443,15 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
   </div>
 
   <h3 class="sub">The problem today</h3>
+  <p class="hint" style="margin:0">What we found in the packs of five recent pursuits, October to December 2026.</p>
+  <div class="ev card"><div><b>117</b>documents across five pursuits</div><div><b>12&ndash;18</b>sections on every bid tracker</div><div><b>92%</b>of 2,268 lines in one response were standard answers</div><div><b>5</b>banks, five different response scales</div></div>
   <div class="probs">
-    <div class="card"><b>Slow to the first real conversation</b><p>Presales assemble decks, RFP answers and demos by hand for every pursuit.</p></div>
-    <div class="card"><b>Generic, and drifting</b><p>Content is retyped per deal, so claims drift from what the product does.</p></div>
-    <div class="card"><b>The product shows up late</b><p>A branded demo needs engineering time. Most prospects decide before they touch it.</p></div>
-    <div class="card"><b>We sell blind</b><p>Once the proposal is emailed, we don't know who read it or what they care about.</p></div>
+    <div class="card"><b>The same kit, rebuilt every time</b><p>Each bid rebuilds a tracker, a strategy deck, line answers, a proposal, annexures and sizing.</p></div>
+    <div class="card"><b>Answers we already have, retyped</b><p>Most lines are standard. We still write them again, in each bank's own codes.</p></div>
+    <div class="card"><b>Copy and paste leaks</b><p>Recent packs carried another prospect's content, an old product name and an internal term.</p></div>
+    <div class="card"><b>The demo comes late</b><p>One live RFP wants a working demo within three weeks of submission. Today that takes engineering time.</p></div>
   </div>
-  <p class="hint">Baseline figures to be confirmed with sales operations before we quote them.</p>
+  <p class="hint">Counts come from the pursuit packs. Hours per bid still need a baseline from sales operations.</p>
 
   <h3 class="sub">Watch it happen</h3>
   <div class="story" id="story">
@@ -467,6 +492,9 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
     <tbody>
       <tr><th>First draft</th><td>Built by hand for each pursuit</td><td>Drafted in minutes, approved by a named person</td></tr>
       <tr><th>Content</th><td>Retyped per deal</td><td>Drawn from each product line's knowledge source, every claim cited</td></tr>
+      <tr><th>Line answers</th><td>Rewritten for each bank</td><td>Taken from an approved answer library, written in the bank's codes</td></tr>
+      <tr><th>Submission kit</th><td>Assembled by hand, checked by eye</td><td>Assembled from versioned libraries, checked for wrong names and old terms</td></tr>
+      <tr><th>Tracking the bid</th><td>A spreadsheet per pursuit</td><td>Sections, owners and dates live in the room</td></tr>
       <tr><th>Demo</th><td>Generic, or late</td><td>A sandbox with only the chosen features, in the prospect's brand</td></tr>
       <tr><th>After the proposal</th><td>Silence</td><td>Every view and question becomes a signal for the seller</td></tr>
       <tr><th>Handover</th><td>Scope re-explained to delivery</td><td>The accepted scope is the Day 0 baseline</td></tr>
@@ -475,7 +503,7 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
   <h3 class="sub">How we will know it works</h3>
   <div class="measures">
     <div class="card"><b>Time to first room</b><p>From intake to a published room.</p></div>
-    <div class="card"><b>Presales effort</b><p>Hours per pursuit, before and after.</p></div>
+    <div class="card"><b>Presales effort</b><p>Hours per bid, and the share of lines answered from the library.</p></div>
     <div class="card"><b>Buyer engagement</b><p>Active people per room, and time in the sandbox.</p></div>
     <div class="card"><b>Win rate and cycle time</b><p>Rooms against comparable deals without one.</p></div>
   </div>
@@ -797,6 +825,13 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
   <details class="more"><summary>Every feature, by capability</summary><div class="more-in"><div class="map" id="map"></div>
   <div class="under"><b>Under every capability</b>Lists of values and metadata, workflow and approvals, roles and permissions, audit, languages.</div>
   <div class="card detail" id="detail" aria-live="polite"></div></div></details>
+  <h3 class="sub">The bid kit, assembled instead of rebuilt</h3>
+  <p class="hint" style="margin:0">Every recent bid had these eight parts. Each one now has a source.</p>
+  <div class="kit" id="kit"></div>
+  <h3 class="sub">One fit scale, every bank's codes</h3>
+  <p class="hint" style="margin:0">We answer once on our own scale. The studio writes it in each bank's codes and shows what costs money.</p>
+  <div class="card scroll" style="margin-top:10px"><table class="ba fitmap" id="fitmap"></table></div>
+  <p class="hint">One bank scores Available 5, Customise or Enhance 3, Partial 1 and Not available 0. It treats a missed enhancement date as free customisation. The deal desk sees that before we submit.</p>
   <h3 class="sub">Six rules it follows</h3>
   <div class="pr" id="principles"></div>
   <div class="terms"><b>Terms.</b> L0 and L1 are capability levels, broad first, then detailed. MSOCK is each product line's knowledge source. Day 0 is the start of delivery.</div>
@@ -804,12 +839,14 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
 <section class="panel" id="p-who" role="tabpanel" aria-labelledby="tab-who" hidden><div class="wrap">
   <h2>Who uses it, and when</h2>
   <p class="lede">Ten kinds of people, eleven consoles, and one link that follows the client from first lead to renewal.</p>
-  <div class="seg" role="tablist" aria-label="who views" data-seg="who"><button role="tab" type="button" id="sg-who-consoles" aria-controls="sv-who-consoles" aria-selected="true" tabindex="0">Consoles</button><button role="tab" type="button" id="sg-who-lifecycle" aria-controls="sv-who-lifecycle" aria-selected="false" tabindex="-1">From lead to renewal</button></div><div class="sv" id="sv-who-consoles" role="tabpanel" aria-labelledby="sg-who-consoles"><div class="card mx scroll"><table class="matrix" id="matrix"></table></div>
+  <div class="seg" role="tablist" aria-label="who views" data-seg="who"><button role="tab" type="button" id="sg-who-consoles" aria-controls="sv-who-consoles" aria-selected="true" tabindex="0">Consoles</button><button role="tab" type="button" id="sg-who-lifecycle" aria-controls="sv-who-lifecycle" aria-selected="false" tabindex="-1">Stages P0 to P5</button></div><div class="sv" id="sv-who-consoles" role="tabpanel" aria-labelledby="sg-who-consoles"><div class="card mx scroll"><table class="matrix" id="matrix"></table></div>
   <div class="legend"><span><span class="pd p"></span>Main console</span><span><span class="pd v"></span>Can view</span><span class="hint" style="margin:0">Scroll sideways on a phone.</span></div>
-  <div class="card cdet" id="cdet" aria-live="polite"></div></div><div class="sv" id="sv-who-lifecycle" role="tabpanel" aria-labelledby="sg-who-lifecycle" hidden><p class="hint" style="margin:14px 0 0">The room changes mode, not address.</p><div class="moments" id="moments"></div>
+  <div class="card cdet" id="cdet" aria-live="polite"></div></div><div class="sv" id="sv-who-lifecycle" role="tabpanel" aria-labelledby="sg-who-lifecycle" hidden><p class="hint" style="margin:14px 0 0">The room follows our own sales stages, with the same link from first lead to renewal. The ladder is configuration, so another business can set its own.</p><div class="stages6" id="stages"></div>
+  <h3 class="sub">After the win</h3>
+  <div class="moments two" id="moments"></div>
   <h3 class="sub">States a deal room moves through</h3>
   <div class="states" id="states"></div>
-  <details><summary>Eleven scenarios the design must handle</summary><div class="jr" id="jr"></div></details></div>
+  <details><summary>Thirteen scenarios the design must handle</summary><div class="jr" id="jr"></div></details></div>
 </div></section>
 <section class="panel" id="p-built" role="tabpanel" aria-labelledby="tab-built" hidden><div class="wrap">
   <h2>How it's built</h2>
@@ -1486,7 +1523,7 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
 </div><div class="sv" id="sv-plan-slice" role="tabpanel" aria-labelledby="sg-plan-slice" hidden>
   <h3 class="sub" style="margin-top:22px">The first slice</h3>
   <div class="slice">
-    <div class="card"><span class="tag">Pilot</span><b>One product line, one region, one opportunity type</b><p>Proposed: Wealth, United Kingdom, private banking, where both reference prototypes already sit.</p></div>
+    <div class="card"><span class="tag">Pilot</span><b>One live pursuit, one product line</b><p>Proposed: a wealth RFP due in January. Its demo asks for account opening and buy, sell and switch, self-service and through an agent.</p></div>
     <div class="card"><span class="tag">In</span><b>Intake, website reading, one template, approval, publish</b><p>A shared-sandbox workspace by request, and engagement tracking.</p></div>
     <div class="card"><span class="tag">Later</span><b>Pricing engine, BRD generation, partner portal</b><p>They follow in the waves below.</p></div>
     <div class="card"><span class="tag">Proves</span><b>A seller publishes a room the same day, and the prospect uses the sandbox</b><p>Measured against the four measures on the Why tab.</p></div>
@@ -1497,7 +1534,7 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
   <h3 class="sub" style="margin-top:22px">What we need from leadership</h3>
   <ol class="ask">
     <li><b>Build the core, don't buy a room tool.</b><span>Generation, knowledge and sandbox stay ours.</span></li>
-    <li><b>Name the pilot.</b><span>Product line, region and two friendly prospects.</span></li>
+    <li><b>Confirm the pilot pursuit.</b><span>The live wealth RFP with a January demo, plus one friendly prospect.</span></li>
     <li><b>A small team for the first slice.</b><span>Product owner, presales lead and engineers from the platform and sandbox side. Size and cost to be estimated with engineering.</span></li>
     <li><b>Agree the measures and who owns the baseline.</b><span>Sales operations, before the pilot starts.</span></li>
   </ol>
@@ -1510,7 +1547,7 @@ footer{padding:0 0 50px;color:var(--muted);font-size:13px}
 </div>
 </div></section>
 </main>
-<footer><div class="wrap">Concept for discussion, December 2026. Intellect Deal Studio is a working name. Figures are design targets.</div></footer>
+<footer><div class="wrap">Concept for discussion, December 2026. Intellect Deal Studio is a working name. Pursuit counts come from recent bid packs. Other figures are design targets.</div></footer>
 
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1597,7 +1634,33 @@ const MOMENTS=[
  ["Onboard","From signature to Day 0","b3",[["Sandbox goes live","Shared workspace with chosen features"],["Baseline the scope","BRD and map become the plan"],["Day 0 package","Workspace setup ships to the client cloud"],["Hand over to delivery","Delivery starts from the same capability map"]]],
  ["Grow","From go-live to renewal","b4",[["Release notes and reviews","Same link, new mode"],["Health and adoption","Signals from usage"],["Upsell rooms","Next product line, same client"],["Renew","History and value in one place"]]]
 ];
-const STATES=[["Draft",0],["In review",0],["Published",1],["Active",1],["Dormant",0],["Won",1],["Onboarding",1],["Grow",1]];
+const STATES=[["P0 Lead",0],["P1 Demo",0],["P2 Qualified",1],["P3 Proposal",1],["P4 Shortlist",1],["P5 Won or lost",1],["Onboarding",1],["Grow",1]];
+const STAGES=[
+ ["P0","Discovery","b1","Marketing, partner or seller","A qualified lead with account, contact, source and line of business",["A discovery room drafted from the website","Event and campaign rooms"],""],
+ ["P1","Interest and demo","b1","Product heads","A demo diagnostic report after every demo",["A demo room with the journeys for their segment","The diagnostic report filled in the room"],""],
+ ["P2","RFI and qualify","b2","Sales, with architect, product and geo leads","Qualify turns the lead into an opportunity, and the deal strategy call starts",["RFI answers from the library","Strategy deck drafted from cited prospect research"],""],
+ ["P3","Proposal and RFP","b2","Sales and presales","Win probability score and the RFP committee",["Requirement sheet in, answers out in the bank's codes","Proposal, annexures and sizing assembled, tracker built in","A sandbox in their brand"],"About 60% of the outcome is decided here"],
+ ["P4","Shortlist and negotiate","b3","Sales, deal desk and legal","References, commercials, statement of work and contract",["A proof-of-concept sandbox","References matched to their profile","Discounts routed for approval"],""],
+ ["P5","Close","b4","Sales","Won or lost, with a reason: deferred, lost, our no-go or qualified out",["Won: the accepted scope becomes Day 0","Lost: the reason and lessons go back into templates"],""]
+];
+const KIT=[
+ ["Bid tracker","Built into the room: sections, owners, dates, status"],
+ ["Deal strategy deck","Drafted from prospect research and the CRM, sources cited"],
+ ["Pre-bid questions","Suggested from gaps in the RFP and past questions"],
+ ["Line-by-line answers","The answer library, written in the bank's codes"],
+ ["Technical proposal","Standard outline, filled for the product line"],
+ ["Annexures","Profile, references, architecture, CVs, governance, financials: versioned, one owner each"],
+ ["Sizing","Volumes in, the standard sizing template out"],
+ ["Commercial","Price book, with discounts approved by the deal desk"]
+];
+const FITMAP=[
+ ["Standard","SUP","S","A","No cost"],
+ ["Configure","MOD","C","A","Inside implementation"],
+ ["Extend","CST","D","C","Costed in the commercial"],
+ ["Roadmap","FUT","R","E, with a date","A dated promise. A missed date can become free work"],
+ ["Partner","3RD or AON","T","P or C","Third-party cost and contract"],
+ ["Not supported","NS","N","N","Say so early"]
+];
 const JOURNEYS=[
  ["Website to deal room in minutes","A branded draft, reviewed and published"],
  ["RFP to fit","Fit by requirement with confidence and source"],
@@ -1609,13 +1672,15 @@ const JOURNEYS=[
  ["Two product lines, one room","One room, one plan, one combined proposal"],
  ["Partner-led deal","A co-branded room with partner rights"],
  ["Won to Day 0","Sandbox workspace converted to the Day 0 environment"],
+ ["Requirement sheet in the bank's codes","Answers drafted from the library, cost impact flagged"],
+ ["Lost at P5","Reason captured, lessons fed back into templates"],
  ["New product line joins","Live by configuration, with no code change"]
 ];
 const SCOPES=[["Global","Intellect-wide defaults"],["Business unit","Consumer Banking"],["Product line","Wealth, Custody"],["Region and country","GCC, UAE"],["Opportunity type","Private Banking"],["Template","A deal room design"],["Deal room","One prospect"]];
 const CONFIG=[
  ["Organisation","Capital Markets > Custody","Platform admin"],
- ["Product knowledge","Fitment: Standard, Configure, Extend, Roadmap, Partner","Product manager"],
- ["Pipeline","Wealth: Private Banking, Trust, Retail, Islamic","Sales operations"],
+ ["Product knowledge","Fit: Standard, Configure, Extend, Roadmap, Partner, mapped to each bank's codes","Product manager"],
+ ["Pipeline","Stages P0 to P5 and their gates; Wealth: Private Banking, Trust, Retail, Islamic","Sales operations"],
  ["Deal room","Brand mode: prospect, co-brand, Intellect","Presales lead"],
  ["Commercial","Payment plan: 30 / 40 / 30","Deal desk"],
  ["Infrastructure","UK pack keeps client data in the UK","Platform operations"],
@@ -1745,7 +1810,10 @@ $("matrix").addEventListener("click",e=>{const b=e.target.closest("button[data-c
 drawMatrix();
 
 /* ---------- lifecycle ---------- */
-$("moments").innerHTML=MOMENTS.map(m=>'<div class="card mo '+m[2]+'"><h3>'+m[0]+'</h3><span>'+m[1]+'</span><ol>'+m[3].map(s=>'<li><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></li>').join("")+'</ol></div>').join("");
+$("stages").innerHTML=STAGES.map(g=>'<div class="card stg '+g[2]+'"><div class="stg-h"><span class="code">'+g[0]+'</span><h3>'+esc(g[1])+'</h3></div><span class="own">'+esc(g[3])+'</span><p class="gate"><b>Gate</b>'+esc(g[4])+'</p><ul>'+g[5].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+(g[6]?'<span class="tag" style="--c:var(--gold)">'+esc(g[6])+'</span>':'')+'</div>').join("");
+$("kit").innerHTML=KIT.map(k=>'<div class="card"><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>').join("");
+$("fitmap").innerHTML='<thead><tr><th>Our fit</th><th>Bank scale A</th><th>Bank scale B</th><th>Bank scale C</th><th>What it means for price</th></tr></thead><tbody>'+FITMAP.map(r=>'<tr><th>'+esc(r[0])+'</th><td class="code">'+esc(r[1])+'</td><td class="code">'+esc(r[2])+'</td><td class="code">'+esc(r[3])+'</td><td>'+esc(r[4])+'</td></tr>').join("")+'</tbody>';
+$("moments").innerHTML=MOMENTS.slice(2).map(m=>'<div class="card mo '+m[2]+'"><h3>'+m[0]+'</h3><span>'+m[1]+'</span><ol>'+m[3].map(s=>'<li><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></li>').join("")+'</ol></div>').join("");
 $("states").innerHTML=STATES.map((s,i)=>(i?'<span class="a" aria-hidden="true">&rarr;</span>':'')+'<span class="st'+(s[1]?' b':'')+'">'+s[0]+'</span>').join("");
 $("jr").innerHTML=JOURNEYS.map(j=>'<div><b>'+esc(j[0])+'</b><span>'+esc(j[1])+'</span></div>').join("");
 
