@@ -238,19 +238,19 @@ const L0=[
   ['L0-03','Pipeline and opportunity','Where each deal stands, with stages each business unit defines.',['Lead capture: manual, CRM, campaign, partner','Opportunity types per product line','Stages and exit criteria','Value and forecast','Territory and ownership','CRM sync']]
  ]},
  {band:'Compose',sub:'Build the room and show the fit',items:[
-  ['L0-04','Deal room studio','Turns a prospect and a template into a branded deal room.',['Intake wizard','Template and page library','Rule-based assembly','AI personalisation with sources','Review and approval','Publish, credentials, expiry','Versions and snapshots']],
-  ['L0-05','Requirements and fit','Reads what the prospect asked for and traces it to what we deliver.',['RFP and document ingest','Requirement extraction','Matching to MSOCK','Fitment: Standard, Configure, Extend, Roadmap, Partner','Confidence and source','Compliance matrix export','Change impact']],
+  ['L0-04','Deal room studio','Turns a prospect and a template into a branded deal room.',['Intake wizard','Template and page library','Rule-based assembly','AI personalisation with sources','Review and approval','Publish, credentials, expiry','Versions and snapshots','Pages that unlock as steps complete']],
+  ['L0-05','Requirements and fit','Reads what the prospect asked for and traces it to what we deliver.',['RFP and document ingest','Requirement extraction','Matching to MSOCK','Fitment: Standard, Configure, Extend, Roadmap, Partner','Confidence and source','Compliance matrix export','Change impact','Recommendations beyond the RFP']],
   ['L0-06','Solution experience','Lets the buying team see and try the product on their own terms.',['Journeys by opportunity type','Feature selection','Spatial graph views','Guided demos and try-it','Brand studio','Agents at work']]
  ]},
  {band:'Decide',sub:'Price it, agree it, try it',items:[
-  ['L0-07','Proposal and commercials','Prices the selected scope and produces the papers to sign.',['Pricing models and price books','Infrastructure sizing','Discount approval matrix','Functional, technical and commercial BRDs','SOW, MSA and NDA','Versions and redlines','Acceptance and e-signature']],
+  ['L0-07','Proposal and commercials','Prices the selected scope and produces the papers to sign.',['Pricing models and price books','Infrastructure sizing','Discount approval matrix','Functional, technical and commercial BRDs','SOW, MSA and NDA','Proposal states, reference and validity','3-year total cost','Versions and redlines','Acceptance and e-signature']],
   ['L0-08','Mutual collaboration','One place where both teams work to Day 0.',['Mutual action plan','Document room with NDA gate','Q&A threads and assistant','Buying team management','Meetings and recordings','Notifications and digests']],
-  ['L0-09','Sandbox and environments','A working product in the prospect’s brand, with only what they chose.',['Request and approval','Tenant on a shared sandbox','Feature flags from the selection','Data packs by region and segment','Brand applied','Expiry, extension, reclaim','Day 0 conversion']]
+  ['L0-09','Sandbox and environments','A working product in the prospect’s brand, with only what they chose.',['Request and approval','Tenant on a shared sandbox','Feature flags from the selection','Data packs by region and segment','Brand applied','Expiry, extension, reclaim','Live provisioning tracker','Developer kit: keys, API collection, SDKs','Branded mobile app builds','Day 0 conversion']]
  ]},
  {band:'Learn and run',sub:'Get smarter, stay governed',items:[
-  ['L0-10','Engagement intelligence','Turns every click into a signal the seller can act on.',['Event tracking','Engagement scoring','Buying signals','Next best action','Leadership dashboards','Win/loss learning']],
+  ['L0-10','Engagement intelligence','Turns every click into a signal the seller can act on.',['Event tracking','Engagement scoring','Buying signals','Next best action','Live presence and device','Leadership dashboards','Win/loss learning']],
   ['L0-11','Enablement','Sellers who don’t need an expert on every call.',['Playbooks per product line','Battle cards','LMS link or embed','Seller certification','Practice deal rooms','Deal coaching assistant']],
-  ['L0-12','Governance and configuration','The control plane that makes everything else configurable.',['Metadata and lists of values','Workflow designer','Roles and permissions','Privacy, retention, residency, credential policies','Languages and terminology','Audit and evidence','Integration hub']]
+  ['L0-12','Governance and configuration','The control plane that makes everything else configurable.',['Metadata and lists of values','Workflow designer','Roles and permissions','Privacy, retention, residency, credential policies','Languages and terminology','Impact preview before activation','Audit and evidence','Integration hub']]
  ]}
 ];
 
@@ -275,17 +275,17 @@ const PIPELINE=[
 ];
 
 const CONSOLES=[
- {n:'Prospect deal room',ext:1,who:'Prospect buying team, existing clients',p:'The private, branded room where the client decides, then onboards and grows.',f:['Personalised home and welcome note','Why-now triggers','Requirements map and fit','Journeys and agents','Feature selection','Try-it demos','Brand studio','Infrastructure and indicative price','Proposal versions','Mutual action plan','Document room with NDA gate','Q&A with grounded assistant','Invite colleagues','Sandbox access','Accept and e-sign','Language and accessibility settings','PDF export','Onboard and grow mode after signature']},
- {n:'Seller workspace',who:'Sellers, account executives',p:'The seller’s cockpit: every room, every signal, the next thing to do.',f:['My deals and next actions','Quick create from a website','Engagement feed and alerts','Stakeholder coverage map','Next best action','Message the buying team','Credentials and sharing','Forecast inputs','CRM sync status','Mobile view']},
+ {n:'Prospect deal room',ext:1,who:'Prospect buying team, existing clients',p:'The private, branded room where the client decides, then onboards and grows.',f:['Personalised home and welcome note','Home tailored to each stakeholder','Step tracker that unlocks pages','Next step panel','Why-now triggers','Requirements map and fit','Journeys and agents','Recommendations beyond the RFP','Feature selection with presets','Try-it demos','Brand studio','Self-serve infrastructure with live price and residency check','Delivery plan by week with sign-offs','Proposal versions','Mutual action plan','Document room with NDA gate','Q&A with grounded assistant','Invite colleagues','Live deployment tracker','Sandbox access and credentials','Demo personas and guided tours','Developer kit: API key, API collection, SDKs','Request more sandbox time','Accept and e-sign','Language and accessibility settings','PDF export','Onboard and grow mode after signature']},
+ {n:'Seller workspace',who:'Sellers, account executives',p:'The seller’s cockpit: every room, every signal, the next thing to do.',f:['Needs-attention queue','My deals and next actions','Quick create from a website','Invite with email preview, SMS password, resend','Engagement feed and alerts','Stakeholder coverage map','Next best action','Active-now presence','Message the buying team','AI-drafted replies','View as the prospect','Credentials and sharing','Forecast inputs','CRM sync status','Mobile view']},
  {n:'Deal studio',who:'Sellers, presales',p:'Composes, previews and publishes a deal room from a template.',f:['Intake wizard','Website reading and brand preview','Template picker with recommendation','Page and block editor','AI copy with sources','Claims check','Preview as each persona','Approval request','Publish now or schedule','Compare versions','Clone from a won deal','Multi-product composition']},
  {n:'Presales workbench',who:'Presales, solution architects',p:'Where the fit is worked out and the BRD is drafted.',f:['RFP ingest','Requirement extraction review','Fitment workbench','Answer library reuse','Spatial graph templates','Change impact','Demo script builder','BRD drafting','Effort hints','Hand-off to deal desk']},
- {n:'Deal desk console',who:'Commercial, finance, legal',p:'Prices the deal, routes approvals and produces the contract.',f:['Price books by region and currency','Pricing models','Deal pricing builder','Discount approval chain','Margin and total cost of ownership','Contract templates','Redlines','E-signature','Approval timing','Commercial audit']},
+ {n:'Deal desk console',who:'Commercial, finance, legal',p:'Prices the deal, routes approvals and produces the contract.',f:['Proposal queue','Proposal states: draft, submitted, changes requested, approved','Reference, version and validity','Price books by region and currency','Pricing models','Deal pricing builder','3-year total cost','Prospect signals beside the commercials','Discount approval chain','Margin and total cost of ownership','Contract templates','Redlines','E-signature','Approval timing','Commercial audit']},
  {n:'Leadership command centre',who:'BU heads, regional heads, CXOs',p:'The whole pursuit book across Intellect, down to one deal.',f:['Pipeline by BU, product line, region, country','Value in deal rooms','Engagement heatmap','Stage velocity','Win/loss and reasons','Presales load','Sandbox spend','Forecast','Drill to any deal']},
- {n:'Sandbox console',who:'Platform operations, DevOps',p:'Runs every sandbox request from approval to reclaim.',f:['Request queue','Approvals','Tenant registry','Feature-flag view','Data pack catalogue','Health and smoke tests','Expiry and reclaim','Cost per deal','Day 0 packaging','Adapter registry per product line']},
- {n:'Knowledge and content studio',who:'Product managers, marketing',p:'Curates what every deal room is allowed to say.',f:['Onboard a product line','Capability taxonomy','Journeys and agents','Proof points with owner and expiry','Collateral','Answer library curation','Template and page library','MSOCK sync review','Content performance: what wins']},
+ {n:'Sandbox console',who:'Platform operations, DevOps',p:'Runs every sandbox request from approval to reclaim.',f:['Request queue','Approvals','Tenant registry','Feature-flag view','Data pack catalogue','Live provisioning log','Health and smoke tests, re-run on demand','Branded mobile app builds','Extend, expire and reclaim','Cost per deal','Day 0 packaging','Adapter registry per product line']},
+ {n:'Knowledge and content studio',who:'Product managers, marketing',p:'Curates what every deal room is allowed to say.',f:['Onboard a product line','Capability taxonomy','Journeys and agents','Proof points with owner and expiry','Collateral','Answer library curation','Template and page library','MSOCK sync review','Re-index on each release','Match confidence by module','Content performance: what wins']},
  {n:'Enablement hub',who:'Sellers, enablement team',p:'Gets sellers ready to run a deal room alone.',f:['Playbooks','Battle cards','LMS courses, linked or embedded','Certification, optionally required to publish','Practice deal rooms','Coaching assistant']},
  {n:'Partner portal',ext:1,who:'SIs, consultants, resellers',p:'Co-sell with partners without opening the whole book.',f:['Co-branded deal rooms','Deal registration','Shared action plan','Partner content','Commission view','Restricted analytics']},
- {n:'Admin and configuration',who:'Platform administrators',p:'The control plane. No list or rule lives in code.',f:['Metadata and lists of values','Scope hierarchy','Workflow designer','Roles and permissions','Policies','Integrations','Languages and terminology','Notification templates','Business unit set-up','Config versioning and promotion','Audit']}
+ {n:'Admin and configuration',who:'Platform administrators',p:'The control plane. No list or rule lives in code.',f:['Metadata and lists of values','Scope hierarchy','Workflow designer','Roles and permissions','Policies','Integrations','Languages and terminology','Notification templates','Business unit set-up','Config versioning and promotion','Preview a rule change on a live proposal','Audit']}
 ];
 const PERSONAS=['Prospect buying team','Existing client','Partner','Seller','Presales / architect','Deal desk / legal','BU or regional head','Platform operations','Product / marketing','Administrator'];
 /* access: 2 = primary, 1 = view */
@@ -330,13 +330,13 @@ const CONFIG=[
  ['Organisation','Business units, product lines, regions, countries, currencies, languages, territories','Capital Markets › Custody','Platform admin'],
  ['Product knowledge','Capability levels and names, features, journeys, agents, fitment statuses, proof points, answers','Fitment: Standard, Configure, Extend, Roadmap, Partner','Product manager'],
  ['Pipeline','Lead sources, opportunity types per product line, stages and exit criteria, win/loss reasons, deal size bands','Wealth: Private Banking, Trust, Retail, Islamic','Sales operations'],
- ['Deal room','Templates, pages, blocks, visibility rules, why-now triggers, note prompts, brand modes, default expiry','Brand mode: prospect, co-brand, Intellect','Presales lead'],
- ['Commercial','Pricing models, price books, tax, payment schedules, discount limits by role, approval chains, contract templates','Payment plan: 30 / 40 / 30','Deal desk'],
+ ['Deal room','Templates, pages, blocks, visibility and unlock rules, feature presets, why-now triggers, note prompts, brand modes, default expiry','Brand mode: prospect, co-brand, Intellect','Presales lead'],
+ ['Commercial','Pricing models, price books, tax, payment schedules, proposal validity, discount limits by role, approval chains, contract templates','Payment plan: 30 / 40 / 30','Deal desk'],
  ['Infrastructure','Hosting options, regions, databases, resilience tiers, environments, residency rules','UK pack keeps client data in the UK','Platform operations'],
- ['Sandbox','Adapter per product line, data packs, lifetime, extension rules, quotas, cost caps','Lifetime 30 days, one extension','Platform operations'],
- ['Engagement','Tracked events, score weights, signal rules, next-best-action rules, alert thresholds','CFO silent for 5 days: suggest a commercial walkthrough','Sales operations'],
+ ['Sandbox','Adapter per product line, data packs, demo personas, guided tours, SDK languages, lifetime, extension rules, quotas, cost caps','Lifetime 30 days, one extension','Platform operations'],
+ ['Engagement','Tracked events, score weights, signal rules, next-best-action rules, alert thresholds, presence and device capture','CFO silent for 5 days: suggest a commercial walkthrough','Sales operations'],
  ['Documents','BRD templates (functional, technical, commercial), SOW, MSA, NDA by language and region, placeholders','Commercial BRD, Arabic, GCC','Legal and presales'],
- ['Access and policy','Roles, permissions, credential policy, consent text, retention, export and watermark rules','Prospect link expires in 14 days, MFA on','Security'],
+ ['Access and policy','Roles, permissions, credential policy, invite expiry, NDA requirement, password by SMS, consent text, retention, export and watermark rules','Prospect link expires in 14 days, MFA on','Security'],
  ['Communication','Notification templates, channels, digest frequency, quiet hours','Daily digest at 08:00 local','Marketing operations'],
  ['AI','Agents enabled, prompts, model choice, grounding sources, confidence thresholds, approval points','Fit below 70% confidence goes to presales','AI governance'],
  ['Language','Labels, terminology by product line, date and number formats, right-to-left','“Profit rate” for Islamic entities','Platform admin']
@@ -355,6 +355,7 @@ const JOURNEYS=[
  ['RFP to fit','Prospect uploads an RFP','Prospect, presales','Fit by requirement with confidence and source'],
  ['Choose and try','Buying team selects features','Buying team','A demo and a price that match the selection'],
  ['Discount over the limit','Requested discount exceeds the seller’s limit','Seller, LOB head, CCO','Routed to the right approver, logged'],
+ ['Changes requested','Deal desk asks for a change','Deal desk, prospect','Prospect revises, resubmits; version 2 keeps the history'],
  ['Approval to sandbox','Proposal approved','Deal desk, platform operations','A tenant with only the chosen features, in the client’s brand'],
  ['Silent stakeholder','CFO has not opened the room','Seller','A suggested next step and a ready message'],
  ['Two product lines, one room','Prospect wants Wealth and Custody','Two presales teams','One room, one plan, one combined proposal'],
@@ -387,7 +388,7 @@ const TRUST=[
  ['Document control','NDA gate, watermarks, view-only mode and download rules per document.'],
  ['Claims governance','Numbers come only from the proof library, with source, owner and expiry. Client names need reference consent.'],
  ['Brand use','Prospect-brand mode needs approval. Logos are read from the public site and can be removed.'],
- ['Privacy','Tracking notice and consent, set per law (GDPR, UK GDPR, PDPA, DPDP, PDPL). Data deleted after close.'],
+ ['Privacy','Tracking notice and consent, set per law (GDPR, UK GDPR, PDPA, DPDP, PDPL). Device and location only with consent. Data deleted after close.'],
  ['AI governance','Grounded answers with citations, human approval for anything published, logs and redaction.'],
  ['Audit and evidence','Every view, change, approval and acceptance is kept in an immutable store.']
 ];
@@ -421,6 +422,25 @@ const OPEN=[
  ['Which pricing model per product line?','Deal desk','Fixed implementation plus subscription; others configured.'],
  ['Which LMS?','Enablement','Link-out with single sign-on; embed where the LMS allows.'],
  ['Where is the studio hosted?','Platform operations','Regional deployments, data kept in region.']
+];
+const SAMPLE=[
+ ['Six-step tracker; pages unlock as steps complete','Deal room · unlock rules in configuration'],
+ ['Next step panel and stakeholder-tailored home','Deal room'],
+ ['Add-ons recommended beyond the RFP, priced','Requirements and fit · deal room'],
+ ['Infrastructure picker with live price; residency check blocks the wrong region','Deal room · infrastructure configuration'],
+ ['Proposal draft, submitted, changes requested, approved; selection locked in review','Deal desk · proposal states'],
+ ['Proposal reference, version, 30-day validity, 3-year total cost','Deal desk · commercial configuration'],
+ ['Live deployment log the prospect can watch','Deal room · sandbox console'],
+ ['Environment page: credentials, personas, API key, API collection, SDKs, tours','Deal room developer kit · sandbox adapter'],
+ ['Branded Android and iOS test builds','Sandbox adapter'],
+ ['111 features with presets saved to the proposal','Feature selection · presets in configuration'],
+ ['Needs-attention queue: reviews, unread, expiring sandboxes, overdue steps','Seller workspace'],
+ ['Active now, device and location per prospect','Engagement intelligence, with consent'],
+ ['Invite: credentials, email preview, SMS password, resend, link expiry','Seller workspace · access policy'],
+ ['AI-drafted replies to prospect messages','Seller workspace'],
+ ['View as the prospect','Seller workspace · deal studio'],
+ ['Pricing rule change previewed on a live proposal','Admin and configuration'],
+ ['Knowledge base: documents per module, match confidence, re-index','Knowledge and content studio']
 ];
 const WAVES=[
  ['Wave 1','Foundation',['Configuration model','Catalogue for the first product line','Studio intake and templates','Deal room: pursue pages','Engagement tracking','Seller workspace basics','Sandbox request by form']],
@@ -481,7 +501,7 @@ V.config=()=>`
 <p class="lead">Code holds behaviour. Data holds meaning. Every list, label, threshold, workflow and template is a configuration item.</p>
 <section class="sec"><h2>Scope hierarchy</h2><p class="note">Lower scopes inherit from higher ones and may override, where an item allows it.</p>
 <div class="chain">${SCOPES.map((s,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node${i===0||i===6?' b':''}">${esc(s[0])}<small>${esc(s[1])}</small></div>`).join('')}</div></section>
-<section class="sec"><h2>Every configuration item carries</h2>${chips(['Key and scope','Typed value','Labels per language','Effective from and to','Version','Status: draft, in review, active, retired','Owner','Maker-checker approval','Override allowed or not','Promotion between environments','Audit trail'],'b')}</section>
+<section class="sec"><h2>Every configuration item carries</h2>${chips(['Key and scope','Typed value','Labels per language','Effective from and to','Version','Status: draft, in review, active, retired','Owner','Maker-checker approval','Override allowed or not','Impact preview before activation','Promotion between environments','Audit trail'],'b')}</section>
 <section class="sec"><h2>What is configurable</h2>
 <div class="tw"><table><thead><tr><th scope="col">Area</th><th scope="col">Items</th><th scope="col">Example value</th><th scope="col">Owner</th></tr></thead><tbody>${CONFIG.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('')}</tbody></table></div></section>
 <section class="sec"><h2>How a new product line joins</h2><div class="flow">${JOIN.map(j=>`<div class="step"><h4>${esc(j[0])}</h4><p>${esc(j[1])}</p></div>`).join('')}</div>
@@ -492,7 +512,9 @@ V.journeys=()=>`
 <section class="sec"><h2>Four moments</h2><div class="moments">${MOMENTS.map(m=>`<div class="moment"><div class="mh"><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div><ol>${m[2].map(s=>`<li>${esc(s[0])}<em>${esc(s[1])}</em></li>`).join('')}</ol></div>`).join('')}</div></section>
 <section class="sec"><h2>Deal room states</h2><p class="note">Side paths: Lost then Archived, and Expired then Reactivated. The dormancy period is configurable.</p>
 <div class="chain">${STATES.map((s,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node ${s[1]}">${esc(s[0])}</div>`).join('')}</div></section>
-<section class="sec"><h2>Ten journeys the design must carry</h2>
+<section class="sec"><h2>Proposal states</h2><p class="note">Scope, features and infrastructure lock while Intellect reviews. A change request reopens them.</p>
+<div class="chain">${[['Draft',''],['Submitted',''],['Changes requested',''],['Approved','b'],['Accepted','b']].map((s,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node ${s[1]}">${esc(s[0])}</div>`).join('')}</div></section>
+<section class="sec"><h2>Eleven journeys the design must carry</h2>
 <div class="tw"><table><thead><tr><th scope="col">Journey</th><th scope="col">Starts when</th><th scope="col">Who acts</th><th scope="col">Outcome</th></tr></thead><tbody>${JOURNEYS.map(j=>`<tr><td><b>${esc(j[0])}</b></td><td>${esc(j[1])}</td><td>${esc(j[2])}</td><td>${esc(j[3])}</td></tr>`).join('')}</tbody></table></div></section>`;
 
 V.data=()=>`
@@ -512,6 +534,9 @@ V.roadmap=()=>`
 <section class="sec"><h2>Open questions and what we assume meanwhile</h2>
 <div class="tw"><table><thead><tr><th scope="col">Question</th><th scope="col">Who answers</th><th scope="col">What we build meanwhile</th></tr></thead><tbody>${OPEN.map(o=>`<tr><td><b>${esc(o[0])}</b></td><td>${esc(o[1])}</td><td>${esc(o[2])}</td></tr>`).join('')}</tbody></table></div>
 <p class="fine">When an answer arrives, it changes configuration, not code.</p></section>
+<section class="sec"><h2>Checked against the Deal Room 2.0 sample</h2><p class="note">Every page and action in the UK sample was traced into this design. These seventeen were added or made explicit after the check.</p>
+<div class="tw"><table><thead><tr><th scope="col">What the sample shows</th><th scope="col">Where it sits now</th></tr></thead><tbody>${SAMPLE.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>
+<div class="grid g2" style="margin-top:var(--s4)"><div class="card"><h3>One difference, on purpose: sandbox</h3><p>The sample builds a dedicated environment per prospect. Our default is one entity per deal room on a shared sandbox, as agreed on the call. A dedicated build stays available for big deals.</p></div><div class="card"><h3>One difference, resolved: pricing</h3><p>The sample prices a monthly subscription; the Selatara sample uses a fixed implementation fee. Both are pricing models in configuration, chosen per product line.</p></div></div></section>
 <section class="sec"><h2>Delivery in five waves</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${WAVES.map(w=>`<div class="card wave"><span class="tag">${esc(w[0])}</span><h3 style="margin-top:6px">${esc(w[1])}</h3>${chips(w[2])}</div>`).join('')}</div></section>`;
 
 const TABS=[['overview','Overview'],['l0','Functional L0'],['fa','Functional architecture'],['consoles','Portals and consoles'],['ta','Technical architecture'],['config','Configuration model'],['journeys','Journeys and lifecycle'],['data','Data model'],['trust','Trust and NFRs'],['roadmap','Decisions and roadmap']];
