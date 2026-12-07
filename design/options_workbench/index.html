@@ -1,26 +1,82 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deal Studio · Fit workbench, three options</title>
+<title>Deal Studio · Requirements workbench</title>
 <link rel="stylesheet" href="shared/symphony.css">
 <style>
-.wrap{max-width:1320px;margin:0 auto;padding:32px 24px 56px}
-.k{font:700 12px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--link)}
-.sub{color:var(--body-soft);max-width:70ch;margin-top:8px;font-size:16px;line-height:24px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
-a.opt{display:flex;flex-direction:column;color:inherit;text-decoration:none;overflow:hidden;transition:transform .15s ease,border-color .15s ease}
-a.opt:hover{transform:translateY(-2px);border-color:var(--btn)}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+.k{font:700 14px/20px var(--font);color:var(--link)}
+.sub{color:var(--body-soft);max-width:68ch;margin:8px 0 0;font-size:16px;line-height:24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.shot{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--divider);box-shadow:var(--shadow);background:var(--container)}
+.shot img{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .btn{align-self:flex-start}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pts li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:14px;line-height:21px}
+.pts li b{color:var(--heading)}
+.pts .icon{color:var(--brand);margin-top:3px}
+h2.sec{font:700 20px/28px var(--font);margin:44px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px;align-items:start}
+.cards figure{margin:0}
+.cards figcaption{padding:12px 16px 14px;font-size:14px;line-height:21px;color:var(--body-soft)}
+.cards figcaption b{display:block;color:var(--heading);font-size:16px;line-height:22px;margin-bottom:2px}
+.fixed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.fixed .card{padding:16px 18px}
+.fixed h3{font:700 16px/22px var(--font);margin-bottom:4px}
+.fixed p{margin:0;font-size:14px;line-height:21px;color:var(--body-soft)}
+.r1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+a.opt{display:flex;flex-direction:column;color:inherit;text-decoration:none;overflow:hidden;transition:border-color .15s ease}
+a.opt:hover{border-color:var(--btn)}
 a.opt img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--divider);display:block}
-.b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.b p{margin:0;color:var(--body-soft)} .b .best{margin-top:auto;font-size:13px}
-.note{margin-top:24px;padding:16px 20px;max-width:900px}
-@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-</style></head><body><div class="wrap">
-<span class="k">Deal Studio · formal bid track</span>
-<h1 class="h1" style="margin-top:8px">Fit workbench: three ways to work the lines</h1>
-<p class="sub">Same bid, same features, same design system. They differ only in how a presales team works through 412 lines. Open each one and try the keys: J and K to move, A to approve, ? for the rest.</p>
-<div class="grid">
-<a class="opt card" href="A_grid.html"><img src="img/A_grid_1440.png" alt="Option A: a sortable table of lines with a detail panel on the right"><div class="b"><span class="pill pill--neutral">Option A</span><h2 class="sh1">Grid</h2><p>Every line in RFP order, with filters, multi-select and a side panel.</p><p class="best"><b>Best for:</b> control, bulk edits, seeing everything</p></div></a>
-<a class="opt card" href="B_triage.html"><img src="img/B_triage_1440.png" alt="Option B: lanes by what each line needs, one line in focus, source on the right"><div class="b"><span class="pill pill--brand">Option B · recommended</span><h2 class="sh1">Triage</h2><p>Lanes by what each line needs. One line in focus, with its source beside it.</p><p class="best"><b>Best for:</b> speed under deadline, attention on the risky few</p></div></a>
-<a class="opt card" href="C_sections.html"><img src="img/C_sections_1440.png" alt="Option C: the RFP read as a document by section, with a read as the bank view"><div class="b"><span class="pill pill--neutral">Option C</span><h2 class="sh1">Sections</h2><p>The RFP read as a document, with tracked changes and a "read as the bank" view.</p><p class="best"><b>Best for:</b> narrative answers, the final read before submission</p></div></a>
+a.opt .b{padding:12px 16px 14px;font-size:14px;line-height:21px;color:var(--body-soft)}
+a.opt .b b{color:var(--heading)}
+@media (max-width:900px){.hero,.cards,.fixed,.r1{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</defs></svg>
+<header class="sym-header"><div class="sym-brand"><b>eMACH.ai</b> Deal Studio</div></header>
+<div class="wrap">
+<span class="k">Formal bid track · requirements workbench</span>
+<h1 class="h1" style="margin-top:6px">One workbench for a 412-line RFP</h1>
+<p class="sub">We tried three ways of working the lines and had them reviewed independently. Every reviewer landed on the same answer, so we combined the best of each into one workbench.</p>
+
+<div class="hero">
+  <a class="shot" href="workbench.html"><img src="img/W_focus_1440.png" alt="The workbench: lanes by what each line needs on the left, one line in focus in the middle, its source on the right"></a>
+  <div class="side">
+    <ul class="pts">
+      <li><svg class="icon"><use href="#i-check"/></svg><span><b>Lanes by what each line needs.</b> The few risky lines come first. The standard ones are accepted under a stated policy.</span></li>
+      <li><svg class="icon"><use href="#i-check"/></svg><span><b>Every claim checked against its source.</b> A client name or an over-promise blocks approval until it is fixed.</span></li>
+      <li><svg class="icon"><use href="#i-check"/></svg><span><b>The money is always visible.</b> Our fit shows the bank's code, its score and what it costs at our day rate.</span></li>
+      <li><svg class="icon"><use href="#i-check"/></svg><span><b>A second person signs off what binds us.</b> Commercial signs off priced builds. Product signs off release dates.</span></li>
+    </ul>
+    <a class="btn btn--primary" href="workbench.html">Open the workbench<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <p class="bs" style="margin:0">Try the keys: J and K to move, A to approve, G for the grid, B to read as the bank, ? for the rest. Switch person from the name in the top right.</p>
+  </div>
 </div>
-<p class="note card"><b>Our recommendation:</b> B leads, A is a switch on the same data, and C's "read as the bank" is the last step before submission. All three share one line model, so combining them costs little.</p>
+
+<h2 class="sec">Three moments that matter</h2>
+<div class="cards">
+  <figure class="card shot"><img src="img/W_claim_close.png" alt="An answer that says screening works, while its source says it is not yet available, flagged with a one-click fix"><figcaption><b>It says more than its source</b>The answer claims a feature works. The source says it does not, yet. We block it and offer the source's own wording.</figcaption></figure>
+  <figure class="card shot"><img src="img/W_guard_close.png" alt="A dialog asking why a priced build is being changed to configuration, showing the score and the money that leave the price"><figcaption><b>Lowering a fit costs money</b>Moving a priced build to Configure lifts the score and drops the price. We show both and ask for a reason, and the product reviewer checks it.</figcaption></figure>
+</div>
+<figure class="card shot" style="margin:20px 0 0"><img src="img/W_grid_1440.png" alt="The grid view filtered to costs and promises, with who holds each line, how long it has waited, and the days and money"><figcaption style="padding:12px 16px 14px;font-size:14px;line-height:21px;color:var(--body-soft)"><b style="display:block;color:var(--heading);font-size:16px">The commercial view is a filter, not another tool</b>Every priced, dated and partner line, who holds it, how long it has waited, and the total in days and money.</figcaption></figure>
+
+<h2 class="sec">What the independent review changed</h2>
+<p class="sub" style="font-size:14px;line-height:21px">Four reviews: a design critique, an executive first look, a bid manager with the commercial owner, and a functional lead with the product reviewer. Each one drove the screens itself.</p>
+<div class="fixed">
+  <div class="card"><h3>Numbers that add up</h3><p>Every count reconciles to 412, and each total is labelled with what it counts.</p></div>
+  <div class="card"><h3>One approval rule</h3><p>The same rule applies in every view. When Approve is off, the bar says why.</p></div>
+  <div class="card"><h3>Who holds what, and since when</h3><p>Every line shows who holds it and how long it has waited. The submission check sorts people by their oldest line.</p></div>
+  <div class="card"><h3>Returns go to the author</h3><p>A note is signed by whoever writes it. You can't return your own line.</p></div>
+  <div class="card"><h3>Nothing typed is lost</h3><p>Esc warns before it discards text. Z undoes step by step.</p></div>
+  <div class="card"><h3>Calmer, and readable</h3><p>One colour per meaning. Nothing smaller than 12 px. Focus rings and the dark header now meet contrast.</p></div>
+</div>
+
+<h2 class="sec">Round 1: the three options we explored</h2>
+<div class="r1">
+  <a class="opt card" href="A_grid.html"><img src="img/A_grid_1440.png" alt="Option A, a grid of lines"><div class="b"><b>Grid.</b> Kept as the grid view.</div></a>
+  <a class="opt card" href="B_triage.html"><img src="img/B_triage_1440.png" alt="Option B, lanes and a focused line"><div class="b"><b>Triage.</b> The base of the workbench.</div></a>
+  <a class="opt card" href="C_sections.html"><img src="img/C_sections_1440.png" alt="Option C, the RFP read as a document"><div class="b"><b>Sections.</b> Kept as "Read as the bank" and "Keep approved text".</div></a>
+</div>
 </div></body></html>

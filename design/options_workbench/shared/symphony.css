@@ -1,7 +1,7 @@
 /* Deal Studio — Symphony token layer (Intellect corporate design system).
    Primitives and semantic tokens are taken from Symphony. Symphony publishes no dark theme:
    the dark values below are DERIVED from the Slate / Forest / Aurum ramps (a stated decision). */
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap');
 
 :root{
   /* primitives */
@@ -34,7 +34,8 @@
   --err:#A92626;--err-bg:#FBEAEA;
   --info:#01527D;--info-bg:#E6F2F9;
   --brand:var(--forest-700);--brand-soft:var(--forest-50);
-  --focus:var(--aurum-500);
+  --focus:var(--aurum-700);
+  --header-rule:transparent;
   --shadow:0 1px 2px rgba(6,30,41,.06),0 4px 14px rgba(6,30,41,.06);
 
   --font:'Lato','Segoe UI',system-ui,sans-serif;
@@ -44,7 +45,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#08130C;--container:#0F1D14;--raised:#14261A;--heading:#EEF0F1;--subheading:#D3D8D9;--body:#E3E6E8;--body-soft:#BAC1C4;--muted:#A2ABAF;
   --divider:#1E3326;--border:#2A4232;--link:var(--aurum-400);
-  --header-from:#1A4228;--header-to:#0C2214;
+  --header-from:var(--forest-900);--header-to:var(--forest-950);--header-rule:var(--forest-700);--focus:var(--aurum-400);
   --btn:var(--aurum-500);--btn-hover:var(--aurum-400);--btn-press:var(--aurum-600);--btn-dis:#2A3A30;--btn-dis-txt:#6A787F;
   --ghost-hover:rgba(223,186,101,.10);--ghost-press:rgba(223,186,101,.18);
   --row-hover:#132419;--row-selected:rgba(223,186,101,.10);
@@ -57,7 +58,7 @@
 :root[data-theme="dark"]{
   --bg:#08130C;--container:#0F1D14;--raised:#14261A;--heading:#EEF0F1;--subheading:#D3D8D9;--body:#E3E6E8;--body-soft:#BAC1C4;--muted:#A2ABAF;
   --divider:#1E3326;--border:#2A4232;--link:var(--aurum-400);
-  --header-from:#1A4228;--header-to:#0C2214;
+  --header-from:var(--forest-900);--header-to:var(--forest-950);--header-rule:var(--forest-700);--focus:var(--aurum-400);
   --btn:var(--aurum-500);--btn-hover:var(--aurum-400);--btn-press:var(--aurum-600);--btn-dis:#2A3A30;--btn-dis-txt:#6A787F;
   --ghost-hover:rgba(223,186,101,.10);--ghost-press:rgba(223,186,101,.18);
   --row-hover:#132419;--row-selected:rgba(223,186,101,.10);
@@ -82,12 +83,12 @@ a{color:var(--link)}
 .icon{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ---------- header (Symphony gradient bar) ---------- */
-.sym-header{background:linear-gradient(180deg,var(--header-from),var(--header-to));color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px;height:56px;position:sticky;top:0;z-index:30}
+.sym-header{background:linear-gradient(180deg,var(--header-from),var(--header-to));border-bottom:1px solid var(--header-rule);color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px;height:56px;position:sticky;top:0;z-index:30}
 .sym-brand{font:900 18px/1 var(--font);white-space:nowrap}
 .sym-brand b{color:var(--aurum-400);font-weight:900}
 .sym-search{margin-left:auto;display:flex;align-items:center;gap:8px;height:36px;min-width:0;width:min(320px,30vw);border:1px solid rgba(255,255,255,.28);border-radius:var(--r);padding:0 10px;color:#D3D8D9;font-size:13px}
 .sym-user{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:16px;white-space:nowrap}
-.sym-user small{color:#BAC1C4;font-size:11px}
+.sym-user small{color:#BAC1C4;font-size:12px}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl);padding:8px 24px;border-radius:var(--r);font:700 14px/22px var(--font);border:1px solid transparent;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;white-space:nowrap}
@@ -109,7 +110,7 @@ a{color:var(--link)}
 .pill--neutral{background:var(--raised);color:var(--subheading);border:1px solid var(--divider)}
 .pill--brand{background:var(--brand-soft);color:var(--brand)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
-kbd{font:700 11px/1 var(--font);color:var(--subheading);background:var(--container);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:3px 6px;min-width:20px;text-align:center;display:inline-block}
+kbd{font:700 12px/1 var(--font);color:var(--subheading);background:var(--container);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:3px 6px;min-width:20px;text-align:center;display:inline-block}
 
 /* ---------- surfaces ---------- */
 .card{background:var(--container);border:1px solid var(--divider);border-radius:12px;box-shadow:var(--shadow)}
@@ -129,4 +130,8 @@ textarea.field{height:auto;min-height:120px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--slate-950);color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50}
 .toast button{background:none;border:0;color:var(--aurum-400);font:700 13px var(--font);cursor:pointer}
 :root[data-theme="dark"] .toast{background:#EEF0F1;color:#061E29}
+:root[data-theme="dark"] .toast button{color:var(--aurum-800)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:#EEF0F1;color:#061E29}:root:not([data-theme="light"]) .toast button{color:var(--aurum-800)}}
+/* keyboard hints are noise on touch screens */
+@media (hover:none){.kh{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

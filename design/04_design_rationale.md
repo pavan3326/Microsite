@@ -39,4 +39,4 @@ This follows the double diamond (discover, define, develop, deliver) as run by o
 1. **No real users have tried it.** Everything above is desk research plus our own packs. The next step is a usability test with five presales people on a past bid, measuring time per line, wrong approvals and missed risky lines.
 2. **The confidence bands are not calibrated.** Until they are backed by evidence (a match to an approved answer, source age, past outcomes), we should show the basis ("matched approved answer" or "AI-written") rather than imply a level.
 3. **The research is mostly vendor material.** Nothing was tested hands-on, and performance figures are vendor claims.
-4. **The critique was ours.** No independent design review has run yet.
+4. **Independent review has run once.** Four fresh reviews (design critique, executive first look, bid manager with commercial, functional lead with product reviewer) each drove the screens. Their findings are in `reviews/`, and every finding marked as blocking is fixed in the combined workbench. A second round on the combined workbench is still to do.
