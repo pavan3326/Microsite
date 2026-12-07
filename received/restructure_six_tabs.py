@@ -138,8 +138,9 @@ WHY = f'''
 
 WHAT = f'''
   <h2>What it does</h2>
-  <p class="lede">People on the left use it. Systems on the right feed it or are driven by it. Inside, twelve capabilities in the order a deal moves.</p>
-  {ctx}
+  <p class="lede">People on the left, the deal room in the middle, connections and AI on the right. Inside, twelve capabilities in the order a deal moves.</p>
+  {fit(D_glance, 1000)}
+  <div class="card ctx" id="ctx" style="display:none"></div>
   <h3 class="sub">Twelve capabilities, in four bands</h3>
   <p class="hint" style="margin:0 0 12px">Level 0 is the capability. The lines under it are level 1 features.</p>
   {fit(D_cap, 1000)}
