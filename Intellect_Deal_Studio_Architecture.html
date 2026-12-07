@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intellect Deal Studio · Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens: Intellect palette from the Lakshya deck ===== */
+:root{
+  --g900:#21552f; --g700:#47815a; --g500:#81b58e; --g300:#b5d2ba; --g100:#d4e8d7; --g50:#eef6ef;
+  --au900:#7a5c2e; --au700:#bf9659; --au300:#dbbb8f; --au100:#fbf1e2;
+  --p900:#4b0082; --p700:#6a3fa0; --p100:#efeaf7;
+  --bg:#f7f8f6; --surface:#ffffff; --surface-2:#f1f4f1; --line:#dfe5df; --ink:#1f2a22; --muted:#55615a;
+  --brand:var(--g900); --brand-ink:#ffffff; --accent:var(--au900); --accent-bg:var(--au100);
+  --ai:var(--p700); --ai-bg:var(--p100);
+  --hd:'Poppins','Segoe UI',Arial,sans-serif; --bd:'Open Sans','Segoe UI',Arial,sans-serif;
+  --r:14px; --r-s:9px; --sh:0 1px 2px rgba(16,40,24,.06),0 4px 16px rgba(16,40,24,.05);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+}
+[data-theme="dark"]{
+  --bg:#0e1712; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+  --brand:#81b58e; --brand-ink:#0e1712; --accent:#dbbb8f; --accent-bg:#2b2416;
+  --ai:#bfa6e6; --ai-bg:#251d33; --g50:#17271d; --g100:#1f3427;
+  --sh:0 1px 2px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1712; --surface:#15221a; --surface-2:#1b2b21; --line:#2a3d31; --ink:#e7efe9; --muted:#a6b6ab;
+    --brand:#81b58e; --brand-ink:#0e1712; --accent:#dbbb8f; --accent-bg:#2b2416;
+    --ai:#bfa6e6; --ai-bg:#251d33; --g50:#17271d; --g100:#1f3427; --sh:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--bd);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--hd);line-height:1.2;text-wrap:balance;color:var(--ink)}
+p{text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--s5)}
+
+/* header */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:flex-start;gap:var(--s4);padding-top:var(--s5);padding-bottom:var(--s4)}
+.eyebrow{font:600 12px/1 var(--hd);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.top h1{font-size:30px;font-weight:600;margin-top:8px}
+.top p.lede{color:var(--muted);margin-top:6px;max-width:860px}
+.top .grow{flex:1;min-width:0}
+.theme-btn{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;background:var(--surface-2)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:none;padding:13px 14px 11px;font:500 14px/1.2 var(--hd);color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab .n{font-size:11px;color:var(--accent);margin-right:6px}
+.tab[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.tab:hover{color:var(--ink)}
+
+main.wrap{padding-top:var(--s6);padding-bottom:var(--s7)}
+.panel[hidden]{display:none}
+.lead{font:500 21px/1.4 var(--hd);max-width:960px}
+.sublead{color:var(--muted);margin-top:8px;max-width:900px}
+.sec{margin-top:var(--s6)}
+.sec>h2{font-size:19px;font-weight:600;margin-bottom:var(--s3)}
+.sec>p.note{color:var(--muted);margin:-4px 0 var(--s3);max-width:880px;font-size:14px}
+
+/* generic */
+.grid{display:grid;gap:var(--s4)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) var(--s5);box-shadow:var(--sh);min-width:0}
+.card h3{font-size:16px;font-weight:600}
+.card p{color:var(--muted);font-size:14px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s3)}
+.chip{display:inline-block;font-size:12.5px;line-height:1.3;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.chip.b{background:var(--g50);border-color:var(--g100);color:var(--brand)}
+.chip.a{background:var(--accent-bg);border-color:transparent;color:var(--accent)}
+.chip.ai{background:var(--ai-bg);border-color:transparent;color:var(--ai)}
+.tag{display:inline-block;font:600 11px/1 var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-top:var(--s5)}
+.kpi{background:var(--brand);color:var(--brand-ink);border-radius:var(--r);padding:var(--s4) var(--s5)}
+.kpi:nth-child(n+2){background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.kpi b{display:block;font:600 26px/1.1 var(--hd)}
+.kpi span{display:block;font-size:13px;margin-top:6px;opacity:.85}
+.fine{font-size:12.5px;color:var(--muted);margin-top:var(--s3)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:var(--s4) var(--s5);border-radius:0 var(--r-s) var(--r-s) 0;margin-top:var(--s5)}
+.callout b{font-family:var(--hd)}
+.num{font-variant-numeric:tabular-nums}
+
+/* L0 map */
+.band{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--s4);align-items:stretch;margin-top:var(--s4)}
+.band-h{background:var(--brand);color:var(--brand-ink);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;justify-content:center}
+.band-h b{font:600 17px/1.2 var(--hd)}
+.band-h span{font-size:12.5px;opacity:.85;margin-top:4px}
+.l0{display:flex;flex-direction:column}
+.l0 .code{font:600 11px/1 var(--hd);color:var(--accent);letter-spacing:.06em}
+.l0 h3{margin-top:6px}
+
+/* stacked architecture */
+.stack{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:var(--s4)}
+.layers{display:flex;flex-direction:column;gap:6px}
+.layer{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);align-items:center}
+.layer .lh b{font:600 14px/1.25 var(--hd);display:block}
+.layer .lh span{font-size:12px;color:var(--muted)}
+.layer .chips{margin-top:0}
+.layer.hl{background:var(--g50);border-color:var(--g100)}
+.layer.ail{background:var(--ai-bg);border-color:transparent}
+.arrow{text-align:center;color:var(--muted);font-size:13px;line-height:1}
+.rail{display:flex;flex-direction:column;gap:6px}
+.rail div{flex:1;background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r);display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--s3);font:600 13px/1.3 var(--hd);color:var(--muted)}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);counter-reset:f}
+.step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);counter-increment:f}
+.step::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font:600 13px/1 var(--hd)}
+.step h4{font-size:14.5px;margin-top:10px}
+.step p{font-size:13px;color:var(--muted);margin-top:4px}
+.step.gate::before{background:var(--accent);color:#fff}
+.step.ai h4::after{content:'AI';margin-left:6px;font:600 10px/1 var(--hd);padding:2px 6px;border-radius:999px;background:var(--ai-bg);color:var(--ai);vertical-align:2px}
+
+/* consoles */
+.console{display:flex;flex-direction:column}
+.console .who{font-size:12.5px;color:var(--accent);font-weight:600;margin-top:4px}
+.console .ext{float:right}
+.more{margin-top:var(--s3);font-size:13px;color:var(--brand);font-weight:600;align-self:flex-start;padding:4px 0}
+.chips.clip .chip:nth-child(n+9){display:none}
+
+/* tables */
+.tw{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px/1.3 var(--hd);color:var(--muted);background:var(--surface-2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.dot.o{background:transparent;border:2px solid var(--g500)}
+.matrix td:first-child,.matrix th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;min-width:170px}
+.matrix th:first-child{background:var(--surface-2);z-index:2}
+.matrix th{white-space:normal;min-width:84px;text-align:center}
+
+/* chain */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain .node{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 14px;font:600 13.5px/1.25 var(--hd)}
+.chain .node small{display:block;font:400 12px/1.3 var(--bd);color:var(--muted);margin-top:2px}
+.chain .node.b{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chain .node.b small{color:var(--brand-ink);opacity:.85}
+.chain .ar{color:var(--muted)}
+
+/* moments */
+.moments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.moment{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.moment .mh{background:var(--brand);color:var(--brand-ink);padding:var(--s3) var(--s4)}
+.moment .mh b{font:600 16px/1.2 var(--hd)}
+.moment .mh span{display:block;font-size:12.5px;opacity:.85}
+.moment ol{list-style:none;padding:var(--s3) var(--s4) var(--s4)}
+.moment li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.moment li:last-child{border-bottom:0}
+.moment li em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+
+/* options / decisions */
+.opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s3)}
+.opt span{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:line-through;text-decoration-color:var(--g300)}
+.opt span.win{text-decoration:none;background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.wave{border-top:4px solid var(--brand)}
+.wave:nth-child(2){border-top-color:var(--g700)}
+.wave:nth-child(3){border-top-color:var(--g500)}
+.wave:nth-child(4){border-top-color:var(--au700)}
+.wave:nth-child(5){border-top-color:var(--p700)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{border-top:1px solid var(--line);padding:var(--s5) 0;color:var(--muted);font-size:12.5px}
+
+@media (max-width:1100px){.g4,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.moments{grid-template-columns:repeat(2,minmax(0,1fr))}.stack{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;flex-wrap:wrap}.rail div{flex:1 1 140px}}
+@media (max-width:700px){
+  .wrap{padding:0 var(--s4)}
+  .top h1{font-size:23px}.lead{font-size:18px}
+  .g2,.g3,.g4,.kpis,.moments{grid-template-columns:minmax(0,1fr)}
+  .band{grid-template-columns:minmax(0,1fr)}
+  .layer{grid-template-columns:minmax(0,1fr);gap:8px}
+  .card{padding:var(--s4)}
+  .theme-btn{padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .tabs,.theme-btn,.more{display:none}
+  .panel[hidden]{display:block!important}
+  .panel{break-before:page}
+  .chips.clip .chip{display:inline-block!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="grow">
+      <div class="eyebrow">Intellect Design Arena · Concept architecture · Internal</div>
+      <h1>Intellect Deal Studio</h1>
+      <p class="lede">A private deal room for every prospect, for every Intellect product line. It is generated from live product knowledge and run on configuration, not code.</p>
+    </div>
+    <button class="theme-btn" id="theme" type="button" aria-label="Switch colour theme">Theme: system</button>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist" id="tablist"></div>
+</nav>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">Concept for discussion, December 2026. "Intellect Deal Studio" is a working name. Product lines, lists and values shown are seed configuration, not fixed design.</div></footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chips=(arr,cls)=>'<div class="chips">'+arr.map(x=>'<span class="chip'+(cls?' '+cls:'')+'">'+esc(x)+'</span>').join('')+'</div>';
+
+/* ================= DATA ================= */
+const PRODUCT_LINES=['Wealth','Capital Markets: Custody','Fund Accounting','Transfer Agency','Brokerage','Core Banking','Lending','Cards','Payments','Transaction Banking: Cash, Trade, Liquidity','Treasury','Central Banking','Insurance','Purple Fabric AI'];
+
+const PRINCIPLES=[
+ ['Metadata first','Every list, label, rule, page and threshold is data with a scope, a version and an owner.'],
+ ['One knowledge source','Content comes from each product line’s MSOCK and approved libraries. Nobody retypes it per deal.'],
+ ['AI drafts, people approve','Drafts arrive in minutes. Nothing reaches a prospect without a named approver.'],
+ ['Prospect-safe by design','Each deal room is isolated. Claims come from an approved library. No other client is named without consent.'],
+ ['The sale becomes the delivery','The scope a client accepts is the Day 0 baseline engineering starts from.'],
+ ['Product-line agnostic','A product line plugs in through four adapters: knowledge, sandbox, pricing and demo.']
+];
+const ADDED=['Multi-product deals in one room','Existing-client upsell rooms','Partner and SI co-sell','Events and campaign rooms','NDA and e-signature','Brand-use approval','Claims governance','Privacy, consent and retention','Languages and right-to-left','CRM sync, no double entry','Win/loss learning loop','Sandbox cost control','Handover to delivery','PDF and slide export','Certification before publishing','Seller mobile view'];
+
+const L0=[
+ {band:'Know',sub:'What we sell and who we sell to',items:[
+  ['L0-01','Product knowledge and catalogue','The single source of every product line’s capabilities, journeys, agents and proof.',['Product line registry','Capability taxonomy, any depth','Journeys and Wealth or domain agents','Proof point library','Collateral and assets','RFP answer library','MSOCK sync per release']],
+  ['L0-02','Prospect intelligence','Everything we can learn about a prospect before the first meeting.',['Website and brand reading','Firmographics and news','Regulatory and market triggers','Buying committee and org chart','Incumbent and competitor','Existing relationship check']],
+  ['L0-03','Pipeline and opportunity','Where each deal stands, with stages each business unit defines.',['Lead capture: manual, CRM, campaign, partner','Opportunity types per product line','Stages and exit criteria','Value and forecast','Territory and ownership','CRM sync']]
+ ]},
+ {band:'Compose',sub:'Build the room and show the fit',items:[
+  ['L0-04','Deal room studio','Turns a prospect and a template into a branded deal room.',['Intake wizard','Template and page library','Rule-based assembly','AI personalisation with sources','Review and approval','Publish, credentials, expiry','Versions and snapshots']],
+  ['L0-05','Requirements and fit','Reads what the prospect asked for and traces it to what we deliver.',['RFP and document ingest','Requirement extraction','Matching to MSOCK','Fitment: Standard, Configure, Extend, Roadmap, Partner','Confidence and source','Compliance matrix export','Change impact']],
+  ['L0-06','Solution experience','Lets the buying team see and try the product on their own terms.',['Journeys by opportunity type','Feature selection','Spatial graph views','Guided demos and try-it','Brand studio','Agents at work']]
+ ]},
+ {band:'Decide',sub:'Price it, agree it, try it',items:[
+  ['L0-07','Proposal and commercials','Prices the selected scope and produces the papers to sign.',['Pricing models and price books','Infrastructure sizing','Discount approval matrix','Functional, technical and commercial BRDs','SOW, MSA and NDA','Versions and redlines','Acceptance and e-signature']],
+  ['L0-08','Mutual collaboration','One place where both teams work to Day 0.',['Mutual action plan','Document room with NDA gate','Q&A threads and assistant','Buying team management','Meetings and recordings','Notifications and digests']],
+  ['L0-09','Sandbox and environments','A working product in the prospect’s brand, with only what they chose.',['Request and approval','Tenant on a shared sandbox','Feature flags from the selection','Data packs by region and segment','Brand applied','Expiry, extension, reclaim','Day 0 conversion']]
+ ]},
+ {band:'Learn and run',sub:'Get smarter, stay governed',items:[
+  ['L0-10','Engagement intelligence','Turns every click into a signal the seller can act on.',['Event tracking','Engagement scoring','Buying signals','Next best action','Leadership dashboards','Win/loss learning']],
+  ['L0-11','Enablement','Sellers who don’t need an expert on every call.',['Playbooks per product line','Battle cards','LMS link or embed','Seller certification','Practice deal rooms','Deal coaching assistant']],
+  ['L0-12','Governance and configuration','The control plane that makes everything else configurable.',['Metadata and lists of values','Workflow designer','Roles and permissions','Privacy, retention, residency, credential policies','Languages and terminology','Audit and evidence','Integration hub']]
+ ]}
+];
+
+const FA_LAYERS=[
+ ['Who','External and internal users',['Prospect buying team','Existing clients','Partners and SIs','Sellers','Presales and architects','Deal desk and legal','BU and regional heads','Platform operations','Product and marketing','Administrators'],''],
+ ['Portals','Eleven consoles, one experience',['Prospect deal room','Seller workspace','Deal studio','Presales workbench','Deal desk console','Leadership command centre','Sandbox console','Knowledge and content studio','Enablement hub','Partner portal','Admin and configuration'],'hl'],
+ ['Capabilities','The twelve L0 areas',L0.flatMap(b=>b.items.map(i=>i[1])),''],
+ ['Shared engines','Behaviour lives here, meaning lives in data',['Rules engine','Workflow and approvals','Generation engine','Pricing engine','Scoring engine','Provisioning orchestrator','Notification engine','Search'],'ail'],
+ ['Knowledge and data','Sources of truth',['MSOCK per product line','Approved libraries: proof, answers, collateral, prices','Prospect and deal records','Engagement events','Configuration store'],'hl'],
+ ['Connections','Through the integration layer',['CRM','Email and calendar','E-signature','LMS','Product sandboxes','Cloud providers','Delivery tooling','Marketing automation'],'']
+];
+
+const PIPELINE=[
+ ['Intake','Seller enters prospect, website, product line, opportunity type, region and any RFP.',''],
+ ['Enrich','Read the website for brand, products and leadership. Add news and triggers.','ai'],
+ ['Classify','Confirm product line, segment and opportunity type. Pick the template by rule.','ai'],
+ ['Assemble','Pull journeys, features, agents, proof, team and triggers from configuration.',''],
+ ['Personalise','Draft the welcome note and "what we understand", each claim with its source.','ai'],
+ ['Guard','Check claims, brand use, other-client names and internal terms.','gate'],
+ ['Approve','The named approver reviews the preview as each buying-team persona.','gate'],
+ ['Publish','Issue link and credentials with expiry. Start tracking.','']
+];
+
+const CONSOLES=[
+ {n:'Prospect deal room',ext:1,who:'Prospect buying team, existing clients',p:'The private, branded room where the client decides, then onboards and grows.',f:['Personalised home and welcome note','Why-now triggers','Requirements map and fit','Journeys and agents','Feature selection','Try-it demos','Brand studio','Infrastructure and indicative price','Proposal versions','Mutual action plan','Document room with NDA gate','Q&A with grounded assistant','Invite colleagues','Sandbox access','Accept and e-sign','Language and accessibility settings','PDF export','Onboard and grow mode after signature']},
+ {n:'Seller workspace',who:'Sellers, account executives',p:'The seller’s cockpit: every room, every signal, the next thing to do.',f:['My deals and next actions','Quick create from a website','Engagement feed and alerts','Stakeholder coverage map','Next best action','Message the buying team','Credentials and sharing','Forecast inputs','CRM sync status','Mobile view']},
+ {n:'Deal studio',who:'Sellers, presales',p:'Composes, previews and publishes a deal room from a template.',f:['Intake wizard','Website reading and brand preview','Template picker with recommendation','Page and block editor','AI copy with sources','Claims check','Preview as each persona','Approval request','Publish now or schedule','Compare versions','Clone from a won deal','Multi-product composition']},
+ {n:'Presales workbench',who:'Presales, solution architects',p:'Where the fit is worked out and the BRD is drafted.',f:['RFP ingest','Requirement extraction review','Fitment workbench','Answer library reuse','Spatial graph templates','Change impact','Demo script builder','BRD drafting','Effort hints','Hand-off to deal desk']},
+ {n:'Deal desk console',who:'Commercial, finance, legal',p:'Prices the deal, routes approvals and produces the contract.',f:['Price books by region and currency','Pricing models','Deal pricing builder','Discount approval chain','Margin and total cost of ownership','Contract templates','Redlines','E-signature','Approval timing','Commercial audit']},
+ {n:'Leadership command centre',who:'BU heads, regional heads, CXOs',p:'The whole pursuit book across Intellect, down to one deal.',f:['Pipeline by BU, product line, region, country','Value in deal rooms','Engagement heatmap','Stage velocity','Win/loss and reasons','Presales load','Sandbox spend','Forecast','Drill to any deal']},
+ {n:'Sandbox console',who:'Platform operations, DevOps',p:'Runs every sandbox request from approval to reclaim.',f:['Request queue','Approvals','Tenant registry','Feature-flag view','Data pack catalogue','Health and smoke tests','Expiry and reclaim','Cost per deal','Day 0 packaging','Adapter registry per product line']},
+ {n:'Knowledge and content studio',who:'Product managers, marketing',p:'Curates what every deal room is allowed to say.',f:['Onboard a product line','Capability taxonomy','Journeys and agents','Proof points with owner and expiry','Collateral','Answer library curation','Template and page library','MSOCK sync review','Content performance: what wins']},
+ {n:'Enablement hub',who:'Sellers, enablement team',p:'Gets sellers ready to run a deal room alone.',f:['Playbooks','Battle cards','LMS courses, linked or embedded','Certification, optionally required to publish','Practice deal rooms','Coaching assistant']},
+ {n:'Partner portal',ext:1,who:'SIs, consultants, resellers',p:'Co-sell with partners without opening the whole book.',f:['Co-branded deal rooms','Deal registration','Shared action plan','Partner content','Commission view','Restricted analytics']},
+ {n:'Admin and configuration',who:'Platform administrators',p:'The control plane. No list or rule lives in code.',f:['Metadata and lists of values','Scope hierarchy','Workflow designer','Roles and permissions','Policies','Integrations','Languages and terminology','Notification templates','Business unit set-up','Config versioning and promotion','Audit']}
+];
+const PERSONAS=['Prospect buying team','Existing client','Partner','Seller','Presales / architect','Deal desk / legal','BU or regional head','Platform operations','Product / marketing','Administrator'];
+/* access: 2 = primary, 1 = view */
+const ACCESS=[
+ [2,0,0,0,0,0,0,0,0,0,0],
+ [2,0,0,0,0,0,0,0,0,0,0],
+ [1,0,0,0,0,0,0,0,0,2,0],
+ [1,2,2,1,1,1,0,1,2,0,0],
+ [1,1,2,2,1,1,1,1,1,0,0],
+ [1,0,0,1,2,1,0,0,0,0,0],
+ [1,1,1,1,1,2,1,1,0,1,0],
+ [0,0,0,0,0,1,2,0,0,0,1],
+ [0,0,1,1,0,1,0,2,1,0,0],
+ [0,0,0,0,1,1,1,1,1,1,2]
+];
+
+const TECH=[
+ ['Channels','Where people meet it',['Deal room web app','Internal consoles','Seller mobile','Embeds: CRM, LMS, Teams','Email, SMS, WhatsApp'],''],
+ ['Experience','Server-driven, themeable',['Micro-frontends','Page renderer from JSON templates','Runtime brand tokens per room','Symphony design system','Languages and right-to-left','WCAG 2.2 AA components'],''],
+ ['Edge and identity','Who gets in, and to what',['CDN and WAF','Bot protection','API gateway','Own link per deal room','Workforce SSO: OIDC, SAML','Prospect sign-in: magic link, OTP, password, MFA','Policy-based access: roles and attributes'],'hl'],
+ ['Domain services','One service per business concept',['Catalogue','Configuration and metadata','Prospect and opportunity','Studio and templates','Content and assets','Requirements and fit','Proposal and pricing','Document generation','Collaboration','Workflow and approvals','Sandbox orchestrator','Engagement and scoring','Notification','Search','Audit'],''],
+ ['AI and knowledge','On Purple Fabric',['Agent orchestration','Research agent','Brand reader','RFP extractor','Fit matcher','Proposal writer','Deal room assistant','Next best action','Guardrail checker','Retrieval with citations','MSOCK graph per product line','Model gateway: policy, logs, redaction'],'ail'],
+ ['Data','Isolated by tenant and deal room',['PostgreSQL with row-level security','Graph store','Vector index','Object store','Event stream: Kafka','Cache: Redis','Search: OpenSearch','Analytics lakehouse','Immutable audit store'],''],
+ ['Integration','Through iTurmeric',['CRM: Salesforce, Dynamics','Microsoft 365, Google','E-signature','LMS','Jira','Marketing automation','Web reading service','Cloud providers','CI/CD and GitOps','Product sandbox adapters'],'hl'],
+ ['Platform and operations','Built and run the eMACH.ai way',['Kubernetes','Terraform','GitOps with Argo CD','Secrets vault','OpenTelemetry','Backup and DR','Regional deployments for residency','AIDLC engineering','PROSE30 NFR gates'],'']
+];
+const ADAPTERS=[
+ ['Knowledge adapter','Exports capabilities, journeys, agents and features from the product line’s MSOCK each release.'],
+ ['Sandbox adapter','Creates a tenant or entity, sets feature flags, loads a data pack, applies brand, resets and exports a Day 0 package.'],
+ ['Pricing adapter','Supplies the price book, pricing models and sizing rules for that product line.'],
+ ['Demo adapter','Provides the try-it components and guided tours that run inside the deal room.']
+];
+const TENANCY=[
+ ['Dedicated sandbox per deal','Full isolation and admin access','Cost and time grow with every deal',0],
+ ['Shared sandbox, one entity per deal room','Own brand, data and feature flags at low cost','Needs multi-entity support in the product',1],
+ ['Shared sandbox, one user per deal room','Cheapest, fastest','No brand or feature boundary between deals',0],
+ ['Warm pool of pre-built sandboxes','Fast dedicated access for big deals','Idle capacity costs money',0]
+];
+
+const SCOPES=[['Global','Intellect-wide defaults'],['Business unit','e.g. Consumer Banking'],['Product line','e.g. Wealth, Custody'],['Region and country','e.g. GCC, UAE'],['Opportunity type','e.g. Private Banking'],['Template','a deal room design'],['Deal room','one prospect']];
+const CONFIG=[
+ ['Organisation','Business units, product lines, regions, countries, currencies, languages, territories','Capital Markets › Custody','Platform admin'],
+ ['Product knowledge','Capability levels and names, features, journeys, agents, fitment statuses, proof points, answers','Fitment: Standard, Configure, Extend, Roadmap, Partner','Product manager'],
+ ['Pipeline','Lead sources, opportunity types per product line, stages and exit criteria, win/loss reasons, deal size bands','Wealth: Private Banking, Trust, Retail, Islamic','Sales operations'],
+ ['Deal room','Templates, pages, blocks, visibility rules, why-now triggers, note prompts, brand modes, default expiry','Brand mode: prospect, co-brand, Intellect','Presales lead'],
+ ['Commercial','Pricing models, price books, tax, payment schedules, discount limits by role, approval chains, contract templates','Payment plan: 30 / 40 / 30','Deal desk'],
+ ['Infrastructure','Hosting options, regions, databases, resilience tiers, environments, residency rules','UK pack keeps client data in the UK','Platform operations'],
+ ['Sandbox','Adapter per product line, data packs, lifetime, extension rules, quotas, cost caps','Lifetime 30 days, one extension','Platform operations'],
+ ['Engagement','Tracked events, score weights, signal rules, next-best-action rules, alert thresholds','CFO silent for 5 days: suggest a commercial walkthrough','Sales operations'],
+ ['Documents','BRD templates (functional, technical, commercial), SOW, MSA, NDA by language and region, placeholders','Commercial BRD, Arabic, GCC','Legal and presales'],
+ ['Access and policy','Roles, permissions, credential policy, consent text, retention, export and watermark rules','Prospect link expires in 14 days, MFA on','Security'],
+ ['Communication','Notification templates, channels, digest frequency, quiet hours','Daily digest at 08:00 local','Marketing operations'],
+ ['AI','Agents enabled, prompts, model choice, grounding sources, confidence thresholds, approval points','Fit below 70% confidence goes to presales','AI governance'],
+ ['Language','Labels, terminology by product line, date and number formats, right-to-left','“Profit rate” for Islamic entities','Platform admin']
+];
+const JOIN=[['Register','Product line, opportunity types, regions and owners.'],['Connect knowledge','Knowledge adapter to its MSOCK. Review the catalogue it produces.'],['Load libraries','Proof points, answers, price book, templates and documents.'],['Connect sandbox','Sandbox adapter, data packs, lifetime and cost caps.'],['Set controls','Approval chains, roles, discount limits and policies.'],['Pilot, then open','One deal room end to end, then open to every seller.']];
+
+const MOMENTS=[
+ ['Pursue','From lead to a published room',[['Capture the lead','CRM, campaign, partner or seller'],['Compose the room','Studio drafts it in minutes'],['Review and publish','Named approver, credentials sent'],['Engage the buying team','Tracked, scored, nudged']]],
+ ['Decide','From interest to a signed proposal',[['Share the RFP','Fit mapped to MSOCK with sources'],['Choose and try','Features, journeys, brand studio'],['Price and approve','Discount routed by role'],['Accept and sign','Snapshot kept as evidence']]],
+ ['Onboard','From signature to Day 0',[['Sandbox goes live','Shared tenant with chosen features'],['Baseline the scope','BRD and map become the plan'],['Day 0 package','Tenant config ships to the client cloud'],['Hand over to delivery','AIDLC starts from the same graph']]],
+ ['Grow','From go-live to renewal',[['Release notes and reviews','Same link, new mode'],['Health and adoption','Signals from usage'],['Upsell rooms','Next product line, same client'],['Renew','History and value in one place']]]
+];
+const STATES=[['Draft',''],['In review',''],['Published','b'],['Active','b'],['Dormant',''],['Won','b'],['Onboarding','b'],['Grow','b']];
+const JOURNEYS=[
+ ['Website to deal room in minutes','Seller enters a prospect and website','Seller, approver','A branded draft, reviewed and published'],
+ ['RFP to fit','Prospect uploads an RFP','Prospect, presales','Fit by requirement with confidence and source'],
+ ['Choose and try','Buying team selects features','Buying team','A demo and a price that match the selection'],
+ ['Discount over the limit','Requested discount exceeds the seller’s limit','Seller, LOB head, CCO','Routed to the right approver, logged'],
+ ['Approval to sandbox','Proposal approved','Deal desk, platform operations','A tenant with only the chosen features, in the client’s brand'],
+ ['Silent stakeholder','CFO has not opened the room','Seller','A suggested next step and a ready message'],
+ ['Two product lines, one room','Prospect wants Wealth and Custody','Two presales teams','One room, one plan, one combined proposal'],
+ ['Partner-led deal','An SI brings the prospect','Partner, seller','A co-branded room with partner rights'],
+ ['Won to Day 0','Contract signed','Delivery, platform operations','Sandbox tenant converted to the Day 0 environment'],
+ ['New product line joins','A business unit wants in','Product manager, admin','Live by configuration, with no code change']
+];
+
+const ENTITIES=[
+ ['Organisation and control',['Business unit','Product line','Region','Config item','List of values','Policy','Role','User']],
+ ['Knowledge',['Capability','Feature','Journey','Agent','Proof point','Asset','Answer','Price book','Template','Page block']],
+ ['Pursuit',['Account','Contact','Buying team member','Opportunity','Deal room','Deal room version','Requirement','Fitment','Feature selection']],
+ ['Commercial',['Proposal','Price line','Approval','Document','Signature']],
+ ['Collaboration',['Action step','Thread','Message','Meeting','Notification']],
+ ['Environment',['Sandbox request','Tenant','Feature flag set','Data pack','Day 0 package']],
+ ['Insight and audit',['Engagement event','Score','Signal','Outcome','Audit event']]
+];
+const RELS=[
+ 'An opportunity has one or more deal rooms: one per product line, or one combined room.',
+ 'A deal room is built from a template version, and every publish keeps a snapshot.',
+ 'Each requirement maps to capabilities through a fitment, with confidence and source.',
+ 'A proposal version prices a feature selection against a price book.',
+ 'An approved proposal raises a sandbox request, which becomes a tenant on a shared sandbox.',
+ 'Every record carries its business unit, scope, version and audit fields.'
+];
+
+const TRUST=[
+ ['Isolation','Each deal room is its own data scope, with row-level security and no search across rooms.'],
+ ['Prospect identity','Magic link or OTP plus password, optional MFA, expiry, and a device record.'],
+ ['Document control','NDA gate, watermarks, view-only mode and download rules per document.'],
+ ['Claims governance','Numbers come only from the proof library, with source, owner and expiry. Client names need reference consent.'],
+ ['Brand use','Prospect-brand mode needs approval. Logos are read from the public site and can be removed.'],
+ ['Privacy','Tracking notice and consent, set per law (GDPR, UK GDPR, PDPA, DPDP, PDPL). Data deleted after close.'],
+ ['AI governance','Grounded answers with citations, human approval for anything published, logs and redaction.'],
+ ['Audit and evidence','Every view, change, approval and acceptance is kept in an immutable store.']
+];
+const NFR=[
+ ['Draft deal room','Under 5 minutes; under 60 seconds without an RFP'],
+ ['Page load','Under 2 seconds on a 4G connection'],
+ ['Availability','99.9% for deal rooms'],
+ ['Scale','2,000 active rooms and 20,000 external users'],
+ ['Sandbox','Within 24 hours; about an hour on a shared tenant'],
+ ['Recovery','Data loss of 15 minutes at most; back up within 4 hours'],
+ ['Residency','Regional deployments: UK and EU, Middle East, India, APAC'],
+ ['Accessibility','WCAG 2.2 AA, keyboard-first, right-to-left'],
+ ['Retention','Audit kept 7 years by default, configurable'],
+ ['Engineering','Built with AIDLC, passed through PROSE30 gates']
+];
+const MEASURES=['Time to first deal room','Opportunities with a room','Stakeholders engaged per deal','Stage velocity','Win rate, with and without a room','Presales hours saved per deal','Sandbox cost per deal','Content reuse rate'];
+
+const DECISIONS=[
+ ['Sandbox tenancy',['Dedicated per deal','Shared, entity per room','Shared, user per room','Warm pool'],1,'Shared sandbox with one entity per room by default, warm pool for big deals. Cost grows with product lines, not deals.'],
+ ['How pages are built',['Hand-built microsites','Fixed app with toggles','Server-driven pages from blocks'],2,'A new product line or layout is configuration, not a release.'],
+ ['Where content comes from',['Typed per deal','A separate CMS','MSOCK plus approved libraries'],2,'One source, versioned per release, already trusted by engineering.'],
+ ['CRM relationship',['Replace the CRM','Run standalone','CRM is the record, studio is engagement'],2,'Sellers keep their CRM. No double entry.'],
+ ['Generation and publishing',['Fully automatic','AI drafts, a person approves'],1,'Fast drafts, accountable publishing.'],
+ ['Engagement tracking',['Third-party analytics tag','Our own event stream'],1,'Prospect behaviour never leaves Intellect.']
+];
+const OPEN=[
+ ['Can we show a prospect’s own brand?','Legal','Co-brand by default. Prospect brand only with an approver.'],
+ ['Which CRM is the record in each region?','Sales operations','Salesforce adapter first; same contract for the others.'],
+ ['Does each product line support many entities in one sandbox?','Each product line','Entity per room where supported; warm pool where not.'],
+ ['Which proposal and BRD samples are the base?','Presales','A standard template set that product lines remap.'],
+ ['Which pricing model per product line?','Deal desk','Fixed implementation plus subscription; others configured.'],
+ ['Which LMS?','Enablement','Link-out with single sign-on; embed where the LMS allows.'],
+ ['Where is the studio hosted?','Platform operations','Regional deployments, data kept in region.']
+];
+const WAVES=[
+ ['Wave 1','Foundation',['Configuration model','Catalogue for the first product line','Studio intake and templates','Deal room: pursue pages','Engagement tracking','Seller workspace basics','Sandbox request by form']],
+ ['Wave 2','Decide',['RFP fit from MSOCK','Feature selection','Proposal and pricing with approvals','BRD and contract generation','NDA and e-signature','Leadership dashboards']],
+ ['Wave 3','Automate',['Website reading and AI personalisation','Shared-sandbox automation','Next best action','CRM sync','LMS link']],
+ ['Wave 4','Across Intellect',['Second and third product lines by configuration','Multi-product rooms','Partner portal','Campaign and event rooms']],
+ ['Wave 5','Day 0',['Tenant converts to the client environment','Onboard and grow mode','Win/loss learning into templates']]
+];
+
+/* ================= VIEWS ================= */
+const V={};
+V.overview=()=>`
+<p class="lead">A seller enters a prospect once. The studio reads the prospect’s website, picks the right product line, journeys and proof, and publishes a branded deal room with a sandbox behind it.</p>
+<p class="sublead">Everything it uses is configuration. A new product line joins by adding data, not by writing code.</p>
+<div class="kpis">
+ <div class="kpi"><b>Minutes</b><span>to a first draft, not weeks</span></div>
+ <div class="kpi"><b>24 hours</b><span>from approval to a sandbox</span></div>
+ <div class="kpi"><b>1 platform</b><span>for every product line</span></div>
+ <div class="kpi"><b>0</b><span>lists or rules hard-coded</span></div>
+</div>
+<p class="fine">Design targets, not measured results.</p>
+<section class="sec"><h2>Built for every Intellect product line</h2><p class="note">Seed product lines. Each one is a row of configuration with its own knowledge, sandbox and pricing adapters.</p>${chips(PRODUCT_LINES,'b')}</section>
+<section class="sec"><h2>Six principles</h2><div class="grid g3">${PRINCIPLES.map((p,i)=>`<div class="card"><span class="tag">0${i+1}</span><h3 style="margin-top:6px">${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join('')}</div></section>
+<section class="sec"><h2>What we added beyond the brief</h2><p class="note">These weren’t asked for, but a deal room used across Intellect needs them.</p>${chips(ADDED,'a')}</section>`;
+
+V.l0=()=>`
+<p class="lead">Twelve capability areas in four bands. Each L1 below is a configurable feature, not a fixed screen.</p>
+${L0.map(b=>`<div class="band"><div class="band-h"><b>${esc(b.band)}</b><span>${esc(b.sub)}</span></div><div class="grid g3">${b.items.map(i=>`<div class="card l0"><span class="code">${i[0]}</span><h3>${esc(i[1])}</h3><p>${esc(i[2])}</p>${chips(i[3])}</div>`).join('')}</div></div>`).join('')}`;
+
+V.fa=()=>`
+<p class="lead">People reach eleven portals. The portals share twelve capability areas, which run on common engines over one knowledge base.</p>
+<section class="sec"><h2>Functional architecture</h2>
+<div class="layers">${FA_LAYERS.map((l,i)=>`${i?'<div class="arrow" aria-hidden="true">▼</div>':''}<div class="layer ${l[3]}"><div class="lh"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></div>${chips(l[2],l[3]==='ail'?'ai':'')}</div>`).join('')}</div></section>
+<section class="sec"><h2>How a deal room is generated</h2><p class="note">Eight steps. AI does the reading and drafting; two gates keep a person accountable.</p>
+<div class="flow">${PIPELINE.map(s=>`<div class="step ${s[2]}"><h4>${esc(s[0])}</h4><p>${esc(s[1])}</p></div>`).join('')}</div>
+<p class="fine">After publishing, engagement feeds the scoring engine, and outcomes feed back into template and rule choices.</p></section>`;
+
+V.consoles=()=>`
+<p class="lead">Eleven portals and consoles. Two face outward; nine are for Intellect teams. Every page in each can be turned on or off by configuration.</p>
+<section class="sec"><div class="grid g3">${CONSOLES.map((c,i)=>`<div class="card console"><div><span class="tag">${c.ext?'External':'Internal'}</span></div><h3 style="margin-top:6px">${esc(c.n)}</h3><div class="who">${esc(c.who)}</div><p>${esc(c.p)}</p><div class="chips${c.f.length>8?' clip':''}" id="cf${i}">${c.f.map(f=>`<span class="chip${c.ext?' b':''}">${esc(f)}</span>`).join('')}</div>${c.f.length>8?`<button class="more" type="button" data-more="cf${i}" aria-expanded="false">Show all ${c.f.length}</button>`:''}</div>`).join('')}</div></section>
+<section class="sec"><h2>Who uses which console</h2><p class="note">Filled: main user. Ring: can view. Scroll sideways on a small screen.</p>
+<div class="tw"><table class="matrix"><thead><tr><th scope="col">Persona</th>${CONSOLES.map(c=>`<th scope="col">${esc(c.n)}</th>`).join('')}</tr></thead><tbody>${PERSONAS.map((p,r)=>`<tr><th scope="row" style="text-align:left;font-weight:600;color:var(--ink)">${esc(p)}</th>${ACCESS[r].map(v=>`<td class="c">${v===2?'<span class="dot" aria-label="Main user"></span>':v===1?'<span class="dot o" aria-label="Can view"></span>':'<span class="sr" aria-label="No access"></span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+
+V.ta=()=>`
+<p class="lead">A cloud-native platform on the eMACH.ai stack. AI runs on Purple Fabric, and each product line plugs in through adapters.</p>
+<section class="sec"><h2>Technical architecture</h2>
+<div class="stack"><div class="layers">${TECH.map((l,i)=>`${i?'<div class="arrow" aria-hidden="true">▼</div>':''}<div class="layer ${l[3]}"><div class="lh"><b>${esc(l[0])}</b><span>${esc(l[1])}</span></div>${chips(l[2],l[3]==='ail'?'ai':'')}</div>`).join('')}</div>
+<div class="rail" aria-label="Cross-cutting concerns"><div>Security</div><div>Configuration</div><div>Observability</div><div>Audit</div></div></div></section>
+<section class="sec"><h2>How a product line plugs in</h2><p class="note">Each product line provides four adapters behind one platform contract. The studio never calls a product directly.</p>
+<div class="grid g4">${ADAPTERS.map(a=>`<div class="card"><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p></div>`).join('')}</div></section>
+<section class="sec"><h2>Sandbox tenancy: options weighed</h2>
+<div class="grid g4">${TENANCY.map(t=>`<div class="card" style="${t[3]?'border:2px solid var(--brand)':''}">${t[3]?'<span class="tag">Recommended default</span>':'<span class="tag" style="color:var(--muted)">Option</span>'}<h3 style="margin-top:6px">${esc(t[0])}</h3><p><b style="color:var(--ink)">For:</b> ${esc(t[1])}</p><p><b style="color:var(--ink)">Against:</b> ${esc(t[2])}</p></div>`).join('')}</div>
+<p class="fine">The tenancy model is itself configurable per product line. The warm pool is kept for deals that need admin access.</p></section>
+<section class="sec"><h2>Event flow when a proposal is approved</h2>
+<div class="chain">${[['Deal desk approves','Proposal and pricing'],['Event published','Event stream'],['Orchestrator','Reads product line and selection'],['Sandbox adapter','Entity, flags, data, brand'],['Smoke tests','Health checked'],['Room updated','Credentials and notice']].map((n,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node${i===0||i===5?' b':''}">${esc(n[0])}<small>${esc(n[1])}</small></div>`).join('')}</div></section>`;
+
+V.config=()=>`
+<p class="lead">Code holds behaviour. Data holds meaning. Every list, label, threshold, workflow and template is a configuration item.</p>
+<section class="sec"><h2>Scope hierarchy</h2><p class="note">Lower scopes inherit from higher ones and may override, where an item allows it.</p>
+<div class="chain">${SCOPES.map((s,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node${i===0||i===6?' b':''}">${esc(s[0])}<small>${esc(s[1])}</small></div>`).join('')}</div></section>
+<section class="sec"><h2>Every configuration item carries</h2>${chips(['Key and scope','Typed value','Labels per language','Effective from and to','Version','Status: draft, in review, active, retired','Owner','Maker-checker approval','Override allowed or not','Promotion between environments','Audit trail'],'b')}</section>
+<section class="sec"><h2>What is configurable</h2>
+<div class="tw"><table><thead><tr><th scope="col">Area</th><th scope="col">Items</th><th scope="col">Example value</th><th scope="col">Owner</th></tr></thead><tbody>${CONFIG.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="sec"><h2>How a new product line joins</h2><div class="flow">${JOIN.map(j=>`<div class="step"><h4>${esc(j[0])}</h4><p>${esc(j[1])}</p></div>`).join('')}</div>
+<div class="callout"><b>The test for every build item:</b> if a business unit would ever want it different, it is configuration. If the answer is “only engineering cares”, it can be code.</div></section>`;
+
+V.journeys=()=>`
+<p class="lead">One link carries the client from first meeting to renewal. The room changes mode; the link stays the same.</p>
+<section class="sec"><h2>Four moments</h2><div class="moments">${MOMENTS.map(m=>`<div class="moment"><div class="mh"><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div><ol>${m[2].map(s=>`<li>${esc(s[0])}<em>${esc(s[1])}</em></li>`).join('')}</ol></div>`).join('')}</div></section>
+<section class="sec"><h2>Deal room states</h2><p class="note">Side paths: Lost then Archived, and Expired then Reactivated. The dormancy period is configurable.</p>
+<div class="chain">${STATES.map((s,i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<div class="node ${s[1]}">${esc(s[0])}</div>`).join('')}</div></section>
+<section class="sec"><h2>Ten journeys the design must carry</h2>
+<div class="tw"><table><thead><tr><th scope="col">Journey</th><th scope="col">Starts when</th><th scope="col">Who acts</th><th scope="col">Outcome</th></tr></thead><tbody>${JOURNEYS.map(j=>`<tr><td><b>${esc(j[0])}</b></td><td>${esc(j[1])}</td><td>${esc(j[2])}</td><td>${esc(j[3])}</td></tr>`).join('')}</tbody></table></div></section>`;
+
+V.data=()=>`
+<p class="lead">About fifty entities in seven groups. Every one carries its business unit, scope, version and audit fields.</p>
+<section class="sec"><div class="grid g4">${ENTITIES.map((e,i)=>`<div class="card"><span class="tag">Group ${i+1}</span><h3 style="margin-top:6px">${esc(e[0])}</h3>${chips(e[1],i===2?'b':i===6?'a':'')}</div>`).join('')}</div></section>
+<section class="sec"><h2>Key relationships</h2><div class="grid g2">${RELS.map(r=>`<div class="card"><p style="color:var(--ink);margin:0">${esc(r)}</p></div>`).join('')}</div></section>`;
+
+V.trust=()=>`
+<p class="lead">A prospect trusts us with their RFP and their people. The design earns that trust before it asks for it.</p>
+<section class="sec"><h2>Security, privacy and AI governance</h2><div class="grid g4">${TRUST.map(t=>`<div class="card"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('')}</div></section>
+<section class="sec"><h2>Non-functional targets</h2><div class="tw"><table><thead><tr><th scope="col">Area</th><th scope="col">Target</th></tr></thead><tbody>${NFR.map(n=>`<tr><td><b>${esc(n[0])}</b></td><td>${esc(n[1])}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="sec"><h2>How we will know it works</h2>${chips(MEASURES,'b')}</section>`;
+
+V.roadmap=()=>`
+<p class="lead">Six decisions taken, seven questions open, each with the assumption we build on meanwhile. Nothing waits on an answer.</p>
+<section class="sec"><h2>Decisions</h2><div class="grid g3">${DECISIONS.map(d=>`<div class="card"><h3>${esc(d[0])}</h3><div class="opt">${d[1].map((o,i)=>`<span class="${i===d[2]?'win':''}">${esc(o)}</span>`).join('')}</div><p style="margin-top:10px">${esc(d[3])}</p></div>`).join('')}</div></section>
+<section class="sec"><h2>Open questions and what we assume meanwhile</h2>
+<div class="tw"><table><thead><tr><th scope="col">Question</th><th scope="col">Who answers</th><th scope="col">What we build meanwhile</th></tr></thead><tbody>${OPEN.map(o=>`<tr><td><b>${esc(o[0])}</b></td><td>${esc(o[1])}</td><td>${esc(o[2])}</td></tr>`).join('')}</tbody></table></div>
+<p class="fine">When an answer arrives, it changes configuration, not code.</p></section>
+<section class="sec"><h2>Delivery in five waves</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${WAVES.map(w=>`<div class="card wave"><span class="tag">${esc(w[0])}</span><h3 style="margin-top:6px">${esc(w[1])}</h3>${chips(w[2])}</div>`).join('')}</div></section>`;
+
+const TABS=[['overview','Overview'],['l0','Functional L0'],['fa','Functional architecture'],['consoles','Portals and consoles'],['ta','Technical architecture'],['config','Configuration model'],['journeys','Journeys and lifecycle'],['data','Data model'],['trust','Trust and NFRs'],['roadmap','Decisions and roadmap']];
+
+/* ================= RENDER ================= */
+const tl=$('#tablist'),main=$('#main');
+tl.innerHTML=TABS.map((t,i)=>`<button class="tab" role="tab" id="t-${t[0]}" aria-controls="p-${t[0]}" aria-selected="false" tabindex="-1" data-tab="${t[0]}"><span class="n">${String(i+1).padStart(2,'0')}</span>${esc(t[1])}</button>`).join('');
+main.innerHTML=TABS.map(t=>`<section class="panel" role="tabpanel" id="p-${t[0]}" aria-labelledby="t-${t[0]}" hidden tabindex="0">${V[t[0]]()}</section>`).join('');
+
+function show(id,focus){
+  if(!TABS.some(t=>t[0]===id))id='overview';
+  TABS.forEach(t=>{const on=t[0]===id;const b=$('#t-'+t[0]);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#p-'+t[0]).hidden=!on;});
+  const b=$('#t-'+id);if(focus)b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'});
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  window.scrollTo({top:0});
+}
+tl.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+tl.addEventListener('keydown',e=>{
+  const ids=TABS.map(t=>t[0]),cur=ids.indexOf(document.activeElement.dataset.tab);if(cur<0)return;
+  let n=null;if(e.key==='ArrowRight')n=(cur+1)%ids.length;else if(e.key==='ArrowLeft')n=(cur-1+ids.length)%ids.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=ids.length-1;
+  if(n!==null){e.preventDefault();show(ids[n],true)}
+});
+main.addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;const c=document.getElementById(b.dataset.more);const open=c.classList.toggle('clip');b.setAttribute('aria-expanded',String(!open));b.textContent=open?'Show all '+c.children.length:'Show fewer';});
+let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+show(h||'overview');
+window.addEventListener('hashchange',()=>{let x='';try{x=location.hash.slice(1)}catch(e){}show(x)});
+
+/* theme */
+const tb=$('#theme'),modes=['system','light','dark'];
+function setTheme(m){if(m==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;tb.textContent='Theme: '+m;try{localStorage.setItem('ids-theme',m)}catch(e){}}
+let saved='system';try{saved=localStorage.getItem('ids-theme')||'system'}catch(e){}
+setTheme(saved);
+tb.addEventListener('click',()=>{const cur=document.documentElement.dataset.theme||'system';setTheme(modes[(modes.indexOf(cur)+1)%3])});
+})();
+</script>
+</body>
+</html>
