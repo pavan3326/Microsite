@@ -1,0 +1,255 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Studio · Scope of work</title>
+<style>
+/*SYMPHONY*/
+body{margin:0;background:var(--bg);color:var(--body);font:400 14px/21px var(--font)}
+*{box-sizing:border-box}
+.sym-brand{font-size:16px;color:#fff}.sym-brand b{font-weight:900;margin-right:6px}
+.sym-header .sp{flex:1}
+.theme{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:var(--r);font:700 12px/1 var(--font);padding:8px 10px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
+.k{font:700 14px/20px var(--font);color:var(--link)}
+.sub{color:var(--body-soft);max-width:70ch;margin:8px 0 0;font-size:16px;line-height:24px}
+.tabs{margin-top:22px;position:sticky;top:56px;background:var(--bg);z-index:20}
+.tabs [role=tab]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.panel{padding-top:22px}
+.panel[hidden]{display:none}
+h2.s{font:700 20px/28px var(--font);margin:30px 0 4px;color:var(--heading)}
+h2.s:first-child{margin-top:0}
+.lead{color:var(--body-soft);margin:0 0 14px;max-width:72ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{padding:16px 18px}
+.stat b{display:block;font:900 32px/38px var(--font);color:var(--heading)}
+.stat span{color:var(--body-soft)}
+.layers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:4px}
+.layer{padding:12px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--brand);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.layer:hover{border-color:var(--btn)}
+.layer .lid{font:900 20px/24px var(--font);color:var(--brand)}
+.layer .ln{font-weight:700;color:var(--heading);line-height:19px}
+.layer .lc{color:var(--body-soft);font-size:12px;line-height:16px;margin-top:auto}
+.arrow{display:flex;align-items:center;gap:8px;color:var(--body-soft);font-size:12px;margin-top:8px}
+.arrow i{flex:1;height:2px;background:linear-gradient(90deg,var(--brand),var(--btn))}
+.heat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hg h3{font:700 14px/20px var(--font);color:var(--subheading);margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.tile{padding:12px 14px;margin-bottom:10px;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:var(--btn)}
+.tile .tn{font-weight:700;color:var(--heading);display:flex;justify-content:space-between;gap:8px}
+.tile .tn em{font-style:normal;color:var(--body-soft);font-weight:400;white-space:nowrap}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;background:var(--divider)}
+.bar i{display:block;height:100%}
+.d-Prototype{background:var(--ok)}.d-Concept{background:var(--info)}.d-Journey{background:var(--warn)}.d-Notstarted{background:var(--slate-400)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--body-soft);font-size:12px;margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:8px;border-radius:2px;display:inline-block}
+.plat{grid-column:1/-1}
+.plat .tile{display:flex;align-items:center;gap:16px}
+.plat .tile .bar{flex:1;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filters select,.filters input{height:38px;border:1px solid var(--input-border);border-radius:var(--r);background:var(--container);color:var(--body);font:400 14px var(--font);padding:0 10px;min-width:0}
+.filters input{flex:1 1 220px}
+.count{color:var(--body-soft);font-size:12px;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--border);background:var(--container);color:var(--body);border-radius:16px;padding:6px 12px;font:700 12px/1 var(--font);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.lh{display:flex;gap:12px;align-items:baseline;margin:22px 0 8px}
+.lh:first-child{margin-top:0}
+.lh b{font:900 18px/24px var(--font);color:var(--brand)}
+.lh h3{font:700 16px/22px var(--font);margin:0;color:var(--heading)}
+.lh span{color:var(--body-soft);font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+details.row{background:var(--container);border:1px solid var(--divider);border-radius:10px}
+details.row[open]{border-color:var(--border);box-shadow:var(--shadow)}
+details.row summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
+details.row summary::-webkit-details-marker{display:none}
+.rid{font:700 12px/1 var(--font);color:var(--body-soft)}
+.rn{font-weight:700;color:var(--heading)}
+.rw{color:var(--body-soft);font-size:12px;display:block;font-weight:400;margin-top:2px}
+.rt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.body{padding:2px 14px 14px 104px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.body .f{min-width:0}
+.body .f.w{grid-column:1/-1}
+.body dt{font:700 12px/18px var(--font);color:var(--subheading)}
+.body dd{margin:0;color:var(--body)}
+.body ol{margin:0;padding-left:18px}
+.ilink{display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:10px;background:var(--raised);border:1px solid var(--divider);font-size:12px;color:var(--body)}
+table.t{width:100%;border-collapse:collapse;background:var(--container);border:1px solid var(--divider);border-radius:10px;overflow:hidden}
+.t th{font:700 12px/18px var(--font);color:var(--subheading);text-align:left;padding:10px 12px;background:var(--raised);border-bottom:1px solid var(--divider)}
+.t td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.t .evn{font-weight:700;color:var(--heading);word-break:break-word}
+.tw{overflow-x:auto}
+.cat{margin:24px 0 8px;font:700 16px/22px var(--font);color:var(--heading)}
+.cat:first-child{margin-top:0}
+.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.area{padding:12px 14px}
+.area b{display:block;color:var(--heading)}
+.area p{margin:4px 0 6px;color:var(--body-soft)}
+.area span{font-size:12px;color:var(--link);font-weight:700}
+.ents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ent{padding:12px 14px}
+.ent h3{font:700 14px/20px var(--font);margin:0 0 8px;color:var(--heading)}
+.ent .e{display:inline-block;margin:0 4px 6px 0;padding:3px 8px;border-radius:10px;background:var(--raised);border:1px solid var(--divider);font-size:12px}
+.ent .e.nw{background:var(--warn-bg);border-color:transparent;color:var(--warn);font-weight:700}
+.mx td.c{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.note{padding:14px 16px;margin-top:16px;border-left:4px solid var(--btn)}
+.note b{color:var(--heading)}
+.empty{padding:24px;text-align:center;color:var(--body-soft)}
+@media (max-width:1100px){.layers{grid-template-columns:repeat(3,minmax(0,1fr))}.heat,.areas,.ents{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+ .wrap{padding:20px 14px 48px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layers,.heat,.areas,.ents{grid-template-columns:minmax(0,1fr)}
+ .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plat .tile{display:block}.plat .tile .bar{margin-top:8px}
+ details.row summary{grid-template-columns:minmax(0,1fr);gap:6px}
+ .rt{justify-content:flex-start}
+ .body{padding:2px 14px 14px;grid-template-columns:minmax(0,1fr)}
+ .t thead{display:none}
+ .t,.t tbody,.t tr,.t td{display:block;width:100%}
+ .t tr{border-bottom:1px solid var(--divider);padding:8px 0}
+ .t td{border:0;padding:4px 12px}
+ .t td[data-l]::before{content:attr(data-l);display:block;font:700 12px/18px var(--font);color:var(--subheading)}
+ .mx thead{display:table-header-group}.mx,.mx tbody{display:table}.mx tr{display:table-row}.mx td,.mx th{display:table-cell;padding:6px}
+ .count{margin-left:0;width:100%}
+}
+</style></head><body>
+<header class="sym-header"><div class="sym-brand"><b>eMACH.ai</b>Deal Studio</div><span class="sp"></span><button class="theme" id="theme" type="button" aria-label="Switch light or dark">Dark</button></header>
+<div class="wrap">
+<span class="k">Scope of work</span>
+<h1 class="h1" style="margin:6px 0 0">Everything we need to build, traced from the journeys that need it</h1>
+<p class="sub">We started from the foundation, platform set-up and product line set-up, and walked every journey up to the prospect and the win. Each piece of work names the journeys it serves and the events it raises.</p>
+
+<div class="tabs" role="tablist" aria-label="Scope views">
+ <button role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Overview</button>
+ <button role="tab" id="t-uj" aria-controls="p-uj" aria-selected="false" tabindex="-1">Journeys</button>
+ <button role="tab" id="t-sc" aria-controls="p-sc" aria-selected="false" tabindex="-1">Scope</button>
+ <button role="tab" id="t-ev" aria-controls="p-ev" aria-selected="false" tabindex="-1">Events</button>
+ <button role="tab" id="t-md" aria-controls="p-md" aria-selected="false" tabindex="-1">Settings and metadata</button>
+ <button role="tab" id="t-wv" aria-controls="p-wv" aria-selected="false" tabindex="-1">Waves</button>
+</div>
+
+<section class="panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov"></section>
+<section class="panel" role="tabpanel" id="p-uj" aria-labelledby="t-uj" hidden></section>
+<section class="panel" role="tabpanel" id="p-sc" aria-labelledby="t-sc" hidden></section>
+<section class="panel" role="tabpanel" id="p-ev" aria-labelledby="t-ev" hidden></section>
+<section class="panel" role="tabpanel" id="p-md" aria-labelledby="t-md" hidden></section>
+<section class="panel" role="tabpanel" id="p-wv" aria-labelledby="t-wv" hidden></section>
+</div>
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=ids=>ids.split(',').map(x=>x.trim()).filter(Boolean).map(x=>D.personas[x]||x).join(', ');
+const sp=v=>v.trim()==='-'?[]:v.trim().split(/\s+/);
+const itemById=Object.fromEntries(D.items.map(i=>[i.id,i]));
+const ujById=Object.fromEntries(D.uj.map(u=>[u.id,u]));
+const evById=Object.fromEntries(D.ev.map(e=>[e.id,e]));
+const dPill={Prototype:'pill--ok',Concept:'pill--info',Journey:'pill--warn','Not started':'pill--neutral',New:'pill--neutral'};
+const dLabel={Prototype:'Prototype',Concept:'Concept',Journey:'Journey only','Not started':'Not started',New:'Not yet designed'};
+const pill=d=>`<span class="pill ${dPill[d]}">${dLabel[d]}</span>`;
+const cls=d=>'d-'+d.replace(/\s/g,'');
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus();history.replaceState(null,'','#'+t.id.slice(2))}
+tabs.forEach((t,k)=>{t.onclick=()=>show(t);t.onkeydown=e=>{let n=null;if(e.key==='ArrowRight')n=tabs[(k+1)%tabs.length];if(e.key==='ArrowLeft')n=tabs[(k-1+tabs.length)%tabs.length];if(e.key==='Home')n=tabs[0];if(e.key==='End')n=tabs[tabs.length-1];if(n){e.preventDefault();show(n,true)}}});
+const go=(id)=>show(document.getElementById('t-'+id));
+
+/* ---------- overview ---------- */
+(function(){
+ const proto=D.items.filter(i=>i.design==='Prototype').length;
+ const byLayer=l=>D.uj.filter(u=>u.layer===l.id);
+ const itemsFor=l=>new Set(byLayer(l).flatMap(u=>u.items)).size;
+ const bar=list=>{const n=list.length||1;return `<div class="bar" role="img" aria-label="${D.design.map(d=>list.filter(i=>i.design===d).length+' '+dLabel[d].toLowerCase()).join(', ')}">${D.design.map(d=>{const c=list.filter(i=>i.design===d).length;return c?`<i class="${cls(d)}" style="width:${c/n*100}%"></i>`:''}).join('')}</div>`};
+ const grp={};D.l0.forEach(x=>(grp[x.grp]=grp[x.grp]||[]).push(x));
+ const tile=x=>{const its=D.items.filter(i=>i.l0===x.id);return `<button type="button" class="card tile" data-l0="${x.id}"><span class="tn">${esc(x.name)}<em>${its.length} items</em></span>${bar(its)}</button>`};
+ $('#p-ov').innerHTML=`
+ <div class="stats">
+  <div class="card stat"><b>${D.uj.length}</b><span>user journeys, foundation up</span></div>
+  <div class="card stat"><b>${D.items.length}</b><span>pieces of work in scope</span></div>
+  <div class="card stat"><b>${D.ev.length}</b><span>business events they raise</span></div>
+  <div class="card stat"><b>${proto}</b><span>already built as a reviewed prototype</span></div>
+ </div>
+ <h2 class="s">Where the journeys start</h2>
+ <p class="lead">Read left to right. Nothing on the right works until the layers on the left exist. Pick a layer to see its journeys.</p>
+ <div class="layers">${D.layers.map(l=>`<button type="button" class="card layer" data-layer="${l.id}"><span class="lid">${l.id}</span><span class="ln">${esc(l.name)}</span><span class="lc">${byLayer(l).length} journeys · ${itemsFor(l)} items</span></button>`).join('')}</div>
+ <div class="arrow">Set up once<i></i>Used on every deal</div>
+ <h2 class="s">Capabilities and how far each one is designed</h2>
+ <div class="legend">${D.design.map(d=>`<span><i class="${cls(d)}"></i>${dLabel[d]}</span>`).join('')}</div>
+ <div class="heat">${['Know','Compose','Decide','Learn and run'].map(g=>`<div class="hg"><h3>${g}</h3>${grp[g].map(tile).join('')}</div>`).join('')}
+ <div class="plat">${grp['Platform'].map(tile).join('')}</div></div>`;
+ document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{ujFilter=b.dataset.layer;renderUJ();go('uj')});
+ document.querySelectorAll('[data-l0]').forEach(b=>b.onclick=()=>{F.l0=b.dataset.l0;renderSC();go('sc')});
+})();
+
+/* ---------- journeys ---------- */
+let ujFilter='all';
+function renderUJ(){
+ const chips=`<div class="chips" role="group" aria-label="Filter by layer"><button class="chip" aria-pressed="${ujFilter==='all'}" data-f="all">All layers</button>${D.layers.map(l=>`<button class="chip" aria-pressed="${ujFilter===l.id}" data-f="${l.id}">${l.id}. ${esc(l.name)}</button>`).join('')}</div>`;
+ const layers=D.layers.filter(l=>ujFilter==='all'||l.id===ujFilter);
+ const body=layers.map(l=>{const js=D.uj.filter(u=>u.layer===l.id);return `<div class="lh"><b>${l.id}</b><h3>${esc(l.name)}</h3><span>${esc(l.desc)}</span></div><div class="list">${js.map(u=>`
+ <details class="row"><summary><span class="rid">${u.id}</span><span class="rn">${esc(u.name)}<span class="rw">${esc(P(u.who))}</span></span><span class="rt">${pill(u.design)}<span class="pill pill--neutral">${u.items.length} item${u.items.length===1?"":"s"}</span></span></summary>
+ <dl class="body"><div class="f"><dt>Starts when</dt><dd>${esc(u.trigger)}</dd></div><div class="f"><dt>Ends with</dt><dd>${esc(u.outcome)}</dd></div>
+ <div class="f w"><dt>Steps</dt><dd><ol>${u.steps.split(';').map(s=>`<li>${esc(s.trim())}</li>`).join('')}</ol></dd></div>
+ <div class="f w"><dt>Built by</dt><dd>${u.items.map(id=>`<span class="ilink">${id} ${esc(itemById[id].item)}</span>`).join('')}</dd></div></dl></details>`).join('')}</div>`}).join('');
+ $('#p-uj').innerHTML=chips+body;
+ $('#p-uj').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ujFilter=c.dataset.f;renderUJ()});
+}
+renderUJ();
+
+/* ---------- scope ---------- */
+const F={ws:'',type:'',wave:'',design:'',l0:'',q:''};
+function opt(name,vals,label){return `<select aria-label="${label}" data-k="${name}"><option value="">${label}: all</option>${vals.map(v=>`<option${F[name]===v?' selected':''}>${esc(v)}</option>`).join('')}</select>`}
+function renderSC(){
+ const q=F.q.toLowerCase();
+ const list=D.items.filter(i=>(!F.ws||i.workstream===F.ws)&&(!F.type||i.type===F.type)&&(!F.wave||i.wave===F.wave)&&(!F.design||i.design===F.design)&&(!F.l0||i.l0===F.l0)&&(!q||(i.id+' '+i.item+' '+i.why).toLowerCase().includes(q)));
+ const l0n=F.l0?D.l0.find(x=>x.id===F.l0).name:'';
+ $('#p-sc').innerHTML=`<div class="filters">${opt('ws',D.workstreams,'Workstream')}${opt('type',D.types,'Type')}${opt('wave',D.waves,'Wave')}${opt('design',D.design,'Design')}<input type="search" placeholder="Search the scope" aria-label="Search the scope" value="${esc(F.q)}">${F.l0?`<button class="chip" aria-pressed="true" id="clrl0">${esc(l0n)} ✕</button>`:''}<span class="count" aria-live="polite">${list.length} of ${D.items.length} items</span></div>
+ <div class="list">${list.length?list.map(i=>`<details class="row"><summary><span class="rid">${i.id}</span><span class="rn">${esc(i.item)}<span class="rw">${esc(i.workstream)} · ${esc(i.type)} · ${esc(i.wave)} · size ${i.size}</span></span><span class="rt">${pill(i.design)}</span></summary>
+ <dl class="body"><div class="f w"><dt>Why it is in scope</dt><dd>${esc(i.why)}</dd></div>
+ <div class="f"><dt>Capability</dt><dd>${esc(D.l0.find(x=>x.id===i.l0).name)}</dd></div><div class="f"><dt>Where it lives</dt><dd>${esc(D.consoles[i.console])}</dd></div>
+ <div class="f"><dt>Who uses it</dt><dd>${esc(P(i.personas))}</dd></div><div class="f"><dt>Build or reuse</dt><dd>${esc(i.disposition)}</dd></div>
+ <div class="f w"><dt>Journeys</dt><dd>${sp(i.uj).map(u=>`<span class="ilink">${u} ${esc(ujById[u].name)}</span>`).join('')||'Platform work, no single journey'}</dd></div>
+ <div class="f w"><dt>Events</dt><dd>${sp(i.ev).map(e=>`<span class="ilink">${esc(evById[e].event)}</span>`).join('')||'None. It raises or reacts to no business event.'}</dd></div></dl></details>`).join(''):`<div class="card empty">No items match these filters.</div>`}</div>`;
+ const p=$('#p-sc');
+ p.querySelectorAll('select').forEach(s=>s.onchange=()=>{F[s.dataset.k]=s.value;renderSC();p.querySelector(`select[data-k="${s.dataset.k}"]`).focus()});
+ const inp=p.querySelector('input');inp.oninput=()=>{F.q=inp.value;renderSC();const n=$('#p-sc input');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ const c=p.querySelector('#clrl0');if(c)c.onclick=()=>{F.l0='';renderSC()};
+}
+renderSC();
+
+/* ---------- events ---------- */
+(function(){
+ const cats=[...new Set(D.ev.map(e=>e.category))];
+ $('#p-ev').innerHTML=`<p class="lead">Each event names the rule or setting that governs it. Where an event is operational and no outside rule applies, it says so.</p>`+cats.map(c=>`<h3 class="cat">${esc(c)} <span class="pill pill--neutral">${D.ev.filter(e=>e.category===c).length}</span></h3><div class="tw"><table class="t"><thead><tr><th style="width:22%">Event</th><th style="width:26%">When</th><th style="width:22%">From, to</th><th>Rule or source</th></tr></thead><tbody>${D.ev.filter(e=>e.category===c).map(e=>`<tr><td data-l="Event" class="evn">${esc(e.event)}</td><td data-l="When">${esc(e.trigger)}</td><td data-l="From, to">${esc(e.raised_by)} to ${esc(e.consumed_by)}</td><td data-l="Rule or source">${esc(e.rule)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+})();
+
+/* ---------- settings and metadata ---------- */
+(function(){
+ const groups=[...new Set(D.entities.map(e=>e.g))];
+ $('#p-md').innerHTML=`<h2 class="s">Thirteen settings areas, each with one owner</h2><p class="lead">Every setting is scoped (global down to one room), versioned and owned. These are the areas the admin console must offer.</p>
+ <div class="areas">${D.areas.map(a=>`<div class="card area"><b>${esc(a.a)}</b><p>${esc(a.e)}</p><span>${esc(a.o)}</span></div>`).join('')}</div>
+ <h2 class="s">Lists we maintain as data</h2><p class="lead">${D.lovs.length} lists. None of them lives in code.</p>
+ <div class="tw"><table class="t"><thead><tr><th style="width:22%">List</th><th>Values</th><th style="width:18%">Owner</th><th style="width:15%">Usually set at</th></tr></thead><tbody>${D.lovs.map(l=>`<tr><td data-l="List"><b>${esc(l.l)}</b></td><td data-l="Values">${esc(l.v)}</td><td data-l="Owner">${esc(l.o)}</td><td data-l="Usually set at">${esc(l.s)}</td></tr>`).join('')}</tbody></table></div>
+ <h2 class="s">The data behind it</h2><p class="lead">${D.entities.length} entities. The highlighted ones came out of the journey and workbench design and are not on the concept page yet.</p>
+ <div class="ents">${groups.map(g=>`<div class="card ent"><h3>${esc(g)}</h3>${D.entities.filter(e=>e.g===g).map(e=>`<span class="e${/^New, from/.test(e.d)?' nw':''}" title="${esc(e.w)}">${esc(e.n)}</span>`).join('')}</div>`).join('')}</div>`;
+})();
+
+/* ---------- waves ---------- */
+(function(){
+ const n=(w,v)=>D.items.filter(i=>i.workstream===w&&i.wave===v).length;
+ const max=Math.max(...D.workstreams.flatMap(w=>D.waves.map(v=>n(w,v))));
+ const cell=c=>{const a=c?0.1+0.38*c/max:0;return `<td class="c" style="background:${c?`rgba(201,150,54,${a.toFixed(2)})`:'transparent'}">${c||''}</td>`};
+ $('#p-wv').innerHTML=`<p class="lead">Where each piece of work falls in the concept's five waves.</p>
+ <div class="tw"><table class="t mx"><thead><tr><th>Workstream</th>${D.waves.map(v=>`<th style="text-align:center">${esc(v)}</th>`).join('')}<th style="text-align:center">Total</th></tr></thead><tbody>${D.workstreams.map(w=>`<tr><td><b>${esc(w)}</b></td>${D.waves.map(v=>cell(n(w,v))).join('')}<td class="c">${D.items.filter(i=>i.workstream===w).length}</td></tr>`).join('')}
+ <tr><td><b>Total</b></td>${D.waves.map(v=>`<td class="c">${D.items.filter(i=>i.wave===v).length}</td>`).join('')}<td class="c">${D.items.length}</td></tr></tbody></table></div>
+ <div class="card note"><b>One open call.</b> The concept puts RFP fit, and with it the formal bid, in Wave 2. Our pilot pursuit is a formal RFP, so we may need to bring the bid workbench forward into the first slice. That decision moves the ${D.items.filter(i=>i.workstream==='Formal bid').length} formal bid items.</div>`;
+})();
+
+/* ---------- theme + deep link ---------- */
+const th=$('#theme');const dark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+const sync=()=>th.textContent=dark()?'Light':'Dark';sync();
+th.onclick=()=>{document.documentElement.dataset.theme=dark()?'light':'dark';sync()};
+const h=location.hash.slice(1);if(h&&document.getElementById('t-'+h))go(h);
+</script></body></html>
