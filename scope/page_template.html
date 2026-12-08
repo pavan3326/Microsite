@@ -95,6 +95,23 @@ table.t{width:100%;border-collapse:collapse;background:var(--container);border:1
 .note{padding:14px 16px;margin-top:16px;border-left:4px solid var(--btn)}
 .note b{color:var(--heading)}
 .empty{padding:24px;text-align:center;color:var(--body-soft)}
+.wh-top{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:16px}
+.wh-top label{display:flex;flex-direction:column;gap:6px;font:700 12px/18px var(--font);color:var(--subheading);flex:1 1 280px;max-width:420px}
+.wh-top select{height:38px;border:1px solid var(--input-border);border-radius:var(--r);background:var(--container);color:var(--body);font:400 14px var(--font);padding:0 10px;min-width:0;width:100%}
+.wh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:8px}
+.wh-stats .stat b{font-size:28px;line-height:34px}
+.wh-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.wh-rules .card{padding:12px 14px}.wh-rules b{display:block;color:var(--heading);margin-bottom:2px}.wh-rules p{margin:0;color:var(--body-soft)}
+.wh-grp{margin:22px 0 8px;font:700 14px/20px var(--font);color:var(--subheading);text-transform:uppercase;letter-spacing:.04em}
+.wh-grp span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--body-soft);margin-left:6px}
+.wr{background:var(--container);border:1px solid var(--divider);border-radius:10px;margin-bottom:8px}
+.wr>.wh-s{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
+.wr summary.wh-s{list-style:none;cursor:pointer}.wr summary.wh-s::-webkit-details-marker{display:none}
+.wr[open]{border-color:var(--border);box-shadow:var(--shadow)}
+.wh-f{padding:0 14px 14px 122px}
+.wh-f .hid{color:var(--body-soft);font-size:12px;margin:8px 0 0}
+.fm{font-weight:700}.fm-e{color:var(--ok)}.fm-r{color:var(--body-soft);font-weight:400}
+@media (max-width:760px){.wh-stats{grid-template-columns:minmax(0,1fr)}.wh-rules{grid-template-columns:minmax(0,1fr)}.wr>.wh-s{grid-template-columns:minmax(0,1fr);gap:6px}.wh-f{padding:0 14px 14px}}
 @media (max-width:1100px){.layers{grid-template-columns:repeat(3,minmax(0,1fr))}.heat,.areas,.ents{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
  .wrap{padding:20px 14px 48px}
@@ -124,6 +141,7 @@ table.t{width:100%;border-collapse:collapse;background:var(--container);border:1
  <button role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Overview</button>
  <button role="tab" id="t-uj" aria-controls="p-uj" aria-selected="false" tabindex="-1">Journeys</button>
  <button role="tab" id="t-sc" aria-controls="p-sc" aria-selected="false" tabindex="-1">Scope</button>
+ <button role="tab" id="t-wh" aria-controls="p-wh" aria-selected="false" tabindex="-1">Who sees what</button>
  <button role="tab" id="t-ev" aria-controls="p-ev" aria-selected="false" tabindex="-1">Events</button>
  <button role="tab" id="t-md" aria-controls="p-md" aria-selected="false" tabindex="-1">Settings and metadata</button>
  <button role="tab" id="t-wv" aria-controls="p-wv" aria-selected="false" tabindex="-1">Waves</button>
@@ -132,6 +150,7 @@ table.t{width:100%;border-collapse:collapse;background:var(--container);border:1
 <section class="panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov"></section>
 <section class="panel" role="tabpanel" id="p-uj" aria-labelledby="t-uj" hidden></section>
 <section class="panel" role="tabpanel" id="p-sc" aria-labelledby="t-sc" hidden></section>
+<section class="panel" role="tabpanel" id="p-wh" aria-labelledby="t-wh" hidden></section>
 <section class="panel" role="tabpanel" id="p-ev" aria-labelledby="t-ev" hidden></section>
 <section class="panel" role="tabpanel" id="p-md" aria-labelledby="t-md" hidden></section>
 <section class="panel" role="tabpanel" id="p-wv" aria-labelledby="t-wv" hidden></section>
@@ -145,6 +164,7 @@ const sp=v=>v.trim()==='-'?[]:v.trim().split(/\s+/);
 const itemById=Object.fromEntries(D.items.map(i=>[i.id,i]));
 const ujById=Object.fromEntries(D.uj.map(u=>[u.id,u]));
 const evById=Object.fromEntries(D.ev.map(e=>[e.id,e]));
+const scrBySid=Object.fromEntries(D.screens.map(s=>[s.sid,s]));
 const dPill={Prototype:'pill--ok',Concept:'pill--info',Journey:'pill--warn','Not started':'pill--neutral',New:'pill--neutral'};
 const dLabel={Prototype:'Prototype',Concept:'Concept',Journey:'Journey only','Not started':'Not started',New:'Not yet designed'};
 const pill=d=>`<span class="pill ${dPill[d]}">${dLabel[d]}</span>`;
@@ -209,7 +229,7 @@ function renderSC(){
  <div class="list">${list.length?list.map(i=>`<details class="row"><summary><span class="rid">${i.id}</span><span class="rn">${esc(i.item)}<span class="rw">${esc(i.workstream)} · ${esc(i.type)} · ${esc(i.wave)} · size ${i.size}</span></span><span class="rt">${pill(i.design)}</span></summary>
  <dl class="body"><div class="f w"><dt>Why it is in scope</dt><dd>${esc(i.why)}</dd></div>
  <div class="f"><dt>Capability</dt><dd>${esc(D.l0.find(x=>x.id===i.l0).name)}</dd></div><div class="f"><dt>Where it lives</dt><dd>${esc(D.consoles[i.console])}</dd></div>
- <div class="f"><dt>Who uses it</dt><dd>${esc(P(i.personas))}</dd></div><div class="f"><dt>Build or reuse</dt><dd>${esc(i.disposition)}</dd></div>
+ <div class="f"><dt>Who uses it</dt><dd>${scrBySid[i.id]?Object.entries(scrBySid[i.id].who).map(([p,[m]])=>esc(D.personas[p])+(m==='Work'?'':' ('+(m==='Review'?'reviews':'reads')+')')).join(', '):esc(P(i.personas))}</dd></div><div class="f"><dt>Build or reuse</dt><dd>${esc(i.disposition)}</dd></div>
  <div class="f w"><dt>Journeys</dt><dd>${sp(i.uj).map(u=>`<span class="ilink">${u} ${esc(ujById[u].name)}</span>`).join('')||'Platform work, no single journey'}</dd></div>
  <div class="f w"><dt>Events</dt><dd>${sp(i.ev).map(e=>`<span class="ilink">${esc(evById[e].event)}</span>`).join('')||'None. It raises or reacts to no business event.'}</dd></div></dl></details>`).join(''):`<div class="card empty">No items match these filters.</div>`}</div>`;
  const p=$('#p-sc');
@@ -218,6 +238,33 @@ function renderSC(){
  const c=p.querySelector('#clrl0');if(c)c.onclick=()=>{F.l0='';renderSC()};
 }
 renderSC();
+
+/* ---------- who sees what ---------- */
+let WP='SEL';
+const mPill={Work:'pill--ok',Review:'pill--warn',Read:'pill--neutral'};
+const mLabel={Work:'Works here',Review:'Reviews',Read:'Reads only'};
+function renderWH(){
+ const sides=['Studio','Prospect','Client','Partner'];
+ const sel=`<select id="whp" aria-label="Persona">${sides.map(s=>`<optgroup label="${s==='Studio'?'Our people':s==='Prospect'?'Prospect buying team':s}">${D.porder.filter(p=>D.pside[p]===s).map(p=>`<option value="${p}"${p===WP?' selected':''}>${esc(D.personas[p])}</option>`).join('')}</optgroup>`).join('')}</select>`;
+ const mine=D.screens.filter(s=>s.who[WP]);
+ const menu=mine.filter(s=>s.who[WP][0]!=='Read'), rec=mine.filter(s=>s.who[WP][0]==='Read');
+ const fE=D.fields.filter(f=>(f.who[WP]||'').startsWith('Edit')).length;
+ const fScreens=new Set(D.fields.map(f=>f.code));
+ const row=s=>{const [m,why]=s.who[WP];const hasF=fScreens.has(s.code);
+  const head=`<span class="rid">${s.code}</span><span class="rn">${esc(s.name)}<span class="rw">${esc(why)}</span></span><span class="rt"><span class="pill ${mPill[m]}">${mLabel[m]}</span>${hasF?'<span class="pill pill--info">Fields</span>':''}</span>`;
+  if(!hasF)return `<div class="wr"><div class="wh-s">${head}</div></div>`;
+  const fs=D.fields.filter(f=>f.code===s.code), vis=fs.filter(f=>f.who[WP]), hid=fs.length-vis.length;
+  return `<details class="wr"><summary class="wh-s">${head}</summary><div class="wh-f">${vis.length?`<div class="tw"><table class="t"><thead><tr><th style="width:18%">Section</th><th style="width:28%">Field</th><th>What it holds</th><th style="width:22%">They can</th></tr></thead><tbody>${vis.map(f=>{const v=f.who[WP];return `<tr><td data-l="Section">${esc(f.section)}</td><td data-l="Field"><b>${esc(f.field)}</b></td><td data-l="What it holds">${esc(f.what)}</td><td data-l="They can" class="fm ${v.startsWith('Edit')?'fm-e':'fm-r'}">${esc(v)}</td></tr>`}).join('')}</tbody></table></div>`:''}<p class="hid">${hid?`${hid} field${hid===1?' is':'s are'} hidden from them on this screen and never sent to their browser.`:'Nothing on this screen is hidden from them.'}</p></div></details>`};
+ const group=list=>{const cs=[...new Set(list.map(s=>s.console))];return cs.map(c=>`<h3 class="wh-grp">${esc(D.consoles[c])}<span>${list.filter(s=>s.console===c).length}</span></h3>${list.filter(s=>s.console===c).map(row).join('')}`).join('')};
+ $('#p-wh').innerHTML=`<p class="lead">One screen per task. Each person sees only the screens and fields their job needs, and the server applies the same rules.</p>
+ <div class="wh-rules"><div class="card"><b>Menu holds the jobs</b><p>A screen is in your menu only if you work or review there.</p></div><div class="card"><b>The rest opens in context</b><p>Read-only screens open from the deal, bid or room.</p></div><div class="card"><b>Hidden means not sent</b><p>A field you can't see never leaves the server.</p></div></div>
+ <div class="wh-top"><label>Show screens for${sel}</label></div>
+ <div class="wh-stats"><div class="card stat"><b>${menu.length}</b><span>screens in their menu</span></div><div class="card stat"><b>${rec.length}</b><span>open from a deal, bid or room</span></div><div class="card stat"><b>${fE}</b><span>bid fields they can change</span></div></div>
+ <h2 class="s">In their menu</h2>${menu.length?group(menu):'<div class="card empty">Nothing in the menu. This person only reads, from links they are sent.</div>'}
+ <h2 class="s">Opens from the record</h2>${rec.length?group(rec):'<div class="card empty">Nothing read-only. Every screen they open is one they work on.</div>'}`;
+ const s=$('#whp');s.onchange=()=>{WP=s.value;renderWH();$('#whp').focus()};
+}
+renderWH();
 
 /* ---------- events ---------- */
 (function(){

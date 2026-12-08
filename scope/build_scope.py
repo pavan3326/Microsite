@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "data"))
 import masters as M  # noqa: E402
 from scope_items import ITEMS  # noqa: E402
+import screen_policy as SP  # noqa: E402
 
 OUT = ROOT / "output"
 OUT.mkdir(exist_ok=True)
@@ -125,6 +126,48 @@ if orphan_uj:
 if orphan_ev:
     problems.append(f"Events touched by no scope item: {orphan_ev}")
 
+# ------------------------------------------------------------------ screen and field policy checks
+MODES = ("Work", "Review", "Read")
+FMODES = {"E": "Edit", "E owner": "Edit as the line's owner", "E holder": "Edit while it waits on them", "R": "Read"}
+screen_items = {i["id"]: i for i in items if i["type"] == "Screen"}
+screens = [{"sid": s[0], "code": s[1], "who": s[2]} for s in SP.SCREENS]
+scr_by_code = {s["code"]: s for s in screens}
+for name, seq in (("screen code", [s["code"] for s in screens]), ("screen scope id", [s["sid"] for s in screens])):
+    dup = [k for k, n in Counter(seq).items() if n > 1]
+    if dup:
+        problems.append(f"Duplicate {name}: {dup}")
+for sid in screen_items:
+    if sid not in {s["sid"] for s in screens}:
+        problems.append(f"{sid}: Screen item with no persona policy")
+for s in screens:
+    if s["sid"] not in screen_items:
+        problems.append(f"{s['code']}: policy points at {s['sid']}, which is not a Screen item")
+    if not s["who"]:
+        problems.append(f"{s['code']}: nobody can open it")
+    for p, (mode, purpose) in s["who"].items():
+        if p not in persona:
+            problems.append(f"{s['code']}: unknown persona {p}")
+        if mode not in MODES:
+            problems.append(f"{s['code']} {p}: mode '{mode}' not one of {MODES}")
+        if len(purpose.split()) < 2:
+            problems.append(f"{s['code']} {p}: purpose too thin")
+FC = ["code", "section", "field", "what", "input", "dtype", "lov", "mandatory", "who"]
+fields = [dict(zip(FC, f)) for f in SP.FIELDS]
+for f in fields:
+    s = scr_by_code.get(f["code"])
+    if not s:
+        problems.append(f"Field '{f['field']}' is on unknown screen {f['code']}")
+        continue
+    for p, m in f["who"].items():
+        if m not in FMODES:
+            problems.append(f"{f['code']} {f['field']} {p}: field mode '{m}' not allowed")
+        if p not in s["who"]:
+            problems.append(f"{f['code']} {f['field']}: {p} has the field but cannot open the screen")
+reach = {p for s in screens for p in s["who"]}
+for p in persona:
+    if persona[p][2] != "System" and p not in reach:
+        problems.append(f"Persona {p} reaches no screen")
+
 # characters that signal an encoding slip, plus dashes and the section mark the voice rules ban
 BAD = re.compile("[—§�]|Ã|â€")
 def walk(obj):
@@ -136,7 +179,7 @@ def walk(obj):
     elif isinstance(obj, (list, tuple)):
         for v in obj:
             yield from walk(v)
-for s in walk([items, uj, ev, M.ENTITIES, M.LOVS, M.PERSONAS, M.CONFIG_AREAS]):
+for s in walk([items, uj, ev, M.ENTITIES, M.LOVS, M.PERSONAS, M.CONFIG_AREAS, SP.SCREENS, SP.FIELDS]):
     if BAD.search(s):
         problems.append(f"Banned or broken character in: {s[:80]}")
 
@@ -193,6 +236,7 @@ readme = [
     ("Journeys", f"{len(uj)} journeys in {len(M.LAYERS)} layers, foundation first."),
     ("Events", f"{len(ev)} business events in {len(set(e['category'] for e in ev))} categories. Each names the rule or setting that governs it; operational events with no outside rule say so."),
     ("Scope items", f"{len(items)} items. A dash in the events column means the item raises or reacts to no business event, for example a store or an edge service."),
+    ("Who sees what", "Screens by persona, Screen access matrix and Field policy say, for every screen, who works there, who reviews, who only reads, and for the bid screens which fields each person can edit, read or never sees. A screen shows in a person's menu only if they work or review there; read-only screens open from the deal, bid or room they belong to. The server applies the same policy, so a hidden field is never sent."),
     ("Size", "S, M, L or XL is our judgement of relative effort, not an estimate. Engineering sizes the work."),
     ("Disposition", "Reuse means we expect the eMACH.ai or Purple Fabric stack to provide it, to be confirmed with engineering. Integrate means we connect a product we don't build."),
     ("Wave", "As the concept places it. The formal bid track sits in Wave 2 with RFP fit; whether the first slice leads with the quick room or the formal bid is still open."),
@@ -282,6 +326,51 @@ sheet("Personas", ["ID", "Persona", "Side", "Group", "Comes for", "Source", "Jou
 sheet("Consoles", ["ID", "Console", "Audience", "Scope items"],
       [(c[0], c[1], c[2], sum(1 for i in items if i["console"] == c[0])) for c in M.CONSOLES], [7, 40, 12, 12])
 
+# ------------------------------------------------------------------ who sees what
+WHERE = {"Work": "In their menu", "Review": "In their menu", "Read": "Opens from the record"}
+SIDES = ["Studio", "Prospect", "Client", "Partner"]
+PORDER = [p[0] for p in M.PERSONAS if p[2] != "System"]
+cons_order = {c[0]: k for k, c in enumerate(M.CONSOLES)}
+screens.sort(key=lambda s: (cons_order[screen_items[s["sid"]]["console"]], s["code"]))
+for s in screens:
+    s["name"] = screen_items[s["sid"]]["item"]
+    s["console"] = screen_items[s["sid"]]["console"]
+
+sheet("Screens by persona",
+      ["Screen", "Scope ID", "Screen name", "Console", "Persona", "Side", "Mode", "Where it shows", "What they come to do"],
+      [(s["code"], s["sid"], s["name"], console[s["console"]][1], persona[p][1], persona[p][2], m, WHERE[m], why)
+       for s in screens for p, (m, why) in sorted(s["who"].items(), key=lambda x: PORDER.index(x[0]))],
+      [12, 9, 40, 26, 30, 10, 9, 20, 60])
+
+MCODE = {"Work": "W", "Review": "Rv", "Read": "R"}
+MFILL = {"W": PatternFill("solid", fgColor="CFE8D6"), "Rv": PatternFill("solid", fgColor="F3E3BD"),
+         "R": PatternFill("solid", fgColor="E6EAEB")}
+mx = sheet("Screen access matrix", ["Screen", "Screen name"] + PORDER + ["People"],
+           [[s["code"], s["name"]] + [MCODE[s["who"][p][0]] if p in s["who"] else "" for p in PORDER] + [len(s["who"])]
+            for s in screens],
+           [12, 40] + [5] * len(PORDER) + [8])
+for row_cells in mx.iter_rows(min_row=2):
+    for c in row_cells[2:2 + len(PORDER)]:
+        if c.value in MFILL:
+            c.fill = MFILL[c.value]
+        c.alignment = Alignment(horizontal="center", vertical="top")
+tot = ["", "Screens in menu (W or Rv)"] + [sum(1 for s in screens if p in s["who"] and s["who"][p][0] != "Read") for p in PORDER] + [""]
+mx.append(tot)
+tot2 = ["", "Screens from the record (R)"] + [sum(1 for s in screens if p in s["who"] and s["who"][p][0] == "Read") for p in PORDER] + [""]
+mx.append(tot2)
+for r in (mx.max_row - 1, mx.max_row):
+    for c in mx[r]:
+        c.font, c.border = Font(bold=True), BOX
+mx.cell(row=mx.max_row + 2, column=1, value="W = works here, Rv = reviews or approves, R = reads only. Blank = no access. Codes along the top are the personas; the Personas sheet names them.")
+
+FPER = [p for p in PORDER if any(p in f["who"] for f in fields)]
+sheet("Field policy",
+      ["Screen", "Section", "Field", "What it holds", "Input", "Data type", "List of values", "Mandatory"] + [persona[p][1] for p in FPER],
+      [(f["code"], f["section"], f["field"], f["what"], f["input"], f["dtype"], f["lov"] or "-", f["mandatory"] or "-")
+       + tuple(FMODES[f["who"][p]] if p in f["who"] else ("Hidden" if p in scr_by_code[f["code"]]["who"] else "No access") for p in FPER)
+       for f in fields],
+      [11, 12, 24, 40, 16, 12, 22, 14] + [14] * len(FPER))
+
 xlsx = OUT / "Deal_Studio_Scope_Register.xlsx"
 wb.save(xlsx)
 
@@ -314,6 +403,12 @@ data = {
     "lovs": [{"l": a, "v": b, "o": c, "s": d} for a, b, c, d, e in M.LOVS],
     "areas": [{"a": a, "e": b, "o": c} for a, b, c in M.CONFIG_AREAS],
     "waves": WAVES, "types": TYPES, "design": DESIGN, "workstreams": WORKSTREAMS,
+    "pside": {p[0]: p[2] for p in M.PERSONAS},
+    "porder": PORDER,
+    "screens": [{"code": s["code"], "sid": s["sid"], "name": s["name"], "console": s["console"],
+                 "who": {p: list(v) for p, v in s["who"].items()}} for s in screens],
+    "fields": [{k: f[k] for k in ("code", "section", "field", "what", "mandatory")} | {"who": {p: FMODES[m] for p, m in f["who"].items()}}
+               for f in fields],
 }
 css = CSS.read_text(encoding="utf-8")
 page = (ROOT / "page_template.html").read_text(encoding="utf-8")
@@ -326,3 +421,5 @@ print("    by type:", dict(Counter(i['type'] for i in items)))
 print("    by wave:", dict(sorted(Counter(i['wave'] for i in items).items())))
 print("    by design:", dict(Counter(i['design'] for i in items)))
 print("    by size:", dict(Counter(i['size'] for i in items)))
+menu = Counter(p for s in screens for p, (m, _) in s["who"].items() if m != "Read")
+print(f"    screens={len(screens)} field rules={len(fields)}  largest menus:", menu.most_common(5))
