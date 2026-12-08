@@ -1,0 +1,65 @@
+// Part of the workbench page styles: the grid view and the layouts by the workbench's own width. Tokens only.
+// ------------------------------------------------------------------ grid view
+.wb-grid { display: block; padding: var(--wc-space-4) var(--wc-space-5); flex: 1; min-height: 0; }
+
+// ------------------------------------------------------------------ layouts by the workbench's own width
+@container wb (min-width: 1000px) {
+  .wb {
+    grid-template-columns: clamp(240px, 24cqi, 296px) minmax(0, 1fr) clamp(280px, 28cqi, 360px);
+    height: max(560px, calc(100dvh - var(--wc-shell-header-h, 64px) - 220px));
+  }
+  .wb--grid { grid-template-columns: clamp(240px, 24cqi, 296px) minmax(0, 1fr); }
+  .wb-left { border-right: 1px solid var(--color-divider); overflow: auto; }
+  .wb-right { border-left: 1px solid var(--color-divider); overflow: auto; }
+  .wb-focus, .wb-grid { overflow: auto; }
+}
+// Lane hints only where there is room; below that the lane names carry it and the list starts higher.
+@container wb (max-width: 1239.98px) { .wb-lane__d { display: none; } }
+@container wb (min-width: 640px) and (max-width: 999.98px) {
+  .wb { grid-template-columns: 248px minmax(0, 1fr); }
+  .wb-left { border-right: 1px solid var(--color-divider); }
+  .wb-right { display: none; }
+  .wb-source--inline { display: block; }
+  .wb-verdict { position: sticky; bottom: 0; z-index: 2; }
+  .wb-list { max-height: 60vh; overflow: auto; }
+}
+@container wb (max-width: 639.98px) {
+  // The phone focus view: the list, or the line. Never both.
+  .wb-right { display: none; }
+  .wb-source--inline { display: block; }
+  .wb:not(.wb--grid):not(.wb--phone-line) .wb-centre { display: none; }
+  .wb--phone-line:not(.wb--grid) .wb-left { display: none; }
+  .wb--grid .wb-list, .wb--grid .wb-list-h { display: none; }
+  .wb--grid .wb-verdict { display: none; }
+  .wb-back { display: inline-flex; }
+  .wb-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .wb-lanes__h, .wb-lanes__note { grid-column: 1 / -1; }
+  .wb-lanes__sep, .wb-lane__d { display: none; }
+  .wb-lane { border: 1px solid var(--color-divider); }
+  .wb-focus__in { padding: var(--wc-space-4); }
+  .wb-req { font-size: 1rem; line-height: 1.5625rem; }
+  .wb-fits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-verdict {
+    position: sticky; bottom: calc(var(--wc-shell-bottom-h, 56px) + env(safe-area-inset-bottom, 0px)); z-index: 2; padding: 8px 12px;
+  }
+  .wb-kh, kbd { display: none !important; }
+  .wb-pos { margin-left: 0; }
+  .wb-grid { padding: var(--wc-space-3); }
+}
+
+// The header stats wrap to a two-column grid on narrow screens.
+@media (max-width: 760px) {
+  .wb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; }
+  .wb-stat { padding: 6px 8px; }
+  .wb-stat__bar { width: 100%; }
+}
+// On a phone the stats keep their headline only, so the lanes and the line come up sooner.
+@media (max-width: 639.98px) {
+  .wb-stat__s { display: none; }
+}
+@media (max-width: 420px) {
+  .wb-lbl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-focus__in { animation: none; }
+}

@@ -47,6 +47,11 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-MTG-02': () => import('./features/meetings/minutes-check.page').then((m) => m.MinutesCheckPage),
   'DS-MTG-03': () => import('./features/meetings/actions.page').then((m) => m.ActionsPage),
   'DS-MTG-04': () => import('./features/meetings/decision-log.page').then((m) => m.DecisionLogPage),
+  // Slice 1b: the requirements workbench and its grid are one page (the grid is its second view); bulk accept
+  // (DS-BID-05) is an action inside it, so its own address opens the workbench on the Confident lane.
+  'DS-BID-04': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
+  'DS-BID-05': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
+  'DS-BID-07': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */

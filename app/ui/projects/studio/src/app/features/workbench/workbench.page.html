@@ -1,0 +1,437 @@
+<wc-page-header [title]="bid()?.account ?? bid()?.title ?? ''" [loading]="state() === 'loading'" [description]="bid() ? (bid()!.account ? bid()!.title + ' · ' : '') + dueLine() : ''">
+  @if (state() === 'ready') {
+    <dl wcPageActions class="wb-stats" [attr.aria-label]="'workbench.stats.label' | transloco" data-testid="DS-BID-04__stats">
+      <div class="wb-stat">
+        <dt class="wb-stat__l">{{ 'workbench.stats.progress' | transloco }}</dt>
+        <dd class="wb-stat__v">{{ figures().approved }} <small>{{ 'workbench.stats.approvedOf' | transloco: { total: figures().total } }}</small></dd>
+        <dd class="wb-stat__bar" role="progressbar" [attr.aria-label]="'workbench.stats.progressAria' | transloco: { n: figures().approved, total: figures().total }"
+            aria-valuemin="0" [attr.aria-valuemax]="figures().total" [attr.aria-valuenow]="figures().approved">
+          <i [style.width.%]="figures().total ? (figures().approved / figures().total) * 100 : 0"></i>
+        </dd>
+      </div>
+      <div class="wb-stat">
+        <dt class="wb-stat__l">{{ 'workbench.stats.score' | transloco }}</dt>
+        @if (figures().score !== null) {
+          <dd class="wb-stat__v">{{ figures().score!.toFixed(2) }} <small>{{ 'workbench.stats.scoreOf' | transloco }}</small></dd>
+          <dd class="wb-stat__s">{{ 'workbench.stats.scoreSub' | transloco: { n: figures().scored } }}</dd>
+        } @else {
+          <dd class="wb-stat__v wb-stat__v--none">{{ 'workbench.stats.scoreNone' | transloco }}</dd>
+          <dd class="wb-stat__s">{{ 'workbench.stats.scoreSubNone' | transloco }}</dd>
+        }
+      </div>
+      <div class="wb-stat">
+        <dt class="wb-stat__l">{{ 'workbench.stats.exposure' | transloco }}</dt>
+        <dd>
+          <button type="button" class="wb-stat__btn" [disabled]="!canGrid()" (click)="goExposure()" [attr.aria-label]="'workbench.stats.exposureAria' | transloco">
+            @if (figures().exposure.priced.cost.value !== null) {
+              <span class="wb-stat__v">{{ money(figures().exposure.priced.cost.value, figures().exposure.currency) }}
+                <small>{{ 'workbench.stats.exposureDays' | transloco: { n: figures().exposure.priced.days.value ?? 0 } }}</small></span>
+            } @else if (figures().exposure.priced.cost.hidden) {
+              <span class="wb-stat__v wb-stat__v--none">{{ 'workbench.stats.exposureHidden' | transloco }}</span>
+            } @else {
+              <span class="wb-stat__v wb-stat__v--none">{{ 'workbench.stats.exposureNoDays' | transloco }}</span>
+            }
+            <span class="wb-stat__s">{{ 'workbench.stats.exposureSub' | transloco: { priced: figures().exposure.priced.days.lines, dated: figures().exposure.dated.lines, partner: figures().exposure.partner.lines } }}</span>
+          </button>
+        </dd>
+      </div>
+      <div class="wb-stat">
+        <dt class="wb-stat__l">{{ 'workbench.stats.ready' | transloco }}</dt>
+        <dd class="wb-stat__v">{{ (figures().toClear ? 'workbench.stats.readyNo' : 'workbench.stats.readyYes') | transloco }}
+          @if (figures().toClear) { <small>{{ 'workbench.stats.toClear' | transloco: { n: figures().toClear } }}</small> }</dd>
+        <dd class="wb-stat__s">{{ figures().problems === 1 ? ('workbench.stats.problemsOne' | transloco) : figures().problems ? ('workbench.stats.problems' | transloco: { n: figures().problems }) : ('workbench.stats.noProblems' | transloco) }}</dd>
+      </div>
+    </dl>
+  }
+  @if (state() === 'ready' && canGrid()) {
+    <div wcPageTabs class="wb-viewtools">
+      <wc-segmented [options]="viewOptions()" [value]="view()" (valueChange)="setView($event)" [ariaLabel]="'workbench.view.label' | transloco" data-testid="DS-BID-04__view" />
+    </div>
+  }
+</wc-page-header>
+
+@if (state() === 'error') {
+  <wc-banner tone="error" scope="section" [title]="'workbench.loadError' | transloco" [body]="error()" data-testid="DS-BID-04__error">
+    <button wcBannerAction type="button" class="wb-retry" (click)="load(bidRef())">{{ 'workbench.retry' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (state() === 'loading') {
+  <div class="wb wb--loading" aria-busy="true" [attr.aria-label]="'workbench.loading' | transloco">
+    <div class="wb-left"><wc-skeleton preset="list" [rows]="8" /></div>
+    <div class="wb-centre"><wc-skeleton shape="block" height="320px" /></div>
+  </div>
+}
+
+@if (state() === 'ready') {
+  <div class="wb" [class.wb--grid]="view() === 'grid'" [class.wb--phone-line]="phoneLine()" data-testid="DS-BID-04">
+    <!-- ============================================================ lanes, filters, list -->
+    <nav class="wb-left" [attr.aria-label]="'workbench.lanes.label' | transloco">
+      <div class="wb-lanes" role="group" [attr.aria-label]="'workbench.lanes.label' | transloco">
+        <span class="wb-eyebrow wb-lanes__h">{{ 'workbench.lanes.label' | transloco }}</span>
+        @for (l of LANES; track l) {
+          @if (l === 'all') { <span class="wb-lanes__sep" role="presentation"></span> }
+          <button type="button" class="wb-lane" [attr.aria-pressed]="lane() === l" (click)="setLane(l)" [attr.data-testid]="'DS-BID-04__lane-' + l">
+            <wc-icon [icon]="laneIcons[l]" size="sm" />
+            <span class="wb-lane__t"><span class="wb-lane__n">{{ 'workbench.lanes.' + l | transloco }}</span>
+              <span class="wb-lane__d">{{ 'workbench.lanes.' + l + 'Hint' | transloco }}</span></span>
+            <span class="wb-lane__c" [class.is-hot]="l === 'needs' && !!counts()[l]" [attr.aria-label]="'workbench.lanes.count' | transloco: { n: counts()[l] }">{{ counts()[l] }}</span>
+          </button>
+        }
+        @if (figures().loaded < figures().total) {
+          <p class="wb-lanes__note" data-testid="DS-BID-04__loaded">{{ 'workbench.lanes.loaded' | transloco: { loaded: figures().loaded, total: figures().total } }}</p>
+        }
+      </div>
+
+      <div class="wb-whose">
+        <wc-segmented [options]="scopeOptions()" [value]="scope()" (valueChange)="setScope($event)" [ariaLabel]="'workbench.whose.label' | transloco" data-testid="DS-BID-04__scope" />
+        <label class="wb-sr" for="wb-held">{{ 'workbench.whose.heldBy' | transloco }}</label>
+        <select id="wb-held" class="wb-select" [ngModel]="heldBy()" (ngModelChange)="setHeld($event)" data-testid="DS-BID-04__held">
+          <option value="">{{ 'workbench.whose.anyone' | transloco }}</option>
+          @for (h of holderList(); track h.login) {
+            <option [value]="h.login">{{ 'workbench.whose.option' | transloco: { name: h.name, n: h.count, age: ageText(h.oldest ?? 0) } }}</option>
+          }
+        </select>
+      </div>
+
+      @if (canBulk() && lane() === 'confident' && eligible().length) {
+        <div class="wb-bulkbox" data-testid="DS-BID-05__box">
+          <p>{{ 'workbench.bulk.boxBody' | transloco }}</p>
+          <button wcButton variant="primary" size="small" [fullWidth]="true" type="button" [icon]="I.layers" (click)="openBulk()" data-testid="DS-BID-05__open">
+            {{ eligible().length === 1 ? ('workbench.bulk.openOne' | transloco) : ('workbench.bulk.open' | transloco: { n: eligible().length }) }}
+          </button>
+        </div>
+      }
+
+      @if (view() === 'focus') {
+        <div class="wb-list-h"><span class="wb-eyebrow">{{ listTitle() }}</span></div>
+        <ul class="wb-list" [attr.aria-label]="'workbench.list.label' | transloco: { lane: listTitle() }" data-testid="DS-BID-04__list">
+          @for (l of items(); track l.ref) {
+            <li>
+              <button type="button" class="wb-row" [attr.aria-current]="current()?.ref === l.ref ? 'true' : null" (click)="pick(l.ref, true)" [attr.data-ref]="l.ref">
+                <span class="wb-row__top">
+                  <span class="wb-ref">{{ l.ref }}</span>
+                  @if (age(l); as a) { <span class="wb-age" [class.is-old]="a.old" [title]="'workbench.age.title' | transloco">{{ a.text }}</span> }
+                  <wc-status-chip class="wb-row__tag" [label]="tag(l).label" [tone]="tag(l).tone" [icon]="tag(l).icon ?? null" [plain]="true" />
+                </span>
+                <span class="wb-row__t">{{ l.requirement }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="wb-list-empty">{{ 'workbench.list.emptyShort.' + lane() | transloco }}</li>
+          }
+          @if (lane() === 'all' && !filtered() && figures().loaded < figures().total) {
+            <li class="wb-list-more">{{ 'workbench.list.loadedNote' | transloco: { loaded: figures().loaded, total: figures().total } }}</li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <!-- ============================================================ centre: focus or grid -->
+    <section class="wb-centre" [attr.aria-label]="current()?.ref ?? ''">
+      @if (view() === 'grid') {
+        <ds-workbench-grid
+          class="wb-grid"
+          [lines]="items()"
+          [lane]="lane()"
+          [filtered]="filtered()"
+          [scale]="scale()"
+          [activeRef]="current()?.ref ?? null"
+          [today]="today()"
+          [dayRate]="dayRate()"
+          (open)="openInFocus($event)"
+          (activateRow)="pick($event)"
+        />
+      } @else {
+        <div class="wb-focus" #focusPane>
+          @if (current(); as l) {
+            <article class="wb-focus__in" data-testid="DS-BID-04__focus" [attr.data-ref]="l.ref">
+              <button wcButton variant="tertiary" size="small" type="button" class="wb-back" [icon]="I.left" (click)="phoneLine.set(false)">{{ 'workbench.focus.back' | transloco }}</button>
+              <div class="wb-meta">
+                <span class="wb-ref wb-ref--l">{{ l.ref }}</span>
+                @if (sees(l, 'section') && l.section) { <span>{{ l.section.name }}</span> }
+                @if (sees(l, 'priority') && l.priority) { <span>{{ l.priority }}</span> }
+                <span>{{ 'workbench.status.' + l.status | transloco }}</span>
+                @if (laneOf(l) !== 'done' && l.holder && sees(l, 'holder')) {
+                  <span class="wb-held">{{ 'workbench.focus.with' | transloco: { name: l.holder.name, age: age(l)?.text ?? ('workbench.age.today' | transloco) } }}</span>
+                } @else if (l.approvedBy) {
+                  <span class="wb-held">{{ 'workbench.focus.approvedBy' | transloco: { name: l.approvedBy.name } }}</span>
+                }
+                <span class="wb-pos">{{ position() >= 0 ? ('workbench.focus.pos' | transloco: { n: position() + 1, total: items().length }) : ('workbench.focus.nowIn' | transloco: { lane: ('workbench.lanes.' + laneOf(l) | transloco) }) }}</span>
+              </div>
+              <h2 class="wb-req" wcFieldPolicy="requirement">{{ l.requirement }}</h2>
+
+              @if (fourEyes(); as fe) {
+                <div class="wb-flag wb-flag--info" role="note" data-testid="DS-BID-04__four-eyes">
+                  <wc-icon [icon]="I.hand" size="sm" />
+                  <div><b>{{ 'workbench.focus.fourEyesTitle' | transloco: { name: fe.signer } }}</b>
+                    {{ 'workbench.focus.fourEyesBody' | transloco: { first: firstName(fe.signer) } }}</div>
+                </div>
+              }
+
+              <!-- flags, in the prototype's order -->
+              @if (hasFlag(l, 'name')) {
+                <div class="wb-flag wb-flag--warn" data-testid="DS-BID-04__flag-name">
+                  <wc-icon [icon]="I.shield" size="sm" />
+                  <div><b>{{ 'workbench.flag.nameTitle' | transloco }}</b> {{ 'workbench.flag.nameBody' | transloco }}</div>
+                  @if (edits(l, 'answer')) {
+                    <div class="wb-flag__act"><button wcButton variant="ghost" size="small" type="button" (click)="startEdit()">{{ 'workbench.flag.editMyself' | transloco }}</button></div>
+                  }
+                </div>
+              }
+              @if (hasFlag(l, 'claim') && l.claim) {
+                <div class="wb-flag wb-flag--warn" data-testid="DS-BID-04__flag-claim">
+                  <wc-icon [icon]="I.alert" size="sm" />
+                  <div><b>{{ 'workbench.flag.claimTitle' | transloco }}</b> {{ 'workbench.flag.claimBody' | transloco: { says: l.claim.says, source: l.claim.source ?? '' } }}</div>
+                  @if (edits(l, 'answer')) {
+                    <div class="wb-flag__act">
+                      @if (l.claim.fix) { <button wcButton variant="primary" size="small" type="button" [loading]="busy()" (click)="useSourceWording()">{{ 'workbench.flag.useSource' | transloco }}</button> }
+                      <button wcButton variant="tertiary" size="small" type="button" (click)="startEdit()">{{ 'workbench.flag.editMyself' | transloco }}</button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (hasFlag(l, 'changed')) {
+                <div class="wb-flag wb-flag--info"><wc-icon [icon]="I.diff" size="sm" />
+                  <div><b>{{ 'workbench.flag.changedTitle' | transloco }}</b> {{ 'workbench.flag.changedBody' | transloco }}</div></div>
+              }
+              @if (hasFlag(l, 'returned') && l.returnNote && sees(l, 'returnNote')) {
+                <div class="wb-flag wb-flag--warn" data-testid="DS-BID-04__flag-returned"><wc-icon [icon]="I.note" size="sm" />
+                  <div><b>{{ l.returnNote.by ? ('workbench.flag.returnedTitle' | transloco: { owner: l.owner?.name ?? '', by: l.returnNote.by.name }) : ('workbench.flag.returnedTitleNoBy' | transloco: { owner: l.owner?.name ?? '' }) }}</b><br />{{ l.returnNote.text }}</div></div>
+              }
+              @if (l.status === 'signoff' && !fourEyes()) {
+                <div class="wb-flag wb-flag--info"><wc-icon [icon]="I.hand" size="sm" />
+                  <div>@if (l.holder?.login === me().login) {
+                    <b>{{ 'workbench.flag.waitingYouTitle' | transloco: { age: age(l)?.text ?? ('workbench.age.today' | transloco) } }}</b> {{ 'workbench.flag.waitingYouBody' | transloco }}
+                  } @else {
+                    <b>{{ 'workbench.flag.waitingTitle' | transloco: { name: l.holder?.name ?? '', age: age(l)?.text ?? ('workbench.age.today' | transloco) } }}</b> {{ 'workbench.flag.waitingBody' | transloco }}
+                  }</div></div>
+              }
+              @if (hasFlag(l, 'downgrade') && l.downgradeReason && sees(l, 'downgradeReason')) {
+                <div class="wb-flag wb-flag--plain"><wc-icon [icon]="I.alert" size="sm" />
+                  <div><b>{{ 'workbench.flag.downgradeTitle' | transloco: { from: l.downgradeReason.from } }}</b>
+                    @if (l.downgradeReason.reason) { {{ 'workbench.flag.downgradeReason' | transloco: { reason: l.downgradeReason.reason } }} }</div></div>
+              }
+              @if (hasFlag(l, 'personal')) {
+                <div class="wb-flag wb-flag--plain"><wc-icon [icon]="I.pencil" size="sm" />
+                  <div><b>{{ 'workbench.flag.personalTitle' | transloco }}</b> {{ 'workbench.flag.personalBody' | transloco }}</div></div>
+              }
+              @if (hasFlag(l, 'costed') && sees(l, 'costDays')) {
+                <div class="wb-flag wb-flag--plain" data-testid="DS-BID-04__flag-costed"><wc-icon [icon]="I.coins" size="sm" />
+                  <div><b>{{ l.costDays != null ? (l.cost && sees(l, 'cost') ? ('workbench.flag.costedTitle' | transloco: { days: l.costDays, money: amount(l.cost) }) : ('workbench.flag.costedTitleNoMoney' | transloco: { days: l.costDays })) : ('workbench.flag.costedNoDays' | transloco) }}</b>
+                    @if (l.costNote && sees(l, 'costNote')) { {{ l.costNote }}. } {{ 'workbench.flag.costedBody' | transloco }}</div>
+                  @if (edits(l, 'costDays')) {
+                    <div class="wb-flag__act">
+                      @if (l.costDays == null || daysOpen()) {
+                        <label class="wb-sr" for="wb-days">{{ 'workbench.flag.daysLabel' | transloco: { ref: l.ref } }}</label>
+                        <input id="wb-days" class="wb-input wb-input--num" type="number" min="1" max="999" inputmode="decimal" [ngModel]="daysInput()" (ngModelChange)="daysInput.set($event == null ? '' : '' + $event)" (keydown.enter)="saveDays()" data-testid="DS-BID-04__days" />
+                        <button wcButton variant="ghost" size="small" type="button" [loading]="busy()" (click)="saveDays()" data-testid="DS-BID-04__set-days">{{ 'workbench.flag.setDays' | transloco }}</button>
+                        @if (daysOpen()) { <button wcButton variant="tertiary" size="small" type="button" (click)="daysOpen.set(false)">{{ 'workbench.focus.cancel' | transloco }}</button> }
+                      } @else {
+                        <button wcButton variant="tertiary" size="small" type="button" [icon]="I.pencil" (click)="openDays()" data-testid="DS-BID-04__change-days">{{ 'workbench.flag.changeDays' | transloco }}</button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              @if (hasFlag(l, 'dated') && sees(l, 'promise')) {
+                <div class="wb-flag wb-flag--plain"><wc-icon [icon]="I.cal" size="sm" />
+                  <div><b>{{ l.promise ? ('workbench.flag.datedTitle' | transloco: { release: l.promise.release, date: l.promise.date ?? releaseDate(l.promise.release) }) : ('workbench.flag.datedNoRelease' | transloco) }}</b> {{ 'workbench.flag.datedBody' | transloco }}</div>
+                  @if (!l.promise && edits(l, 'promise')) {
+                    <div class="wb-flag__act">
+                      <label class="wb-sr" for="wb-rel">{{ 'workbench.flag.releaseLabel' | transloco: { ref: l.ref } }}</label>
+                      <select id="wb-rel" class="wb-select wb-select--inline" [ngModel]="releaseInput()" (ngModelChange)="releaseInput.set($event)">
+                        @for (r of releaseOptions(); track r.release) { <option [value]="r.release">{{ 'workbench.flag.releaseOption' | transloco: r }}</option> }
+                      </select>
+                      <button wcButton variant="ghost" size="small" type="button" [loading]="busy()" (click)="saveRelease()">{{ 'workbench.flag.setRelease' | transloco }}</button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (hasFlag(l, 'partner') && sees(l, 'partnerCost')) {
+                <div class="wb-flag wb-flag--plain"><wc-icon [icon]="I.coins" size="sm" />
+                  <div><b>{{ l.partnerCost ? ('workbench.flag.partnerTitle' | transloco: { money: amount(l.partnerCost), per: l.partnerCost.per ?? '' }) : ('workbench.flag.partnerTitleNoCost' | transloco) }}</b>
+                    @if (l.partnerCost?.note) { {{ l.partnerCost!.note }}. } {{ 'workbench.flag.partnerBody' | transloco }}</div></div>
+              }
+
+              <!-- the answer card -->
+              <div class="wb-card">
+                <div class="wb-card__h">
+                  <span class="wb-eyebrow wb-card__title">{{ 'workbench.focus.answer' | transloco }}</span>
+                  @if (sees(l, 'origin') && l.origin) {
+                    <span class="wb-origin"><wc-icon [icon]="l.origin === 'library' ? I.book : l.origin === 'ai' ? I.spark : I.pencil" size="sm" />{{ 'workbench.focus.origin.' + l.origin | transloco }}</span>
+                  }
+                  @if (sees(l, 'band') && l.band) {
+                    <wc-status-chip [label]="'workbench.focus.band.' + l.band | transloco" [tone]="l.band === 'strong' ? 'success' : 'warning'" [plain]="true" [attr.title]="'workbench.focus.bandWhy.' + l.band | transloco" />
+                  }
+                </div>
+                <div wcFieldPolicy="answer">
+                  @if (editing()) {
+                    <div class="wb-answer">
+                      <label class="wb-sr" for="wb-editor">{{ 'workbench.focus.editLabel' | transloco: { ref: l.ref } }}</label>
+                      <textarea id="wb-editor" #editor class="wb-input wb-textarea" [ngModel]="draft()" (ngModelChange)="draft.set($event)" data-testid="DS-BID-04__editor"></textarea>
+                      <div class="wb-edit-act">
+                        <button wcButton variant="primary" size="small" type="button" [loading]="busy()" (click)="saveEdit()" data-testid="DS-BID-04__save">{{ 'workbench.focus.save' | transloco }}</button>
+                        <button wcButton variant="tertiary" size="small" type="button" (click)="cancelText('edit')">{{ 'workbench.focus.cancel' | transloco }}</button>
+                        <span class="wb-hint wb-kh">{{ 'workbench.focus.editHint' | transloco }}</span>
+                      </div>
+                    </div>
+                  } @else if (!l.answer) {
+                    <div class="wb-blank">
+                      <h3>{{ 'workbench.focus.blankTitle' | transloco }}</h3>
+                      <p>{{ 'workbench.focus.blankBody' | transloco }}</p>
+                      @if (edits(l, 'answer')) {
+                        <button wcButton variant="primary" size="small" type="button" [icon]="I.pencil" (click)="startEdit()">{{ 'workbench.focus.writeIt' | transloco }}</button>
+                      } @else {
+                        <p class="wb-hint">{{ 'workbench.focus.blankRead' | transloco: { name: l.owner?.name ?? '' } }}</p>
+                      }
+                    </div>
+                  } @else {
+                    <p class="wb-answer" data-testid="DS-BID-04__answer">@for (r of answerRuns(l); track $index) {@if (r.mark) {<mark class="wb-claim">{{ r.text }}</mark>} @else {{{ r.text }}}}@if (l.source && sees(l, 'source')) {<sup class="wb-cite" [title]="'workbench.focus.cite' | transloco">[1]</sup>}</p>
+                  }
+                </div>
+
+                <div class="wb-sub" wcFieldPolicy="fit">
+                  <div class="wb-sub__l"><span class="wb-eyebrow" id="wb-fit-l">{{ 'workbench.focus.fit' | transloco }}</span>
+                    @if (edits(l, 'fit')) { <span class="wb-hint wb-kh">{{ 'workbench.focus.fitKeys' | transloco }}</span> }
+                    @else { <span class="wb-hint">{{ 'workbench.focus.fitReadOnly' | transloco: { name: l.owner?.name ?? '' } }}</span> }</div>
+                  <div class="wb-fits" role="radiogroup" aria-labelledby="wb-fit-l" [attr.aria-readonly]="edits(l, 'fit') ? null : 'true'">
+                    @for (f of FITS; track f; let i = $index) {
+                      <button type="button" class="wb-fit" role="radio" [attr.aria-checked]="l.fit === f" [disabled]="!edits(l, 'fit') || busy()" (click)="setFit(f)" [attr.data-fit]="f">
+                        <span class="wb-fit__n">{{ f }} @if (edits(l, 'fit')) {<kbd class="wb-kh">{{ i + 1 }}</kbd>}</span>
+                        <span class="wb-fit__d">{{ 'workbench.focus.fits.' + f | transloco }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="wb-cons" wcFieldPolicy="bankCode">
+                  <span class="wb-code" [class.wb-code--a]="code()?.code === 'A'" [class.wb-code--none]="!code()" aria-hidden="true">{{ code()?.code ?? '?' }}</span>
+                  <div class="wb-cons__t">
+                    <b>{{ code() ? ('workbench.focus.bankSees' | transloco: { code: code()!.code, label: code()!.label }) : ('workbench.focus.noFit' | transloco) }}</b>
+                    <div>{{ code() ? (code()!.note ? code()!.note + '.' : '') : ('workbench.focus.noFitBody' | transloco) }}</div>
+                  </div>
+                  <div class="wb-cons__k">
+                    <div class="wb-kv"><b class="wb-num">{{ code() ? ('workbench.focus.scoreOf' | transloco: { n: code()!.score }) : ('workbench.focus.none' | transloco) }}</b>{{ 'workbench.focus.bankScore' | transloco }}</div>
+                    @if (hasFlag(l, 'costed') && l.cost && sees(l, 'cost')) {
+                      <div class="wb-kv"><b class="wb-num">{{ amount(l.cost) }}</b>{{ 'workbench.age.days' | transloco: { n: l.costDays } }}</div>
+                    }
+                    @if (hasFlag(l, 'dated') && l.promise && sees(l, 'promise')) {
+                      <div class="wb-kv"><b>{{ l.promise.release }}</b>{{ l.promise.date ?? releaseDate(l.promise.release) }}</div>
+                    }
+                    @if (hasFlag(l, 'partner') && l.partnerCost && sees(l, 'partnerCost')) {
+                      <div class="wb-kv"><b class="wb-num">{{ amount(l.partnerCost) }}</b>{{ l.partnerCost.per }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              @if (whyText(l); as why) {
+                <div class="wb-why"><span class="wb-eyebrow">{{ 'workbench.focus.why' | transloco }}</span>{{ why }}</div>
+              }
+
+              <!-- on narrow widths the source sits under the answer -->
+              <div class="wb-source wb-source--inline">
+                <ng-container *ngTemplateOutlet="sourceTpl; context: { $implicit: l }" />
+              </div>
+            </article>
+          } @else {
+            <div class="wb-empty" data-testid="DS-BID-04__empty">
+              <span class="wb-empty__ring"><wc-icon [icon]="I.check" size="lg" /></span>
+              <h2>{{ 'workbench.empty.' + lane() + '.t' | transloco }}</h2>
+              <p>{{ 'workbench.empty.' + lane() + '.p' | transloco }}</p>
+              @if (filtered()) {
+                <button wcButton variant="primary" size="small" type="button" (click)="clearFilter()">{{ 'workbench.empty.clearFilter' | transloco }}</button>
+              } @else {
+                <button wcButton variant="primary" size="small" type="button" [icon]="I.arrow" iconPosition="trailing" (click)="setLane(emptyGo[lane()])">
+                  {{ 'workbench.empty.goTo' | transloco: { lane: ('workbench.lanes.' + emptyGo[lane()] | transloco) } }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ============================================================ verdict bar -->
+      <div class="wb-verdict" role="group" [attr.aria-label]="'workbench.verdict.label' | transloco" data-testid="DS-BID-04__verdict">
+        @if (returning() && current(); as l) {
+          <div class="wb-retform">
+            <label for="wb-return">{{ 'workbench.verdict.returnLabel' | transloco: { ref: l.ref, name: l.owner?.name ?? '' } }}</label>
+            <textarea id="wb-return" #returnBox class="wb-input wb-textarea wb-textarea--s" [ngModel]="returnNote()" (ngModelChange)="returnNote.set($event)"
+                      [placeholder]="'workbench.verdict.returnPlaceholder' | transloco: { first: firstName(l.owner?.name) }" data-testid="DS-BID-04__return-note"></textarea><!-- i18n-ok -->
+            <div class="wb-edit-act">
+              <button wcButton variant="primary" size="small" type="button" [loading]="busy()" [disabledReason]="returnNote().trim() ? '' : ('workbench.verdict.returnNeedsNote' | transloco)" (click)="sendReturn()" data-testid="DS-BID-04__return-send">{{ 'workbench.verdict.returnSend' | transloco }}</button>
+              <button wcButton variant="tertiary" size="small" type="button" (click)="cancelText('return')">{{ 'workbench.focus.cancel' | transloco }}</button>
+              <span class="wb-hint wb-kh">{{ 'workbench.verdict.returnHint' | transloco }}</span>
+            </div>
+          </div>
+        }
+        <div class="wb-verdict__row">
+          <button wcButton variant="primary" size="small" type="button" [icon]="I.check" [loading]="busy()" [disabledReason]="approveReason(current())" (click)="approve()" aria-describedby="wb-reason" data-testid="DS-BID-04__approve">
+            {{ approveLabel(current()) }} <kbd class="wb-kh wb-kbd-inv">A</kbd>
+          </button>
+          <button wcButton variant="ghost" size="small" type="button" [icon]="I.undo" [disabledReason]="current()?.actions?.return?.ok && !returning() ? '' : (current()?.actions?.return?.reason ?? ('workbench.verdict.pick' | transloco))" (click)="startReturn()" data-testid="DS-BID-04__return">
+            <span class="wb-lbl">{{ 'workbench.verdict.return' | transloco }}</span> <kbd class="wb-kh">R</kbd>
+          </button>
+          <button wcButton variant="tertiary" size="small" type="button" [icon]="I.pencil" [disabledReason]="editing() ? ('workbench.verdict.saveFirst' | transloco) : editReason(current())" (click)="startEdit()" data-testid="DS-BID-04__edit">
+            <span class="wb-lbl">{{ 'workbench.verdict.edit' | transloco }}</span> <kbd class="wb-kh">E</kbd>
+          </button>
+          <span class="wb-reason" id="wb-reason" data-testid="DS-BID-04__reason">
+            @if (verdictNote(current()); as note) {
+              <wc-icon [icon]="current()?.actions?.approve?.ok ? I.hand : I.lock" size="sm" />{{ note }}
+            }
+          </span>
+          <span class="wb-nav">
+            <button type="button" class="wb-iconbtn" (click)="move(-1)" [attr.aria-label]="'workbench.verdict.prev' | transloco"><wc-icon [icon]="I.up" size="sm" /></button>
+            <button type="button" class="wb-iconbtn" (click)="move(1)" [attr.aria-label]="'workbench.verdict.next' | transloco"><wc-icon [icon]="I.down" size="sm" /></button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ source panel -->
+    @if (view() === 'focus') {
+      <aside class="wb-right wb-source" [attr.aria-label]="'workbench.source.label' | transloco" data-testid="DS-BID-04__source">
+        @if (current(); as l) {
+          <ng-container *ngTemplateOutlet="sourceTpl; context: { $implicit: l }" />
+        } @else {
+          <span class="wb-eyebrow">{{ 'workbench.source.label' | transloco }}</span>
+          <p class="wb-hint">{{ 'workbench.source.pick' | transloco }}</p>
+        }
+      </aside>
+    }
+  </div>
+}
+
+<ng-template #sourceTpl let-l>
+  <div class="wb-src-h"><span class="wb-eyebrow">{{ 'workbench.source.label' | transloco }}</span><span class="wb-hint">{{ l.ref }}</span></div>
+  @if (sees(l, 'band') && l.band) {
+    <div class="wb-band">
+      <wc-status-chip [label]="'workbench.focus.band.' + l.band | transloco" [tone]="l.band === 'strong' ? 'success' : 'warning'" [plain]="true" />
+      @if (hasFlag(l, 'personal')) { <span class="wb-hint">{{ 'workbench.source.writtenByPerson' | transloco }}</span> }
+      <p>{{ 'workbench.focus.bandWhy.' + l.band | transloco }}</p>
+    </div>
+  }
+  @if (!sees(l, 'source')) {
+    <p class="wb-hint">{{ 'workbench.source.hidden' | transloco }}</p>
+  } @else if (l.source) {
+    <div class="wb-doc">
+      <div class="wb-doc__h"><wc-icon [icon]="I.book" size="sm" />
+        <div><div class="wb-doc__t">{{ (l.source.where ?? '').split(' · ').slice(1).join(', ') || l.source.where }}</div>
+          <div class="wb-crumb">{{ (l.source.where ?? '').split(' · ')[0] }}</div></div></div>
+      <div class="wb-doc__b">
+        <p>{{ 'workbench.source.from' | transloco: { line: productLineName() } }}</p>
+        <p><mark class="wb-cite-mark">{{ l.source.passage }}</mark></p>
+      </div>
+      <div class="wb-doc__f"><span>{{ 'workbench.source.cited' | transloco }}</span>
+        @if (l.source.release) { <wc-status-chip [label]="'workbench.source.release' | transloco: { release: l.source.release }" tone="neutral" [plain]="true" [icon]="null" /> }</div>
+    </div>
+  } @else {
+    <div class="wb-nosrc"><b>{{ 'workbench.source.noneTitle' | transloco }}</b>{{ 'workbench.source.noneBody' | transloco: { release: bid()?.release ?? '' } }}</div>
+  }
+  <dl class="wb-people">
+    @if (l.owner && sees(l, 'owner')) { <div><dt>{{ 'workbench.source.owner' | transloco }}</dt><dd>{{ l.owner.name }}</dd></div> }
+    @if (laneOf(l) !== 'done' && l.holder && sees(l, 'holder')) { <div><dt>{{ 'workbench.source.holder' | transloco }}</dt><dd>{{ l.holder.name }}</dd></div> }
+    @if (l.approvedBy) { <div><dt>{{ 'workbench.source.approvedBy' | transloco }}</dt><dd>{{ l.approvedBy.name }}</dd></div> }
+  </dl>
+</ng-template>

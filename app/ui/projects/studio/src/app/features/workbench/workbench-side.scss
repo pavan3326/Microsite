@@ -1,0 +1,36 @@
+// Part of the workbench page styles (split by area to keep each stylesheet inside the house budget). Tokens only.
+// ------------------------------------------------------------------ verdict bar
+.wb-verdict { flex: none; border-top: 1px solid var(--color-divider); background: var(--color-container); padding: 10px var(--wc-space-5); }
+.wb-verdict__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2); }
+.wb-reason { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 200px; font: var(--wc-type-body-s); color: var(--wb-muted); overflow-wrap: anywhere; }
+.wb-nav { margin-left: auto; display: flex; gap: 6px; }
+.wb-iconbtn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--color-input-default-border);
+  border-radius: var(--wc-radius-control); background: var(--color-container); color: var(--color-icon-default); cursor: pointer;
+}
+.wb-iconbtn:hover { background: var(--wb-hover); }
+.wb-retform { margin-bottom: 10px; padding: var(--wc-space-3); border: 1px solid var(--color-input-default-border); border-radius: var(--wc-radius-card); background: var(--wb-raised); }
+.wb-retform label { display: block; margin-bottom: 6px; font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+
+// ------------------------------------------------------------------ source panel
+.wb-src-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.wb-band { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; padding: 12px; border-radius: 10px; background: var(--wb-raised); border: 1px solid var(--color-divider); margin-bottom: 14px; }
+.wb-band p { grid-column: 1 / -1; margin: 0; font: var(--wc-type-body-s); color: var(--wb-muted); }
+.wb-doc { border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); overflow: hidden; background: var(--color-container); }
+.wb-doc__h { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-bottom: 1px solid var(--color-divider); }
+.wb-doc__h wc-icon { margin-top: 3px; color: var(--color-icon-action); }
+.wb-doc__t { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.wb-crumb { font: var(--wc-type-body-s); color: var(--wb-muted); overflow-wrap: anywhere; }
+.wb-doc__b { padding: 14px; font: var(--wc-type-body-m); line-height: 1.6; color: var(--wb-muted); }
+.wb-doc__b p { margin: 0 0 10px; }
+.wb-cite-mark { color: var(--color-body-m); background: var(--color-aurum-100); border-radius: 3px; padding: 1px 2px; box-shadow: inset 0 -2px 0 var(--color-aurum-400); }
+:host-context([data-theme='dark']) .wb-cite-mark { background: rgba(223, 186, 101, 0.16); color: var(--color-heading); }
+.wb-doc__f { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--color-divider); font: var(--wc-type-body-s); color: var(--wb-muted); }
+.wb-nosrc { border: 1.5px dashed var(--color-input-default-border); border-radius: var(--wc-radius-card); padding: 16px; font: var(--wc-type-body-m); color: var(--wb-muted); }
+.wb-nosrc b { display: block; margin-bottom: 4px; color: var(--color-heading); }
+.wb-people { margin: 18px 0 0; display: grid; gap: 6px; font: var(--wc-type-body-s); }
+.wb-people div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--color-divider); }
+.wb-people dt { color: var(--wb-muted); }
+.wb-people dd { margin: 0; color: var(--color-heading); font-weight: 700; text-align: right; }
+.wb-source--inline { display: none; margin-top: var(--wc-space-5); padding-top: var(--wc-space-4); border-top: 1px solid var(--color-divider); }
+
