@@ -23,7 +23,7 @@ export const DS_MTG_02_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "draftedSummaryDecisionsAndActions",
+      "field": "summary",
       "resource": "draft",
       "section": "Draft",
       "label": "Drafted summary, decisions and actions",
@@ -40,7 +40,41 @@ export const DS_MTG_02_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "unmatchedNamesAndDates",
+      "field": "decisions",
+      "resource": "draft",
+      "section": "Draft",
+      "label": "Drafted summary, decisions and actions",
+      "holds": "What the transposer read, each tied to its source line",
+      "input": "Shown, editable before confirm",
+      "dataType": "Text",
+      "values": "",
+      "mandatory": "",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "E",
+        "COM": "E"
+      }
+    },
+    {
+      "field": "actions",
+      "resource": "draft",
+      "section": "Draft",
+      "label": "Drafted summary, decisions and actions",
+      "holds": "What the transposer read, each tied to its source line",
+      "input": "Shown, editable before confirm",
+      "dataType": "Text",
+      "values": "",
+      "mandatory": "",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "E",
+        "COM": "E"
+      }
+    },
+    {
+      "field": "unmatched",
       "resource": "draft",
       "section": "Draft",
       "label": "Unmatched names and dates",

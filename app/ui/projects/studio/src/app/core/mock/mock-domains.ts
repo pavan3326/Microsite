@@ -10,6 +10,9 @@ export const DS_MOCK_DOMAINS: readonly MockDomain[] = [
   { name: 'session', prefixes: ['/session'] },
   { name: 'reference-data', prefixes: ['/reference-data', '/ui-text'] },
   { name: 'bids', prefixes: ['/bids'] },
+  // Meetings, minutes and actions (slice 1a). A deal's meetings, actions and decisions sit under /bids/{ref}/, so they
+  // follow the bids switch; these two prefixes carry the rest.
+  { name: 'meetings', prefixes: ['/meetings', '/actions'] },
 ];
 
 /** No aliases yet; one name may later switch on several area domains together. */

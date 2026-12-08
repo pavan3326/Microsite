@@ -38,7 +38,18 @@ const consoleLanding = (area: DsConsoleArea): CanActivateFn => () => {
   return inject(Router).parseUrl(screen ? screenRoute(screen) : '/no-access');
 };
 
-/** One console: its landing and one route per screen, each a placeholder until the screen is built. */
+/**
+ * Screens that are built (slice 1a, 8 Dec 2026: the four meeting screens). Every other screen stays a placeholder.
+ * Their text is in the root bundle (_root/meetings.json), so side panels and dialogs have it too. Meetings are staff-only: they live in the Seller workspace console and nowhere in the deal-room app.
+ */
+const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
+  'DS-MTG-01': () => import('./features/meetings/meetings.page').then((m) => m.MeetingsPage),
+  'DS-MTG-02': () => import('./features/meetings/minutes-check.page').then((m) => m.MinutesCheckPage),
+  'DS-MTG-03': () => import('./features/meetings/actions.page').then((m) => m.ActionsPage),
+  'DS-MTG-04': () => import('./features/meetings/decision-log.page').then((m) => m.DecisionLogPage),
+};
+
+/** One console: its landing and one route per screen, a placeholder until the screen is built. */
 function consoleRoute(area: DsConsoleArea): Route {
   const screens = DS_SCREENS.filter((s) => s.console === area.console);
   return {
@@ -51,7 +62,7 @@ function consoleRoute(area: DsConsoleArea): Route {
       ...screens.map((s) => ({
         path: s.screenId.toLowerCase(),
         canMatch: [matchScreen(s.screenId)],
-        loadComponent: () => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage),
+        loadComponent: BUILT_SCREENS[s.screenId] ?? (() => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage)),
         title: s.title,
         data: { screenId: s.screenId, console: area.console, breadcrumb: s.title },
       })),

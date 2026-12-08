@@ -71,3 +71,26 @@ describe('ApiError extensions (CR-F3-07)', () => {
     expect(ApiError.fromHttp(new HttpErrorResponse({ status: 500, error: 'oops' })).extensions).toEqual({});
   });
 });
+
+describe('ApiError field errors from the Deal Studio service (slice 1a)', () => {
+  it('keeps errors[] items that carry a code but no message, using the problem detail', () => {
+    const body = {
+      type: 'urn:dealstudio:problem:minutes-incomplete', title: 'Unprocessable Entity', status: 422,
+      detail: 'Fill in before confirming: an owner for action a2 (line 7).', errors: [{ code: 'MINUTES-INCOMPLETE', field: 'actions' }],
+    };
+    const e = ApiError.fromHttp(new HttpErrorResponse({ status: 422, error: body }));
+    expect(e.fieldErrors).toEqual([{ field: 'actions', code: 'MINUTES-INCOMPLETE', message: 'Fill in before confirming: an owner for action a2 (line 7).' }]);
+    expect(e.errorsFor('actions').length).toBe(1);
+  });
+
+  it('keeps an item with no field (a refusal about the whole record) and drops one with no code', () => {
+    const body = { title: 'Forbidden', status: 403, detail: 'You own or wrote this line, so you cannot sign it off.', errors: [{ code: 'LINE-FOUR-EYES' }, { field: 'x' }] };
+    const e = ApiError.fromHttp(new HttpErrorResponse({ status: 403, error: body }));
+    expect(e.fieldErrors).toEqual([{ field: '', code: 'LINE-FOUR-EYES', message: 'You own or wrote this line, so you cannot sign it off.' }]);
+  });
+
+  it('falls back to the code when there is no detail either', () => {
+    const e = ApiError.fromHttp(new HttpErrorResponse({ status: 412, error: { status: 412, errors: [{ code: 'VERSION-STALE' }] } }));
+    expect(e.fieldErrors[0].message).toBe('VERSION-STALE');
+  });
+});

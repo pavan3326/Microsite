@@ -8,7 +8,7 @@ import { WcBanner } from '@wc/ui/lib/feedback/banner.component';
 import { WcField } from '@wc/ui/lib/forms/field.component';
 import { WcInput } from '@wc/ui/lib/forms/input.directive';
 import { DemoAuthProvider } from '../../core/auth/demo-auth.provider';
-import { DEMO_AREAS, DEMO_PASSWORD, DEMO_PEOPLE, DemoPerson } from '../../core/auth/demo-directory';
+import { DEMO_AREAS, DEMO_PEOPLE, DemoPerson } from '../../core/auth/demo-directory';
 import { DS_DOCUMENT_NAVIGATION, safeReturnUrl } from '../../core/auth/navigation';
 
 /**
@@ -16,7 +16,8 @@ import { DS_DOCUMENT_NAVIGATION, safeReturnUrl } from '../../core/auth/navigatio
  *
  * Product owner: the engineering team integrating the front end needs to see each role's view before ARX is wired in.
  * Two ways in, on one page with nothing hidden behind a toggle: the 22 personas, grouped as the scope pack groups them,
- * each card saying what that persona does (from the scope pack); and a username form with the one shared demo password printed beside it. The banner says, in
+ * each card saying what that persona does (from the scope pack); and a login form. There is no password: the service's
+ * demo sign-in takes a login alone (slice 1a), and a browser-only password protected nothing. The banner says, in
  * so many words, that this is demo sign-in to be replaced by ARX single sign-on — so nobody takes it for security.
  *
  * After sign-in the application starts afresh (a full page load) at the requested page (`?returnUrl=`) or at the
@@ -38,18 +39,18 @@ export class LoginPage {
   private readonly demo = inject(DemoAuthProvider, { optional: true });
   private readonly openDocument = inject(DS_DOCUMENT_NAVIGATION);
 
-  protected readonly password = DEMO_PASSWORD;
+  /** Connected to the real Studio service (only its ten demo people can sign in). */
+  protected readonly live = this.demo?.live ?? false;
   protected readonly signedOut = this.route.snapshot.queryParamMap.get('signedOut') === '1';
   protected readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
   /** Already signed in (Switch user): who, so the page can say that choosing someone else switches. */
   protected readonly current = computed(() => (this.auth.identity()?.userId ? this.demo?.person() ?? null : null));
   protected readonly groups = DEMO_AREAS.map((area) => ({ area, people: DEMO_PEOPLE.filter((p) => p.area === area) }));
-  protected readonly failed = signal(false);
+  protected readonly failed = signal<'invalid-credentials' | 'unavailable' | null>(null);
   protected readonly busy = signal(false);
 
   protected readonly form = new FormGroup({
     username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
   constructor() {
@@ -67,9 +68,16 @@ export class LoginPage {
   }
 
 
-  protected chooseCard(p: DemoPerson): void {
+  protected async chooseCard(p: DemoPerson): Promise<void> {
     if (this.busy() || !this.demo) return;
-    if (this.demo.signInAs(p.key).ok) this.enter();
+    this.busy.set(true);
+    const result = await this.demo.signInAs(p.key);
+    if (result.ok) {
+      this.enter();
+      return;
+    }
+    this.busy.set(false);
+    this.failed.set(result.reason);
   }
 
   protected async submit(): Promise<void> {
@@ -78,15 +86,17 @@ export class LoginPage {
       this.form.markAllAsTouched();
       return;
     }
-    const { username, password } = this.form.getRawValue();
-    const result = await this.auth.signIn({ username, password, returnUrl: this.returnUrl ?? undefined });
+    const { username } = this.form.getRawValue();
+    this.busy.set(true);
+    const result = await this.auth.signIn({ username, returnUrl: this.returnUrl ?? undefined });
     if (result.ok) {
-      this.failed.set(false);
+      this.failed.set(null);
       this.enter();
       return;
     }
-    // The entries stay as typed (clearing the password would add a second, field-level "Enter password" message).
-    this.failed.set(true);
+    // The login stays as typed.
+    this.busy.set(false);
+    this.failed.set(result.reason);
   }
 
   protected goHome(): void {

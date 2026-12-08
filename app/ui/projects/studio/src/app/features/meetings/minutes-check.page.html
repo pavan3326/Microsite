@@ -1,0 +1,251 @@
+<wc-page-header [title]="meeting()?.title || (screen?.title ?? '')" [description]="meeting() ? ('meetings.minutes.pageLine' | transloco) : ''">
+  <div wcPageActions>
+    @if (state() === 'check' || state() === 'upload') {
+    <a wcButton variant="tertiary" [icon]="icons.back" [routerLink]="backLink().route" [queryParams]="backLink().query" data-testid="DS-MTG-02__back">{{ 'meetings.minutes.back' | transloco }}</a>
+    }
+  </div>
+</wc-page-header>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="ds-min__panel"><wc-skeleton preset="form" /></div>
+  }
+  @case ('error') {
+    <wc-state variant="error" size="page" [heading]="'meetings.loadError' | transloco" [body]="error()">
+      <button wcButton variant="primary" type="button" (click)="load(meetingId(), ctx.deal())">{{ 'meetings.retry' | transloco }}</button>
+    </wc-state>
+  }
+  @case ('gone') {
+    <wc-state variant="not-applicable" size="page" [heading]="'meetings.gone.heading' | transloco" [body]="'meetings.gone.body' | transloco">
+      <a wcButton variant="primary" [routerLink]="backLink().route" [queryParams]="{ deal: ctx.deal() }">{{ 'meetings.minutes.back' | transloco }}</a>
+    </wc-state>
+  }
+  @case ('confirmed') {
+    <wc-state variant="not-applicable" size="page" [heading]="'meetings.minutes.alreadyHeading' | transloco" [body]="'meetings.minutes.alreadyBody' | transloco" data-testid="DS-MTG-02__confirmed">
+      <a wcButton variant="primary" [routerLink]="backLink().route" [queryParams]="backLink().query">{{ 'meetings.minutes.openMeeting' | transloco }}</a>
+    </wc-state>
+  }
+  @case ('pick') {
+    @if (waiting().length) {
+      <section class="ds-min__panel" data-testid="DS-MTG-02__pick">
+        <h2 class="ds-min__h2">{{ 'meetings.minutes.pickHeading' | transloco }}</h2>
+        <ul class="ds-min__pick" role="list">
+          @for (m of waiting(); track m.id) {
+            <li>
+              <a [routerLink]="[]" [queryParams]="checkLink(m)" class="ds-min__pick-link" [attr.data-testid]="'DS-MTG-02__pick-' + m.id">{{ m.title }}</a>
+              <span class="ds-min__muted">
+                @if (m.meetingAt) { {{ m.meetingAt | wcDate }} · }
+                {{ (m.status === 'drafted' ? 'meetings.status.drafted' : 'meetings.status.recorded') | transloco }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <wc-state variant="empty" size="page" [heading]="'meetings.minutes.pickEmptyHeading' | transloco" [body]="'meetings.minutes.pickEmptyBody' | transloco" data-testid="DS-MTG-02__pick-empty">
+        <a wcButton variant="primary" [routerLink]="backLink().route" [queryParams]="{ deal: ctx.deal() }">{{ 'meetings.minutes.back' | transloco }}</a>
+      </wc-state>
+    }
+  }
+  @case ('upload') {
+    <div class="ds-min__upload">
+      <section class="ds-min__panel" data-testid="DS-MTG-02__upload">
+        <h2 class="ds-min__h2">{{ 'meetings.minutes.uploadHeading' | transloco }}</h2>
+        <p class="ds-min__muted">{{ 'meetings.minutes.uploadBody' | transloco }}</p>
+        @if (uploadError()) {
+          <wc-banner tone="error" scope="form" [title]="'meetings.minutes.uploadFailed' | transloco" [body]="uploadError()" [announce]="true" data-testid="DS-MTG-02__upload-error" />
+        }
+        <wc-file-upload [accept]="accept" [maxSizeMb]="10" [maxFiles]="1" [label]="'meetings.minutes.uploadLabel' | transloco" [upload]="uploadFile" (uploaded)="uploaded($event.body)" />
+      </section>
+      <section class="ds-min__panel">
+        <h2 class="ds-min__h2">{{ 'meetings.minutes.typeHeading' | transloco }}</h2>
+        <wc-field [label]="'meetings.minutes.typeLabel' | transloco" [hint]="'meetings.minutes.typeHint' | transloco">
+          <textarea wcInput rows="8" [ngModel]="typed()" (ngModelChange)="typed.set($event)" data-testid="DS-MTG-02__typed"></textarea>
+        </wc-field>
+        <div class="ds-min__row-end">
+          <button wcButton variant="ghost" type="button" [loading]="reading()" [disabledReason]="typed().trim() ? '' : ('meetings.minutes.typeEmpty' | transloco)" (click)="readTyped()" data-testid="DS-MTG-02__read-typed">
+            {{ 'meetings.minutes.typeRead' | transloco }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+  @case ('check') {
+    @if (draft(); as d) {
+      <div class="ds-min__switch">
+        <wc-segmented [ariaLabel]="'meetings.minutes.viewLabel' | transloco" [options]="viewOptions()" [value]="view()" (valueChange)="view.set($event ?? 'draft')" [fullWidth]="true" />
+      </div>
+
+      @if (!canEdit()) {
+        <wc-banner tone="info" [title]="'meetings.minutes.readOnlyTitle' | transloco" [body]="'meetings.minutes.onlyRecorder' | transloco" />
+      }
+      @if (saveError()) {
+        <wc-banner tone="error" scope="form" [title]="'meetings.minutes.saveFailed' | transloco" [body]="saveError()" [announce]="true" data-testid="DS-MTG-02__save-error">
+          <button wcButton wcBannerAction variant="ghost" size="small" type="button" (click)="load(meetingId(), ctx.deal())">{{ 'meetings.minutes.reload' | transloco }}</button>
+        </wc-banner>
+      }
+
+      <div class="ds-min__check" [class.show-source]="view() === 'source'" [class.show-draft]="view() === 'draft'">
+        <!-- Source lines -->
+        <section class="ds-min__panel ds-min__source" [attr.aria-label]="'meetings.minutes.sourceHeading' | transloco" data-testid="DS-MTG-02__source">
+          <header class="ds-min__panel-head">
+            <h2 class="ds-min__h2">{{ 'meetings.minutes.sourceHeading' | transloco }}</h2>
+            @if (d.document) {
+              <span class="ds-min__muted ds-min__file">{{ d.document.fileName }}</span>
+            } @else {
+              <span class="ds-min__muted">{{ listLabel('MINUTES_SOURCE', d.source) }}</span>
+            }
+          </header>
+          @if (lines(); as ls) {
+            <ol class="ds-min__lines" tabindex="0" [attr.aria-label]="'meetings.minutes.sourceHeading' | transloco">
+              @for (l of ls; track l.number) {
+                <li class="ds-min__line" [id]="'ds-min-line-' + l.number" [class.is-active]="l.number === activeLine()">
+                  <span class="ds-min__ln" aria-hidden="true">{{ l.number }}</span>
+                  <span class="ds-min__lt">{{ l.text }}</span>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="ds-min__muted" data-testid="DS-MTG-02__no-source">{{ 'meetings.minutes.noSource' | transloco }}</p>
+          }
+        </section>
+
+        <!-- Draft -->
+        <section class="ds-min__panel ds-min__draft" [attr.aria-label]="'meetings.minutes.draftHeading' | transloco" data-testid="DS-MTG-02__draft">
+          <header class="ds-min__panel-head">
+            <h2 class="ds-min__h2">{{ 'meetings.minutes.draftHeading' | transloco }}</h2>
+            <wc-status-chip [label]="'meetings.minutes.readBy' | transloco" tone="info" [plain]="true" />
+          </header>
+
+          <div id="ds-min-summary" class="ds-min__block" [class.is-missing]="attempted() && !summary().trim()">
+            <wc-field [label]="'meetings.minutes.summaryLabel' | transloco" [required]="true" [warning]="!summary().trim() ? ('meetings.minutes.block.summary' | transloco) : ''">
+              <textarea wcInput rows="4" [readonly]="!canEdit()" [ngModel]="summary()" (ngModelChange)="setSummary($event)" data-testid="DS-MTG-02__summary"></textarea>
+            </wc-field>
+          </div>
+
+          <div class="ds-min__block">
+            <h3 class="ds-min__h3">{{ 'meetings.minutes.decisionsHeading' | transloco }} <span class="ds-min__n">{{ decisions().length }}</span></h3>
+            @if (!decisions().length) {
+              <p class="ds-min__muted">{{ 'meetings.minutes.noDecisions' | transloco }}</p>
+            }
+            <ol class="ds-min__items" role="list">
+              @for (dc of decisions(); track dc.key; let i = $index) {
+                <li class="ds-min__item" (focusin)="focusLine(dc.sourceLine)" [attr.data-testid]="'DS-MTG-02__decision-' + i">
+                  <div class="ds-min__item-head">
+                    <span class="ds-min__item-n">{{ 'meetings.minutes.decisionN' | transloco: { n: i + 1 } }}</span>
+                    @if (dc.sourceLine) {
+                      <button type="button" class="ds-min__line-link" (click)="showLine(dc.sourceLine)">{{ 'meetings.minutes.line' | transloco: { line: dc.sourceLine } }}</button>
+                    }
+                    @if (canEdit()) {
+                      <button wcIconButton type="button" size="dense" [icon]="icons.remove" [label]="'meetings.minutes.removeDecision' | transloco: { n: i + 1 }" [attr.aria-label]="'meetings.minutes.removeDecision' | transloco: { n: i + 1 }" (click)="removeDecision(dc.key)"></button>
+                    }
+                  </div>
+                  <wc-field [label]="'meetings.minutes.decisionText' | transloco">
+                    <input wcInput [readonly]="!canEdit()" [ngModel]="dc.text" (ngModelChange)="patchDecision(dc.key, { text: $event })" />
+                  </wc-field>
+                  <div class="ds-min__pair">
+                    <wc-field [label]="'meetings.minutes.decidedBy' | transloco" [hint]="dc.decidedById === null && dc.decidedByRaw ? ('meetings.minutes.notesSaid' | transloco: { value: dc.decidedByRaw }) : ''">
+                      <wc-select [options]="ownerOptions()" [value]="dc.decidedById" (valueChange)="patchDecision(dc.key, { decidedById: $event })" [placeholder]="'meetings.minutes.choosePerson' | transloco" [readonly]="!canEdit()" />
+                    </wc-field>
+                    <wc-field [label]="'meetings.minutes.reason' | transloco">
+                      <textarea wcInput wcAutosize [minRows]="1" [maxRows]="6" [readonly]="!canEdit()" [ngModel]="dc.reason" (ngModelChange)="patchDecision(dc.key, { reason: $event })"></textarea>
+                    </wc-field>
+                  </div>
+                </li>
+              }
+            </ol>
+            @if (canEdit()) {
+              <button wcButton variant="tertiary" size="small" type="button" [icon]="icons.add" (click)="addDecision()">{{ 'meetings.minutes.addDecision' | transloco }}</button>
+            }
+          </div>
+
+          <div class="ds-min__block">
+            <h3 class="ds-min__h3">{{ 'meetings.minutes.actionsHeading' | transloco }} <span class="ds-min__n">{{ actions().length }}</span></h3>
+            @if (!actions().length) {
+              <p class="ds-min__muted">{{ 'meetings.minutes.noActions' | transloco }}</p>
+            }
+            <ol class="ds-min__items" role="list">
+              @for (a of actions(); track a.key; let i = $index) {
+                <li class="ds-min__item" (focusin)="focusLine(a.sourceLine)" [class.is-unmatched]="a.ownerId === null || !a.dueDate" [attr.data-testid]="'DS-MTG-02__action-' + i">
+                  <div class="ds-min__item-head">
+                    <span class="ds-min__item-n">{{ 'meetings.minutes.actionN' | transloco: { n: i + 1 } }}</span>
+                    @if (a.sourceLine) {
+                      <button type="button" class="ds-min__line-link" (click)="showLine(a.sourceLine)">{{ 'meetings.minutes.line' | transloco: { line: a.sourceLine } }}</button>
+                    }
+                    @if (a.ownerId === null || !a.dueDate) {
+                      <wc-status-chip [label]="'meetings.minutes.needsYou' | transloco" tone="warning" [plain]="true" />
+                    }
+                    @if (canEdit()) {
+                      <button wcIconButton type="button" size="dense" [icon]="icons.remove" [label]="'meetings.minutes.removeAction' | transloco: { n: i + 1 }" [attr.aria-label]="'meetings.minutes.removeAction' | transloco: { n: i + 1 }" (click)="removeAction(a.key)"></button>
+                    }
+                  </div>
+                  <div [id]="'ds-min-a-' + a.key + '-text'">
+                    <wc-field [label]="'meetings.minutes.actionText' | transloco" [required]="true" [warning]="!a.text.trim() ? ('meetings.minutes.fillText' | transloco) : ''">
+                      <input wcInput [readonly]="!canEdit()" [ngModel]="a.text" (ngModelChange)="patchAction(a.key, { text: $event })" />
+                    </wc-field>
+                  </div>
+                  <div class="ds-min__pair">
+                    <div [id]="'ds-min-a-' + a.key + '-owner'" [class.is-missing]="a.ownerId === null">
+                      <wc-field
+                        [label]="'meetings.minutes.owner' | transloco"
+                        [required]="true"
+                        [warning]="ownerWarning(a)"
+                      >
+                        <wc-select [options]="ownerOptions()" [value]="a.ownerId" (valueChange)="patchAction(a.key, { ownerId: $event })" [placeholder]="'meetings.minutes.choosePerson' | transloco" [readonly]="!canEdit()" [attr.data-testid]="'DS-MTG-02__action-' + i + '-owner'" />
+                      </wc-field>
+                    </div>
+                    <div [id]="'ds-min-a-' + a.key + '-due'" [class.is-missing]="!a.dueDate">
+                      <wc-field
+                        [label]="'meetings.minutes.due' | transloco"
+                        [required]="true"
+                        [warning]="dueWarning(a)"
+                      >
+                        <wc-date-input [ngModel]="a.dueDate" (ngModelChange)="patchAction(a.key, { dueDate: $event })" [readonly]="!canEdit()" [attr.data-testid]="'DS-MTG-02__action-' + i + '-due'" />
+                      </wc-field>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ol>
+            @if (canEdit()) {
+              <button wcButton variant="tertiary" size="small" type="button" [icon]="icons.add" (click)="addAction()">{{ 'meetings.minutes.addAction' | transloco }}</button>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- Confirm bar: what is left, then save and confirm. -->
+      <div class="ds-min__bar" role="region" [attr.aria-label]="'meetings.minutes.barLabel' | transloco" data-testid="DS-MTG-02__bar">
+        <div class="ds-min__bar-left" aria-live="polite">
+          @if (blockers().length && canEdit()) {
+            <p class="ds-min__bar-title">{{ 'meetings.minutes.leftTitle' | transloco: { count: blockers().length } }}</p>
+            <ul class="ds-min__blockers" role="list" data-testid="DS-MTG-02__blockers">
+              @for (b of blockers(); track b.target) {
+                <li><button type="button" class="ds-min__blocker" (click)="goTo(b.target)">{{ b.text }}</button></li>
+              }
+            </ul>
+          } @else if (canEdit() && d.confirmBlockers.length && !dirty()) {
+            <p class="ds-min__bar-title">{{ 'meetings.minutes.serverLeft' | transloco }}</p>
+            <ul class="ds-min__blockers" role="list">
+              @for (b of d.confirmBlockers; track b) { <li>{{ b }}</li> }
+            </ul>
+          } @else if (canEdit() && savedNote()) {
+            <p class="ds-min__bar-ready" role="status">{{ 'meetings.minutes.savedReady' | transloco }}</p>
+          } @else if (canEdit()) {
+            <p class="ds-min__bar-ready">{{ 'meetings.minutes.ready' | transloco }}</p>
+          }
+        </div>
+        @if (canEdit()) {
+          <div class="ds-min__bar-actions">
+            <button wcButton variant="ghost" type="button" [loading]="busy() === 'save'" [disabledReason]="dirty() ? '' : ('meetings.minutes.nothingToSave' | transloco)" (click)="save()" data-testid="DS-MTG-02__save">
+              {{ 'meetings.minutes.save' | transloco }}
+            </button>
+            <button wcButton variant="primary" type="button" [icon]="icons.confirm" [loading]="busy() === 'confirm'" [loadingLabel]="'meetings.minutes.confirming' | transloco" [disabledReason]="confirmReason()" (click)="confirm()" data-testid="DS-MTG-02__confirm">
+              {{ 'meetings.minutes.confirm' | transloco }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+}

@@ -6,7 +6,7 @@ export const DS_MTG_03_POLICY: WcScreenFieldPolicy = {
   "screenId": "DS-MTG-03",
   "fields": [
     {
-      "field": "actionOwnerAndDueDate",
+      "field": "text",
       "resource": "action",
       "section": "Action",
       "label": "Action, owner and due date",
@@ -28,7 +28,73 @@ export const DS_MTG_03_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "statusAndClosingNote",
+      "field": "owner",
+      "resource": "action",
+      "section": "Action",
+      "label": "Action, owner and due date",
+      "holds": "What, who and by when",
+      "input": "Text, pick a person, date",
+      "dataType": "Text, Reference, Date",
+      "values": "People on the deal team",
+      "mandatory": "Yes",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "R",
+        "TEC": "R",
+        "COM": "R",
+        "SIZ": "R",
+        "LEG": "R",
+        "PRV": "R",
+        "BUH": "R"
+      }
+    },
+    {
+      "field": "dueDate",
+      "resource": "action",
+      "section": "Action",
+      "label": "Action, owner and due date",
+      "holds": "What, who and by when",
+      "input": "Text, pick a person, date",
+      "dataType": "Text, Reference, Date",
+      "values": "People on the deal team",
+      "mandatory": "Yes",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "R",
+        "TEC": "R",
+        "COM": "R",
+        "SIZ": "R",
+        "LEG": "R",
+        "PRV": "R",
+        "BUH": "R"
+      }
+    },
+    {
+      "field": "status",
+      "resource": "action",
+      "section": "Action",
+      "label": "Status and closing note",
+      "holds": "Where it stands and what was done",
+      "input": "Pick one, text",
+      "dataType": "Code, Text",
+      "values": "Action status",
+      "mandatory": "Note when closing",
+      "rules": {
+        "FNL": "E owner",
+        "TEC": "E owner",
+        "COM": "E owner",
+        "SIZ": "E owner",
+        "LEG": "E owner",
+        "PRV": "E owner",
+        "SEL": "E",
+        "BID": "E",
+        "BUH": "R"
+      }
+    },
+    {
+      "field": "closingNote",
       "resource": "action",
       "section": "Action",
       "label": "Status and closing note",
@@ -51,6 +117,28 @@ export const DS_MTG_03_POLICY: WcScreenFieldPolicy = {
     },
     {
       "field": "sourceMeeting",
+      "resource": "action",
+      "section": "Action",
+      "label": "Source meeting",
+      "holds": "The meeting and line the action came from",
+      "input": "Shown",
+      "dataType": "Reference",
+      "values": "",
+      "mandatory": "",
+      "rules": {
+        "SEL": "R",
+        "BID": "R",
+        "FNL": "R",
+        "TEC": "R",
+        "COM": "R",
+        "SIZ": "R",
+        "LEG": "R",
+        "PRV": "R",
+        "BUH": "R"
+      }
+    },
+    {
+      "field": "sourceLine",
       "resource": "action",
       "section": "Action",
       "label": "Source meeting",

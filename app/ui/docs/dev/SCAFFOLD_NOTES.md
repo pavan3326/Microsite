@@ -66,22 +66,36 @@ workspace was read only and was not changed.
   database's byte-length limits.
 - The prototype bid has 40 loaded lines, not the 41 the brief mentioned.
 
+## Slice 1a (8 Dec 2026): live service, four eyes, meetings
+
+- **Resolved:** the session adapter (`core/session/service-session.ts`) turns the service's session into the house
+  session. Live sign-in sends the login only. The error mapper accepts field errors with no message, and screens show
+  the problem's `detail`. A person with two roles acts in the one they pick.
+- **Four eyes (D1)** is in the bid stand-in. An owner cannot sign their own line (`LINE-FOUR-EYES`, 403); it goes to the
+  alternate reviewer and then the final approver. Demo: line C.24 as daniel.mensah, then jordan.lee.
+- **Meetings** (DS-MTG-01..04): contract `contracts/meetings.yaml` (12 operations), stand-in `domains/meeting/*`, seed
+  from `tools/gen-meeting-seed.py`. A date without a year is read as the next one on or after the meeting date, as
+  the service's reader does.
+- **Parity:** `npm run parity:live`, 85 calls over bids and meetings, 0 differences against a fresh service. It ignores
+  clock fields and `approvedBy.on`, and sorts `flags`.
+
 ## Open mismatches with the service (not renamed on the server side)
 
-1. **Session shape.** The service's `GET /session` returns `{ user: { login, name, jobTitle }, roles, screens }`.
-   The UI's auth seam expects the house session (`session.yaml`: user id, active role, capabilities, office). With
-   the mock off, an adapter is needed in the auth provider. The service's `screens` list could then drive the menu
-   in place of the generated screen list.
-2. **Sign-in.** The service signs in by login alone (`POST /session/actions/demo-sign-in { login }`). The UI's demo
-   page also takes a password, checked only in the browser.
-3. **Problem field errors.** The service sends `errors[]` as `{ code, field? }` with no `message`. The house
-   `ApiFieldError` type requires a message. Screens should show the problem's `detail`; the shared error mapper needs
-   a small change before the first real form.
-4. **Demo people.** The service knows ten people. The UI has one person for each of the 22 personas: the ten share
-   names and logins; the other twelve exist only in the stand-in. The service's second functional lead on another
-   product line (used to test the scope check) has no UI counterpart.
-5. **Scope check.** The stand-in does not check business unit or product line, because every UI demo person is in
-   the demo bid's scope.
+1. **Source lines.** The minutes draft carries line numbers but not the lines. The UI reads the file in the browser
+   and keeps the lines per tab. A `sourceLines` field on the draft would remove that.
+2. **Deal team and lists.** No endpoint gives the deal team or the meeting lists. The UI uses the seed generated from
+   the service's generator.
+3. **Sign-out.** `POST /session/actions/sign-out` returns 404. The UI ignores it.
+4. **Security officer.** riya.shah in the service, Hugo Brandt in the UI.
+5. **Demo people.** Twelve UI people exist only in the stand-in and cannot sign in live.
+6. **BID scope kind.** productLine in the UI, businessUnit in the service.
+7. **PDF minutes.** The stand-in does not read PDFs; the service does.
+8. **Overdue.** The service computes `overdue` from the real clock. The UI uses the business date.
+9. **Flag order.** Bid `flags` come from a Set, so their order changes between calls. Sorting them on the server would help.
+10. **Action text.** Both readers keep the matched owner and date phrase in the action text. Stripping it needs a
+    change to both readers at the same time.
+11. **Attendees** are not drafted from the minutes.
+12. **Upload rights.** Any attendee can upload minutes; only confirming is limited to the recorder.
 
 ## Symphony check (not restyled)
 

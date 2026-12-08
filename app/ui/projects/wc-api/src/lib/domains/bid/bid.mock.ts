@@ -7,6 +7,10 @@
  * - the same line resource: hidden fields left out, `access` and `actions` on every line;
  * - the same change rules for answer, fit (with the downgrade reason), days, promise, partner cost and owner;
  * - the same approval rule, sign-off chain (two reviewer kinds) and return rule, with the server's own wording;
+ * - four eyes (decision D1, slice 1a): nobody signs off a line they own or wrote. A sign-off whose named reviewer owns or
+ *   wrote the line routes to another holder of the same reviewer role on the bid, then to the final approver; a self
+ *   sign-off is refused with LINE-FOUR-EYES. Who last wrote the content (answer, fit, days, partner cost, promise) is
+ *   kept on the line, as the service's CONTENT_BY_ID is;
  * - RFC 9457 problems with the server's codes (ACCESS-*, FIELD-READ-ONLY, FIELD-HIDDEN, LINE-STATE, LINE-ACTION,
  *   VERSION-STALE, VAL-*).
  * Not mirrored: the audit trail and outbox events, the business-unit and product-line scope check (every demo person
@@ -34,6 +38,8 @@ const LOCKED = 'This line is locked because the response was submitted.';
 /** app/db/tools/generate_seed.py ROLE_PERMISSIONS, the two bid permissions the workbench checks. */
 const BID_READ = new Set(['SEL', 'FNL', 'TEC', 'SIZ', 'LEG', 'PRV', 'COM', 'BID', 'FAP', 'BUH']);
 const BID_LINE_APPROVE = new Set(['FNL', 'TEC', 'SIZ', 'LEG', 'PRV']);
+/** The role that holds each reviewer kind (BidService.REVIEWER_ROLE): D1 routes to another holder of it on the bid. */
+const REVIEWER_ROLE: Record<string, string> = { COMMERCIAL: 'COM', PRODUCT: 'PRV' };
 /** Roles that read every bid in their scope without being on the deal team. */
 const WHOLE_SCOPE = new Set(['BUH', 'ADM', 'SEC', 'SOP']);
 
@@ -44,7 +50,7 @@ const GUARDED = new Set(['EXTEND', 'ROADMAP', 'PARTNER']);
 const MONEY_FLAG: Record<string, string> = { EXTEND: 'COSTED', ROADMAP: 'DATED', PARTNER: 'PARTNER' };
 const STATUS_TEXT: Record<number, string> = { 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 409: 'Conflict', 412: 'Precondition Failed', 422: 'Unprocessable Entity' };
 const CODE_STATUS: Record<string, number> = {
-  'AUTH-REQUIRED': 401, 'ACCESS-NO-PERMISSION': 403, 'ACCESS-NOT-ON-TEAM': 403, 'ACCESS-SCREEN': 403, 'FIELD-READ-ONLY': 403,
+  'AUTH-REQUIRED': 401, 'LINE-FOUR-EYES': 403, 'ACCESS-NO-PERMISSION': 403, 'ACCESS-NOT-ON-TEAM': 403, 'ACCESS-SCREEN': 403, 'FIELD-READ-ONLY': 403,
   'FIELD-HIDDEN': 403, 'LINE-ACTION': 403, 'NOT-FOUND': 404, 'LINE-STATE': 409, 'VERSION-STALE': 412, 'VAL-REQ': 422,
   'VAL-RANGE': 422, 'VAL-FMT': 422, 'VAL-UNKNOWN': 422,
 };
@@ -66,6 +72,13 @@ export interface BidMockAccess {
   /** The generated field policies: DS-BID-04 for the line, DS-BID-01 for the bid, its sections and its sign-off. */
   readonly linePolicy: WcScreenFieldPolicy;
   readonly bidPolicy: WcScreenFieldPolicy;
+  /** Every role a person holds, by login (for D1's alternate reviewers). Absent: nobody else holds a reviewer role. */
+  rolesOf?(login: string): readonly string[];
+  /**
+   * Segregation of duties for the bid's business unit (D1). The service's setting defaults to on when no row exists,
+   * and the demo migration seeds it on. Absent: on.
+   */
+  fourEyes?(): boolean;
 }
 
 // ------------------------------------------------------------------ problems, as the service's ProblemHandler writes them
@@ -99,7 +112,8 @@ function withEtag(body: { version: number }): MockResponse {
 // ------------------------------------------------------------------ stored rows
 
 const LINES = 'bid.lines';
-type Line = LineRecord & { since: string };
+/** `contentBy` is the login of whoever last wrote the content (the service's CONTENT_BY_ID); seeded lines have none. */
+type Line = LineRecord & { since: string; contentBy?: string | null };
 
 function lines(store: MockStore): Line[] {
   const now = Date.parse(BID_DEMO.now);
@@ -149,6 +163,16 @@ interface Verdict {
   signer?: PersonRef;
   next?: PersonRef;
   roleRefusal?: boolean;
+  /** D1: the person is the named reviewer but owns or wrote the line. approve() answers LINE-FOUR-EYES. */
+  fourEyes?: boolean;
+}
+
+/** Who is asking, as ApprovalRule.Asker: the bid's named reviewers, D1's alternates and the final approver. */
+interface Asker {
+  me: BidCaller;
+  approver: boolean;
+  fourEyes: boolean;
+  alternates: Record<string, PersonRef[]>;
 }
 
 function signoffKey(flags: readonly string[], signed: readonly string[]) {
@@ -161,7 +185,34 @@ function signerOf(kind: string): PersonRef | undefined {
   return person(kind === 'COMMERCIAL' ? BID_DEMO.bid.commercialSigner : BID_DEMO.bid.productSigner);
 }
 
-function approvalOf(l: Line, me: BidCaller, approver: boolean): Verdict {
+/** LineFacts.ownedOrWrittenBy: this person owns the line or wrote its current content (D1). */
+function ownedOrWrittenBy(l: Line, p: PersonRef | undefined): boolean {
+  return !!p && ((!!l.owner && l.owner === p.login) || (!!l.contentBy && l.contentBy === p.login));
+}
+
+/**
+ * ApprovalRule.routedSigner. The bid's named reviewer, unless four eyes is on and that person owns or wrote the line;
+ * then the first other holder of the same reviewer role on the bid, then the final approver. A line already sent
+ * waits on one person, honoured while they are still independent of it (`current` is the kind waited on now).
+ */
+function routedSigner(kind: string, l: Line, a: Asker, current = true): PersonRef | undefined {
+  const waiting = person(l.waitingFor);
+  if (current && l.status === 'SIGNOFF' && waiting && (!a.fourEyes || !ownedOrWrittenBy(l, waiting))) return waiting;
+  const named = signerOf(kind);
+  if (!named || !a.fourEyes || !ownedOrWrittenBy(l, named)) return named;
+  for (const alt of a.alternates[kind] ?? []) if (!ownedOrWrittenBy(l, alt)) return alt;
+  const fap = person(BID_DEMO.bid.finalApprover);
+  if (fap && !ownedOrWrittenBy(l, fap)) return fap;
+  return undefined;
+}
+
+function noSigner(kind: string): string {
+  if (!signerOf(kind)) return `This bid has no ${kind.toLowerCase()} reviewer named. Ask the bid manager to name one.`;
+  return `Nobody on this bid can sign off this line without signing their own work. Add another ${kind.toLowerCase()} reviewer to the bid.`;
+}
+
+function approvalOf(l: Line, a: Asker): Verdict {
+  const me = a.me;
   if (l.status === 'LOCKED') return { ok: false, reason: LOCKED };
   if (l.status === 'APPROVED') return { ok: false, reason: 'Already approved. Edit it to reopen.' };
   if (!l.answer?.trim()) return { ok: false, reason: 'No answer yet. Ask an expert or write it.' };
@@ -172,22 +223,37 @@ function approvalOf(l: Line, me: BidCaller, approver: boolean): Verdict {
   if (l.flags.includes('DATED') && !l.promiseRelease) return { ok: false, reason: 'Pick the release before a dated line goes forward.' };
   const key = signoffKey(l.flags, l.signedKinds);
   if (key) {
-    const by = signerOf(key.signerKind);
-    if (!by) return { ok: false, reason: `This bid has no ${key.signerKind.toLowerCase()} reviewer named. Ask the bid manager to name one.` };
+    const by = routedSigner(key.signerKind, l, a);
+    if (!by) return { ok: false, reason: noSigner(key.signerKind) };
     if (by.login === me.login) {
       const remaining = signoffKey(l.flags, [...l.signedKinds, key.signerKind]);
       if (remaining) {
-        const next = signerOf(remaining.signerKind);
-        if (!next) return { ok: false, reason: `This bid has no ${remaining.signerKind.toLowerCase()} reviewer named. Ask the bid manager to name one.` };
+        const next = routedSigner(remaining.signerKind, l, a, false);
+        if (!next) return { ok: false, reason: noSigner(remaining.signerKind) };
         return { ok: true, label: 'Sign off', outcome: 'SIGNOFF', flag: key.flag, signer: by, next };
       }
       return { ok: true, label: 'Sign off', outcome: 'APPROVED', flag: key.flag, signer: by };
     }
-    if (l.status === 'SIGNOFF') return { ok: false, reason: `Waiting for ${by.name} to sign off.`, flag: key.flag, signer: by };
-    if (!approver) return { ok: false, reason: `${me.name} reads this line. ${by.name} signs it off.`, flag: key.flag, signer: by, roleRefusal: true };
-    return { ok: true, label: 'Send for sign-off', outcome: 'SIGNOFF', flag: key.flag, signer: by };
+    // D1: the named reviewer owns or wrote this line, so the sign-off was routed to someone else.
+    const named = signerOf(key.signerKind);
+    const selfReview = a.fourEyes && !!named && named.login === me.login && ownedOrWrittenBy(l, { login: me.login, name: me.name });
+    const routedNote = selfReview ? 'You own or wrote this line, so you cannot sign it off. ' : '';
+    if (l.status === 'SIGNOFF') {
+      return { ok: false, reason: `${routedNote}Waiting for ${by.name} to sign off.`, flag: key.flag, signer: by, roleRefusal: selfReview, fourEyes: selfReview };
+    }
+    if (!a.approver) {
+      return {
+        ok: false, reason: selfReview ? `${routedNote}${by.name} signs it off.` : `${me.name} reads this line. ${by.name} signs it off.`,
+        flag: key.flag, signer: by, roleRefusal: true, fourEyes: selfReview,
+      };
+    }
+    // An owner may still send the line on; approve() refuses the self sign-off with LINE-FOUR-EYES.
+    return {
+      ok: true, label: 'Send for sign-off', outcome: 'SIGNOFF', reason: selfReview ? `${routedNote}${by.name} signs it off instead.` : undefined,
+      flag: key.flag, signer: by, fourEyes: selfReview,
+    };
   }
-  if (!approver) return { ok: false, reason: 'Answers are approved by the functional, technical or product leads.', roleRefusal: true };
+  if (!a.approver) return { ok: false, reason: 'Answers are approved by the functional, technical or product leads.', roleRefusal: true };
   return { ok: true, label: 'Approve', outcome: 'APPROVED' };
 }
 
@@ -211,6 +277,25 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
     roles: string[];
     approver: boolean;
   }
+
+  const fourEyesOn = (): boolean => access.fourEyes?.() ?? true;
+
+  /** BidService.alternates: team members, other than the named reviewer, who hold each reviewer role. */
+  const alternates = (): Record<string, PersonRef[]> => {
+    const out: Record<string, PersonRef[]> = {};
+    for (const [kind, role] of Object.entries(REVIEWER_ROLE)) {
+      const named = signerOf(kind)?.login;
+      out[kind] = bid.team
+        .filter((login) => login !== named && (access.rolesOf?.(login) ?? []).includes(role))
+        .map((login) => person(login)!);
+    }
+    return out;
+  };
+
+  const asker = (o: Opened): Asker => {
+    const fe = fourEyesOn();
+    return { me: o.me, approver: o.approver, fourEyes: fe, alternates: fe ? alternates() : {} };
+  };
 
   const who = (req: MockRequest): BidCaller => {
     const me = access.caller(req);
@@ -291,7 +376,7 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
       approvedBy: l.approvedBy ? compact({ ...person(l.approvedBy), on: l.approvedAt ?? l.approvedOnLabel }) : null,
     });
     const fa = lineAccess(o, l);
-    const v = approvalOf(l, o.me, o.approver);
+    const v = approvalOf(l, asker(o));
     const rv = returnOf(l, o.me);
     const canReturn = rv.ok && fa['returnNote'] === 'edit';
     full['actions'] = {
@@ -415,7 +500,9 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
           if (!reason) throw new Refusal('VAL-REQ', `Give a reason for changing the fit from ${FIT_LABEL[from]}. The reviewer sees it.`, 'downgradeReason');
           next.downgradeFrom = from;
           next.downgradeReason = reason;
-          if (o.me.login !== bid.productSigner) raise('DOWNGRADE');
+          // The product reviewer's own downgrade needs no second product sign-off, unless four eyes is on (D1): then
+          // they have just written the line, so the downgrade goes to someone independent.
+          if (o.me.login !== bid.productSigner || fourEyesOn()) raise('DOWNGRADE');
         } else if (reasonRaw !== undefined && reasonRaw !== null) {
           throw new Refusal('VAL-RANGE', 'A downgrade reason goes with a change of fit away from Extend, Roadmap or Partner.', 'downgradeReason');
         } else if (l.downgradeFrom && (GUARDED.has(to) || to === l.downgradeFrom)) {
@@ -498,12 +585,16 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
       }
     }
     if (moneyChanged) {
+      // D1: a reviewer who changes the money has written it, so they cannot then sign it off themselves.
+      const holderMayKeep = !fourEyesOn();
       if (status === 'APPROVED') resetApprovalOrEdit('Price or date changed after approval');
-      else if (status === 'SIGNOFF' && l.waitingFor !== o.me.login) {
+      else if (status === 'SIGNOFF' && (!holderMayKeep || l.waitingFor !== o.me.login)) {
         status = 'IN_EDIT';
         next.waitingFor = null;
       }
     }
+    // D1: whoever writes the content cannot sign it off.
+    if (moneyChanged || fitChanged || answerChanged) next.contentBy = o.me.login;
     if ((moneyChanged || fitChanged || answerChanged) && l.signedKinds.length) next.signedKinds = [];
     const flagsChanged = next.flags.join() !== l.flags.join();
     const changedKeys = Object.keys(next).filter((k) => k !== 'flags');
@@ -516,7 +607,9 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
     const o = openForChange(req);
     const l = lineOf(store, req.params['lineRef']);
     checkVersion(l, requireVersion(req));
-    const v = approvalOf(l, o.me, o.approver);
+    const v = approvalOf(l, asker(o));
+    // D1: the named reviewer owns or wrote this line. The self sign-off is refused (the service also audits it).
+    if (v.fourEyes) throw new Refusal('LINE-FOUR-EYES', v.reason ?? '');
     if (!v.ok) throw new Refusal(v.roleRefusal ? 'LINE-ACTION' : 'LINE-STATE', v.reason ?? '');
     const isSignoff = v.label === 'Sign off';
     if (v.outcome !== 'APPROVED' && !isSignoff) throw new Refusal('LINE-STATE', `This line needs ${v.signer?.name} to sign it off. Send it for sign-off instead.`);
@@ -541,7 +634,7 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
     const o = openForChange(req);
     const l = lineOf(store, req.params['lineRef']);
     checkVersion(l, requireVersion(req));
-    const v = approvalOf(l, o.me, o.approver);
+    const v = approvalOf(l, asker(o));
     if (!v.ok) throw new Refusal(v.roleRefusal ? 'LINE-ACTION' : 'LINE-STATE', v.reason ?? '');
     if (v.label === 'Sign off') throw new Refusal('LINE-STATE', 'You are the reviewer for this line. Sign it off instead.');
     if (v.outcome !== 'SIGNOFF') throw new Refusal('LINE-STATE', `This line needs no sign-off. ${v.label} it instead.`);

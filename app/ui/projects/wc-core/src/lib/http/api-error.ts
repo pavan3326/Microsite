@@ -152,8 +152,9 @@ function readProblem(body: unknown): ProblemDetails | null {
     return null;
   }
   const v = value as Record<string, unknown>;
+  const detail = typeof v['detail'] === 'string' ? v['detail'] : undefined;
   const errors = Array.isArray(v['errors'])
-    ? (v['errors'] as unknown[]).filter(isFieldError)
+    ? (v['errors'] as unknown[]).map((e) => toFieldError(e, detail)).filter((e): e is ApiFieldError => e !== null)
     : undefined;
   return {
     type: typeof v['type'] === 'string' ? v['type'] : undefined,
@@ -166,8 +167,18 @@ function readProblem(body: unknown): ProblemDetails | null {
   };
 }
 
-function isFieldError(e: unknown): e is ApiFieldError {
-  if (e === null || typeof e !== 'object') return false;
+/**
+ * One `errors[]` item. Deal Studio's service (slice 1a) sends `{ code, field? }` with no `message`, and leaves `field`
+ * out for a refusal about the whole record: the item is kept, with the problem's `detail` as its message (else the
+ * code) and an empty field. Only an item without a code is dropped.
+ */
+function toFieldError(e: unknown, detail: string | undefined): ApiFieldError | null {
+  if (e === null || typeof e !== 'object') return null;
   const r = e as Record<string, unknown>;
-  return typeof r['field'] === 'string' && typeof r['code'] === 'string' && typeof r['message'] === 'string';
+  if (typeof r['code'] !== 'string' || !r['code']) return null;
+  return {
+    field: typeof r['field'] === 'string' ? r['field'] : '',
+    code: r['code'],
+    message: typeof r['message'] === 'string' && r['message'] ? r['message'] : detail || r['code'],
+  };
 }

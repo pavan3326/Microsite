@@ -28,8 +28,21 @@ Both apps run on the in-browser stand-in API by default, so they need nothing el
 (password `deal-studio-demo`, or `deal-room-demo` in the deal room), or add `?demoUser=<code>` to any address, for
 example `?demoUser=fnl`.
 
-The real Studio service (`../api`, port 8420, base `/api/ds/v1`) serves the bid endpoints with the same JSON and the
-same refusals as the stand-in. Its demo people carry the same names and logins.
+The real Studio service (`../api`, port 8420, base `/api/ds/v1`) serves the bid and meeting endpoints with the same
+JSON and the same refusals as the stand-in. Its demo people carry the same names and logins.
+
+### Against the live service
+
+The stand-in stays the default. To run the Studio against the service instead:
+
+```powershell
+cd ../api; java -jar target/deal-studio-api-0.1.0.jar     # port 8420; build it first as ../api describes
+cd ../ui;  npm run start:studio:live                     # proxies /api/ds/v1 to 8420
+npm run parity:live                                      # stand-in vs service, 85 calls; exit 1 on any difference
+```
+
+In live mode, sign-in sends the login only. `?demoUser=sel` (or `fnl`, `buh`, `tec`) still works. Only the ten people
+the service knows can sign in. Run `parity:live` against a freshly started service, because it writes.
 
 ## Scripts
 
@@ -43,6 +56,9 @@ same refusals as the stand-in. Its demo people carry the same names and logins.
 | `policy:gen` | Regenerate personas, screens and field policy from the scope pack (`../../scope/data`) |
 | `seed:bid` | Regenerate the bid stand-in's demo rows from the workbench prototype's sample bid |
 | `contracts:check` | Contract hygiene over `projects/wc-api/contracts` |
+| `start:studio:live` | Serve the Studio against the running service on 8420 |
+| `parity:live` | Compare the stand-in with the running service, call by call |
+| `seed:meetings` | Regenerate the meeting stand-in's demo rows from the service's generator |
 
 ## Layout
 

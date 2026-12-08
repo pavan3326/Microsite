@@ -35,7 +35,7 @@
         "pageTitle": "Sign in",
         "heading": "Sign in to Deal Studio",
         "demoTitle": "Demo sign-in, replaced by single sign-on at integration",
-        "demoBody": "This page lets you see Deal Studio as each persona does. It is not real security: nothing you enter here is a real username or password, and nothing is checked against a real account.",
+        "demoBody": "This page lets you see Deal Studio as each person does. It is not real security: there is no password, and nothing is checked against a real account.",
         "signedOut": "You have signed out.",
         "signedInAs": "You are signed in as {{name}}, {{title}}. Choose someone else below to switch.",
         "backHome": "Go back to your start page",
@@ -49,15 +49,15 @@
           "productLine": "Product line owner group",
           "platform": "Platform owners"
         },
-        "formHeading": "Or sign in with a username",
-        "username": "Username",
-        "usernameHint": "For example tom.hale. Each card shows the person's username.",
-        "password": "Password",
-        "demoPassword": "Demo password:",
-        "demoPasswordNote": "(the same for every demo person)",
+        "formHeading": "Or sign in with a login",
+        "username": "Login",
+        "usernameHint": "For example tom.hale. Each card shows the person's login.",
         "submit": "Sign in",
-        "failedTitle": "The username or password is not right",
-        "failedBody": "Check both and try again. Every demo person uses the demo password shown below."
+        "failedTitle": "We could not sign you in as that person",
+        "failedBody": "Check the login and try again. Each card shows one you can use.",
+        "unavailableTitle": "The Studio service did not answer",
+        "unavailableBody": "Start the service, or switch back to the in-browser data, and try again.",
+        "liveNote": "Connected to the Studio service. Ten of these people exist there; the others sign in only with the in-browser data."
       }
     }
   }

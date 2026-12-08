@@ -16,6 +16,9 @@
         <button type="button" class="ds-login__link" (click)="goHome()" data-testid="DS-GLB-00__back-home">{{ t('backHome') }}</button>
       </p>
     }
+    @if (live) {
+      <p class="ds-login__note" data-testid="DS-GLB-00__live">{{ t('liveNote') }}</p>
+    }
     @if (returnUrl) {
       <p class="ds-login__note" data-testid="DS-GLB-00__return">{{ t('returnTo') }}</p>
     }
@@ -54,16 +57,14 @@
       <section class="ds-login__form" aria-labelledby="ds-login-form" data-testid="DS-GLB-00__form">
         <h2 id="ds-login-form" class="ds-login__h2">{{ t('formHeading') }}</h2>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          @if (failed()) {
+          @if (failed() === 'invalid-credentials') {
             <wc-banner tone="error" scope="form" [announce]="true" [title]="t('failedTitle')" [body]="t('failedBody')" data-testid="DS-GLB-00__failed" />
+          } @else if (failed() === 'unavailable') {
+            <wc-banner tone="error" scope="form" [announce]="true" [title]="t('unavailableTitle')" [body]="t('unavailableBody')" data-testid="DS-GLB-00__unavailable" />
           }
           <wc-field [label]="t('username')" [hint]="t('usernameHint')">
             <input wcInput formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="DS-GLB-00__username" />
           </wc-field>
-          <wc-field [label]="t('password')">
-            <input wcInput type="password" formControlName="password" autocomplete="current-password" data-testid="DS-GLB-00__password" />
-          </wc-field>
-          <p class="ds-login__password" data-testid="DS-GLB-00__demo-password">{{ t('demoPassword') }} <code>{{ password }}</code> {{ t('demoPasswordNote') }}</p>
           <button wcButton variant="primary" type="submit" [fullWidth]="true" [loading]="busy()" data-testid="DS-GLB-00__submit">{{ t('submit') }}</button>
         </form>
       </section>

@@ -6,7 +6,7 @@ export const DS_MTG_01_POLICY: WcScreenFieldPolicy = {
   "screenId": "DS-MTG-01",
   "fields": [
     {
-      "field": "deal",
+      "field": "bidRef",
       "resource": "meeting",
       "section": "Meeting",
       "label": "Deal",
@@ -46,7 +46,27 @@ export const DS_MTG_01_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "dateAndAttendees",
+      "field": "meetingAt",
+      "resource": "meeting",
+      "section": "Meeting",
+      "label": "Date and attendees",
+      "holds": "When it happened and who was there",
+      "input": "Date, pick people",
+      "dataType": "Timestamp, Reference",
+      "values": "People on the deal team",
+      "mandatory": "Yes",
+      "rules": {
+        "SEL": "E owner",
+        "BID": "E owner",
+        "FNL": "E owner",
+        "COM": "E owner",
+        "BUH": "R",
+        "TEC": "R",
+        "PRV": "R"
+      }
+    },
+    {
+      "field": "attendees",
       "resource": "meeting",
       "section": "Meeting",
       "label": "Date and attendees",
@@ -84,7 +104,7 @@ export const DS_MTG_01_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "summaryAndNotes",
+      "field": "summary",
       "resource": "minutes",
       "section": "Minutes",
       "label": "Summary and notes",
@@ -144,7 +164,7 @@ export const DS_MTG_01_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "priceAndMarginPoints",
+      "field": "pricePoints",
       "resource": "minutes",
       "section": "Minutes",
       "label": "Price and margin points",

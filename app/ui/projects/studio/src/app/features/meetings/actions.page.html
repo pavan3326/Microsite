@@ -1,0 +1,54 @@
+<wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+  <div wcPageTabs>
+    <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" [label]="'meetings.actions.tabsLabel' | transloco" />
+  </div>
+</wc-page-header>
+
+@if (state() === 'error') {
+  <wc-banner tone="error" scope="section" [title]="'meetings.loadError' | transloco" [body]="error()">
+    <button wcBannerAction type="button" class="ds-act__retry" (click)="load(ctx.deal())">{{ 'meetings.retry' | transloco }}</button>
+  </wc-banner>
+}
+
+<p class="ds-act__intro">{{ (tab() === 'mine' ? 'meetings.actions.introMine' : 'meetings.actions.introDeal') | transloco }}</p>
+
+<wc-data-table
+  [columns]="columns()"
+  [rows]="rows()"
+  [trackBy]="trackBy"
+  [caption]="(tab() === 'mine' ? 'meetings.actions.tabMine' : 'meetings.actions.tabDeal') | transloco"
+  [state]="tableState()"
+  [paginate]="false"
+  [rowActions]="rowActions"
+  (rowAction)="onRowAction($event)"
+  (retry)="load(ctx.deal())"
+  [noun]="'meetings.actions.noun' | transloco"
+  [nounOne]="'meetings.actions.nounOne' | transloco"
+  [emptyHeading]="(tab() === 'mine' ? 'meetings.actions.emptyMine' : 'meetings.actions.emptyDeal') | transloco"
+  [emptyBody]="'meetings.actions.emptyBody' | transloco"
+  [errorHeading]="'meetings.loadError' | transloco"
+  [attr.data-testid]="'DS-MTG-03__table-' + tab()"
+/>
+
+<ng-template #textCell let-a>
+  <span class="ds-act__text">{{ a.text }}</span>
+  <span class="ds-act__src">
+        @if (a.sourceMeeting) {
+      <a [routerLink]="meetingLink(a).route" [queryParams]="meetingLink(a).query">{{ a.sourceMeeting.title }}</a>
+    }
+    @if (a.closed && a.closingNote) { <span class="ds-act__note">{{ 'meetings.actions.noteSaid' | transloco: { note: a.closingNote } }}</span> }
+  </span>
+</ng-template>
+
+<ng-template #dueCell let-a>
+  @if (a.dueDate) {
+    <span class="ds-act__due" [class.is-overdue]="overdue(a)">{{ a.dueDate | wcDate }}</span>
+    @if (overdue(a)) { <wc-status-chip [label]="'meetings.actions.overdue' | transloco" tone="error" [plain]="true" /> }
+  } @else {
+    <span class="ds-act__muted">{{ 'meetings.actions.noDate' | transloco }}</span>
+  }
+</ng-template>
+
+<ng-template #statusCell let-a>
+  <wc-status-chip [label]="listLabel('ACTION_STATUS', a.status)" [tone]="tone(a)" [plain]="true" />
+</ng-template>

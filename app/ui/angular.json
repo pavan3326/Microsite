@@ -97,6 +97,18 @@
                 }
               ],
               "outputHashing": "all"
+            },
+            "live": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/studio/src/environments/environment.ts",
+                  "with": "projects/studio/src/environments/environment.live.ts"
+                }
+              ],
+              "outputPath": "dist/studio-live",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -115,6 +127,10 @@
             },
             "demo": {
               "buildTarget": "studio:build:demo"
+            },
+            "live": {
+              "buildTarget": "studio:build:live",
+              "proxyConfig": "projects/studio/proxy.live.json"
             }
           },
           "defaultConfiguration": "development",

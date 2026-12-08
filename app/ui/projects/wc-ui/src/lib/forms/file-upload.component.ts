@@ -57,6 +57,10 @@ const TYPE_NAMES: Record<string, string> = {
   'image/jpeg': 'JPG',
   'image/png': 'PNG',
   'text/csv': 'CSV',
+  // Deal Studio slice 1a (8 Dec 2026): meeting minutes and transcripts.
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
+  'text/plain': 'TXT',
+  'text/vtt': 'VTT',
 };
 
 export function wcFileSizeText(bytes: number): string {

@@ -1,0 +1,67 @@
+// DS-MTG-01: list and detail side by side from 900 px; stacked below it (the detail follows the list).
+.ds-mtg__head-actions { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); justify-content: flex-end; }
+
+.ds-mtg__layout {
+  display: grid; gap: var(--wc-space-4); align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  @media (min-width: 900px) { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }
+}
+
+.ds-mtg__list, .ds-mtg__detail, .ds-mtg__list-skel, .ds-mtg__detail-skel {
+  min-width: 0; border-radius: var(--wc-radius-card); background: var(--color-container); box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+.ds-mtg__list { padding: var(--wc-space-3); }
+.ds-mtg__list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-1); }
+.ds-mtg__list-skel, .ds-mtg__detail-skel { padding: var(--wc-space-4); }
+.ds-mtg__count { margin: 0 0 var(--wc-space-2); padding-inline: var(--wc-space-2); font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+
+.ds-mtg__item {
+  display: grid; gap: 4px; width: 100%; padding: var(--wc-space-3); text-align: start; cursor: pointer;
+  border: 0; border-radius: var(--wc-radius-control); background: none; color: inherit; font: inherit;
+  box-shadow: inset 3px 0 0 transparent;
+  &:hover { background: var(--color-aurum-50); }
+  &:focus-visible { outline: 2px solid var(--wc-color-focus-ring); outline-offset: 1px; }
+  &.is-active { background: var(--color-aurum-50); box-shadow: inset 3px 0 0 var(--color-aurum-600); }
+}
+.ds-mtg__item-title { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-mtg__item-meta { display: flex; flex-wrap: wrap; gap: 0 var(--wc-space-2); font: var(--wc-type-body-s); color: var(--color-body-m); }
+.ds-mtg__item-meta > span + span::before { content: '·'; margin-inline-end: var(--wc-space-2); }
+.ds-mtg__item-people { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-mtg__item-chips { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); margin-top: 2px; }
+
+.ds-mtg__detail { display: grid; gap: var(--wc-space-4); padding: var(--wc-space-5); }
+.ds-mtg__detail-head { display: flex; flex-wrap: wrap; gap: var(--wc-space-3); justify-content: space-between; align-items: flex-start; }
+.ds-mtg__detail-titles { min-width: 0; flex: 1 1 280px; }
+.ds-mtg__detail-chips { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); }
+.ds-mtg__h2 { margin: 0; font: var(--wc-type-h3); color: var(--color-heading); text-wrap: balance; overflow-wrap: anywhere; }
+.ds-mtg__sub { margin: 4px 0 0; font: var(--wc-type-body-m); color: var(--color-body-m); }
+.ds-mtg__h3 { margin: 0 0 var(--wc-space-2); font: var(--wc-type-sh2); color: var(--color-heading); display: flex; align-items: center; gap: var(--wc-space-2); }
+.ds-mtg__n {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--wc-radius-pill);
+  background: var(--color-slate-100); color: var(--color-body-l); font: var(--wc-type-body-s-bold);
+}
+.ds-mtg__block { min-width: 0; padding-top: var(--wc-space-4); border-top: 1px solid var(--color-divider); }
+.ds-mtg__facts { display: grid; gap: var(--wc-space-3); margin: 0; }
+.ds-mtg__facts > div { display: grid; gap: 2px; min-width: 0; }
+.ds-mtg__facts dt { font: var(--wc-type-label); color: var(--color-subheading); }
+.ds-mtg__facts dd { margin: 0; font: var(--wc-type-body-m); color: var(--color-body-l); overflow-wrap: anywhere; }
+.ds-mtg__prose { margin: 0; font: var(--wc-type-body-m); color: var(--color-body-l); white-space: pre-line; overflow-wrap: anywhere; max-width: 72ch; }
+.ds-mtg__muted { margin: 0; font: var(--wc-type-body-m); color: var(--wc-color-text-secondary); }
+
+.ds-mtg__rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.ds-mtg__row {
+  display: grid; gap: 2px var(--wc-space-3); padding: var(--wc-space-3) 0; border-bottom: 1px solid var(--color-divider); min-width: 0;
+  &:last-child { border-bottom: 0; }
+}
+.ds-mtg__row--action { grid-template-columns: minmax(0, 1fr) auto; }
+.ds-mtg__row--action .ds-mtg__row-meta { grid-column: 1; }
+.ds-mtg__row--action wc-status-chip { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.ds-mtg__row-text { font: var(--wc-type-body-m); color: var(--color-body-l); overflow-wrap: anywhere; }
+.ds-mtg__row-meta { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+
+// Dark: the Aurum tint reads as a muddy brown fill on the chosen meeting, so it takes a neutral tint and keeps the
+// gold rule on the left.
+:host-context(:root[data-theme='dark']) .ds-mtg__item.is-active { background: var(--color-slate-25); }
+@media (prefers-color-scheme: dark) {
+  :host-context(:root[data-theme='system']) .ds-mtg__item.is-active { background: var(--color-slate-25); }
+}

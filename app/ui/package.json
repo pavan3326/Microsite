@@ -16,6 +16,7 @@
     "i18n:check": "node tools/i18n-check.mjs --app studio && node tools/i18n-check.mjs --app deal-room",
     "refdata:gen": "python tools/gen-reference-data.py",
     "start:studio": "node tools/merge-root-bundle.mjs --app studio && ng serve studio",
+    "start:studio:live": "node tools/merge-root-bundle.mjs --app studio && ng serve studio -c live",
     "start:room": "node tools/merge-root-bundle.mjs --app deal-room && ng serve deal-room",
     "build:studio": "node tools/merge-root-bundle.mjs --app studio && ng build studio",
     "build:room": "node tools/merge-root-bundle.mjs --app deal-room && ng build deal-room",
@@ -23,6 +24,8 @@
     "test:room": "node tools/merge-root-bundle.mjs --app deal-room && ng test deal-room --watch=false",
     "policy:gen": "python tools/gen-deal-studio-policy.py",
     "seed:bid": "node tools/gen-bid-seed.mjs",
+    "seed:meetings": "python tools/gen-meeting-seed.py",
+    "parity:live": "node tools/parity/compare-standin-live.mjs",
     "contracts:check": "python tools/check_contracts.py"
   },
   "private": true,

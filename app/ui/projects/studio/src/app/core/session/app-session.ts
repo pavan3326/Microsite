@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { injectApiUrl } from '@wc/api/lib/common/api-base';
-import { Observable } from 'rxjs';
+import { WcAuthProvider } from '@wc/core';
+import { Observable, map } from 'rxjs';
+import { fromServiceSession, isServiceSession } from './service-session';
 
 /**
  * The session as this application reads it — `contracts/session.yaml` (wave 8b, 26 Oct 2026: the session joined the
@@ -33,10 +35,16 @@ export interface AppSession {
 export class AppSessionApi {
   private readonly http = inject(HttpClient);
   private readonly url = injectApiUrl('session');
+  private readonly auth = inject(WcAuthProvider);
 
-  /** operationId getSession — GET /session */
+  /**
+   * operationId getSession — GET /session. The stand-in answers the house shape; the Studio service answers its own
+   * (`{ user: { login, name, jobTitle }, roles, screens }`), adapted here (slice 1a).
+   */
   getSession(): Observable<AppSession> {
-    return this.http.get<AppSession>(this.url());
+    return this.http
+      .get<AppSession | unknown>(this.url())
+      .pipe(map((body) => (isServiceSession(body) ? fromServiceSession(body, this.auth.identity()?.activeRole ?? null) : (body as AppSession))));
   }
 
   /** operationId signOut — POST /session/actions/sign-out */

@@ -143,7 +143,8 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
     mergeMap((runtime) => {
       const ctx: MockContext = { store, session: () => runtime.resolveSession(store), now: runtime.now };
       const response = forced ?? dispatch(runtime.handlers, req, path, url.searchParams, ctx);
-      return respond(response, req, latency);
+      // A handler may answer later (Deal Studio slice 1a: a minutes upload reads the file first).
+      return response instanceof Promise ? from(response).pipe(mergeMap((r) => respond(r, req, latency))) : respond(response, req, latency);
     }),
   );
 };
@@ -174,7 +175,7 @@ export function dispatch(
   path: string,
   query: URLSearchParams,
   ctx: MockContext,
-): MockResponse {
+): MockResponse | Promise<MockResponse> {
   const method = req.method.toUpperCase() as HttpMethod;
   const router = routerFor(handlers);
   const match = router.match(method, path);
@@ -194,6 +195,16 @@ export function dispatch(
   };
   try {
     const result = match.handler.handle(mockReq, ctx);
+    if (result instanceof Promise) {
+      return result.then(
+        (r: unknown) => (r instanceof MockResponse ? r : new MockResponse(200, r)),
+        (err: unknown) => {
+          if (err instanceof MockConflictError) return conflict();
+          console.error('[mock backend] handler failed', method, path, err);
+          return problem(500, 'Internal server error', 'The mock handler threw an exception. See the console.');
+        },
+      );
+    }
     return result instanceof MockResponse ? result : new MockResponse(200, result);
   } catch (err) {
     if (err instanceof MockConflictError) return conflict();

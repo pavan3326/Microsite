@@ -1,0 +1,819 @@
+# Deal Studio internal meetings (slice 1a). Kept in step with app/api MeetingController by hand; the stand-in is
+# projects/wc-api/src/lib/domains/meeting/meeting.mock.ts.
+openapi: 3.1.0
+info:
+  title: Deal Studio, internal meetings
+  version: 0.1.0
+  description: 'Deal Studio (8 Dec 2026, slice 1a): internal meetings on a deal, their minutes, decisions and actions, as
+    the Studio
+
+    service serves them (app/api, MeetingController; decisions D5 to D7). Staff only: no deal-room or guest route.
+
+
+    **Visibility.** A meeting someone may not see answers 404 NOT-FOUND, never 403, so its existence is not disclosed.
+
+    Commercial-in-confidence meetings reach attendees, commercial and the BU head only; named-attendee meetings only
+
+    attendees; a role that only reads the meetings screen sees the meetings it attended.
+
+
+    **Field policy** as for bids: hidden fields are left out, `access` says edit or read per field, writes to a read-only
+
+    or hidden field are 403 FIELD-READ-ONLY or FIELD-HIDDEN. Empty values are left out too.
+
+
+    **Minutes.** Upload (docx, pdf, txt, vtt; 10 MB) or type them; the reader drafts a summary, decisions and actions,
+
+    each with its source line, and leaves an owner or date blank rather than guess. Nothing is created until the person
+
+    who recorded the meeting confirms (403 MEETING-OWNER otherwise); confirm is 422 MINUTES-INCOMPLETE while the summary,
+
+    an owner or a due date is missing, and 409 MINUTES-STATE on confirmed minutes.
+
+
+    **Versions** travel as ETag; writes take If-Match (412 VERSION-STALE). Errors are RFC 9457 problems with
+
+    `errors[]` of `{ code, field? }`; the problem''s `detail` is the text to show.'
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /bids/{bidRef}/meetings:
+    parameters: &id006
+    - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: listMeetings
+      summary: The deal's meetings this person may see, newest first (DS-MTG-01).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Meeting'
+                  total:
+                    type: integer
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    post:
+      operationId: createMeeting
+      summary: Record a meeting. The recorder is always an attendee; a pricing review defaults to commercial in confidence.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeetingCreate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422': &id002
+          $ref: '#/components/responses/Refused'
+  /meetings/{meetingId}:
+    parameters: &id001
+    - $ref: '#/components/parameters/MeetingId'
+    get:
+      operationId: getMeeting
+      summary: One meeting with its decisions and actions.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /meetings/{meetingId}/minutes:
+    parameters: *id001
+    post:
+      operationId: uploadMinutes
+      summary: Upload minutes (multipart field "document") or type them ({ text }). Returns the draft.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - document
+              properties:
+                document:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              type: object
+              required:
+              - text
+              properties:
+                text:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutesDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409': &id003
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422': *id002
+  /meetings/{meetingId}/draft:
+    parameters: *id001
+    get:
+      operationId: getDraft
+      summary: The open draft (DS-MTG-02).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutesDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    put:
+      operationId: editDraft
+      summary: 'Edit the draft before confirm: summary, decisions and actions (each list replaces the old one).'
+      parameters:
+      - &id004
+        $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MinutesDraftEdit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MinutesDraft'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409': *id003
+        '412': &id005
+          $ref: '#/components/responses/Refused'
+        '422': *id002
+  /meetings/{meetingId}/minutes/actions/confirm:
+    parameters: *id001
+    post:
+      operationId: confirmMinutes
+      summary: 'Confirm the draft you checked: creates the decisions and actions.'
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409': *id003
+        '412': *id005
+        '422': *id002
+  /actions/mine:
+    get:
+      operationId: myActions
+      summary: The actions I own, on every deal, by due date (DS-MTG-03).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MeetingAction'
+                  total:
+                    type: integer
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/actions:
+    parameters: *id006
+    get:
+      operationId: listDealActions
+      summary: The deal's actions from meetings this person may see, plus any they own.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MeetingAction'
+                  total:
+                    type: integer
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /actions/{actionId}:
+    parameters: &id007
+    - $ref: '#/components/parameters/ActionId'
+    put:
+      operationId: updateAction
+      summary: Change text, owner, due date, status or closing note. Closing needs a note.
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeetingActionUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingAction'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '412': *id005
+        '422': *id002
+  /actions/{actionId}/actions/close:
+    parameters: *id007
+    post:
+      operationId: closeAction
+      summary: Close as Done (default) or Dropped, with the required note.
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - note
+              properties:
+                note:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                  - DONE
+                  - DROPPED
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingAction'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: The record version, as "3".
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '412': *id005
+        '422': *id002
+  /bids/{bidRef}/decisions:
+    parameters: *id006
+    get:
+      operationId: decisionLog
+      summary: The deal's decisions, newest meeting first, from meetings this person may see (DS-MTG-04).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Decision'
+                  total:
+                    type: integer
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    BidRef:
+      name: bidRef
+      in: path
+      required: true
+      schema:
+        type: string
+    MeetingId:
+      name: meetingId
+      in: path
+      required: true
+      schema:
+        type: integer
+    ActionId:
+      name: actionId
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    Refused:
+      description: 'A refusal: ACCESS-*, NOT-FOUND, FIELD-*, MEETING-OWNER, MINUTES-INCOMPLETE, VERSION-STALE, VAL-*.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: ./_common.yaml#/components/schemas/Problem
+  schemas:
+    Person:
+      type: object
+      required:
+      - userId
+      - login
+      - name
+      properties:
+        userId:
+          type: integer
+        login:
+          type: string
+        name:
+          type: string
+    Access:
+      type: object
+      additionalProperties:
+        type: string
+        enum:
+        - edit
+        - read
+    Decision:
+      type: object
+      required:
+      - id
+      - text
+      - sourceMeeting
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        decidedBy:
+          $ref: '#/components/schemas/Person'
+        reason:
+          type: string
+        sourceMeeting:
+          type: object
+          properties:
+            id:
+              type: integer
+            title:
+              type: string
+            meetingAt:
+              type: string
+              format: date-time
+        sourceLine:
+          type: integer
+        recordedAt:
+          type: string
+          format: date-time
+    Meeting:
+      type: object
+      required:
+      - id
+      - title
+      - status
+      - version
+      - confirmedVersion
+      - recordedBy
+      - access
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+          - recorded
+          - drafted
+          - confirmed
+        version:
+          type: integer
+        confirmedVersion:
+          type: integer
+        recordedBy:
+          $ref: '#/components/schemas/Person'
+        bidRef:
+          type: string
+        meetingType:
+          type: string
+          description: MEETING_TYPE list code
+        meetingAt:
+          type: string
+          format: date-time
+        visibility:
+          type: string
+          enum:
+          - DEAL_TEAM
+          - NAMED_ATTENDEES_ONLY
+          - COMMERCIAL_IN_CONFIDENCE
+        attendees:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        summary:
+          type: string
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Decision'
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              text:
+                type: string
+              owner:
+                $ref: '#/components/schemas/Person'
+              dueDate:
+                type: string
+                format: date
+              status:
+                type: string
+              sourceLine:
+                type: integer
+        pricePoints:
+          type: string
+        access:
+          $ref: '#/components/schemas/Access'
+    MeetingCreate:
+      type: object
+      required:
+      - title
+      - meetingType
+      - meetingAt
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          maxLength: 300
+        meetingType:
+          type: string
+        meetingAt:
+          type: string
+          format: date-time
+        attendees:
+          type: array
+          items:
+            type: string
+          maxItems: 100
+        visibility:
+          type: string
+        summary:
+          type: string
+        pricePoints:
+          type: string
+    MinutesDraft:
+      type: object
+      required:
+      - minutesId
+      - meetingId
+      - version
+      - status
+      - source
+      - reader
+      - canConfirm
+      - confirmBlockers
+      - access
+      properties:
+        minutesId:
+          type: integer
+        meetingId:
+          type: integer
+        version:
+          type: integer
+        status:
+          type: string
+        source:
+          type: string
+          enum:
+          - TYPED
+          - UPLOADED_DOCUMENT
+          - MEETING_TRANSCRIPT
+        reader:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        document:
+          type: object
+          properties:
+            fileName:
+              type: string
+            mimeType:
+              type: string
+            size:
+              type: integer
+            sha256:
+              type: string
+        summary:
+          type: string
+        decisions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+              decidedById:
+                type: integer
+              decidedByRaw:
+                type: string
+              decidedBy:
+                $ref: '#/components/schemas/Person'
+              reason:
+                type: string
+              sourceLine:
+                type: integer
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+              ownerId:
+                type: integer
+              ownerRaw:
+                type: string
+              owner:
+                $ref: '#/components/schemas/Person'
+              dueDate:
+                type: string
+                format: date
+              dueRaw:
+                type: string
+              sourceLine:
+                type: integer
+        unmatched:
+          type: array
+          items:
+            type: object
+            properties:
+              item:
+                type: string
+              field:
+                type: string
+                enum:
+                - owner
+                - dueDate
+              value:
+                type: string
+              sourceLine:
+                type: integer
+        canConfirm:
+          type: boolean
+        confirmBlockers:
+          type: array
+          items:
+            type: string
+        access:
+          $ref: '#/components/schemas/Access'
+    MinutesDraftEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        summary:
+          type:
+          - string
+          - 'null'
+        decisions:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+        actions:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+    MeetingAction:
+      type: object
+      required:
+      - id
+      - bidRef
+      - version
+      - closed
+      - overdue
+      - access
+      properties:
+        id:
+          type: integer
+        bidRef:
+          type: string
+        version:
+          type: integer
+        text:
+          type: string
+        owner:
+          $ref: '#/components/schemas/Person'
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - WAITING_ON_SOMEONE
+          - DONE
+          - DROPPED
+        closingNote:
+          type: string
+        closed:
+          type: boolean
+        closedBy:
+          $ref: '#/components/schemas/Person'
+        closedAt:
+          type: string
+          format: date-time
+        overdue:
+          type: boolean
+        sourceMeeting:
+          type: object
+          properties:
+            id:
+              type: integer
+            title:
+              type: string
+        sourceLine:
+          type: integer
+        access:
+          $ref: '#/components/schemas/Access'
+    MeetingActionUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+        owner:
+          type: string
+          description: a login on the deal team
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+        closingNote:
+          type:
+          - string
+          - 'null'

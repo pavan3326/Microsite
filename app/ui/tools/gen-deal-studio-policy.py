@@ -13,7 +13,7 @@ Output:
   projects/deal-room/src/app/policy/policy.generated.ts      buying-team personas and the deal room screens
 
 Also reads scope/data/scope_items.py for each screen's title, and the API's field keys from the database seed
-generator (app/db/tools/generate_seed.py: LINE_KEYS, BID_KEYS, camel), so a policy field here is named exactly as the
+generator (app/db/tools/generate_seed.py: LINE_KEYS, BID_KEYS, MTG_KEYS, camel), so a policy field here is named exactly as the
 API names the attribute. One policy row can cover several keys ("Days" covers costDays and costNote); each key gets
 its own entry, with the row's label.
 Run after either scope file changes:  python tools/gen-deal-studio-policy.py
@@ -61,6 +61,10 @@ def api_keys(seed, screen, section, label):
         return "line", seed.LINE_KEYS[label]
     if screen == "DS-BID-01" and section == "Bid":
         return "bid", seed.BID_KEYS[label]
+    if (screen, label) in getattr(seed, "MTG_KEYS", {}):
+        # The meeting screens: the attribute names the meetings API serves (slice 1a; was camel(label), which named
+        # fields the service never sends, such as "dateAndAttendees" for meetingAt and attendees).
+        return seed.camel(section), seed.MTG_KEYS[(screen, label)]
     return seed.camel(section), [seed.camel(label)]
 
 

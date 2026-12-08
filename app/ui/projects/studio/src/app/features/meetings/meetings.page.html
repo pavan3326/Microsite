@@ -1,0 +1,178 @@
+<wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+  <div class="ds-mtg__head-actions" wcPageActions>
+    @if (canSeeActions()) {
+      <a wcButton variant="tertiary" [icon]="icons.actions" [routerLink]="ctx.routeOf(MTG.actions)" [queryParams]="{ deal: ctx.deal() }" data-testid="DS-MTG-01__to-actions">{{ 'meetings.toActions' | transloco }}</a>
+    }
+    @if (canSeeDecisions()) {
+      <a wcButton variant="tertiary" [icon]="icons.decisions" [routerLink]="ctx.routeOf(MTG.decisions)" [queryParams]="{ deal: ctx.deal() }" data-testid="DS-MTG-01__to-decisions">{{ 'meetings.toDecisions' | transloco }}</a>
+    }
+    @if (canRecord()) {
+      <button wcButton variant="primary" type="button" [icon]="icons.record" (click)="record()" data-testid="DS-MTG-01__record">{{ 'meetings.record.open' | transloco }}</button>
+    }
+  </div>
+</wc-page-header>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="ds-mtg__layout" aria-busy="true">
+      <div class="ds-mtg__list-skel"><wc-skeleton preset="list" [rows]="4" /></div>
+      <div class="ds-mtg__detail-skel"><wc-skeleton preset="card" /></div>
+    </div>
+  }
+  @case ('error') {
+    <wc-state variant="error" size="page" [heading]="'meetings.loadError' | transloco" [body]="error()">
+      <button wcButton variant="primary" type="button" (click)="load(ctx.deal())">{{ 'meetings.retry' | transloco }}</button>
+    </wc-state>
+  }
+  @default {
+    @if (!meetings().length) {
+      <wc-state variant="first-use" size="page" [heading]="'meetings.empty.heading' | transloco" [body]="(canRecord() ? 'meetings.empty.bodyRecord' : 'meetings.empty.bodyRead') | transloco" data-testid="DS-MTG-01__empty">
+        @if (canRecord()) {
+          <button wcButton variant="primary" type="button" (click)="record()">{{ 'meetings.record.open' | transloco }}</button>
+        }
+      </wc-state>
+    } @else {
+      <div class="ds-mtg__layout">
+        <nav class="ds-mtg__list" [attr.aria-label]="'meetings.listLabel' | transloco" data-testid="DS-MTG-01__list">
+          <p class="ds-mtg__count">{{ 'meetings.count' | transloco: { count: meetings().length } }}</p>
+          <ul role="list">
+            @for (m of meetings(); track m.id) {
+              <li>
+                <button
+                  type="button"
+                  class="ds-mtg__item"
+                  [class.is-active]="m.id === selectedId()"
+                  [attr.aria-current]="m.id === selectedId() ? 'true' : null"
+                  (click)="select(m.id)"
+                  [attr.data-testid]="'DS-MTG-01__meeting-' + m.id"
+                >
+                  <span class="ds-mtg__item-title">{{ m.title }}</span>
+                  <span class="ds-mtg__item-meta">
+                    @if (m.meetingType) { <span>{{ listLabel('MEETING_TYPE', m.meetingType) }}</span> }
+                    @if (m.meetingAt) { <span>{{ m.meetingAt | wcDate }}</span> }
+                  </span>
+                  @if (m.attendees?.length) {
+                    <span class="ds-mtg__item-people">
+                      {{ attendees(m).more ? ('meetings.attendeesMore' | transloco: attendees(m)) : attendees(m).names }}
+                    </span>
+                  }
+                  <span class="ds-mtg__item-chips">
+                    <wc-status-chip [label]="'meetings.status.' + m.status | transloco" [tone]="statusTone(m.status)" [plain]="true" />
+                    @if (m.visibility && m.visibility !== 'DEAL_TEAM') {
+                      <wc-status-chip [label]="listLabel('MEETING_VISIBILITY', m.visibility)" [tone]="visibilityTone(m.visibility)" [plain]="true" />
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <section class="ds-mtg__detail" aria-live="polite" data-testid="DS-MTG-01__detail">
+          @switch (detailState()) {
+            @case ('loading') {
+              <wc-skeleton preset="card" />
+            }
+            @case ('gone') {
+              <wc-state variant="not-applicable" [heading]="'meetings.gone.heading' | transloco" [body]="'meetings.gone.body' | transloco" />
+            }
+            @default {
+              @if (detail(); as m) {
+                <header class="ds-mtg__detail-head">
+                  <div class="ds-mtg__detail-titles">
+                    <h2 class="ds-mtg__h2">{{ m.title }}</h2>
+                    <p class="ds-mtg__sub">
+                      @if (m.meetingType) { {{ listLabel('MEETING_TYPE', m.meetingType) }} · }
+                      @if (m.meetingAt) { {{ m.meetingAt | wcDateTime }} · }
+                      {{ 'meetings.recordedBy' | transloco: { name: m.recordedBy.name } }}
+                    </p>
+                  </div>
+                  <div class="ds-mtg__detail-chips">
+                    <wc-status-chip [label]="'meetings.status.' + m.status | transloco" [tone]="statusTone(m.status)" />
+                    @if (m.visibility) {
+                      <wc-status-chip [label]="listLabel('MEETING_VISIBILITY', m.visibility)" [tone]="visibilityTone(m.visibility)" />
+                    }
+                  </div>
+                </header>
+
+                @if (minutesAction(m); as act) {
+                  <wc-banner [tone]="act === 'check' ? 'warning' : 'info'" [title]="('meetings.minutes.' + act + 'Title') | transloco" [body]="('meetings.minutes.' + act + 'Body') | transloco">
+                    <a wcButton wcBannerAction variant="primary" size="small" [icon]="icons.minutes" [routerLink]="minutesLink(m).route" [queryParams]="minutesLink(m).query" [attr.data-testid]="'DS-MTG-01__minutes-' + act">
+                      {{ ('meetings.minutes.' + act) | transloco }}
+                    </a>
+                  </wc-banner>
+                }
+
+                <dl class="ds-mtg__facts">
+                  @if (shows(m.access, 'attendees')) {
+                    <div><dt>{{ 'meetings.attendees' | transloco }}</dt><dd>
+                      @for (a of m.attendees ?? []; track a.userId; let last = $last) { {{ a.name }}@if (!last) {, } }
+                    </dd></div>
+                  }
+                  @if (shows(m.access, 'pricePoints') && m.pricePoints) {
+                    <div><dt>{{ label('pricePoints') }}</dt><dd class="ds-mtg__prose">{{ m.pricePoints }}</dd></div>
+                  }
+                </dl>
+
+                @if (shows(m.access, 'summary')) {
+                  <section class="ds-mtg__block">
+                    <h3 class="ds-mtg__h3">{{ label('summary') }}</h3>
+                    @if (m.summary) {
+                      <p class="ds-mtg__prose">{{ m.summary }}</p>
+                    } @else {
+                      <p class="ds-mtg__muted">{{ 'meetings.noSummary' | transloco }}</p>
+                    }
+                  </section>
+                }
+
+                @if (shows(m.access, 'decisions')) {
+                  <section class="ds-mtg__block">
+                    <h3 class="ds-mtg__h3">{{ label('decisions') }} <span class="ds-mtg__n">{{ m.decisions?.length ?? 0 }}</span></h3>
+                    @if (m.decisions?.length) {
+                      <ul class="ds-mtg__rows" role="list">
+                        @for (d of m.decisions; track d.id) {
+                          <li class="ds-mtg__row" [attr.data-testid]="'DS-MTG-01__decision-' + d.id">
+                            <span class="ds-mtg__row-text">{{ d.text }}</span>
+                            <span class="ds-mtg__row-meta">
+                              @if (d.decidedBy) { {{ d.decidedBy.name }} }
+                              @if (d.decidedBy && d.reason) { · }
+                              @if (d.reason) { {{ d.reason }} }
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="ds-mtg__muted">{{ 'meetings.noDecisions' | transloco }}</p>
+                    }
+                  </section>
+                }
+
+                @if (shows(m.access, 'actions')) {
+                  <section class="ds-mtg__block">
+                    <h3 class="ds-mtg__h3">{{ label('actions') }} <span class="ds-mtg__n">{{ m.actions?.length ?? 0 }}</span></h3>
+                    @if (m.actions?.length) {
+                      <ul class="ds-mtg__rows" role="list">
+                        @for (a of m.actions; track a.id) {
+                          <li class="ds-mtg__row ds-mtg__row--action" [attr.data-testid]="'DS-MTG-01__action-' + a.id">
+                            <span class="ds-mtg__row-text">{{ a.text }}</span>
+                            <span class="ds-mtg__row-meta">
+                              {{ a.owner.name }}
+                              @if (a.dueDate) { · {{ 'meetings.due' | transloco: { date: (a.dueDate | wcDate) } }} }
+                            </span>
+                            <wc-status-chip [label]="listLabel('ACTION_STATUS', a.status)" [tone]="actionTone(a.status)" [plain]="true" />
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="ds-mtg__muted">{{ 'meetings.noActions' | transloco }}</p>
+                    }
+                  </section>
+                }
+              }
+            }
+          }
+        </section>
+      </div>
+    }
+  }
+}

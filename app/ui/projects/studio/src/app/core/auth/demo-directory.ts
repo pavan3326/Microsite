@@ -29,8 +29,7 @@ export interface DemoPerson {
   readonly home: string;
 }
 
-/** One shared demo password, shown on the sign-in page. Not a credential: it protects nothing and is stored nowhere. */
-export const DEMO_PASSWORD = 'deal-studio-demo';
+
 
 const GROUP_AREA: Record<string, DemoArea> = {
   Pursuit: 'pursuit',

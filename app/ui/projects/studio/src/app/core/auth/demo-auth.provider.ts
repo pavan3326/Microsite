@@ -1,26 +1,47 @@
-import { Injectable, signal } from '@angular/core';
-import { WcAuthIdentity, WcAuthProvider, WcSignInRequest, WcSignInResult } from '@wc/core';
-import { DEMO_PASSWORD, DemoPerson, demoPersonById, demoPersonByKey, demoPersonByUsername } from './demo-directory';
+import { Injectable, inject, signal } from '@angular/core';
+import { WC_ENVIRONMENT, WcAuthIdentity, WcAuthProvider, WcSignInRequest, WcSignInResult } from '@wc/core';
+import type { DsEnvironment } from '../../../environments/ds-environment';
+import { APP_MARKET } from '../market';
+import { DemoPerson, demoPersonById, demoPersonByKey, demoPersonByUsername } from './demo-directory';
 import { encodeDemoToken } from './demo-token';
 
 /**
- * Wave 8 (26 Oct 2026): the demo implementation of the identity seam (`WcAuthProvider`, @wc/core). Replaced by an ARX
- * provider at integration — see the seam's own comment and `docs/dev/MERGE_LOG.md` "Wave 8".
+ * Wave 8 (26 Oct 2026): the demo implementation of the identity seam (`WcAuthProvider`, @wc/core). Replaced by single
+ * sign-on at integration; see the seam's own comment.
  *
- * - Sign in: a persona card (`signInAs`) or a username from the demo directory with the shared demo password.
+ * - Sign in: a persona card or a login from the demo directory. No password: the service's demo sign-in takes a login
+ *   alone (`POST /session/actions/demo-sign-in { login }`), and a password checked only in the browser protected
+ *   nothing (8 Dec 2026, slice 1a).
+ * - Two back ends behind the same page:
+ *   - stand-in (default): the person is established in the browser and sent as an unsigned demo token, which the
+ *     in-browser stand-in reads;
+ *   - live (`environment.liveService`): the login goes to the service's demo sign-in, and the token it returns is sent
+ *     on every call. People who exist only in the stand-in are refused by the service, and the page says so.
  * - `?demoUser=<key>` on the page address signs that person in at start-up (scripts, gates, deep links), replacing any
  *   stored demo session.
- * - The session (user id and the role acted in, nothing else; never a password) is kept in sessionStorage for the
- *   browser tab, so a reload keeps it and a fresh tab starts at the sign-in page. Storage can throw (private window,
- *   blocked site data): then the session lives in memory for this page only.
+ * - The session (user id, the role acted in and, live, the service's token; never a password) is kept in
+ *   sessionStorage for the browser tab, so a reload keeps it and a fresh tab starts at the sign-in page. Storage can
+ *   throw (private window, blocked site data): then the session lives in memory for this page only.
  */
 const STORAGE_KEY = 'ds.demo.auth.v1';
 
+interface Stored extends WcAuthIdentity {
+  /** The service's bearer token (live only). */
+  readonly token?: string | null;
+}
+
 @Injectable()
 export class DemoAuthProvider extends WcAuthProvider {
+  private readonly env = inject(WC_ENVIRONMENT) as DsEnvironment;
   private readonly state = signal<WcAuthIdentity | null>(null);
+  private token: string | null = null;
   readonly identity = this.state.asReadonly();
   readonly loginRoute = '/login';
+
+  /** True when sign-in and every bid, meeting and action call go to the real service. */
+  get live(): boolean {
+    return this.env.liveService === true;
+  }
 
   /** The signed-in demo person (name and title for the sign-in page's "signed in as"). */
   person(): DemoPerson | undefined {
@@ -29,29 +50,35 @@ export class DemoAuthProvider extends WcAuthProvider {
 
   async restore(): Promise<WcAuthIdentity | null> {
     const fromUrl = demoPersonByKey(readDemoUserParam());
-    if (fromUrl) return this.establish({ userId: fromUrl.userId, activeRole: null });
+    if (fromUrl) {
+      const r = await this.signInPerson(fromUrl);
+      return r.ok ? r.identity : null;
+    }
     const stored = readStored();
-    if (stored && demoPersonById(stored.userId)) return this.establish(stored);
+    if (stored && demoPersonById(stored.userId) && (!this.live || stored.token)) {
+      this.token = stored.token ?? null;
+      return this.establish({ userId: stored.userId, activeRole: stored.activeRole });
+    }
     this.state.set(null);
     return null;
   }
 
-  /** The username form. Unknown username and wrong password answer alike, so the page never says which was wrong. */
+  /** The login form. An unknown login answers like a refused one, so the page never says which people exist. */
   async signIn(request: WcSignInRequest): Promise<WcSignInResult> {
     const person = demoPersonByUsername(request.username ?? '');
-    if (!person || request.password !== DEMO_PASSWORD) return { ok: false, reason: 'invalid-credentials' };
-    return { ok: true, identity: this.establish({ userId: person.userId, activeRole: null }) };
+    if (!person) return { ok: false, reason: 'invalid-credentials' };
+    return this.signInPerson(person);
   }
 
-  /** A persona card: no password (demo only). */
-  signInAs(key: string): WcSignInResult {
+  /** A persona card. */
+  signInAs(key: string): Promise<WcSignInResult> {
     const person = demoPersonByKey(key);
-    if (!person) return { ok: false, reason: 'invalid-credentials' };
-    return { ok: true, identity: this.establish({ userId: person.userId, activeRole: null }) };
+    return person ? this.signInPerson(person) : Promise.resolve({ ok: false, reason: 'invalid-credentials' });
   }
 
   async signOut(): Promise<void> {
     this.state.set(null);
+    this.token = null;
     try {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -66,13 +93,40 @@ export class DemoAuthProvider extends WcAuthProvider {
 
   accessToken(): string | null {
     const s = this.state();
-    return s?.userId ? encodeDemoToken({ userId: s.userId, activeRole: s.activeRole }) : null;
+    if (!s?.userId) return null;
+    if (this.live) return this.token;
+    return encodeDemoToken({ userId: s.userId, activeRole: s.activeRole });
+  }
+
+  private async signInPerson(person: DemoPerson): Promise<WcSignInResult> {
+    if (!this.live) {
+      this.token = null;
+      return { ok: true, identity: this.establish({ userId: person.userId, activeRole: null }) };
+    }
+    try {
+      const res = await fetch(`${this.env.apiBaseUrl}${APP_MARKET.apiBasePath}/session/actions/demo-sign-in`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ login: person.username }),
+      });
+      if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 422) {
+        return { ok: false, reason: 'invalid-credentials' };
+      }
+      if (!res.ok) return { ok: false, reason: 'unavailable' };
+      const body = (await res.json()) as { token?: unknown };
+      if (typeof body.token !== 'string' || !body.token) return { ok: false, reason: 'unavailable' };
+      this.token = body.token;
+      return { ok: true, identity: this.establish({ userId: person.userId, activeRole: null }) };
+    } catch {
+      return { ok: false, reason: 'unavailable' };
+    }
   }
 
   private establish(identity: WcAuthIdentity): WcAuthIdentity {
     this.state.set(identity);
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(identity));
+      const stored: Stored = { ...identity, token: this.token };
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     } catch {
       // storage blocked: the session lasts for this page only
     }
@@ -88,11 +142,13 @@ function readDemoUserParam(): string | null {
   }
 }
 
-function readStored(): WcAuthIdentity | null {
+function readStored(): Stored | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    const v = raw ? (JSON.parse(raw) as Partial<WcAuthIdentity>) : null;
-    return v && typeof v.userId === 'string' ? { userId: v.userId, activeRole: typeof v.activeRole === 'string' ? v.activeRole : null } : null;
+    const v = raw ? (JSON.parse(raw) as Partial<Stored>) : null;
+    return v && typeof v.userId === 'string'
+      ? { userId: v.userId, activeRole: typeof v.activeRole === 'string' ? v.activeRole : null, token: typeof v.token === 'string' ? v.token : null }
+      : null;
   } catch {
     return null;
   }

@@ -1,0 +1,11 @@
+.ds-act__intro { margin: 0 0 var(--wc-space-3); font: var(--wc-type-body-m); color: var(--color-body-m); }
+.ds-act__text { display: block; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-act__src { display: block; margin-top: 2px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-act__src a { color: var(--color-text-link); }
+.ds-act__note { display: block; font-style: italic; }
+.ds-act__due { display: block; font-variant-numeric: tabular-nums; }
+.ds-act__due.is-overdue { color: var(--color-status-error); font-weight: 700; }
+.ds-act__muted { color: var(--wc-color-text-secondary); }
+.ds-act__retry {
+  padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-m-bold); text-decoration: underline; cursor: pointer;
+}
