@@ -8,7 +8,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape as x
 
 PAGE = Path(__file__).resolve().parent / "Deal_Studio_Tech_Architecture.html"
-W, H = 1200, 1226
+W, H = 1200, 1392
 
 # ---------------------------------------------------------------- icons (24px line icons)
 ICON = {
@@ -91,32 +91,35 @@ add('<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
 TOP = [(470, "id", ["Intellect identity", "provider"], ["Verify sign-in"]),
        (600, "log", ["Audit store"], ["Every event"]),
        (780, "key", ["Secrets vault"], ["Scoped credentials"])]
+TECH_TOP = {470: "OIDC or SAML", 600: "Oracle, insert only", 780: "Cloud secrets manager"}
 for cx, ic, label, tag in TOP:
     icon(ic, cx, 34, 34, "ic big")
     lines(cx, 76, label, "tb", 17)
+    text(cx, 76 + 17 * len(label) + 2, TECH_TOP[cx], "tc")
 for cx, _, _, tag in TOP[:2]:
-    add(f'<path d="M{cx},{110} L{cx},{228}" class="dash"/>')
+    add(f'<path d="M{cx},{124} L{cx},{228}" class="dash"/>')
     dot(cx, 228)
     pill(cx, 150, tag)
-add(f'<path d="M780,110 L780,236" class="dash" marker-end="url(#ah)"/>')
+add(f'<path d="M780,124 L780,236" class="dash" marker-end="url(#ah)"/>')
 pill(780, 150, TOP[2][3])
 
 # ---------------------------------------------------------------- left: who uses it
 LEFT = [
-    ("brief", "Sellers", "Rooms and deals", ["Rooms,", "deals"]),
-    ("list", "Presales and bid team", "Bid lines and fit", ["Bid", "lines"]),
-    ("chart", "Deal desk and leaders", "Prices and dashboards", ["Prices,", "views"]),
-    ("gear", "Product line owners", "Content and settings", ["Content,", "settings"]),
-    ("globe", "Prospects and partners", "Their own room only", ["Guest", "pass"]),
-    ("check", "Approvers", "Sign off or return", ["Approve", "/ return"]),
+    ("brief", "Sellers", "Rooms and deals", ["Rooms,", "deals"], "Studio app · Angular"),
+    ("list", "Presales and bid team", "Bid lines and fit", ["Bid", "lines"], "Studio app · Angular"),
+    ("chart", "Deal desk and leaders", "Prices and dashboards", ["Prices,", "views"], "Studio app · Angular"),
+    ("gear", "Product line owners", "Content and settings", ["Content,", "settings"], "Studio app · Angular"),
+    ("globe", "Prospects and partners", "Their own room only", ["Guest", "pass"], "Deal room app · Angular"),
+    ("check", "Approvers", "Sign off or return", ["Approve", "/ return"], "Studio app and email"),
 ]
 LY = [232, 372, 512, 652, 792, 998]
-for (ic, name, sub, tag), y in zip(LEFT, LY):
-    card(20, y, 210, 112, "card lift")
-    icon(ic, 125, y + 32, 32, "ic big")
-    text(125, y + 74, name, "tn")
-    text(125, y + 94, sub, "ts")
-    ay = y + 56
+for (ic, name, sub, tag, tech), y in zip(LEFT, LY):
+    card(20, y, 210, 122, "card lift")
+    icon(ic, 125, y + 28, 30, "ic big")
+    text(125, y + 64, name, "tn")
+    text(125, y + 84, sub, "ts")
+    text(125, y + 106, tech, "tc")
+    ay = y + 60
     arrow(234, ay, 314, ay, both=True)
     pill(274, ay - 30, tag)
 
@@ -128,22 +131,24 @@ card(348, 240, 258, 712, "card core")
 icon("shield", 384, 280, 34, "ic brand")
 text(414, 274, "Deal Studio", "th", "start")
 lines(414, 294, ["Studio API · Room API · Worker"], "ts", anchor="start")
-text(477, 330, "Every request passes these checks", "tk")
+text(414, 313, "Spring Boot 3 · Java 21", "tc", "start")
+text(477, 336, "Every request passes these checks", "tk")
 TILES = [
-    ("id", "Sign-in check", ["Company SSO,", "guest pass"]),
-    ("scope", "Roles at scope", ["Role, scope,", "deal team"]),
-    ("seal", "Room seal", ["One pass,", "one room"]),
-    ("quote", "Claim check", ["Cited claims,", "no client names"]),
-    ("hand", "Approval gate", ["Publishing and", "sign-offs held"]),
-    ("layers", "Settings as data", ["Seven scopes,", "versioned"]),
+    ("id", "Sign-in check", ["Company SSO,", "guest pass"], "OIDC · JWT"),
+    ("scope", "Roles at scope", ["Role, scope,", "deal team"], "Spring Security"),
+    ("seal", "Room seal", ["One pass,", "one room"], "Oracle VPD"),
+    ("quote", "Claim check", ["Cited claims,", "no client names"], "Rules and AI"),
+    ("hand", "Approval gate", ["Publishing and", "sign-offs held"], "Workflow engine"),
+    ("layers", "Settings as data", ["Seven scopes,", "versioned"], "JSON · Flyway"),
 ]
-for i, (ic, name, sub) in enumerate(TILES):
+for i, (ic, name, sub, tech) in enumerate(TILES):
     cx0 = 360 + (i % 2) * 124
     cy0 = 348 + (i // 2) * 200
     card(cx0, cy0, 116, 188, "tile")
     icon(ic, cx0 + 58, cy0 + 54, 34, "ic big")
     text(cx0 + 58, cy0 + 108, name, "tn2")
     lines(cx0 + 58, cy0 + 132, sub, "ts2", 16)
+    text(cx0 + 58, cy0 + 172, tech, "tc")
 
 # bottom of the core: queue and catalogue
 card(348, 1006, 124, 100, "tile")
@@ -159,23 +164,25 @@ add('<path d="M544,1002 L544,958" class="ar" marker-end="url(#ah)"/>')
 pill(544 + 38, 979, ["Rules"])
 
 # ---------------------------------------------------------------- adapters
-ADP = [("book", "Knowledge adapter", ["Release", "export"]),
-       ("box", "Sandbox adapter", ["Flags,", "data"]),
-       ("spark", "AI gateway", ["Cited", "drafts"]),
-       ("link", "Integration hub", ["Sync,", "sign"]),
-       ("db", "Data access", ["SQL"])]
+ADP = [("book", "Knowledge adapter", ["Release", "export"], "Release files · REST"),
+       ("box", "Sandbox adapter", ["Flags,", "data"], "eMACH APIs"),
+       ("spark", "AI gateway", ["Cited", "drafts"], "Purple Fabric API"),
+       ("link", "Integration hub", ["Sync,", "sign"], "iTurmeric"),
+       ("db", "Data access", ["SQL"], "JDBC · Flyway")]
 AY = [256, 412, 568, 724, 880]
-for (ic, name, tag), y in zip(ADP, AY):
+for (ic, name, tag, tech), y in zip(ADP, AY):
     card(680, y, 170, 100, "card adp")
-    icon(ic, 765, y + 34, 32, "ic big")
-    text(765, y + 80, name, "tn")
+    icon(ic, 765, y + 28, 30, "ic big")
+    text(765, y + 66, name, "tn")
+    text(765, y + 87, tech, "tc")
     arrow(608, y + 50, 676, y + 50)
     arrow(852, y + 50, 946, y + 50)
     pill(899, y + 18, tag)
 # observability
 card(680, 1012, 170, 100, "card adp")
-icon("pulse", 765, 1046, 32, "ic big")
-text(765, 1092, "Logs and traces", "tn")
+icon("pulse", 765, 1040, 30, "ic big")
+text(765, 1078, "Logs and traces", "tn")
+text(765, 1099, "OpenTelemetry", "tc")
 add('<path d="M608,1062 L676,1062" class="dash" marker-end="url(#ah)"/>')
 arrow(852, 1062, 946, 1062)
 pill(899, 1030, ["Traces"])
@@ -185,28 +192,44 @@ zone(944, 236, 240, 296, "Intellect products")
 zone(944, 552, 240, 296, "Services")
 zone(944, 868, 240, 120, "Data")
 zone(944, 1004, 240, 126, "Operations")
-SYS = [("book", "Product knowledge", "Each line's MSOCK"),
-       ("box", "Product sandboxes", "One workspace per room"),
-       ("spark", "Purple Fabric", "Models and retrieval"),
-       ("link", "Company systems", "CRM, e-sign, email, LMS"),
-       ("db", "Oracle schema", "Records, audit, jobs")]
-for (ic, name, sub), y in zip(SYS, AY):
+SYS = [("book", "Product knowledge", "Each line's MSOCK", "Read only"),
+       ("box", "Product sandboxes", "One workspace per room", "eMACH sandbox"),
+       ("spark", "Purple Fabric", "Models and retrieval", "Model gateway"),
+       ("link", "Company systems", "CRM, e-sign, email, LMS", "REST and webhooks"),
+       ("db", "Oracle schema", "Records, audit, jobs", "Oracle 19c")]
+for (ic, name, sub, tech), y in zip(SYS, AY):
     card(962, y - 2, 204, 104, "card lift")
-    icon(ic, 1064, y + 32, 32, "ic big")
-    text(1064, y + 72, name, "tn")
-    text(1064, y + 91, sub, "ts")
+    icon(ic, 1064, y + 24, 28, "ic big")
+    text(1064, y + 58, name, "tn")
+    text(1064, y + 77, sub, "ts")
+    text(1064, y + 96, tech, "tc")
 card(962, 1014, 204, 102, "card lift")
-icon("chart", 1064, 1046, 32, "ic big")
-text(1064, 1084, "Monitoring", "tn")
-text(1064, 1103, "Dashboards and alerts", "ts")
+icon("chart", 1064, 1038, 28, "ic big")
+text(1064, 1072, "Monitoring", "tn")
+text(1064, 1090, "Dashboards and alerts", "ts")
+
+text(1064, 1108, "OTLP collector", "tc")
+
+# ---------------------------------------------------------------- built with
+text(20, 1166, "Built with", "tb", "start")
+BUILT = [("globe", "Front end", ["Angular 22 · TypeScript", "Shared components · Symphony", "Insights charts (Highcharts)"]),
+         ("shield", "Services", ["Spring Boot 3 · Java 21", "REST, contract first", "Worker on an Oracle job queue"]),
+         ("db", "Data", ["Oracle 19c · Flyway", "Row-level policies · Oracle Text", "Object storage for documents"]),
+         ("pulse", "Run", ["Docker · AWS, beside the database", "Kubernetes when company-wide", "OpenTelemetry · CI/CD pipeline"])]
+for i, (ic, lab, rows) in enumerate(BUILT):
+    bx = 20 + i * 292
+    card(bx, 1180, 276, 124, "card stack")
+    icon(ic, bx + 30, 1206, 24, "ic big")
+    text(bx + 52, 1212, lab, "tn", "start")
+    lines(bx + 20, 1242, rows, "ts", 20, "start")
 
 # ---------------------------------------------------------------- bottom legend strip
 BL = [("users", "Who uses it"), ("shield", "Deal Studio"), ("link", "Our adapters"), ("db", "What we connect")]
 for i, (ic, lab) in enumerate(BL):
     bx = 20 + i * 292
-    card(bx, 1156, 276, 56, "card leg")
-    icon(ic, bx + 34, 1184, 26, "ic big")
-    text(bx + 60, 1190, lab, "tl", "start")
+    card(bx, 1322, 276, 56, "card leg")
+    icon(ic, bx + 34, 1350, 26, "ic big")
+    text(bx + 60, 1356, lab, "tl", "start")
 
 add("</svg>")
 svg = "\n".join(o for o in out if o)
