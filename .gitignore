@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 app/_verify/
+app/.heavy.lock/
+app/.heavy.lock2/

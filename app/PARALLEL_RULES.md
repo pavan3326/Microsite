@@ -1,0 +1,14 @@
+# Rules when several agents build Deal Studio at once
+
+1. Own your area. Work only in the folders your brief names. Shared files you may touch: the BUILT_SCREENS map in app/ui/projects/studio/src/app/app.routes.ts (or the deal-room equivalent), adding one line per screen. Re-read the file right before each edit and change only your line. Never reformat a shared file.
+2. Text lives in your own bundle: app/ui/projects/<app>/public/i18n/_root/<your-area>.json. Do not add keys to another area's bundle.
+3. Database: use only the migration numbers your brief gives you. Never change an applied migration. Field and screen policy stay generated from scope/data/screen_policy.py; never edit scope/ files; list needed changes instead.
+4. Heavy commands take turns. Before any build, test run, dev server, service start or Playwright run, take the lock and release it after:
+   Two slots (memory allows two heavy steps at once). Take whichever is free:
+   L=""; until [ -n "$L" ]; do for s in .heavy.lock .heavy.lock2; do mkdir D:/Microsite/Deal_Studio/app/$s 2>/dev/null && L=$s && break; done; [ -z "$L" ] && sleep 20; done
+   ... heavy command ...
+   rmdir D:/Microsite/Deal_Studio/app/$L
+   Hold it for one heavy step at a time, never while you think or write code. If the lock is older than 30 minutes, it is stale: remove it.
+5. Memory is short. Java runs with -Xmx768m. Stop every process you start before you release the lock. Ports 4240 and 4241 are the user's demo servers: never use or stop them. Use your own port from your brief.
+6. Never git add or commit. The coordinator commits each area by path.
+7. Never print or write the database password. On Oracle, touch only the MICROSITE schema, with a before and after owner check.
