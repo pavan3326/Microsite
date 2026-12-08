@@ -1,0 +1,207 @@
+// Layer 1 - Symphony primitives, byte-for-byte from Symphony tokens.css (captured 2026-08-14).
+// Do not edit by hand: a Symphony update is a file replacement. (03 A.1)
+
+/* Symphony Design System — colour tokens
+   Intellect Design Arena Ltd. Mandated for all eMACH applications.
+   Source: https://intellect-one-theme.figma.site/ (Color Palette), captured 2026-08-14.
+   Names marked (derived) in colour.md follow the system convention but were not
+   quoted verbatim on the Key Colour Reference. */
+
+:root {
+
+  /* --- Primary --- */
+  /* Forest Green */
+  --color-forest-950:        #0C2214;
+  --color-forest-900:        #12341D;   /* Base */
+  --color-forest-800:        #1A4228;
+  --color-forest-700:        #21552F;
+  --color-forest-600:        #2A6E3F;
+  --color-forest-500:        #4D8C62;
+  --color-forest-400:        #72A880;
+  --color-forest-300:        #8CB89A;
+  --color-forest-200:        #C4D9CB;
+  --color-forest-100:        #E2EEE5;
+  --color-forest-50:         #F2F8F4;
+  /* Aurum */
+  --color-aurum-950:         #37240B;
+  --color-aurum-900:         #543912;
+  --color-aurum-800:         #74511B;
+  --color-aurum-700:         #946924;
+  --color-aurum-600:         #AE7F2E;   /* Base */
+  --color-aurum-500:         #C99636;
+  --color-aurum-400:         #DFBA65;
+  --color-aurum-300:         #F3D99D;
+  --color-aurum-200:         #F8E9C4;
+  --color-aurum-100:         #FCF3E3;
+  --color-aurum-50:          #FFFBF4;
+
+  /* --- Neutral --- */
+  /* Slate */
+  --color-slate-950:         #061E29;   /* Base */
+  --color-slate-900:         #1F353E;
+  --color-slate-800:         #384B54;
+  --color-slate-700:         #516269;
+  --color-slate-600:         #6A787F;
+  --color-slate-500:         #828E94;
+  --color-slate-400:         #A2ABAF;
+  --color-slate-300:         #BAC1C4;
+  --color-slate-200:         #D3D8D9;
+  --color-slate-100:         #E3E6E8;
+  --color-slate-50:          #EEF0F1;
+  --color-slate-25:          #F7F7F8;
+  --color-slate-0:           #FFFFFF;
+
+  /* --- Status --- */
+  /* Error */
+  --color-error-900:         #2A0909;
+  --color-error-800:         #541313;
+  --color-error-700:         #7F1C1C;
+  --color-error-600:         #A92626;
+  --color-error-500:         #D32F2F;   /* Base */
+  --color-error-400:         #DC5959;
+  --color-error-300:         #E58282;
+  --color-error-200:         #EDACAC;
+  --color-error-100:         #F6D5D5;
+  /* Success */
+  --color-success-900:       #0B1C0C;
+  --color-success-800:       #163918;
+  --color-success-700:       #225524;
+  --color-success-600:       #2D7230;
+  --color-success-500:       #388E3C;   /* Base */
+  --color-success-400:       #60A563;
+  --color-success-300:       #88BB8A;
+  --color-success-200:       #AFD2B1;
+  --color-success-100:       #D7E8D8;
+  /* Warning */
+  --color-warning-900:       #332000;
+  --color-warning-800:       #664000;
+  --color-warning-700:       #945D00;
+  --color-warning-600:       #CC8000;
+  --color-warning-500:       #FFA000;   /* Base */
+  --color-warning-400:       #FFB333;
+  --color-warning-300:       #FFC666;
+  --color-warning-200:       #FFD999;
+  --color-warning-100:       #FFECCC;
+  /* Info */
+  --color-info-900:          #001B2A;
+  --color-info-800:          #013654;
+  --color-info-700:          #01527D;
+  --color-info-600:          #026DA7;
+  --color-info-500:          #0288D1;   /* Base */
+  --color-info-400:          #35A0DA;
+  --color-info-300:          #67B8E3;
+  --color-info-200:          #9ACFED;
+  --color-info-100:          #CCE7F6;
+
+  /* --- Swatches — data visualisation --- */
+  /* Fuchsia Blue */
+  --color-fuchsia-blue-900:  #191127;
+  --color-fuchsia-blue-800:  #322340;
+  --color-fuchsia-blue-700:  #4B3474;
+  --color-fuchsia-blue-600:  #64469A;
+  --color-fuchsia-blue-500:  #7D57C1;   /* Base */
+  --color-fuchsia-blue-400:  #9779CD;
+  --color-fuchsia-blue-300:  #B19ADA;
+  --color-fuchsia-blue-200:  #CBBCE6;
+  --color-fuchsia-blue-100:  #E5DDF3;
+  /* Blue Slushie */
+  --color-blue-slushie-900:  #001B1D;
+  --color-blue-slushie-800:  #00353A;
+  --color-blue-slushie-700:  #005057;
+  --color-blue-slushie-600:  #006A74;
+  --color-blue-slushie-500:  #008591;   /* Base */
+  --color-blue-slushie-400:  #339DA7;
+  --color-blue-slushie-300:  #66B6BD;
+  --color-blue-slushie-200:  #99CED3;
+  --color-blue-slushie-100:  #CCE7E9;
+  /* Cherry Red */
+  --color-cherry-red-900:    #260A11;
+  --color-cherry-red-800:    #4C1522;
+  --color-cherry-red-700:    #721F33;
+  --color-cherry-red-600:    #982A44;
+  --color-cherry-red-500:    #BE3455;   /* Base */
+  --color-cherry-red-400:    #CB5D77;
+  --color-cherry-red-300:    #D88599;
+  --color-cherry-red-200:    #E5AEBB;
+  --color-cherry-red-100:    #F2D6DD;
+  /* Blue Olympus */
+  --color-blue-olympus-900:  #00101D;
+  --color-blue-olympus-800:  #00203A;
+  --color-blue-olympus-700:  #003057;
+  --color-blue-olympus-600:  #004074;
+  --color-blue-olympus-500:  #005091;   /* Base */
+  --color-blue-olympus-400:  #3373A7;
+  --color-blue-olympus-300:  #6696BD;
+  --color-blue-olympus-200:  #99B9D3;
+  --color-blue-olympus-100:  #CCDCE9;
+  /* Flamingo Orange */
+  --color-flamingo-orange-900: #301512;
+  --color-flamingo-orange-800: #602924;
+  --color-flamingo-orange-700: #903E36;
+  --color-flamingo-orange-600: #C05248;
+  --color-flamingo-orange-500: #F0675A;   /* Base */
+  --color-flamingo-orange-400: #F3857B;
+  --color-flamingo-orange-300: #F6AA9C;
+  --color-flamingo-orange-200: #F9C2BD;
+  --color-flamingo-orange-100: #FCE1DE;
+  /* Purple */
+  --color-purple-900:        #1C0D1D;
+  --color-purple-800:        #391B39;
+  --color-purple-700:        #552856;
+  --color-purple-600:        #723672;
+  --color-purple-500:        #8E438F;   /* Base */
+  --color-purple-400:        #A569A5;
+  --color-purple-300:        #BB8EBC;
+  --color-purple-200:        #D2B4D2;
+  --color-purple-100:        #EBD9E9;
+  /* Caribbean Blue */
+  --color-caribbean-blue-900: #06262C;
+  --color-caribbean-blue-800: #0C4C58;
+  --color-caribbean-blue-700: #127383;
+  --color-caribbean-blue-600: #1899AF;
+  --color-caribbean-blue-500: #1EBFDB;   /* Base */
+  --color-caribbean-blue-400: #4BCCE2;
+  --color-caribbean-blue-300: #78D9E9;
+  --color-caribbean-blue-200: #A5E5F1;
+  --color-caribbean-blue-100: #D2F2F8;
+  /* Yellow */
+  --color-yellow-900:        #312618;
+  --color-yellow-800:        #614C31;
+  --color-yellow-700:        #927249;
+  --color-yellow-600:        #C29862;
+  --color-yellow-500:        #F3BE7A;   /* Base */
+  --color-yellow-400:        #F5CB95;
+  --color-yellow-300:        #F8D8AF;
+  --color-yellow-200:        #FAE5CA;
+  --color-yellow-100:        #FDF2E4;
+  /* Pink */
+  --color-pink-900:          #331D25;
+  --color-pink-800:          #663949;
+  --color-pink-700:          #99566E;
+  --color-pink-600:          #CC7292;
+  --color-pink-500:          #FF8FB7;   /* Base */
+  --color-pink-400:          #FFACD5;
+  --color-pink-300:          #FFBCD4;
+  --color-pink-200:          #FFD2E2;
+  --color-pink-100:          #FFE9F1;
+  /* Grass */
+  --color-grass-900:         #182B26;
+  --color-grass-800:         #2F564C;
+  --color-grass-700:         #478273;
+  --color-grass-600:         #5EAD99;
+  --color-grass-500:         #70D6BC;   /* Base */
+  --color-grass-400:         #91E0CC;
+  --color-grass-300:         #ADE8D9;
+  --color-grass-200:         #C8EFE5;
+  --color-grass-100:         #E4F7F2;
+  /* Brown */
+  --color-brown-900:         #1D1816;
+  --color-brown-800:         #3A302C;
+  --color-brown-700:         #564843;
+  --color-brown-600:         #736059;
+  --color-brown-500:         #90786F;   /* Base */
+  --color-brown-400:         #A6938C;
+  --color-brown-300:         #BCAEA9;
+  --color-brown-200:         #D3C9C5;
+  --color-brown-100:         #E9E4E2;
+}

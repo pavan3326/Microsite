@@ -51,7 +51,7 @@ public class BidDao {
                           String promiseRelease, String promiseDate, String claimSays, String claimSource,
                           String claimFix, String returnNote, Person returnNoteBy, Person approvedBy,
                           String approvedOnLabel, Instant approvedAt, long version, Set<String> flags,
-                          Set<String> signedKinds) {
+                          Set<String> signedKinds, Long contentById, Person waitingForPerson) {
     }
 
     public record ScaleCode(String bankCode, String label, BigDecimal score, String moneyRule, String note) {
@@ -162,7 +162,7 @@ public class BidDao {
                    l.PARTNER_COST_PER, l.PARTNER_COST_NOTE, l.PROMISE_RELEASE, l.PROMISE_DATE, l.CLAIM_SAYS,
                    l.CLAIM_SOURCE, l.CLAIM_FIX, l.RETURN_NOTE,
                    r.USER_ID, r.LOGIN, r.DISPLAY_NAME, a.USER_ID, a.LOGIN, a.DISPLAY_NAME,
-                   l.APPROVED_ON_LABEL, l.APPROVED_AT, l.VERSION_NO, l.SIGNED_KINDS
+                   l.APPROVED_ON_LABEL, l.APPROVED_AT, l.VERSION_NO, l.SIGNED_KINDS, l.CONTENT_BY_ID
               FROM DS_BID_REQUIREMENT_LINE l
               JOIN DS_BID_SECTION s ON s.SECTION_ID = l.SECTION_ID
               LEFT JOIN DS_IAM_USER o ON o.USER_ID = l.OWNER_ID
@@ -214,7 +214,22 @@ public class BidDao {
                 rs.getString(32), rs.getString(33), rs.getString(34), rs.getString(35), rs.getString(36),
                 rs.getString(37), rs.getString(38), person(rs, 39), person(rs, 42), rs.getString(45),
                 instant(rs.getTimestamp(46)), rs.getLong(47), Set.copyOf(flags.getOrDefault(id, Set.of())),
-                kinds(rs.getString(48)));
+                kinds(rs.getString(48)), nullableLong(rs, 49), person(rs, 16));
+    }
+
+    private static Long nullableLong(ResultSet rs, int col) throws SQLException {
+        long v = rs.getLong(col);
+        return rs.wasNull() ? null : v;
+    }
+
+    /** Everyone on the bid's team. */
+    public List<Person> team(long bidId) {
+        return jdbc.sql("""
+                SELECT u.USER_ID, u.LOGIN, u.DISPLAY_NAME FROM DS_BID_TEAM t JOIN DS_IAM_USER u ON u.USER_ID = t.USER_ID
+                 WHERE t.BID_ID = :b ORDER BY u.DISPLAY_NAME""")
+                .param("b", bidId)
+                .query((rs, n) -> person(rs, 1))
+                .list();
     }
 
     /**

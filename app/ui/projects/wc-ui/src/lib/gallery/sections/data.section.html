@@ -1,0 +1,150 @@
+<section class="g-section" id="data">
+  <div class="g-head">
+    <span class="g-kicker">B5 · Data display</span>
+    <h2 class="g-h2">Cards, KPIs, money, status and people</h2>
+    <p class="g-lead">Money is never ambiguous: currency on every value, true minus, tabular numerals, an as-at on everything derived from a valuation, and "—" (never £0.00) when a value is missing.</p>
+  </div>
+
+  <div class="g-grid-4">
+    <wc-kpi-tile label="Assets under advice" [value]="182413907.12" format="money" [delta]="{ abs: 3100000, rel: 1.7, period: 'this quarter' }" [asAt]="valuation" link="/clients" />
+    <wc-kpi-tile label="Active clients" [value]="214" [delta]="{ abs: 4, period: 'since 30 Jun 2026' }" [asAt]="today" />
+    <wc-kpi-tile label="Reviews overdue" [value]="3" [higherIsBetter]="false" [delta]="{ abs: -6, period: 'since 30 Jun 2026' }" [asAt]="today" [asAtTime]="true" />
+    <wc-kpi-tile label="Fee income" [value]="1284350.5" format="money" [delta]="{ abs: 98700, rel: 8.4, period: 'on last tax year' }" caption="Tax year to date · 6 Apr to 26 Sep 2026" />
+    <wc-kpi-tile label="Held-away assets" [value]="null" format="money" missingReason="No statement received yet" caption="Client-stated values excluded" />
+    <wc-kpi-tile label="Idle cash" [value]="412300" format="money" [asAt]="stale" [staleAfter]="24" [delta]="{ abs: 0, period: 'this week' }" />
+    <wc-kpi-tile label="Pipeline value" [value]="0" state="loading" />
+    <wc-kpi-tile label="Fee income forecast" [value]="0" state="error" />
+    <!-- PMS 7 Oct 2026: signed 2-dp percent, percentage points and preformatted display (CR-STR-03, CR-PERF-01). -->
+    <wc-kpi-tile label="Return since inception" [value]="14.2" format="percent" [decimals]="2" [signed]="true" [asAt]="valuation" />
+    <wc-kpi-tile label="Return vs benchmark" [value]="2.4" format="pp" [decimals]="2" [signed]="true" />
+    <wc-kpi-tile label="Aggregate drift" [value]="0.23" format="pp" [decimals]="2" />
+    <wc-kpi-tile label="Annualised return" display="6.00% (4 months)" caption="Shown unannualised below one year" />
+  </div>
+
+  <div class="g-grid-3">
+    <wc-card title="Account details" subtitle="Birch account · Discretionary" [icon]="walletIcon">
+      <wc-as-at wcCardMeta [date]="valuation" [withTime]="true" />
+      <a wcCardActions wcLink variant="standalone" href="#">Open</a>
+      <wc-description-list [pairs]="orderPairs" variant="inline" />
+    </wc-card>
+    <wc-card title="Loading card" [loading]="true" />
+    <wc-card title="Collapsible card" [collapsible]="true" [collapsed]="collapsed()" (collapsedChange)="collapsed.set($event)">
+      <p>Secondary detail sits behind a disclosure. The header is a button with aria-expanded.</p>
+      <wc-card variant="subtle" title="Nested subtle card" [headingLevel]="3">
+        <p class="g-note">Slate 25 background for groups inside a white card.</p>
+      </wc-card>
+    </wc-card>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Money</h3><p class="g-note">Adverse negatives are red with a minus; neutral negatives (withdrawals) are not.</p></div>
+      <table class="f-money">
+        <tr><td>Full</td><td><wc-money [amount]="1234.56" /></td></tr>
+        <tr><td>Adverse negative (loss)</td><td><wc-money [amount]="-1250" /></td></tr>
+        <tr><td>Neutral negative (withdrawal)</td><td><wc-money [amount]="-20000" [adverse]="false" /></td></tr>
+        <tr><td>Zero (a real zero)</td><td><wc-money [amount]="0" /></td></tr>
+        <tr><td>Missing</td><td><wc-money [amount]="null" /></td></tr>
+        <tr><td>Short (tiles and axes)</td><td><wc-money [amount]="48213907.12" variant="short" /></td></tr>
+        <tr><td>Signed change</td><td><wc-money [amount]="120" variant="signed" /></td></tr>
+        <tr><td>Minor units (amountMinor)</td><td><wc-money [amountMinor]="650000" /></td></tr>
+        <tr><td>Pending</td><td><wc-money [amount]="3500" [pending]="true" /></td></tr>
+        <tr><td>Another currency</td><td><wc-money [amount]="1200" currency="USD" /></td></tr>
+        <tr><td>Not applicable</td><td><wc-money [amount]="null" [notApplicable]="true" /></td></tr>
+      </table>
+    </div>
+    <div class="g-demo" data-testid="gallery__market-formats">
+      <div class="g-demo-head">
+        <h3 class="g-demo-title">Market formats ({{ market.locale }}, {{ market.timeZone }})</h3>
+        <p class="g-note">D-003: currency, grouping, short form, dates and financial year all come from the market. The harness shows India with <code>?market=in</code>.</p>
+      </div>
+      <table class="f-money">
+        <tr><td>Grouping, 1234567.89</td><td><wc-money [amount]="1234567.89" /></td></tr>
+        <tr><td>Short, 99,999</td><td><wc-money [amount]="99999" variant="short" /></td></tr>
+        <tr><td>Short, 4,52,000</td><td><wc-money [amount]="452000" variant="short" /></td></tr>
+        <tr><td>Short, 45,20,000</td><td><wc-money [amount]="4520000" variant="short" /></td></tr>
+        <tr><td>Short, 1,25,00,000</td><td><wc-money [amount]="12500000" variant="short" /></td></tr>
+        <tr><td>Short, 1,250,00,00,000</td><td><wc-money [amount]="12500000000" variant="short" /></td></tr>
+        <tr><td>Short, negative 4,52,000</td><td><wc-money [amount]="-452000" variant="short" /></td></tr>
+        <tr><td>Missing</td><td><wc-money [amount]="null" variant="short" /></td></tr>
+        <tr><td>Date of 2026-10-05 18:45 UTC</td><td>{{ nearMidnight | wcDateTime }}</td></tr>
+        <tr><td>Financial year of 15 Jan 2027</td><td>{{ '2027-01-15' | wcFinancialYear }}</td></tr>
+      </table>
+      <div class="g-row">
+        <wc-as-at [date]="valuation" [showIcon]="true" />
+        <wc-as-at [date]="valuation" [withTime]="true" />
+        <wc-as-at [date]="stale" [staleAfter]="24" [now]="today" />
+        <wc-as-at [date]="null" />
+      </div>
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Status chips (04 controlled vocabulary)</h3><p class="g-note">Colour + icon + text, one intent per label everywhere. Cancelled, Withdrawn, Superseded and Abandoned are neutral.</p></div>
+      <div class="g-row">
+        @for (s of statuses; track s) {
+          <wc-status-chip [label]="s" />
+        }
+      </div>
+      <div class="g-row">
+        <span class="g-label">Dense tables</span>
+        <wc-status-chip label="Overdue" [plain]="true" />
+        <wc-status-chip label="Booked" [plain]="true" />
+        <wc-status-chip label="Locked" tone="locked" />
+      </div>
+      <div class="g-row">
+        <span class="g-label">Severity</span>
+        <wc-severity severity="critical" />
+        <wc-severity severity="high" />
+        <wc-severity severity="medium" />
+        <wc-severity severity="low" />
+        <wc-severity severity="high" nudgeClass="compliance" variant="with-class" />
+        <wc-severity severity="medium" nudgeClass="commercial" variant="with-class" />
+        <wc-severity severity="critical" variant="dot" />
+        <wc-severity severity="high" variant="icon" />
+      </div>
+      <div class="g-row">
+        <span class="g-label">Badges</span>
+        <wc-badge [count]="12" />
+        <wc-badge [count]="7" tone="attention" />
+        <wc-badge [count]="3" tone="critical" />
+        <wc-badge [count]="1250" tone="attention" />
+        <wc-badge variant="dot" tone="attention" />
+        <span class="f-bell" aria-label="Notifications, 7 unread"><wc-icon [icon]="bellIcon" size="sm" /><wc-badge [count]="7" tone="attention" [overlay]="true" /></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Description lists</h3><p class="g-note">Copy (2-second "Copied"), masked with Show (30 s, audited), "—" for Not provided, Not applicable and Not known as text.</p></div>
+      <wc-description-list [pairs]="clientPairs" variant="columns" [columns]="3" />
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">People and chips</h3></div>
+      <div class="g-row">
+        <wc-avatar name="Sample Manager A" [size]="40" />
+        <wc-avatar name="Priya Shah" />
+        <wc-avatar name="Tom Hale" [size]="24" />
+        <wc-avatar-group [people]="[{ name: 'Sample Holder One' }, { name: 'Sample Holder Two' }]" [showNames]="true" />
+        <wc-avatar-group [people]="[{ name: 'Asha Rao' }, { name: 'Bina Shah' }, { name: 'Chen Li' }, { name: 'Dev Menon' }, { name: 'Ella Grant' }]" [max]="3" />
+      </div>
+      <div class="g-row">
+        <wc-chip label="Overdue" [count]="12" [selected]="toggles().overdue" (selectedChange)="toggle('overdue', $event)" />
+        <wc-chip label="Due now" [count]="31" [selected]="toggles().due" (selectedChange)="toggle('due', $event)" />
+        <wc-chip label="Snoozed" [count]="4" [selected]="toggles().snoozed" (selectedChange)="toggle('snoozed', $event)" />
+        <wc-chip label="Stage" variant="dropdown" />
+        <wc-chip label="Disabled" [disabled]="true" />
+      </div>
+      <div class="g-row">
+        @for (a of applied(); track a) {
+          <wc-chip variant="filter-applied" [label]="a" (remove)="remove(a)" />
+        }
+        <wc-chip variant="filter-applied" label="Account: The Delta Family Discretionary Trust Account 2011" />
+      </div>
+    </div>
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head"><h3 class="g-demo-title">Timeline / activity feed</h3><p class="g-note">Newest first, grouped by day; human entries Aurum, system entries Slate; System events off by default.</p></div>
+    <wc-timeline [entries]="timeline" [now]="today" [hasMore]="true" />
+  </div>
+</section>

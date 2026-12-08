@@ -1,0 +1,50 @@
+// Typography (03 A.2). Lato, self-hosted through @fontsource/lato - latin subset.
+// Symphony weights: 300, 400, 600, 700, 900. The Lato build on npm (Lato 1.x via Google Fonts)
+// ships no 600 face, so 600 resolves to the nearest heavier face (700) by CSS font matching.
+// Open point: the Lato 2.0 self-hosted files (with a true Semibold and full `tnum`) - 03 A.2.
+@use '@fontsource/lato/latin-300';
+@use '@fontsource/lato/latin-400';
+@use '@fontsource/lato/latin-700';
+@use '@fontsource/lato/latin-900';
+@use '@fontsource/lato/latin-ext-400';
+@use '@fontsource/lato/latin-ext-700';
+
+:root {
+  --font-primary: 'Lato', 'Segoe UI', system-ui, -apple-system, sans-serif; // Symphony name
+  --wc-font-family: var(--font-primary);
+
+  // Font shorthands: weight size/line-height family. Letter spacing 0 at every level [S].
+  --wc-type-h1: 600 1.625rem/2.125rem var(--wc-font-family); // 26/34
+  --wc-type-h2: 600 1.5rem/2rem var(--wc-font-family); // 24/32
+  --wc-type-h3: 600 1.375rem/1.875rem var(--wc-font-family); // 22/30
+  --wc-type-sh1: 600 1.25rem/1.5rem var(--wc-font-family); // 20/24
+  --wc-type-sh2: 700 1.125rem/1.375rem var(--wc-font-family); // 18/22
+  --wc-type-body-l: 400 1rem/1.5rem var(--wc-font-family); // 16/24
+  --wc-type-body-m: 400 0.875rem/1.375rem var(--wc-font-family); // 14/22 - body is 14 px
+  --wc-type-body-m-bold: 700 0.875rem/1.375rem var(--wc-font-family);
+  --wc-type-body-s: 400 0.75rem/1.125rem var(--wc-font-family); // 12/18
+  --wc-type-body-s-bold: 600 0.75rem/1.125rem var(--wc-font-family);
+  --wc-type-body-xs: 400 0.625rem/0.875rem var(--wc-font-family); // 10/14
+  --wc-type-kpi: 700 1.625rem/2.125rem var(--wc-font-family); // H1 metrics at 700 [D]
+  --wc-type-label: 600 0.875rem/1.375rem var(--wc-font-family); // field label [S]
+  --wc-type-button: 700 0.875rem/1.375rem var(--wc-font-family); // button [S]
+
+  --wc-numeric: tabular-nums lining-nums;
+}
+
+.wc-h1 { font: var(--wc-type-h1); color: var(--color-heading); }
+.wc-h2 { font: var(--wc-type-h2); color: var(--color-heading); }
+.wc-h3 { font: var(--wc-type-h3); color: var(--color-heading); }
+.wc-sh1 { font: var(--wc-type-sh1); color: var(--color-subheading); }
+.wc-sh2 { font: var(--wc-type-sh2); color: var(--color-subheading); }
+.wc-body-l { font: var(--wc-type-body-l); color: var(--color-body-l); }
+.wc-body-m { font: var(--wc-type-body-m); color: var(--color-body-m); }
+.wc-body-s { font: var(--wc-type-body-s); color: var(--color-body-m); }
+.wc-body-xs { font: var(--wc-type-body-xs); color: var(--color-body-l); }
+.wc-text-secondary { color: var(--wc-color-text-secondary); }
+
+// Any column of figures, money and KPI values (03 A.2 "Numerals").
+.wc-numeric,
+.wc-tabular {
+  font-variant-numeric: var(--wc-numeric);
+}

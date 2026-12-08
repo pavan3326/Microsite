@@ -1,0 +1,145 @@
+// Deal Studio dark theme (BETA): the token set ported from the house dark theme (30-Nov-2026, UX fix 19).
+//
+// The @wc/ui token layer (Symphony) has no dark set, so this maps one at the application level from the existing
+// tokens. It is chosen in the user menu (Theme: System / Light / Dark); `System` follows prefers-color-scheme. Light
+// stays the default until every screen has passed an AA check in dark (see the stream report for what remains).
+//
+// How it maps:
+//  - Slate 0 stays white: almost every use of it is ink on a dark or coloured fill (the header, buttons, badges).
+//    The surfaces that used it change through their usage tokens instead (container, input, menu, table header).
+//  - Slate 25-950 invert, so text tokens (Slate 950 / 800 / 700) turn light and dividers and tracks turn dark.
+//  - Aurum keeps its fills (buttons, focus ring); its light tints become dark tints and its dark text steps light.
+//  - Status colours keep their fills; their text and tint usage tokens take lighter text and darker tints.
+//  - Highcharts reads these tokens when a chart is drawn (chart-theme.ts), so axis text, grid and tooltips follow.
+//
+// Values are the Symphony primitives themselves (from _primitives.scss), or a mix of two of them.
+
+@mixin dark-tokens {
+  color-scheme: dark;
+
+  // Neutral ramp, inverted above Slate 0 (Slate 0 kept white for ink on fills).
+  --color-slate-25: #2b3f48; // mix of Slate 900 / 800
+  --color-slate-50: #1f353e; // Slate 900
+  --color-slate-100: #384b54; // Slate 800
+  --color-slate-200: #516269; // Slate 700
+  --color-slate-300: #6a787f; // Slate 600
+  --color-slate-400: #828e94; // Slate 500
+  --color-slate-500: #a2abaf; // Slate 400
+  --color-slate-600: #bac1c4; // Slate 300
+  --color-slate-700: #d3d8d9; // Slate 200
+  --color-slate-800: #e3e6e8; // Slate 100
+  --color-slate-900: #eef0f1; // Slate 50
+  --color-slate-950: #f7f7f8; // Slate 25
+
+  // Aurum: tints dark, text steps light; fills 500-700 unchanged.
+  --color-aurum-50: #2a1d0a; // below Aurum 950
+  --color-aurum-100: #37240b; // Aurum 950
+  --color-aurum-200: #543912; // Aurum 900
+  --color-aurum-300: #74511b; // Aurum 800
+  --color-aurum-800: #f3d99d; // Aurum 300 (text and links)
+  --color-aurum-900: #f8e9c4; // Aurum 200 (text on tints)
+  --color-aurum-950: #fcf3e3; // Aurum 100
+
+  // Status tints become dark tints (their text sits on them).
+  --color-error-100: #541313; // Error 800
+  --color-success-100: #163918; // Success 800
+  --color-warning-100: #4a2e00; // between Warning 900 and 800
+  --color-info-100: #013654; // Info 800
+
+  // Surfaces: the page is the darkest layer, cards one step up.
+  --color-bg: #061e29; // Slate 950
+  --color-footer: #061e29;
+  --color-container: #12262f; // mix of Slate 950 / 900
+  --color-input-default-bg: #0c2129;
+  --color-input-active-bg: #0c2129;
+  --color-input-disabled-bg: #1f353e;
+  --color-disabled-bg: #1f353e;
+  --color-menu-bg: #12262f;
+  --color-table-header: #1a2f38;
+  --color-table-row-hover: #1f353e;
+
+  // Buttons keep the Aurum fill; hover and pressed darken (white label stays above 4.5:1).
+  --color-btn-active: #946924; // Aurum 700
+  --color-btn-hover: #74511b; // Aurum 800
+  --color-btn-pressed: #543912; // Aurum 900
+  --color-btn-disabled: #384b54;
+  --color-btn-disabled-text: #a2abaf;
+
+  // Text-wearing status colours (on the dark card).
+  --color-status-error: #e58282; // Error 300
+  --color-status-success: #88bb8a; // Success 300
+  --color-status-warning: #ffc666; // Warning 300
+  --color-status-info: #67b8e3; // Info 300
+  --wc-color-money-negative: #e58282;
+  --wc-color-severity-critical: #e58282;
+  --wc-color-severity-high: #ffc666;
+  --wc-color-severity-medium: #67b8e3;
+  --wc-color-icon-destructive: #e58282;
+  --wc-color-icon-warning: #ffc666;
+  --wc-color-icon-active: #8cb89a; // Forest 300
+  --wc-field-border-error: #e58282;
+  --wc-field-border-warning: #ffc666;
+  --color-input-mandatory: #e58282;
+
+  // Elevation reads as a darker edge, not a light glow.
+  --wc-elevation-1: 0 1px 4px 0 rgb(0 0 0 / 40%);
+  --wc-elevation-2: 0 2px 8px 0 rgb(0 0 0 / 45%);
+  --wc-elevation-3: 0 4px 15px 0 rgb(0 0 0 / 50%);
+  --wc-elevation-4: 0 8px 24px 0 rgb(0 0 0 / 55%);
+  --wc-color-backdrop: rgb(0 0 0 / 60%);
+
+  // The side rail stays Forest with its light Aurum 50 ink (the Aurum tints above turn dark, so pin it here).
+  --wc-shell-rail-text: #fffbf4; // Aurum 50 (light value)
+  --wc-shell-rail-text-muted: color-mix(in srgb, #fffbf4 78%, transparent);
+
+  // 01-Dec-2026 (release gate): gold text on the dark card (unselected Chart | Table segment, focused skip link).
+  // Aurum 400, 8.5:1 on the card; Aurum 700 was 3.2:1.
+  --wc-color-accent-text: #dfba65; // Aurum 400
+
+  // Charts: the benchmark grey and the teal slot read on the dark card.
+  --wc-graph-benchmark: #a2abaf;
+
+  // Material surfaces pinned to white in the light bridge follow the card instead.
+  --mat-sys-surface: #12262f;
+  --mat-sys-surface-container-lowest: #0c2129;
+  --mat-sys-surface-container-low: #12262f;
+  --mat-sys-surface-container: #12262f;
+  --mat-sys-surface-container-high: #1a2f38;
+  --mat-sys-surface-container-highest: #1f353e;
+  --mat-sys-inverse-surface: #f7f7f8;
+  --mat-sys-inverse-on-surface: #061e29;
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    @include dark-tokens;
+  }
+}
+
+// Deal Studio scaffold (8 Dec 2026), render gate finding: two shell states reused light-only ramp steps that the dark
+// set inverts, so they went dark on dark. The rail's current section (Aurum 200, now a dark step) and the phone bar's
+// current item (Forest 900, now a dark step). Pinned here to the light values they had, both above 8:1 on their fill.
+@mixin dark-shell-fixes {
+  .wc-shell-rsub__link--on,
+  .wc-shell-rsub__link--on:hover {
+    color: #f8e9c4; // Aurum 200 (light value), on the Forest rail
+    background: color-mix(in srgb, #f8e9c4 12%, transparent);
+  }
+  .wc-shell-bottom__item--on {
+    color: #dfba65; // Aurum 400, on the dark card
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-shell-fixes;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    @include dark-shell-fixes;
+  }
+}

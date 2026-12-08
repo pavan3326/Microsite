@@ -1,0 +1,117 @@
+@if (loading()) {
+  <wc-skeleton preset="record-header" />
+} @else {
+  <!-- i18n-ok: comment. Compact bar: out of flow (position: fixed, measured to this header's column), so showing or hiding it never changes the page layout or scroll height; shown by an IntersectionObserver when the full header's bottom edge has scrolled out of view. -->
+  <div #bar
+    class="wc-rh__bar"
+    role="region"
+    [attr.aria-label]="'wc.recordHeader.summary' | transloco: { name: household().name }"
+    [class.is-shown]="pinned()"
+    [attr.aria-hidden]="pinned() ? null : 'true'"
+    [attr.inert]="pinned() ? null : ''"
+    [style.left.px]="barBox().left"
+    [style.width.px]="barBox().width"
+  >
+    <p class="wc-rh__bar-name">{{ household().name }}</p>
+    @if (topStatus(); as ts) {
+      <wc-status-chip class="wc-rh__bar-status" [label]="ts.label!" [tone]="ts.tone ?? null" />
+    }
+    @if (!readOnly()) {
+      <span class="wc-rh__bar-actions">
+        <button wcIconButton variant="plain" [icon]="icons.more" [label]="'wc.recordHeader.moreActions' | transloco" [matMenuTriggerFor]="more"></button>
+        @if (nextAction(); as na) {
+          <button wcButton variant="primary" size="small" (click)="action.emit(na.id)">{{ na.label | wcLabel }}</button>
+        }
+      </span>
+    }
+  </div>
+
+  <div #full class="wc-rh__full">
+    @if (crumbs().length || position()) {
+      <div class="wc-rh__top">
+        @if (crumbs().length) {
+          <wc-breadcrumbs class="wc-rh__crumbs" [crumbs]="crumbs()" />
+        }
+        @if (position(); as pos) {
+          <nav class="wc-rh__pos" [attr.aria-label]="'wc.recordHeader.position.label' | transloco: { list: (pos.listLabel ?? '') | wcLabel }">
+            <a wcIconButton variant="plain" [icon]="icons.previous" [label]="'wc.recordHeader.position.previous' | transloco" [routerLink]="pos.previous" [attr.aria-disabled]="pos.previous ? null : 'true'" [class.is-disabled]="!pos.previous"></a>
+            <span class="wc-rh__pos-text" aria-live="polite">{{ 'wc.recordHeader.position.text' | transloco: { index: pos.index, total: pos.total } }}</span>
+            <a wcIconButton variant="plain" [icon]="icons.next" [label]="'wc.recordHeader.position.next' | transloco" [routerLink]="pos.next" [attr.aria-disabled]="pos.next ? null : 'true'" [class.is-disabled]="!pos.next"></a>
+          </nav>
+        }
+      </div>
+    }
+    <div class="wc-rh__identity">
+      <div class="wc-rh__who">
+        <div class="wc-rh__name-row">
+          <h1 class="wc-rh__name">{{ household().name }}</h1>
+          @if (favourite() !== null) {
+            <wc-favourite [recordName]="household().name" [on]="!!favourite()" (onChange)="favouriteChange.emit($event)" />
+          }
+        </div>
+        <div class="wc-rh__meta">
+          <wc-status-chip [label]="household().type" tone="neutral" [icon]="null" />
+          @if (narrow() && topStatus(); as ts) {
+            <wc-status-chip [label]="ts.label!" [tone]="ts.tone ?? null" />
+          }
+          @if (!narrow()) {
+            <span class="wc-rh__adviser">{{ 'wc.recordHeader.adviser' | transloco: { name: household().adviser } }}</span>
+            <wc-avatar-group [people]="household().members" [size]="24" [showNames]="true" />
+          }
+        </div>
+      </div>
+      @if (!readOnly()) {
+        <div class="wc-rh__actions" role="group" [attr.aria-label]="'wc.recordHeader.actions' | transloco">
+          @if (!narrow()) {
+            <button wcButton variant="ghost" [icon]="icons.meeting" (click)="action.emit('book-meeting')">{{ 'wc.recordHeader.bookMeeting' | transloco }}</button>
+            <button wcButton variant="ghost" [icon]="icons.task" (click)="action.emit('raise-task')">{{ 'wc.recordHeader.raiseTask' | transloco }}</button>
+          }
+          <button wcIconButton variant="plain" [icon]="icons.more" [label]="'wc.recordHeader.moreActions' | transloco" [matMenuTriggerFor]="more"></button>
+          @if (nextAction(); as na) {
+            <button wcButton variant="primary" (click)="action.emit(na.id)">{{ na.label | wcLabel }}</button>
+          }
+        </div>
+      } @else if (readOnlyActions().length) {
+        <div class="wc-rh__actions" role="group" [attr.aria-label]="'wc.recordHeader.actions' | transloco">
+          @for (m of readOnlyActions(); track m.id) {
+            <button wcButton variant="ghost" (click)="action.emit(m.id)">{{ m.label | wcLabel }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (narrow()) {
+      <button type="button" class="wc-rh__details-toggle" [attr.aria-expanded]="detailsOpen()" (click)="detailsOpen.set(!detailsOpen())">
+        {{ (detailsOpen() ? 'wc.recordHeader.hideDetails' : 'wc.recordHeader.details') | transloco }}
+        <wc-icon [icon]="icons.chevron" size="xs" [class.is-open]="detailsOpen()" />
+      </button>
+    }
+
+    @if (!narrow() || detailsOpen()) {
+      <div class="wc-rh__rows">
+        @if (narrow()) {
+          <p class="wc-rh__adviser">{{ 'wc.recordHeader.adviser' | transloco: { name: household().adviser } }}</p>
+          <wc-avatar-group [people]="household().members" [size]="24" [showNames]="true" />
+        }
+        @if (statuses().length) {
+          <wc-status-chip-set [items]="statuses()" />
+        }
+      </div>
+    }
+
+    @if (alerts().length) {
+      <wc-record-alerts [alerts]="alerts()" [compact]="narrow()" [subject]="household().name" (act)="alertAct.emit($event)" (why)="alertWhy.emit($event)" />
+    }
+  </div>
+}
+
+<mat-menu #more="matMenu" xPosition="before">
+  @if (narrow()) {
+    <button mat-menu-item (click)="action.emit('book-meeting')">{{ 'wc.recordHeader.bookMeeting' | transloco }}</button>
+    <button mat-menu-item (click)="action.emit('raise-task')">{{ 'wc.recordHeader.raiseTask' | transloco }}</button>
+  }
+  <button mat-menu-item (click)="action.emit('log-note')">{{ 'wc.recordHeader.logNote' | transloco }}</button>
+  @for (m of moreActions(); track m.id) {
+    <button mat-menu-item [class.wc-rh__danger]="m.destructive" (click)="action.emit(m.id)">{{ m.label | wcLabel }}</button>
+  }
+</mat-menu>

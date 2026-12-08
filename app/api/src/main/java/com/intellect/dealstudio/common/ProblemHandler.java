@@ -75,6 +75,17 @@ public class ProblemHandler {
         return problem(ErrorCode.VAL_FMT, "The request body could not be read as JSON.", null);
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> tooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        return problem(ErrorCode.VAL_RANGE, "Minutes files can be up to 10 MB.", "document");
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.multipart.MultipartException.class})
+    public ResponseEntity<ProblemDetail> noFile(Exception e) {
+        return problem(ErrorCode.VAL_REQ, "Attach the minutes file as the form field \"document\".", "document");
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ProblemDetail> noRoute(NoResourceFoundException e) {
         return problem(ErrorCode.NOT_FOUND, "There is nothing at this address.", null);

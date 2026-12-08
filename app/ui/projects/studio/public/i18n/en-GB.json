@@ -1,0 +1,1279 @@
+{
+  "common": {
+    "tryAgain": "Try again",
+    "loading": "Loading",
+    "unavailable": "Unavailable",
+    "due": "due {{date}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "continue": "Continue",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "remove": "Remove",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "export": "Export",
+    "more": "More",
+    "dismiss": "Dismiss",
+    "offline": {
+      "title": "You appear to be offline",
+      "detail": "We couldn't reach the service. Check your connection and try again."
+    },
+    "exportJob": {
+      "ready": "Your export {{fileName}} is ready",
+      "download": "Download",
+      "failed": "Your export could not be prepared. {{reason}}",
+      "failedGeneric": "Your export could not be prepared."
+    },
+    "partial": {
+      "label": "Partial",
+      "text": "Return is partial — not every account on the strategy is in it.",
+      "detail": "{{included}} of {{expected}} accounts are in it.",
+      "late": "{{name}}'s valuation was last received on {{date}}.",
+      "withheld": "{{name}} is held back by a reconciliation break opened on {{date}}.",
+      "more": "{{n}} more accounts are missing.",
+      "short": "Partial return — {{included}} of {{expected}} accounts",
+      "named": "{{name}} ({{included}} of {{expected}} accounts)",
+      "list": "Partial return: {{names}}"
+    },
+    "displayCurrency": {
+      "showIn": "Show in",
+      "aria": "Show amounts in",
+      "converted": "Converted at period-end rate"
+    },
+    "notRecorded": "Not recorded"
+  },
+  "nav": {
+    "area": {
+      "home": "Home",
+      "seller": "Seller workspace",
+      "studio": "Deal studio",
+      "presales": "Presales workbench",
+      "desk": "Deal desk",
+      "leadership": "Leadership",
+      "sandbox": "Sandboxes",
+      "knowledge": "Knowledge and content",
+      "enablement": "Enablement",
+      "admin": "Admin and configuration"
+    },
+    "areaShort": {
+      "home": "Home",
+      "seller": "Seller",
+      "studio": "Studio",
+      "presales": "Presales",
+      "desk": "Desk",
+      "leadership": "Leaders",
+      "sandbox": "Sandbox",
+      "knowledge": "Content",
+      "enablement": "Enable",
+      "admin": "Admin"
+    },
+    "shell": {
+      "productName": "Deal Studio",
+      "context": "{{office}}",
+      "more": "More",
+      "panel": {
+        "help": "Help"
+      },
+      "toast": {
+        "demoReset": "The demo data is back to how it started."
+      },
+      "shortcut": {
+        "help": "Open help and the keyboard shortcuts",
+        "goTo": "Go to {{area}}"
+      },
+      "page": {
+        "signedOut": "Signed out",
+        "notAvailable": "Page not available"
+      },
+      "errors": {
+        "goHome": "Go to the start page",
+        "signedOut": {
+          "heading": "You have been signed out",
+          "body": "Sign in again to continue where you left off.",
+          "signIn": "Sign in"
+        }
+      },
+      "session": {
+        "expiredTitle": "Your session has ended",
+        "expiredBody": "Sign in again to carry on. Anything you had not saved is not kept.",
+        "signInAgain": "Sign in again"
+      },
+      "login": {
+        "pageTitle": "Sign in",
+        "heading": "Sign in to Deal Studio",
+        "demoTitle": "Demo sign-in, replaced by single sign-on at integration",
+        "demoBody": "This page lets you see Deal Studio as each persona does. It is not real security: nothing you enter here is a real username or password, and nothing is checked against a real account.",
+        "signedOut": "You have signed out.",
+        "signedInAs": "You are signed in as {{name}}, {{title}}. Choose someone else below to switch.",
+        "backHome": "Go back to your start page",
+        "returnTo": "Sign in to open the page you asked for.",
+        "pickHeading": "Choose a persona",
+        "pickIntro": "Each card signs you in as that person and opens Home, with the consoles their role works in.",
+        "signInAs": "Sign in as {{name}}, {{title}}",
+        "area": {
+          "pursuit": "Pursuit team",
+          "leadership": "Leadership",
+          "productLine": "Product line owner group",
+          "platform": "Platform owners"
+        },
+        "formHeading": "Or sign in with a username",
+        "username": "Username",
+        "usernameHint": "For example tom.hale. Each card shows the person's username.",
+        "password": "Password",
+        "demoPassword": "Demo password:",
+        "demoPasswordNote": "(the same for every demo person)",
+        "submit": "Sign in",
+        "failedTitle": "The username or password is not right",
+        "failedBody": "Check both and try again. Every demo person uses the demo password shown below."
+      }
+    }
+  },
+  "val": {},
+  "wc": {
+    "breadcrumbs": {
+      "more": "Show more breadcrumbs",
+      "label": "Breadcrumb"
+    },
+    "link": {
+      "newTab": "(opens in new tab)"
+    },
+    "favourite": {
+      "label": "Favourite {{name}}",
+      "add": "Add to favourites",
+      "remove": "Remove from favourites"
+    },
+    "splitButton": {
+      "more": "More options"
+    },
+    "button": {
+      "working": "Working"
+    },
+    "asAt": {
+      "label": "As at {{date}}",
+      "stale": "As at {{date}} — may be out of date",
+      "missing": "As-at date not available",
+      "staleReason": "Prices have not been updated since this date"
+    },
+    "descriptionList": {
+      "notApplicable": "Not applicable",
+      "notKnown": "Not known",
+      "notProvided": "Not provided",
+      "hidden": "{{term}}, hidden",
+      "show": "Show",
+      "showTerm": "Show {{term}}",
+      "copyTerm": "Copy {{term}}",
+      "copied": "Copied"
+    },
+    "kpiTile": {
+      "error": "Could not load",
+      "notAvailable": "Not available",
+      "delta": {
+        "up": "up {{amount}} {{period}}",
+        "down": "down {{amount}} {{period}}",
+        "unchanged": "unchanged {{amount}} {{period}}"
+      },
+      "asAt": "as at {{date}}"
+    },
+    "money": {
+      "notApplicable": "Not applicable",
+      "mixed": "Mixed currencies",
+      "notAvailable": "Not available",
+      "pending": "pending",
+      "minus": "minus"
+    },
+    "timeline": {
+      "type": {
+        "note": "Notes",
+        "email": "Emails",
+        "task": "Tasks",
+        "meeting": "Meetings",
+        "stage": "Stage changes",
+        "system": "System events"
+      },
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "filterLabel": "Filter activity by type",
+      "empty": "No activity yet",
+      "emptyFiltered": "No activity of the selected types.",
+      "clearFilters": "Clear filters",
+      "heading": "Activity, newest first",
+      "internal": "Internal",
+      "edited": "Edited",
+      "system": "System",
+      "showLess": "Show less",
+      "showMore": "Show more",
+      "loadMore": "Load more",
+      "open": "Open item",
+      "searchScope": "Search activity by title, text or person",
+      "noMatch": "No activity matches your search.",
+      "dayDated": "{{day}}, {{date}}"
+    },
+    "chip": {
+      "remove": "Remove filter {{label}}"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "aria": "Severity: {{severity}}",
+      "class": {
+        "compliance": "Compliance",
+        "commercial": "Commercial"
+      },
+      "warning": "Warning",
+      "info": "Information"
+    },
+    "banner": {
+      "dismiss": "Dismiss: {{title}}"
+    },
+    "progressBar": {
+      "label": "Progress"
+    },
+    "spinner": {
+      "loading": "Loading…"
+    },
+    "toast": {
+      "undo": "Undo"
+    },
+    "state": {
+      "reference": "Reference {{reference}}"
+    },
+    "makerChecker": {
+      "status": {
+        "notSubmitted": "Not yet submitted",
+        "awaiting": "Awaiting sign-off",
+        "approved": "Approved",
+        "returned": "Returned",
+        "rejected": "Rejected",
+        "notRequired": "Not required"
+      },
+      "samePerson": "The same person cannot submit and sign off this file.",
+      "maker": "Maker · {{role}}",
+      "checker": "Checker · {{role}}",
+      "notAssigned": "Not assigned",
+      "notYetAssigned": "Not yet assigned",
+      "submitted": "Submitted {{date}}",
+      "decided": "Decided {{date}}",
+      "returnReason": "Return reason",
+      "rejectedBy": "Rejected by the {{role}}.",
+      "next": "Next: {{next}}",
+      "defaultChecker": "MLRO"
+    },
+    "approval": {
+      "status": {
+        "notRequired": "Not required",
+        "awaiting": "Awaiting",
+        "approved": "Approved",
+        "passed": "Passed",
+        "declined": "Declined",
+        "returned": "Returned",
+        "overdue": "Overdue"
+      },
+      "requested": "Requested {{date}}",
+      "due": "Due {{date}}",
+      "decided": "Decided {{date}}",
+      "reason": "Reason: {{reason}}",
+      "chase": "Chase"
+    },
+    "documentList": {
+      "loading": "Loading documents",
+      "error": "Documents could not be loaded",
+      "empty": "No documents issued yet",
+      "nameAria": "{{name}}, {{status}}",
+      "nameAriaDated": "{{name}}, {{status}} {{date}}",
+      "durable": "Durable",
+      "amended": "Amended by the owner",
+      "preparing": "Preparing document",
+      "preparingEllipsis": "Preparing document…",
+      "actions": "Actions for {{name}}",
+      "supersededCount": "Superseded ({{count}})",
+      "view": "View",
+      "download": "Download",
+      "resend": "Resend…",
+      "status": {
+        "notIssued": "Not issued",
+        "issued": "Issued",
+        "signed": "Signed",
+        "superseded": "Superseded",
+        "sentForSignature": "Sent for signature",
+        "deliveryFailed": "Delivery failed",
+        "generating": "Generating"
+      },
+      "channel": {
+        "email": "Email",
+        "portal": "Portal",
+        "post": "Post"
+      }
+    },
+    "recordHeader": {
+      "summary": "{{name}}, record summary",
+      "moreActions": "More actions",
+      "adviser": "Owner: {{name}}",
+      "actions": "Record actions",
+      "bookMeeting": "Book meeting",
+      "raiseTask": "Raise task",
+      "details": "Details",
+      "hideDetails": "Hide details",
+      "logNote": "Log note",
+      "position": {
+        "label": "Records in {{list}}",
+        "text": "{{index}} of {{total}}",
+        "previous": "Previous record",
+        "next": "Next record"
+      }
+    },
+    "relativeDays": {
+      "overdue": {
+        "one": "Overdue by {{count}} day",
+        "other": "Overdue by {{count}} days"
+      },
+      "today": "Due today",
+      "dueIn": {
+        "one": "Due in {{count}} day",
+        "other": "Due in {{count}} days"
+      }
+    },
+    "feedTime": {
+      "today": "Today, {{time}}",
+      "yesterday": "Yesterday, {{time}}"
+    },
+    "queueRow": {
+      "showGrounding": "Show grounding for {{title}}, {{subject}}",
+      "hideGrounding": "Hide grounding for {{title}}, {{subject}}",
+      "actioned": "Actioned",
+      "snoozedUntil": "Snoozed until {{date}}",
+      "actionAria": "{{action}}, {{subject}}",
+      "draftFor": "Draft for {{subject}}",
+      "draft": "Draft…",
+      "snoozeLimit": "Snoozed twice in a row. Act on this item or let it escalate.",
+      "snooze": "Snooze",
+      "snoozeFor": "Snooze for {{count}} days",
+      "draftKind": {
+        "reviewAgenda": "Review agenda",
+        "clientRequest": "Client request",
+        "meetingNote": "Meeting note skeleton",
+        "taskDescription": "Task description"
+      }
+    },
+    "alertStage": {
+      "first": "First",
+      "escalated": "Escalated",
+      "final": "Final"
+    },
+    "chartCard": {
+      "viewAs": "View {{title}} as",
+      "more": "More chart options",
+      "error": {
+        "heading": "This chart could not be loaded",
+        "body": "The rest of this page is up to date."
+      },
+      "empty": "No data in this period",
+      "part": "Part",
+      "period": "Period",
+      "downloadCsv": "Download CSV",
+      "downloadImage": "Download image",
+      "view": {
+        "chart": "Chart",
+        "table": "Table"
+      },
+      "seriesLatest": "{{series}}, latest {{value}}",
+      "description": "{{title}}. {{series}}.",
+      "descriptionRange": "{{title}}, {{from}} to {{to}}. {{series}}.",
+      "noValue": "No value",
+      "noValueAt": "No value at {{date}}",
+      "category": "Category",
+      "basis": "Money basis",
+      "bullet": {
+        "band": "Tolerance band",
+        "target": "Target",
+        "value": "Value",
+        "end": "{{value}} · target {{target}}",
+        "row": "{{label}}, {{value}} against target {{target}}",
+        "rowNoTarget": "{{label}}, {{value}}",
+        "openHint": "press Enter to open"
+      },
+      "fan": {
+        "band": "10th to 90th percentile range"
+      },
+      "waterfall": {
+        "increase": "Increase",
+        "decrease": "Decrease",
+        "total": "Total"
+      },
+      "share": "Share",
+      "path": "Path",
+      "from": "From",
+      "to": "To",
+      "date": "Date",
+      "stage": "Stage",
+      "value": "Value",
+      "range": "Range",
+      "trend": "Trend",
+      "latest": "Latest",
+      "change": "Change",
+      "omittedNull": "{{n}} with no value not drawn (missing is not zero; see the table).",
+      "calendarNoData": "Grey days have no data, which is not the same as zero.",
+      "gauge": {
+        "ofTarget": "{{pct}} of target {{target}}",
+        "noTarget": "No target set",
+        "target": "Target {{target}}",
+        "share": "Of target"
+      },
+      "funnel": {
+        "ofFirst": "Of first stage",
+        "ofPrevious": "Of previous stage"
+      },
+      "histogram": {
+        "count": "Count"
+      },
+      "box": {
+        "min": "Lowest",
+        "q1": "Lower quartile",
+        "median": "Median",
+        "q3": "Upper quartile",
+        "max": "Highest",
+        "n": "Count"
+      },
+      "pareto": {
+        "cumulative": "Cumulative share"
+      },
+      "total": "Total",
+      "newValue": "New"
+    },
+    "queueTile": {
+      "unavailable": "Counts not available",
+      "open": "open",
+      "nothingDue": "Nothing due",
+      "noneOverdue": "None overdue",
+      "overdue": "{{count}} overdue",
+      "dueNow": "{{count}} due now",
+      "noneDueNow": "None due now",
+      "noneSnoozed": "None snoozed",
+      "snoozed": "{{count}} snoozed",
+      "name": "{{queue}} queue",
+      "nameCounts": "{{queue}} queue: {{counts}}",
+      "openCount": "{{count}} open",
+      "aria": {
+        "noneOverdue": "none overdue",
+        "noneDueNow": "none due now",
+        "noneSnoozed": "none snoozed"
+      }
+    },
+    "recordAlerts": {
+      "count": {
+        "one": "{{count}} alert",
+        "other": "{{count}} alerts"
+      },
+      "for": "for {{subject}}",
+      "showFewer": "Show fewer",
+      "showAll": "Show all ({{count}})",
+      "why": "Why?",
+      "defaultSubject": "this {{noun}}",
+      "label": "Alerts for {{subject}}"
+    },
+    "recordNoun": {
+      "household": {
+        "one": "household",
+        "other": "households"
+      },
+      "client": {
+        "one": "client",
+        "other": "clients"
+      },
+      "account": {
+        "one": "account",
+        "other": "accounts"
+      }
+    },
+    "nudgeStrip": {
+      "label": "Nudges",
+      "error": "Nudges could not be loaded",
+      "empty": "Nothing needs attention on your book today.",
+      "chipAria": "{{label}}, {{severity}}, {{nudgeClass}}, {{count}} {{noun}}",
+      "clear": "Clear"
+    },
+    "saveState": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "savedJustNow": "Saved just now",
+      "savedAt": "Saved at {{time}}",
+      "unsaved": "Unsaved changes",
+      "failed": "Not saved — connection lost. Your changes are still on this page.",
+      "offline": "Offline — changes will save when you reconnect",
+      "conflict": "Someone else changed this",
+      "review": "Review changes"
+    },
+    "stepFooter": {
+      "label": "Step actions",
+      "saveDraft": "Save as draft",
+      "offline": "You’re offline",
+      "nextStep": "Next step"
+    },
+    "lockedNotice": {
+      "heading": "{{section}} is locked",
+      "progress": "{{label}}: {{done}} of {{total}} complete"
+    },
+    "statusChipSet": {
+      "notRecorded": "Not recorded",
+      "open": "{{term}}: {{label}}. Open the section"
+    },
+    "grounding": {
+      "citation": "Citation",
+      "noCitation": "No regulatory citation is recorded for this alert.",
+      "obligation": "Obligation",
+      "trigger": "Trigger",
+      "threshold": "Threshold",
+      "raised": "Raised",
+      "stage": "Stage",
+      "due": "Due",
+      "resolves": "What resolves it",
+      "source": "Source",
+      "citationStatus": {
+        "confirmed": "Confirmed",
+        "needsConfirmation": "Needs compliance confirmation",
+        "noneRecorded": "None recorded"
+      }
+    },
+    "autocomplete": {
+      "clear": "Clear",
+      "searching": "Searching…",
+      "error": "Search is unavailable.",
+      "unavailable": "Search is unavailable",
+      "showing": "Showing {{shown}} of {{total}} — refine your search",
+      "noResults": "No results match '{{q}}'",
+      "results": "{{count}} results"
+    },
+    "errors": {
+      "required": "Enter {{label}}",
+      "requiredSelect": "Select {{label}}",
+      "requiredTrue": "Confirm {{label}}",
+      "minlength": "{{label}} must be {{length}} characters or more",
+      "maxlength": "{{label}} must be {{length}} characters or less",
+      "min": "{{label}} must be {{min}} or more",
+      "max": "{{label}} must be {{max}} or less",
+      "email": "Enter an email address in the correct format, like name@example.com",
+      "wcNumber": "{{label}} must be a number, like 12",
+      "wcMoney": "{{label}} must be an amount of money, like 1,250.00",
+      "wcMoneyNegative": "{{label}} must be zero or more",
+      "wcMoneyMin": "{{label}} must be {{min}} or more",
+      "wcMoneyMax": "{{label}} must be {{max}} or less",
+      "wcPercent": "{{label}} must be a percentage, like 4.25",
+      "wcPercentRange": "{{label}} must be between {{min}}% and {{max}}%",
+      "wcDate": "Enter a real date, for example 29/09/2026",
+      "wcDatePast": "{{label}} must be in the past",
+      "wcDateFuture": "{{label}} must be in the future",
+      "wcDateMin": "{{label}} must be on or after {{min}}",
+      "wcDateMax": "{{label}} must be on or before {{max}}",
+      "wcDateRange": "End date must be on or after the start date",
+      "ukPostcode": "Enter a full UK postcode, like SW1A 1AA",
+      "ukNino": "Enter a National Insurance number in the correct format, like QQ 12 34 56 C",
+      "ukNinoTemporary": "National Insurance number cannot start with TN. Ask the client for their permanent number",
+      "ukSortCode": "Sort code must be 6 digits, like 30 94 51",
+      "ukAccountNumber": "Account number must be 8 digits",
+      "wcMaxSelected": "You can select up to {{max}}",
+      "check": "Check {{label}}",
+      "wcTime": "Enter a real time, for example 9:30am or 17:30",
+      "wcTimeMin": "{{label}} must be {{min}} or later",
+      "wcTimeMax": "{{label}} must be {{max}} or earlier"
+    },
+    "errorSummary": {
+      "title": "There is a problem",
+      "pageTitle": "Error: {{title}}"
+    },
+    "field": {
+      "about": "About {{label}}",
+      "errorPrefix": "Error:",
+      "warningPrefix": "Warning:",
+      "count": "{{length}} of {{max}} characters"
+    },
+    "dateRange": {
+      "preset": {
+        "thisTaxYear": "This tax year",
+        "lastTaxYear": "Last tax year",
+        "taxYearToDate": "Tax year to date",
+        "thisFinancialYear": "This financial year",
+        "lastFinancialYear": "Last financial year",
+        "financialYearToDate": "Financial year to date",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "last3Months": "Last 3 months",
+        "last12Months": "Last 12 months",
+        "calendarYearToDate": "Calendar year to date"
+      },
+      "triggerAria": "{{field}}: {{value}}",
+      "choose": "Choose {{field}}",
+      "chooseRange": "Choose date range",
+      "presets": "Presets",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "any": "Any date",
+      "invalidStart": "Enter a real start date, for example 06/04/2026",
+      "invalidEnd": "Enter a real end date, for example 05/04/2027",
+      "between": "{{start}} to {{end}}",
+      "fromDate": "From {{date}}",
+      "upTo": "Up to {{date}}"
+    },
+    "dateInput": {
+      "choose": "Choose {{field}}",
+      "chooseDate": "Choose date"
+    },
+    "fileUpload": {
+      "full": "{{count}} of {{max}} files added",
+      "drag": "Drag files here or",
+      "choose": "Choose files",
+      "label": "Upload documents",
+      "status": {
+        "queued": "Waiting",
+        "uploading": "Uploading {{progress}}%",
+        "scanning": "Checking file…",
+        "uploaded": "Uploaded",
+        "rejected": "Not added",
+        "failed": "Upload failed"
+      },
+      "checking": "Checking file",
+      "retry": "Retry {{name}}",
+      "cancel": "Cancel {{name}}",
+      "remove": "Remove {{name}}",
+      "typeList": "{{first}} or {{last}}",
+      "constraints": "{{types}}, up to {{size}} MB each, up to {{max}} files",
+      "wrongType": "The file must be a {{types}}",
+      "tooLarge": "This file is {{size}}. Files must be {{max}} MB or smaller.",
+      "announce": {
+        "rejected": "{{name}} not added. {{error}}",
+        "uploaded": "{{name}} uploaded",
+        "failed": "{{name}} upload failed"
+      }
+    },
+    "multiSelect": {
+      "remove": "Remove {{label}}",
+      "more": "+{{count}} more",
+      "searchField": "Search {{field}}",
+      "searchOptions": "Search options",
+      "search": "Search",
+      "selectAll": "Select all ({{count}})",
+      "clear": "Clear",
+      "options": "Options",
+      "noMatch": "No options match \"{{query}}\"",
+      "selected": "{{count}} selected"
+    },
+    "select": {
+      "placeholder": "Select",
+      "empty": "No options available"
+    },
+    "searchField": {
+      "clear": "Clear search",
+      "found": "{{count}} {{noun}} found",
+      "results": "results"
+    },
+    "numberInput": {
+      "decrease": "Decrease",
+      "increase": "Increase"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "label": "Pagination",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}}",
+      "pageOf": "Page {{page}} of {{count}}",
+      "goTo": "Go to",
+      "goToAria": "Go to page, 1 to {{count}}",
+      "showingNone": "Showing 0",
+      "showing": "Showing {{from}}–{{to}} of {{total}}",
+      "showingNoun": "Showing {{from}}–{{to}} of {{total}} {{noun}}"
+    },
+    "stepper": {
+      "label": "Steps",
+      "barAria": "Step {{n}} of {{total}}, {{step}}. Show all steps",
+      "stepOf": "Step {{n}} of {{total}}",
+      "completeCount": "{{count}} complete",
+      "stepAria": "Step {{n}}, {{step}}, {{state}}",
+      "stepAriaReason": "Step {{n}}, {{step}}, {{state}}. {{reason}}",
+      "state": {
+        "complete": "complete",
+        "current": "current",
+        "available": "not started",
+        "locked": "locked",
+        "error": "has errors",
+        "submitted": "submitted"
+      },
+      "errors": {
+        "one": "{{count}} error",
+        "other": "{{count}} errors"
+      }
+    },
+    "sectionRail": {
+      "label": "Client record sections",
+      "lockedAria": "{{label}}, locked. {{reason}}",
+      "count": "{{count}} items",
+      "sections": "Sections",
+      "section": "Section",
+      "choose": "Choose a section"
+    },
+    "tabs": {
+      "label": "Views"
+    },
+    "discard": {
+      "thisForm": "this form",
+      "bodyUnsaved": "You have unsaved changes in {{surface}}. Your changes will be lost.",
+      "bodyChanged": {
+        "one": "You have changed {{count}} field in {{surface}}. Your changes will be lost.",
+        "other": "You have changed {{count}} fields in {{surface}}. Your changes will be lost."
+      },
+      "title": "Discard your changes?",
+      "confirm": "Discard changes"
+    },
+    "confirm": {
+      "typeBefore": "Type",
+      "typeAfter": "to confirm",
+      "typeToContinue": "Type {{value}} to continue"
+    },
+    "sidePanel": {
+      "close": "Close panel"
+    },
+    "bulkBar": {
+      "label": "Bulk actions",
+      "selectAll": "Select all {{count}} matching",
+      "selectPage": "Select only this page",
+      "allSelected": "All {{count}} selected",
+      "selected": "{{count}} selected",
+      "announce": "{{count}} selected. Bulk actions available"
+    },
+    "columnChooser": {
+      "label": "Choose columns",
+      "title": "Columns",
+      "alwaysShown": "Always shown",
+      "moveUp": "Move {{column}} up",
+      "moveDown": "Move {{column}} down",
+      "alreadyFirst": "Already first",
+      "alreadyLast": "Already last",
+      "reset": "Reset to default",
+      "moved": "{{column}} moved to position {{position}} of {{count}}"
+    },
+    "filterPanel": {
+      "clearAll": "Clear all",
+      "apply": "Apply",
+      "applyFilters": "Apply filters",
+      "title": "Filters",
+      "optionCount": "{{label}} ({{count}})"
+    },
+    "exportMenu": {
+      "format": {
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
+      },
+      "selected": "Selected rows ({{count}})",
+      "page": "This page ({{count}})",
+      "matching": "All matching filters ({{count}})",
+      "selectedAria": "{{format}}, selected rows ({{count}})",
+      "pageAria": "{{format}}, this page ({{count}})",
+      "matchingAria": "{{format}}, all matching filters ({{count}})",
+      "preparing": "Preparing your export…"
+    },
+    "savedViews": {
+      "view": "View:",
+      "modified": "(modified)",
+      "system": "System views",
+      "mine": "My views",
+      "save": "Save changes",
+      "limit": "View limit reached ({{limit}})",
+      "saveAs": "Save as new view…",
+      "manage": "Manage views…",
+      "default": "Default"
+    },
+    "linkedView": {
+      "selected": "{{name}} selected, details updated",
+      "detail": "Details for {{name}}",
+      "keys": {
+        "move": "change the selection",
+        "enter": "Enter"
+      }
+    },
+    "dataTable": {
+      "error": {
+        "heading": "This list could not be loaded",
+        "body": "Your search and filters are kept. Try again, or come back later."
+      },
+      "noResults": "No results match your search and filters",
+      "empty": "Nothing here yet",
+      "updating": "Updating",
+      "selectRow": "Select {{row}}",
+      "moreActions": "More actions for {{row}}",
+      "expand": "Expand",
+      "hideDetails": "Hide details for {{row}}",
+      "showDetails": "Show details for {{row}}",
+      "selectPage": "Select all {{count}} on this page",
+      "actions": "Actions",
+      "rows": "rows",
+      "rowOne": "row",
+      "caption": "{{caption}}, {{count}} {{noun}}",
+      "captionSortedAsc": "{{base}}, sorted by {{column}} ascending",
+      "captionSortedDesc": "{{base}}, sorted by {{column}} descending",
+      "filter": {
+        "toggle": "Filter columns",
+        "toggleCount": "Filter columns ({{n}})",
+        "panel": "Column filters for {{caption}}",
+        "from": "From",
+        "to": "To",
+        "fromLabel": "{{column}} from",
+        "toLabel": "{{column}} to",
+        "any": "Any",
+        "contains": "Contains…",
+        "clearAll": "Clear all filters",
+        "count": "{{shown}} of {{all}} {{noun}}",
+        "noMatch": "No rows match these filters"
+      }
+    },
+    "tableToolbar": {
+      "search": "Search",
+      "updates": "{{count}} updates — Refresh",
+      "filters": "Filters",
+      "filter": "Filter",
+      "applied": "{{count}} applied",
+      "compact": "Compact rows",
+      "sort": "Sort",
+      "appliedFilters": "Applied filters",
+      "sortBy": "Sort by",
+      "order": "Order",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "titleTools": "{{title}} tools",
+      "tools": "List tools",
+      "refreshing": "Refreshing…",
+      "refreshUpdated": "Refresh. {{updated}}",
+      "refresh": "Refresh",
+      "count": "{{total}}",
+      "countNoun": "{{total}} {{noun}}",
+      "countShowing": "Showing {{shown}} of {{total}}",
+      "countShowingNoun": "Showing {{shown}} of {{total}} {{noun}}",
+      "chip": "{{facet}}: {{value}}"
+    },
+    "header": {
+      "search": "Search clients, portfolios, securities, strategies and references",
+      "searchPlaceholder": "Search clients, portfolios, securities, references",
+      "assistant": "Assistant",
+      "help": "Help",
+      "searchHintMac": "⌘K",
+      "searchHint": "Ctrl K",
+      "notificationsUnread": "Notifications, {{count}} unread",
+      "notifications": "Notifications",
+      "closeMenu": "Close menu",
+      "openMenu": "Open menu",
+      "collapseMenu": "Collapse menu",
+      "expandMenu": "Expand menu"
+    },
+    "assistantPanel": {
+      "welcome": {
+        "title": "How can I help?",
+        "body": "Ask about your clients, for example 'Which of my clients have unused ISA allowance this tax year?'"
+      },
+      "scope": "Answers cover your permitted client book, as at the latest valuation.",
+      "start": "Start a new chat",
+      "strip": "Answers grounded in your firm's sources",
+      "tab": {
+        "chat": "Chat",
+        "history": "History",
+        "about": "About"
+      }
+    },
+    "nav": {
+      "main": "Main",
+      "sections": "{{area}} sections",
+      "badge": "{{count}} open",
+      "itemWithBadge": "{{label}}, {{count}} open"
+    },
+    "palette": {
+      "label": "Search and commands",
+      "placeholder": "Search clients, portfolios, securities or references, or type > for commands",
+      "close": "Close search",
+      "esc": "Esc",
+      "results": "Results",
+      "noResults": "Nothing matches '{{query}}'. Try a client surname, portfolio number or reference.",
+      "foot": {
+        "move": "to move",
+        "open": "to open",
+        "newTab": "to open in new tab",
+        "commands": "commands only"
+      },
+      "enter": "Enter",
+      "ctrl": "Ctrl",
+      "resultCount": {
+        "one": "{{count}} result",
+        "other": "{{count}} results"
+      }
+    },
+    "discardDialog": {
+      "title": "Discard changes?",
+      "saveFailed": "Your last changes could not be saved.",
+      "unsaved": "You have unsaved changes to {{object}}. They will be lost."
+    },
+    "errorPage": {
+      "requested": "Requested address: {{url}}",
+      "notAvailable": {
+        "band": "Page not available",
+        "heading": "This page isn't available to you",
+        "body": "It may have moved, or it may be outside the data your role and scope let you see."
+      },
+      "unavailable": {
+        "band": "Service unavailable",
+        "heading": "This service is not available at the moment",
+        "body": "Your saved work is safe. Try again in a few minutes."
+      },
+      "sessionExpired": {
+        "band": "Session ended",
+        "heading": "You have been signed out",
+        "body": "Your session has ended. Sign in again to return to the same page."
+      },
+      "offline": {
+        "band": "Network error",
+        "heading": "You're offline",
+        "body": "Changes will be saved when you reconnect."
+      },
+      "notFound": {
+        "band": "Page not found"
+      },
+      "noAccess": {
+        "band": "No access"
+      }
+    },
+    "shortcuts": {
+      "keys": "Keys",
+      "action": "Action",
+      "then": "then",
+      "group": {
+        "global": "Global",
+        "goTo": "Go to",
+        "lists": "Lists",
+        "forms": "Forms",
+        "records": "Records"
+      }
+    },
+    "helpPanel": {
+      "title": "Help for this page",
+      "noArticle": "There is no help article for this page yet.",
+      "resources": "Open Resources",
+      "shortcuts": "Keyboard shortcuts",
+      "singleKeyOn": "Single-key shortcuts are on. They never fire while you are typing, and you can turn them off in the user menu.",
+      "singleKeyOff": "Single-key shortcuts are off. You can turn them on in the user menu."
+    },
+    "navDrawer": {
+      "title": "Menu"
+    },
+    "notifications": {
+      "show": "Show",
+      "all": "All",
+      "unread": "Unread",
+      "unreadCount": "Unread ({{count}})",
+      "markAllRead": "Mark all as read",
+      "error": "We couldn't load your notifications. Try again.",
+      "empty": "You're all caught up. New alerts will appear here.",
+      "severityAria": "{{severity}} severity.",
+      "severityAriaUnread": "Unread: {{severity}} severity.",
+      "markUnreadAria": "Mark as unread: {{title}}, {{subject}}",
+      "markReadAria": "Mark as read: {{title}}, {{subject}}",
+      "markUnread": "Mark unread",
+      "markRead": "Mark read",
+      "openQueues": "Open action queues",
+      "today": "Today",
+      "earlier": "Earlier",
+      "recentActions": "Recent actions"
+    },
+    "quickCreate": {
+      "label": "Quick create",
+      "create": "Create"
+    },
+    "rightPanel": {
+      "close": "Close {{title}}",
+      "wide": "Wide panel",
+      "widen": "Widen the panel",
+      "narrow": "Narrow the panel"
+    },
+    "skipLink": "Skip to main content",
+    "userMenu": {
+      "trigger": "{{name}} {{role}} · {{date}}, user menu",
+      "roleDate": "{{role}} · Business date {{date}}",
+      "askAssistant": "Ask the assistant",
+      "switchRole": "Switch role",
+      "actingAs": "Acting as: {{role}}",
+      "switchUser": "Switch user",
+      "switchSource": "Switch data source",
+      "density": "Display density",
+      "densityOption": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "singleKey": "Single-key shortcuts",
+      "on": "On",
+      "off": "Off",
+      "myPractice": "My practice",
+      "resetDemo": "Reset demo data",
+      "devOnly": "Development only",
+      "signOut": "Sign out",
+      "language": "Language",
+      "langOption": {
+        "en": "English",
+        "ar": "العربية"
+      },
+      "hijri": "Show Hijri dates",
+      "arabicDigits": "Arabic-Indic digits",
+      "theme": "Theme",
+      "themeOption": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark (beta)"
+      },
+      "triggerCompact": "User menu, {{name}}, {{role}}"
+    },
+    "formLayout": {
+      "sections": "Form sections",
+      "progress": "{{done}} of {{total}} complete",
+      "state": {
+        "notStarted": "not started",
+        "inProgress": "in progress",
+        "complete": "complete",
+        "error": "has errors"
+      },
+      "optional": "Optional"
+    },
+    "formSummary": {
+      "title": "Summary",
+      "show": "Show summary",
+      "hide": "Hide summary",
+      "tone": {
+        "success": "OK",
+        "warning": "Check",
+        "error": "Problem",
+        "info": "Note",
+        "pending": "Checking"
+      }
+    },
+    "derivedValue": {
+      "override": "Override",
+      "reset": "Use the derived value"
+    },
+    "timeInput": {
+      "choose": "Choose {{field}}",
+      "chooseTime": "Choose time",
+      "slots": "Times"
+    },
+    "auditHistory": {
+      "label": "History, newest first",
+      "filter": {
+        "label": "Show",
+        "all": "All",
+        "people": "People",
+        "system": "System"
+      },
+      "onBehalfOf": "on behalf of {{name}}",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "why": "Reason: {{reason}}",
+      "source": "Source: {{source}}",
+      "empty": "No history is recorded for this record.",
+      "error": "The history could not be loaded"
+    },
+    "completion": {
+      "achieved": "What was done",
+      "next": "What happens next"
+    },
+    "queueStrip": {
+      "label": "Your queues"
+    },
+    "decision": {
+      "title": "Your decision",
+      "approve": "Approve",
+      "returnWithReason": "Return with reason",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "evidence": "What you are deciding on",
+      "legs": "Sign-offs",
+      "leg": {
+        "signed": "signed {{time}}",
+        "current": "you, now",
+        "waiting": "waiting"
+      },
+      "legNote": "Note: {{note}}",
+      "madeBy": "Made by",
+      "maker": "{{name}}, {{role}} · {{time}}",
+      "makerNote": "Maker's note",
+      "noNote": "No note was added.",
+      "releases": "What happens when you approve",
+      "releasesWhen": "What happens when you {{verb}}",
+      "checks": "Checks · {{passed}} of {{total}} pass",
+      "noteLabel": "Note (optional), up to 1,000 characters",
+      "blockedCheck": "A check has not passed, so this cannot be approved. Return it with a reason.",
+      "blockedAttest": "{{action}} is available once you tick the confirmation.",
+      "warnings": "{{count}} with a warning",
+      "notPassed": "{{count}} not passed",
+      "notRun": "{{count}} not run",
+      "state": {
+        "pass": "Passed",
+        "warning": "Warning",
+        "fail": "Not passed",
+        "not-run": "Not run",
+        "not-applicable": "Not applicable"
+      },
+      "reasonLabel": "Reason for returning (required), up to 1,000 characters",
+      "reasonNeeded": "Give a reason to return this.",
+      "cancel": "Cancel"
+    },
+    "chartKinds": {
+      "group": {
+        "compare": "Compare",
+        "trend": "Trend",
+        "part": "Part of whole",
+        "flow": "Flow",
+        "distribution": "Distribution",
+        "relationship": "Relationship",
+        "target": "Target",
+        "table": "Table"
+      },
+      "kind": {
+        "bar": "Bar",
+        "stacked-column": "Stacked column",
+        "dumbbell": "Dumbbell",
+        "radar": "Radar",
+        "heatmap": "Heatmap",
+        "small-multiples": "Small multiples",
+        "line": "Line",
+        "area": "Area",
+        "stacked-area": "Stacked area",
+        "combo": "Column and line",
+        "calendar-heatmap": "Calendar heatmap",
+        "cohort": "Cohort",
+        "pie": "Pie",
+        "donut": "Donut",
+        "treemap": "Treemap",
+        "sunburst": "Sunburst",
+        "pareto": "Pareto",
+        "sankey": "Sankey",
+        "funnel": "Funnel",
+        "waterfall": "Waterfall",
+        "histogram": "Histogram",
+        "boxplot": "Box plot",
+        "scatter": "Scatter",
+        "bubble": "Bubble",
+        "kpi": "KPI tile",
+        "gauge": "Gauge",
+        "bullet": "Bullet",
+        "table": "Table",
+        "pivot": "Pivot",
+        "sparkline-table": "Table with trends",
+        "fan": "Fan",
+        "column": "Column",
+        "bar-horizontal": "Horizontal bar",
+        "stacked-bar": "Stacked bar"
+      },
+      "use": {
+        "bar": "Compare amounts across categories",
+        "stacked-column": "Compare totals and their make-up",
+        "dumbbell": "This period against the last, per category",
+        "radar": "Compare profiles across a few measures",
+        "heatmap": "Spot highs and lows across two breakdowns",
+        "small-multiples": "One small trend per category, same scale",
+        "line": "Change over time",
+        "area": "One measure over time",
+        "stacked-area": "How the make-up changes over time",
+        "combo": "Two measures over time or by category",
+        "calendar-heatmap": "Activity by day",
+        "cohort": "Retention by start month",
+        "pie": "One whole in up to 6 parts",
+        "donut": "One whole in up to 6 parts",
+        "treemap": "Sizes of parts; click to drill in",
+        "sunburst": "A hierarchy in rings; click to zoom",
+        "pareto": "The few categories that make up most",
+        "sankey": "Where amounts flow from and to",
+        "funnel": "Drop-off between stages",
+        "waterfall": "How parts add up to a total",
+        "histogram": "How values are spread",
+        "boxplot": "Spread of values per group",
+        "scatter": "How two measures relate",
+        "bubble": "Two measures and a size",
+        "kpi": "A headline figure",
+        "gauge": "A figure against its target",
+        "bullet": "Each category against its target",
+        "table": "Every figure, exact",
+        "pivot": "Cross-tab of two breakdowns",
+        "sparkline-table": "A row per category with its trend"
+      },
+      "reason": {
+        "unknown": "This chart is not available.",
+        "noMeasure": "Add a measure first.",
+        "hierarchy": "Needs breakdowns that are levels of one hierarchy, top level first (asset class, then product).",
+        "units": "The measures are in different units; this chart has one value axis.",
+        "notAdditive": "{{measure}} can't be added up (a ratio, average or balance over time), so it can't be shown as parts of a whole.",
+        "negatives": "Has negative values, which can't be drawn as parts of a whole.",
+        "tooFew": "Needs at least {{min}} categories; this has {{n}}.",
+        "tooMany": "Reads up to {{max}} categories; this has {{n}}. Filter or use a table.",
+        "tooManyGroups": "Reads up to {{max}} groups; this has {{n}}. Filter or use a table.",
+        "needs": {
+          "bar": "Needs one breakdown (or two, with one measure) and no trend.",
+          "stacked-column": "Needs one measure that adds up, with two breakdowns or a trend and one breakdown.",
+          "dumbbell": "Needs one measure, one breakdown and a comparison period.",
+          "radar": "Needs one measure and two breakdowns: the axes and up to 3 profiles.",
+          "heatmap": "Needs one measure with two breakdowns, or a trend and one breakdown.",
+          "small-multiples": "Needs one measure, a trend and one breakdown.",
+          "line": "Needs a trend over time.",
+          "area": "Needs one measure over time, with no breakdown.",
+          "stacked-area": "Needs one measure that adds up, a trend and one breakdown.",
+          "combo": "Needs two measures and one axis: a trend or one breakdown.",
+          "calendar-heatmap": "Needs one measure by day, with no breakdown. Daily trends are not in the Trend step yet.",
+          "cohort": "Needs one measure, a monthly trend and a start-month breakdown (such as onboarding month).",
+          "pie": "Needs one measure that adds up and one breakdown, with no trend.",
+          "donut": "Needs one measure that adds up and one breakdown, with no trend.",
+          "treemap": "Needs one measure that adds up and one or two breakdowns, with no trend.",
+          "sunburst": "Needs one measure that adds up and two or three levels of one hierarchy.",
+          "pareto": "Needs one measure that adds up and one breakdown, with no trend.",
+          "sankey": "Needs two breakdowns and one amount that adds up.",
+          "funnel": "Needs counts or amounts by stage: one measure and one stage breakdown, or one measure per stage.",
+          "waterfall": "Needs one measure that adds up and one breakdown, with no trend.",
+          "histogram": "Needs one measure and one detailed breakdown (at least 20 values), with no trend.",
+          "boxplot": "Needs one measure and two breakdowns: the groups, then the items in each.",
+          "scatter": "Needs two measures and one breakdown, with no trend.",
+          "bubble": "Needs three measures (across, up, size) and one breakdown.",
+          "kpi": "Needs no breakdown and no trend.",
+          "gauge": "Needs one % of target measure, or an actual and a target in one unit, with no breakdown.",
+          "bullet": "Needs one breakdown and a % of target measure, or an actual and a target.",
+          "table": "Needs a measure.",
+          "pivot": "Needs at least one breakdown.",
+          "sparkline-table": "Needs one measure, a trend and one breakdown."
+        },
+        "weak": "Fits the measures, but would mislead at this size ({{n}} values, {{g}} groups)."
+      }
+    },
+    "chartGallery": {
+      "title": "Visual",
+      "search": "Search charts",
+      "recommended": "Recommended",
+      "recommendedBadge": "Recommended",
+      "alsoGood": "Also good",
+      "more": "More options ({{n}})",
+      "views": "Plain views",
+      "none": "Charts that suit this data appear here. Add a breakdown to see bar, pie and more.",
+      "noMatch": "No chart here matches “{{q}}”.",
+      "whyLink": "Why only these?",
+      "why": "{{what}}{{by}} — these charts fit.",
+      "whatOne": "1 {{unit}}",
+      "whatMany": "{{n}} measures ({{units}})",
+      "by": " by {{n}} {{name}}",
+      "over": " over {{n}} periods",
+      "and": " and",
+      "unit": {
+        "amount": "amount",
+        "count": "count",
+        "pct": "percentage",
+        "bps": "basis-point figure",
+        "days": "number of days",
+        "units": "quantity",
+        "score": "score",
+        "rank": "rank"
+      }
+    }
+  }
+}

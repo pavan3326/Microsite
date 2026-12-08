@@ -1,0 +1,76 @@
+<button #trigger
+  type="button"
+  class="wc-range__trigger"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  [id]="controlId"
+  [disabled]="disabled()"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-describedby]="fieldState().describedBy"
+  [attr.aria-label]="triggerLabel()"
+  (click)="toggle()"
+  (focus)="focused.set(true)"
+  (blur)="focused.set(open())"
+>
+  <wc-icon [icon]="icons.range" size="xs" class="wc-range__icon" />
+  <span class="wc-range__text" [class.is-placeholder]="empty()">{{ label() | wcLabel }}</span>
+  <wc-icon [icon]="icons.chevron" size="xs" class="wc-range__chevron" [class.is-open]="open()" />
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="close()"
+  (overlayKeydown)="$event.key === 'Escape' && close()"
+>
+  <div class="wc-range__panel" role="dialog" [attr.aria-label]="panelLabel()">
+    <ul class="wc-range__presets" role="listbox" [attr.aria-label]="'wc.dateRange.presets' | transloco">
+      @for (p of presets(); track p.id) {
+        <li
+          role="option"
+          tabindex="0"
+          class="wc-range__preset"
+          [class.is-selected]="isPreset(p)"
+          [attr.aria-selected]="isPreset(p)"
+          (click)="choosePreset(p)"
+          (keydown.enter)="choosePreset(p)"
+          (keydown.space)="$event.preventDefault(); choosePreset(p)"
+        >
+          {{ p.label | wcLabel }}
+        </li>
+      }
+      <li role="option" class="wc-range__preset" [class.is-selected]="!draft().preset" [attr.aria-selected]="!draft().preset">{{ 'wc.dateRange.custom' | transloco }}</li>
+    </ul>
+    <div class="wc-range__main">
+      <div class="wc-range__typed">
+        <label class="wc-range__field">
+          <span>{{ 'wc.dateRange.from' | transloco }}</span>
+          <input class="wc-range__input" inputmode="numeric" placeholder="06/04/2026" [value]="fromText()" (input)="typed('start', $any($event.target).value)" />
+        </label>
+        <label class="wc-range__field">
+          <span>{{ 'wc.dateRange.to' | transloco }}</span>
+          <input class="wc-range__input" inputmode="numeric" placeholder="05/04/2027" [value]="toText()" (input)="typed('end', $any($event.target).value)" />
+        </label>
+      </div>
+      <mat-calendar #cal
+        [selected]="calendarRange()"
+        [startAt]="draft().start ?? today"
+        [minDate]="min()"
+        [maxDate]="max()"
+        (selectedChange)="pickDay($event)"
+      />
+      @if (draftError()) {
+        <p class="wc-range__error" role="alert">{{ draftError() }}</p>
+      }
+      <div class="wc-range__actions">
+        <button type="button" class="wc-range__btn wc-range__btn--ghost" (click)="close()">{{ 'common.cancel' | transloco }}</button>
+        <button type="button" class="wc-range__btn wc-range__btn--primary" (click)="apply()">{{ 'wc.dateRange.apply' | transloco }}</button>
+      </div>
+    </div>
+  </div>
+</ng-template>

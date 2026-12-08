@@ -33,6 +33,7 @@ import com.intellect.dealstudio.config.FieldPolicyService;
 import com.intellect.dealstudio.config.FieldPolicyService.Refusal;
 import com.intellect.dealstudio.config.FieldRule;
 import com.intellect.dealstudio.config.RecordRelation;
+import com.intellect.dealstudio.config.SettingService;
 import com.intellect.dealstudio.iam.AccessService;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.iam.IamDao;
@@ -67,10 +68,12 @@ public class BidService {
     private final FieldPolicyService policy;
     private final AuditService audit;
     private final OutboxService outbox;
+    private final SettingService settings;
     private final Clock clock;
 
     public BidService(BidDao dao, IamDao iam, AccessService access, FieldPolicyService policy, AuditService audit,
-                      OutboxService outbox, Clock clock) {
+                      OutboxService outbox, SettingService settings, Clock clock) {
+        this.settings = settings;
         this.dao = dao;
         this.iam = iam;
         this.access = access;
@@ -195,7 +198,7 @@ public class BidService {
 
         Change ch = new Change(l);
         if (changes.containsKey("answer")) {
-            applyAnswer(ch, text(changes.get("answer"), "answer", 32000));
+            applyAnswer(ch, c, text(changes.get("answer"), "answer", 32000));
         }
         if (changes.containsKey("fit")) {
             applyFit(ch, c, o, changes.get("fit"), changes.get("downgradeReason"));
@@ -227,7 +230,10 @@ public class BidService {
             applyOwner(ch, o, changes.get("owner"));
         }
         if (ch.moneyChanged) {
-            reopenForMoney(ch, c);
+            reopenForMoney(ch, c, o);
+        }
+        if (ch.contentChanged()) {
+            ch.set("CONTENT_BY_ID", c.userId(), null, null);   // D1: whoever writes the content cannot sign it off
         }
         if (ch.contentChanged() && !l.signedKinds().isEmpty()) {
             // A reviewer signed what the line said before. They sign again.
@@ -247,6 +253,13 @@ public class BidService {
         LineRow l = line(o, lineRef);
         checkVersion(l, requireVersion(ifMatch));
         Verdict v = verdict(ctx, l);
+        if (v.fourEyes()) {
+            // D1: the named reviewer owns or wrote this line. Refuse the self sign-off and keep the refusal on record.
+            throw new ApiException(ErrorCode.FOUR_EYES, v.reason()).audited(new AuditService.Entry(c.login(),
+                    "line.signoff.refused", "BID_LINE", o.bid().bidRef() + "/" + l.ref(), o.bid().buCode(),
+                    "PRODUCT_LINE", o.bid().productLine(), Map.of("reason", "four_eyes",
+                            "routedTo", v.signer() == null ? "" : v.signer().name())));
+        }
         if (!v.ok()) {
             throw new ApiException(v.roleRefusal() ? ErrorCode.ACTION_NOT_ALLOWED : ErrorCode.LINE_STATE, v.reason());
         }
@@ -341,7 +354,7 @@ public class BidService {
     // ================================================================== change rules (from the workbench)
 
     /** Text edit: an approved line loses its approval; a person's answer to an unsourced line is marked as theirs. */
-    private void applyAnswer(Change ch, String v) {
+    private void applyAnswer(Change ch, Caller c, String v) {
         LineRow l = ch.line;
         if (v == null ? l.answer() == null : v.equals(l.answer())) {
             return;
@@ -389,7 +402,10 @@ public class BidService {
             }
             ch.set("DOWNGRADE_FROM", from.name(), null, null);
             ch.set("DOWNGRADE_REASON", reason, "downgradeReason", l.downgradeReason());
-            if (c.userId() != o.bid().productSigner().userId()) {
+            // The product reviewer's own downgrade needs no second product sign-off, unless segregation of duties is
+            // on (D1): then they have just written the line, so the downgrade goes to someone independent.
+            boolean productSigner = o.bid().productSigner() != null && c.userId() == o.bid().productSigner().userId();
+            if (!productSigner || settings.segregationOfDuties(o.bid().buCode())) {
                 ch.raiseFlag("DOWNGRADE");
             }
             ch.events.add("line.fit.downgraded");
@@ -437,12 +453,14 @@ public class BidService {
      * A changed price, partner cost or promise reopens what a reviewer agreed to. An approved line loses its approval.
      * A line waiting on a reviewer goes back to its owner, unless the reviewer it waits on made the change.
      */
-    private void reopenForMoney(Change ch, Caller c) {
+    private void reopenForMoney(Change ch, Caller c, Opened o) {
         LineRow l = ch.line;
+        // D1: a reviewer who changes the money has written it, so they cannot then sign it off themselves.
+        boolean holderMayKeep = !settings.segregationOfDuties(o.bid().buCode());
         if ("APPROVED".equals(ch.status)) {
             resetApprovalOrEdit(ch, "Price or date changed after approval");
         } else if ("SIGNOFF".equals(ch.status)
-                && (l.waitingFor() == null || l.waitingFor().userId() != c.userId())) {
+                && (!holderMayKeep || l.waitingFor() == null || l.waitingFor().userId() != c.userId())) {
             ch.status("IN_EDIT");
             ch.set("WAITING_FOR_ID", null, null, null);
         }
@@ -547,14 +565,39 @@ public class BidService {
 
     /** What one request knows to judge lines: rules, the roles, the bid's signers and the scale. */
     record Ctx(Opened o, Caller caller, List<FieldRule> fieldRules, List<SignoffRule> rules,
-               Map<String, String> fitToCode, Map<String, ScaleCode> codes) {
+               Map<String, String> fitToCode, Map<String, ScaleCode> codes, boolean fourEyes,
+               Map<String, List<ApprovalRule.Person>> alternates) {
+    }
+
+    /** The role that holds each reviewer kind (D1 routes to another holder of the same role on the bid). */
+    static final Map<String, String> REVIEWER_ROLE = Map.of("COMMERCIAL", "COM", "PRODUCT", "PRV");
+
+    /** Team members, other than the named reviewer, who hold the reviewer role for each kind within the bid's scope. */
+    private Map<String, List<ApprovalRule.Person>> alternates(BidRow b) {
+        Map<String, Long> named = Map.of("COMMERCIAL", b.commercialSigner() == null ? -1L : b.commercialSigner().userId(),
+                "PRODUCT", b.productSigner() == null ? -1L : b.productSigner().userId());
+        ScopedRecord rec = scoped(b);
+        Map<String, List<ApprovalRule.Person>> out = new LinkedHashMap<>();
+        List<Person> team = dao.team(b.bidId());
+        REVIEWER_ROLE.forEach((kind, role) -> {
+            List<ApprovalRule.Person> holders = new ArrayList<>();
+            for (Person p : team) {
+                if (p.userId() != named.get(kind) && iam.activeGrants(p.userId()).stream()
+                        .anyMatch(g -> g.roleCode().equals(role) && g.contains(rec))) {
+                    holders.add(new ApprovalRule.Person(p.userId(), p.name()));
+                }
+            }
+            out.put(kind, holders);
+        });
+        return out;
     }
 
     private Ctx context(Opened o, Caller c) {
         Map<String, ScaleCode> codes = dao.scaleCodes(o.bid().scaleId()).stream()
                 .collect(Collectors.toMap(ScaleCode::bankCode, s -> s, (a, b) -> a, LinkedHashMap::new));
+        boolean fourEyes = settings.segregationOfDuties(o.bid().buCode());
         return new Ctx(o, c, policy.rules(SCREEN_WORKBENCH, "line"), dao.signoffRules(),
-                dao.scaleFits(o.bid().scaleId()), codes);
+                dao.scaleFits(o.bid().scaleId()), codes, fourEyes, fourEyes ? alternates(o.bid()) : Map.of());
     }
 
     /** Opens a bid for a line change: the workbench screen, and only while the bid is open. */
@@ -629,14 +672,23 @@ public class BidService {
 
     private static LineFacts facts(LineRow l) {
         return new LineFacts(l.status(), l.answer(), l.fit(), l.flags(), l.costDays(), l.promiseRelease(),
-                l.owner() == null ? null : l.owner().userId(), l.signedKinds());
+                l.owner() == null ? null : l.owner().userId(), l.signedKinds(), l.contentById(),
+                l.waitingFor() == null ? null : new ApprovalRule.Person(l.waitingFor().userId(), l.waitingFor().name()));
     }
 
     private static Asker asker(Ctx ctx) {
         BidRow b = ctx.o().bid();
+        Map<String, ApprovalRule.Person> signers = new LinkedHashMap<>();
+        if (b.commercialSigner() != null) {
+            signers.put("COMMERCIAL", new ApprovalRule.Person(b.commercialSigner().userId(), b.commercialSigner().name()));
+        }
+        if (b.productSigner() != null) {
+            signers.put("PRODUCT", new ApprovalRule.Person(b.productSigner().userId(), b.productSigner().name()));
+        }
+        ApprovalRule.Person fap = b.finalApprover() == null ? null
+                : new ApprovalRule.Person(b.finalApprover().userId(), b.finalApprover().name());
         return new Asker(new ApprovalRule.Person(ctx.caller().userId(), ctx.caller().displayName()), ctx.o().approver(),
-                Map.of("COMMERCIAL", new ApprovalRule.Person(b.commercialSigner().userId(), b.commercialSigner().name()),
-                        "PRODUCT", new ApprovalRule.Person(b.productSigner().userId(), b.productSigner().name())));
+                signers, ctx.fourEyes(), ctx.alternates(), fap);
     }
 
     /** Refuses, and audits the refusal in its own transaction, when any field is not editable for this person. */

@@ -1,0 +1,279 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "schematicCollections": [
+      "angular-eslint"
+    ]
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "studio": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/studio",
+      "sourceRoot": "projects/studio/src",
+      "prefix": "ds",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/studio/src/main.ts",
+            "tsConfig": "projects/studio/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/studio/public"
+              }
+            ],
+            "styles": [
+              "projects/studio/src/styles.scss"
+            ],
+            "outputPath": "dist/studio"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/studio/src/environments/environment.ts",
+                  "with": "projects/studio/src/environments/environment.development.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "integration": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/studio/src/environments/environment.ts",
+                  "with": "projects/studio/src/environments/environment.integration.ts"
+                }
+              ],
+              "outputPath": "dist/studio-integration",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "demo": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/studio/src/environments/environment.ts",
+                  "with": "projects/studio/src/environments/environment.demo.ts"
+                }
+              ],
+              "outputPath": "dist/studio-demo",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "studio:build:production"
+            },
+            "development": {
+              "buildTarget": "studio:build:development"
+            },
+            "integration": {
+              "buildTarget": "studio:build:integration"
+            },
+            "demo": {
+              "buildTarget": "studio:build:demo"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4240
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": [
+              "projects/studio/src/test-setup.ts"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/studio/**/*.ts",
+              "projects/studio/**/*.html"
+            ],
+            "eslintConfig": "projects/studio/eslint.config.js"
+          }
+        }
+      }
+    },
+    "deal-room": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/deal-room",
+      "sourceRoot": "projects/deal-room/src",
+      "prefix": "dr",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/deal-room/src/main.ts",
+            "tsConfig": "projects/deal-room/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/deal-room/public"
+              }
+            ],
+            "styles": [
+              "projects/deal-room/src/styles.scss"
+            ],
+            "outputPath": "dist/deal-room"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/deal-room/src/environments/environment.ts",
+                  "with": "projects/deal-room/src/environments/environment.development.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "integration": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/deal-room/src/environments/environment.ts",
+                  "with": "projects/deal-room/src/environments/environment.integration.ts"
+                }
+              ],
+              "outputPath": "dist/deal-room-integration",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "demo": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/deal-room/src/environments/environment.ts",
+                  "with": "projects/deal-room/src/environments/environment.demo.ts"
+                }
+              ],
+              "outputPath": "dist/deal-room-demo",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "deal-room:build:production"
+            },
+            "development": {
+              "buildTarget": "deal-room:build:development"
+            },
+            "integration": {
+              "buildTarget": "deal-room:build:integration"
+            },
+            "demo": {
+              "buildTarget": "deal-room:build:demo"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4241
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "setupFiles": [
+              "projects/deal-room/src/test-setup.ts"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/deal-room/**/*.ts",
+              "projects/deal-room/**/*.html"
+            ],
+            "eslintConfig": "projects/deal-room/eslint.config.js"
+          }
+        }
+      }
+    }
+  }
+}

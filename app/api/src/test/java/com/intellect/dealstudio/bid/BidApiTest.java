@@ -162,15 +162,102 @@ class BidApiTest {
     }
 
     @Test
-    void datedLineGoesToTheProductReviewerWhoSignsItOff() throws Exception {
+    void datedLineOwnedByTheProductReviewerRoutesToTheFinalApprover() throws Exception {
+        // C.24 is Daniel's own line and Daniel is the bid's product reviewer (D3). Four eyes (D1) is on by default,
+        // and the bid has no second product reviewer, so the sign-off falls through to the final approver.
         assertThat(code(fail(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"1\""), "asha.rao", 409))).isEqualTo("LINE-STATE");
         JsonNode sent = ok(post(BID + "/lines/C.24/actions/send-for-signoff").header("If-Match", "\"1\""), "asha.rao");
         assertThat(sent.get("status").asText()).isEqualTo("signoff");
         assertThat(count("SELECT COUNT(*) FROM DS_JOB_OUTBOX WHERE EVENT_NAME = 'line.sent_for_signoff'")).isEqualTo(1);
-        JsonNode signed = ok(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "daniel.mensah");
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_REQUIREMENT_LINE l JOIN DS_IAM_USER u ON u.USER_ID = l.WAITING_FOR_ID "
+                + "WHERE l.LINE_REF = 'C.24' AND u.LOGIN = 'jordan.lee'")).isEqualTo(1);
+
+        JsonNode refused = fail(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "daniel.mensah", 403);
+        assertThat(code(refused)).isEqualTo("LINE-FOUR-EYES");
+        assertThat(refused.get("detail").asText()).startsWith("You own or wrote this line, so you cannot sign it off.");
+
+        JsonNode signed = ok(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "jordan.lee");
         assertThat(signed.get("status").asText()).isEqualTo("approved");
         assertThat(count("SELECT COUNT(*) FROM DS_BID_SIGNOFF s JOIN DS_BID_REQUIREMENT_LINE l ON l.LINE_ID = s.LINE_ID "
-                + "WHERE l.LINE_REF = 'C.24' AND s.DECISION = 'SIGNED'")).isEqualTo(1);
+                + "JOIN DS_IAM_USER u ON u.USER_ID = s.SIGNER_ID WHERE l.LINE_REF = 'C.24' AND s.DECISION = 'SIGNED' "
+                + "AND u.LOGIN = 'jordan.lee'")).isEqualTo(1);
+    }
+
+    @Test
+    void ownersLineRoutesToAnotherProductReviewerOnTheBidBeforeTheFinalApprover() throws Exception {
+        addSecondProductReviewer();
+        ok(post(BID + "/lines/C.24/actions/send-for-signoff").header("If-Match", "\"1\""), "asha.rao");
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_REQUIREMENT_LINE l JOIN DS_IAM_USER u ON u.USER_ID = l.WAITING_FOR_ID "
+                + "WHERE l.LINE_REF = 'C.24' AND u.LOGIN = 'priya.nair'")).isEqualTo(1);
+        assertThat(code(fail(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "jordan.lee", 409)))
+                .isEqualTo("LINE-STATE");
+        assertThat(ok(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "priya.nair")
+                .get("status").asText()).isEqualTo("approved");
+    }
+
+    @Test
+    void selfSignoffRefusalIsAudited() throws Exception {
+        ok(post(BID + "/lines/C.24/actions/send-for-signoff").header("If-Match", "\"1\""), "asha.rao");
+        int before = count("SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'line.signoff.refused'");
+        fail(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "daniel.mensah", 403);
+        // Refusals are audited in their own transaction, so they are visible even outside this test's transaction.
+        assertThat(count("SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'line.signoff.refused'")).isGreaterThan(before);
+    }
+
+    @Test
+    void withSegregationOffTheProductReviewerSignsOffTheirOwnLine() throws Exception {
+        addSecurityOfficer();
+        assertThat(code(fail(put("/api/ds/v1/settings/business-units/WEALTH/segregation-of-duties")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false,\"reason\":\"x\"}"), "casey.morgan", 403)))
+                .isEqualTo("ACCESS-NO-PERMISSION");
+        assertThat(code(fail(put("/api/ds/v1/settings/business-units/WEALTH/segregation-of-duties")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}"), "riya.shah", 422))).isEqualTo("VAL-REQ");
+        JsonNode s = ok(put("/api/ds/v1/settings/business-units/WEALTH/segregation-of-duties")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false,\"reason\":\"Small pilot team\"}"), "riya.shah");
+        assertThat(s.get("enabled").asBoolean()).isFalse();
+        assertThat(count("SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'setting.changed' AND ACTOR_LOGIN = 'riya.shah'")).isEqualTo(1);
+        ok(post(BID + "/lines/C.24/actions/send-for-signoff").header("If-Match", "\"1\""), "asha.rao");
+        assertThat(ok(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "daniel.mensah")
+                .get("status").asText()).isEqualTo("approved");
+    }
+
+    @Test
+    void theProductReviewerCannotDowngradeTheirOwnLineAndApproveIt() throws Exception {
+        // C.24 is Daniel's Roadmap line. Under D1 his own downgrade still needs a product sign-off from someone else.
+        JsonNode l = ok(put(BID + "/lines/C.24").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"version\":1,\"fit\":\"Standard\",\"downgradeReason\":\"It ships in the current release.\"}"),
+                "daniel.mensah");
+        assertThat(l.get("flags").toString()).contains("downgrade");
+        assertThat(code(fail(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"" + l.get("version").asLong() + "\""),
+                "daniel.mensah", 403))).isEqualTo("LINE-FOUR-EYES");
+    }
+
+    @Test
+    void aReviewerWhoChangesTheMoneySendsTheLineBackInsteadOfSigningTheirOwnNumber() throws Exception {
+        // B.52 waits on Sofia (commercial). She changes the days: the number is now hers, so she cannot sign it.
+        JsonNode l = ok(put(BID + "/lines/B.52").contentType(MediaType.APPLICATION_JSON).content("{\"version\":1,\"costDays\":9}"),
+                "sofia.costa");
+        assertThat(l.get("status").asText()).isEqualTo("in_edit");
+        assertThat(code(fail(post(BID + "/lines/B.52/actions/approve").header("If-Match", "\"" + l.get("version").asLong() + "\""),
+                "sofia.costa", 403))).isEqualTo("LINE-FOUR-EYES");
+    }
+
+    @Test
+    void aLineAlreadySentStaysWithThePersonItWaitsOnWhenTheTeamChanges() throws Exception {
+        ok(post(BID + "/lines/C.24/actions/send-for-signoff").header("If-Match", "\"1\""), "asha.rao");
+        addSecondProductReviewer();   // would be first choice for a new send, but the line already waits on Jordan
+        assertThat(ok(post(BID + "/lines/C.24/actions/approve").header("If-Match", "\"2\""), "jordan.lee")
+                .get("status").asText()).isEqualTo("approved");
+    }
+
+    /** A second product reviewer on the demo bid, inside this test's transaction only. */
+    private void addSecondProductReviewer() {
+        jdbc.sql("INSERT INTO DS_IAM_USER (LOGIN, DISPLAY_NAME, JOB_TITLE, SOURCE, BU_CODE, CREATED_BY) "
+                + "VALUES ('priya.nair', 'Priya Nair', 'Product reviewer', 'DEMO', 'WEALTH', 'TEST')").update();
+        jdbc.sql("INSERT INTO DS_IAM_ROLE_GRANT (USER_ID, ROLE_CODE, SCOPE_TYPE, SCOPE_VALUE, BU_CODE, PRODUCT_LINE, GRANTED_BY, CREATED_BY) "
+                + "SELECT USER_ID, 'PRV', 'PRODUCT_LINE', 'EMACH_WEALTH', 'WEALTH', 'EMACH_WEALTH', 'TEST', 'TEST' FROM DS_IAM_USER WHERE LOGIN = 'priya.nair'").update();
+        jdbc.sql("INSERT INTO DS_BID_TEAM (BID_ID, USER_ID, TEAM_ROLE, ADDED_BY) SELECT b.BID_ID, u.USER_ID, 'Product reviewer', 'TEST' "
+                + "FROM DS_BID_BID b, DS_IAM_USER u WHERE b.BID_REF = 'BID-2027-001' AND u.LOGIN = 'priya.nair'").update();
     }
 
     @Test
@@ -311,6 +398,17 @@ class BidApiTest {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** A security officer (CFG_APPROVE) for the setting tests, unless the seed already has one. */
+    private void addSecurityOfficer() {
+        if (count("SELECT COUNT(*) FROM DS_IAM_USER WHERE LOGIN = 'riya.shah'") > 0) {
+            return;
+        }
+        jdbc.sql("INSERT INTO DS_IAM_USER (LOGIN, DISPLAY_NAME, JOB_TITLE, SOURCE, CREATED_BY) "
+                + "VALUES ('riya.shah', 'Riya Shah', 'Security officer', 'DEMO', 'TEST')").update();
+        jdbc.sql("INSERT INTO DS_IAM_ROLE_GRANT (USER_ID, ROLE_CODE, SCOPE_TYPE, GRANTED_BY, CREATED_BY) "
+                + "SELECT USER_ID, 'SEC', 'GLOBAL', 'TEST', 'TEST' FROM DS_IAM_USER WHERE LOGIN = 'riya.shah'").update();
+    }
 
     private String token(String login) throws Exception {
         if (!tokens.containsKey(login)) {

@@ -1,0 +1,64 @@
+<div class="wc-pg__left">
+  <span class="wc-pg__range" aria-live="polite">{{ range() }}</span>
+  <div class="wc-pg__size">
+    <span>{{ 'wc.pagination.rowsPerPage' | transloco }}</span>
+    <span class="wc-pg__size-box">
+      <mat-select
+        class="wc-pg__select"
+        [attr.aria-label]="'wc.pagination.rowsPerPage' | transloco"
+        panelClass="wc-select-panel"
+        [value]="pageSize()"
+        [disabled]="disabled()"
+        (selectionChange)="setSize($event.value)"
+      >
+        @for (s of sizeOptions(); track s) {
+          <mat-option [value]="s">{{ s }}</mat-option>
+        }
+      </mat-select>
+    </span>
+  </div>
+</div>
+
+@if (pageCount() > 1) {
+  <nav class="wc-pg__pages" [attr.aria-label]="'wc.pagination.label' | transloco">
+    <button type="button" class="wc-pg__btn" [attr.aria-label]="'wc.pagination.previous' | transloco" [disabled]="pageIndex() === 0 || disabled()" (click)="go(pageIndex() - 1)">
+      <wc-icon [icon]="icons.prev" size="xs" />
+    </button>
+    <span class="wc-pg__links">
+      @for (p of window(); track $index) {
+        @if (p === '…') {
+          <span class="wc-pg__gap" aria-hidden="true">…</span>
+        } @else {
+          <button
+            type="button"
+            class="wc-pg__btn wc-pg__num"
+            [class.is-current]="p === pageIndex()"
+            [attr.aria-current]="p === pageIndex() ? 'page' : null"
+            [attr.aria-label]="'wc.pagination.page' | transloco: { page: p + 1 }"
+            [disabled]="disabled()"
+            (click)="go(p)"
+          >
+            {{ fmt(p + 1) }}
+          </button>
+        }
+      }
+    </span>
+    <span class="wc-pg__compact">{{ 'wc.pagination.pageOf' | transloco: { page: pageIndex() + 1, count: fmt(pageCount()) } }}</span>
+    <button type="button" class="wc-pg__btn" [attr.aria-label]="'wc.pagination.next' | transloco" [disabled]="isLast() || disabled()" (click)="go(pageIndex() + 1)">
+      <wc-icon [icon]="icons.next" size="xs" />
+    </button>
+  </nav>
+
+  <label class="wc-pg__goto">
+    <span>{{ 'wc.pagination.goTo' | transloco }}</span>
+    <input
+      class="wc-pg__goto-input"
+      inputmode="numeric"
+      [attr.aria-label]="'wc.pagination.goToAria' | transloco: { count: pageCount() }"
+      [value]="pageIndex() + 1"
+      (keydown.enter)="goTo($any($event.target).value)"
+      (blur)="goTo($any($event.target).value)"
+    />
+    <span>/ {{ fmt(pageCount()) }}</span>
+  </label>
+}

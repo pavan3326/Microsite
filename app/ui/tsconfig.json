@@ -1,0 +1,39 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@wc/ui": ["./projects/wc-ui/src/public-api.ts"],
+      "@wc/ui/*": ["./projects/wc-ui/src/*"],
+      "@wc/core": ["./projects/wc-core/src/public-api.ts"],
+      "@wc/core/*": ["./projects/wc-core/src/*"],
+      "@wc/api": ["./projects/wc-api/src/public-api.ts"],
+      "@wc/api/*": ["./projects/wc-api/src/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "extendedDiagnostics": { "defaultCategory": "error" }
+  },
+  "files": [],
+  "references": [
+    { "path": "./projects/studio/tsconfig.app.json" },
+    { "path": "./projects/studio/tsconfig.spec.json" },
+    { "path": "./projects/deal-room/tsconfig.app.json" },
+    { "path": "./projects/deal-room/tsconfig.spec.json" }
+  ]
+}

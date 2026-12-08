@@ -1,0 +1,162 @@
+<section class="g-section" id="domain">
+  <div class="g-head">
+    <span class="g-kicker">B9 · Domain</span>
+    <h2 class="g-h2">Record and workflow components</h2>
+    <p class="g-lead">Built only from B1–B8. Sample data is neutral; the components are product-agnostic except where docs/dev/INDIA_CONFIG_BACKLOG.md lists otherwise.</p>
+  </div>
+
+  <div class="g-demo g-demo--flush">
+    <wc-record-header
+      [household]="record"
+      [crumbs]="crumbs"
+      [statuses]="statuses"
+      [alerts]="alerts"
+      [nextAction]="{ id: 'review', label: 'Schedule review' }"
+      [moreActions]="[{ id: 'export', label: 'Export account file' }, { id: 'close', label: 'Close account…', destructive: true }]"
+      (action)="act('Action: ' + $event)"
+      (alertAct)="act($event.actionLabel ?? '')"
+    />
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head"><h3 class="g-demo-title">Status chip set and nudge strip</h3></div>
+    <wc-status-chip-set [items]="statuses" />
+    <wc-nudge-strip [nudges]="nudges" [selected]="nudge()" (selectedChange)="nudge.set($event)" />
+    <wc-nudge-strip [nudges]="[]" state="loading" />
+  </div>
+
+  <div class="g-grid-6">
+    @for (t of tiles; track t.q.id) {
+      <wc-queue-tile [queue]="t.q" [counts]="t.c" link="/" />
+    }
+  </div>
+  <!-- PMS 7 Oct 2026: worded lines and the Unavailable / Try again state (CR-T1). -->
+  <div class="g-grid-3">
+    <wc-queue-tile [queue]="tiles[0].q" [open]="4" [lines]="deskLines" link="/" />
+    <wc-queue-tile [queue]="tiles[1].q" state="error" link="/" />
+  </div>
+
+  <div class="g-demo g-demo--flush">
+    <div class="g-demo-head f-pad">
+      <h3 class="g-demo-title">Action queue</h3>
+    </div>
+    <div class="f-queue" role="list" aria-label="Action queue, most urgent first">
+      @for (q of queue; track q.id) {
+        <wc-queue-row [item]="q" [today]="today" (act)="act(q.actionLabel + ' — ' + q.household.name)" (snooze)="act('Snoozed for ' + $event + ' days')" (draft)="act('Drafting ' + $event)" />
+      }
+    </div>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Grounding panel</h3></div>
+      <wc-grounding [alert]="grounding" variant="inline" />
+    </div>
+    <div class="g-stack">
+      <wc-maker-checker [decision]="{ title: 'Account opening approval', maker: { role: 'Maker', name: 'Sample Operations' }, checker: { role: 'Checker', name: 'Sample Checker' }, status: 'returned', submittedAt: '2026-09-12T10:42:00', decidedAt: '2026-09-15T15:10:00', reason: 'The address proof does not match the address on the application.', next: 'Resubmit once the document is replaced' }" />
+      <wc-maker-checker [decision]="{ title: 'Account opening approval', maker: { role: 'Maker', name: 'Sample Operations' }, checker: { role: 'Checker' }, status: 'awaiting', submittedAt: '2026-10-05T09:05:00' }" />
+    </div>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Approvals</h3></div>
+      <div class="g-stack" role="list">
+        <wc-approval-status role="listitem" [approval]="{ name: 'Compliance sign-off', owner: { role: 'Compliance', name: 'Sample Checker' }, status: 'approved', requestedAt: '2026-09-12', decidedAt: '2026-09-15' }" />
+        <wc-approval-status role="listitem" [approval]="{ name: 'Senior approval', owner: { role: 'Senior manager' }, status: 'overdue', overdueText: 'Overdue by 2 days', requestedAt: '2026-09-22', dueAt: '2026-10-04', canChase: true }" />
+        <wc-approval-status role="listitem" [approval]="{ name: 'Supervisory check', owner: { role: 'Supervisor', name: 'Sample Supervisor' }, status: 'awaiting', requestedAt: '2026-10-05', dueAt: '2026-10-12', canChase: true }" />
+        <wc-approval-status role="listitem" [approval]="{ name: 'Override sign-off', owner: { role: 'Compliance' }, status: 'not-required' }" />
+        <wc-approval-status role="listitem" [showTime]="true" [approval]="{ name: 'Principal Officer', owner: { role: 'Principal Officer', name: 'Sample Officer' }, status: 'approved', decidedAt: '2026-10-06T01:40:00Z' }" />
+      </div>
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Document status list</h3></div>
+      <wc-document-list [documents]="documents" (view)="act('Viewing ' + $event.name)" />
+    </div>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Save state and step footer</h3></div>
+      <div class="g-stack">
+        @for (s of saveStates; track s) {
+          <wc-save-state [state]="s" [savedAt]="savedAt" />
+        }
+      </div>
+      <wc-step-footer [sticky]="false" saveState="saved" [savedAt]="savedAt" primaryLabel="Continue" [continuing]="continuing()" (continue)="cont()" />
+      <wc-step-footer [sticky]="false" saveState="unsaved" primaryLabel="Submit for approval" [offline]="true" />
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Locked notice</h3></div>
+      <wc-locked-notice section="Investment proposal" reason="It unlocks when the risk profile is completed." [progress]="{ done: 4, total: 6, label: 'Risk profile' }" [action]="{ label: 'Continue risk profile', route: '/' }" />
+      <wc-locked-notice variant="inline" section="Orders" reason="It unlocks when the proposal is approved." whoCanUnlock="The portfolio manager approves the proposal." />
+    </div>
+  </div>
+
+  <div class="g-grid-3">
+    <wc-chart-card
+      title="Assets under management up 4.3% since January"
+      subtitle="Value, Jan to Sep 2026"
+      [asAt]="valuation"
+      kind="area"
+      [series]="aumSeries"
+      [categories]="aumCategories"
+      valueFormat="money"
+      footnote="Source: sample valuations."
+    />
+    <wc-chart-card
+      title="Net inflows outpaced market falls in 7 of 9 months"
+      subtitle="Change in assets, Jan to Sep 2026"
+      kind="bar"
+      [series]="flows"
+      [categories]="aumCategories"
+      valueFormat="money"
+    />
+    <wc-chart-card
+      title="Large cap equity is the largest allocation at 38.5%"
+      subtitle="Allocation (%) · Birch account"
+      [asAt]="valuation"
+      kind="donut"
+      [series]="allocation"
+      [categories]="allocationCats"
+      valueFormat="percent"
+    />
+    <wc-chart-card title="Fee income by quarter" kind="bar" [series]="flows" [categories]="aumCategories" state="loading" />
+    <wc-chart-card title="Performance against benchmark" kind="line" [series]="aumSeries" [categories]="aumCategories" state="empty" emptyText="No performance has been calculated for this account" />
+    <wc-chart-card title="Assets under management" kind="line" [series]="aumSeries" [categories]="aumCategories" valueFormat="money" view="table" />
+    <wc-chart-card title="Growth of 100, axis fitted to the data" kind="line" [series]="aumSeries" [categories]="aumCategories" valueFormat="money" yMin="auto" />
+    <wc-chart-card title="Strategy ahead of its benchmark in 5 of 6 quarters" subtitle="Quarterly return (%)" kind="line" [series]="vsBenchmark" [categories]="quarters" valueFormat="percent" yMin="auto" />
+    <wc-chart-card title="Net flows by quarter" subtitle="New and existing clients" kind="stacked-column" [series]="nnm" [categories]="quarters" valueFormat="money" />
+    <wc-chart-card title="Two of three strategies ahead of benchmark" subtitle="1Y return (%) · ring benchmark, dot strategy" kind="dumbbell" [series]="dumbbell" [categories]="strategies" valueFormat="percent" [height]="200" />
+    <wc-chart-card title="AUM grew on new money more than markets" subtitle="AUM bridge, FY to date" kind="waterfall" [series]="bridge" [categories]="bridgeSteps" valueFormat="money" />
+    <wc-chart-card title="1 asset class is outside tolerance" subtitle="Weight against target (%)" kind="bullet" [series]="[]" [bullets]="bulletRows" valueFormat="percent" />
+  </div>
+
+  <!-- The three small charts (13 Oct 2026): each is Highcharts from the shared options, and none is the only carrier of a figure. -->
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Dot strip: where the accounts sit against the band</h3></div>
+      <wc-dot-strip
+        [dots]="stripDots"
+        [strategy]="50"
+        [band]="[30, 70]"
+        [ticks]="stripTicks"
+        strategyLabel="Model 8.00%"
+        bandLabel="Tolerance band"
+        withinLabel="Within the band"
+        outsideLabel="Outside the band"
+        summary="5 of 7 accounts are within the band; 2 are outside it."
+      />
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Sparkline and dumbbell cell</h3></div>
+      <p class="g-note">Sparkline: the shape beside a headline figure; with a benchmark and a zero line.</p>
+      <wc-sparkline [values]="sparkValues" label="Rolling 1Y return, rising over 8 quarters" />
+      <wc-sparkline [values]="sparkValues" [benchmark]="sparkBenchmark" [zero]="true" [height]="48" />
+      <p class="g-note">Dumbbell cell: one row's return against its benchmark, every row on the same axis (wcDumbbellDomain).</p>
+      @for (row of dumbbellRows; track row.name) {
+        <div class="f-dumbbell"><span>{{ row.name }}</span><wc-dumbbell-cell [value]="row.value" [benchmark]="row.benchmark" [min]="dumbbellDomain.min" [max]="dumbbellDomain.max" /><span>{{ row.value }}% against {{ row.benchmark }}%</span></div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,113 @@
+<div #trigger
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  class="wc-ms__trigger"
+  role="combobox"
+  tabindex="0"
+  [id]="controlId"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="listbox"
+  [attr.aria-controls]="open() ? listId : null"
+  [attr.aria-labelledby]="fieldState().labelId"
+  [attr.aria-describedby]="fieldState().describedBy"
+  [attr.aria-invalid]="fieldState().invalid ? 'true' : null"
+  [attr.aria-required]="fieldState().required ? 'true' : null"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+  (click)="toggleOpen()"
+  (keydown)="onTriggerKey($event)"
+  (focus)="focused.set(true)"
+  (blur)="focused.set(open())"
+>
+  <span class="wc-ms__values">
+    @for (o of chips(); track $index) {
+      <span class="wc-ms__chip">
+        <span class="wc-ms__chip-label">{{ o.label | wcLabel }}</span>
+        <button type="button" class="wc-ms__chip-x" tabindex="-1" [attr.aria-label]="'wc.multiSelect.remove' | transloco: { label: o.label }" (click)="remove(o, $event)">
+          <wc-icon [icon]="icons.x" [size]="14" />
+        </button>
+      </span>
+    } @empty {
+      <span class="wc-ms__placeholder">{{ placeholder() || ('wc.select.placeholder' | transloco) }}</span>
+    }
+    @if (overflow() > 0) {
+      <span class="wc-ms__more">{{ 'wc.multiSelect.more' | transloco: { count: overflow() } }}</span>
+    }
+  </span>
+  <wc-icon class="wc-ms__chevron" [class.is-open]="open()" [icon]="icons.chevron" size="xs" />
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayMinWidth]="triggerWidth()"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="close()"
+  (detach)="close()"
+  (attach)="focusPanel()"
+>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- delegates keys from the search input / listbox inside -->
+  <div #panel class="wc-ms__panel" (keydown)="onPanelKey($event)">
+    @if (showSearch()) {
+      <div class="wc-ms__search">
+        <wc-icon [icon]="icons.search" size="xs" />
+        <input
+          class="wc-ms__search-input"
+          type="search"
+          [attr.aria-label]="searchLabel()"
+          [attr.aria-controls]="listId"
+          [attr.aria-activedescendant]="optionId(active())"
+          [placeholder]="'wc.multiSelect.search' | transloco"
+          [value]="query()"
+          (input)="query.set($any($event.target).value); active.set(0)"
+          cdkFocusInitial
+        />
+      </div>
+    }
+    <div class="wc-ms__bulk">
+      <button type="button" class="wc-ms__link" (click)="selectAll()">{{ 'wc.multiSelect.selectAll' | transloco: { count: filtered().length } }}</button>
+      <button type="button" class="wc-ms__link" [disabled]="empty()" (click)="clear()">{{ 'wc.multiSelect.clear' | transloco }}</button>
+    </div>
+    <ul
+      class="wc-ms__list"
+      role="listbox"
+      [id]="listId"
+      aria-multiselectable="true"
+      [attr.aria-label]="fieldState().label || ('wc.multiSelect.options' | transloco)"
+      [attr.aria-activedescendant]="optionId(active())"
+      [tabindex]="showSearch() ? -1 : 0"
+    >
+      @for (o of filtered(); track $index; let i = $index) {
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- listbox option: keyboard handled by the listbox (aria-activedescendant) -->
+        <li
+          role="option"
+          class="wc-ms__option"
+          [id]="optionId(i)"
+          [class.is-active]="i === active()"
+          [class.is-selected]="isSelected(o)"
+          [attr.aria-selected]="isSelected(o)"
+          [attr.aria-disabled]="optionDisabled(o) ? 'true' : null"
+          (click)="toggle(o)"
+          (mouseenter)="active.set(i)"
+        >
+          <span class="wc-ms__box" aria-hidden="true">
+            @if (isSelected(o)) {
+              <wc-icon [icon]="icons.check" [size]="14" [strokeWidth]="2.5" />
+            }
+          </span>
+          <span class="wc-ms__option-label">{{ o.label | wcLabel }}</span>
+        </li>
+      } @empty {
+        <li class="wc-ms__empty" role="presentation">{{ 'wc.multiSelect.noMatch' | transloco: { query: query() } }}</li>
+      }
+    </ul>
+    <div class="wc-ms__footer" aria-live="polite">
+      {{ 'wc.multiSelect.selected' | transloco: { count: value().length } }}
+      @if (atMax()) {
+        <span class="wc-ms__max">· {{ 'wc.errors.wcMaxSelected' | transloco: { max: max() } }}</span>
+      }
+    </div>
+  </div>
+</ng-template>

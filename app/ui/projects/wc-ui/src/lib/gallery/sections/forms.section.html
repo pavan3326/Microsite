@@ -1,0 +1,142 @@
+<section class="g-section" id="inputs">
+  <div class="g-head">
+    <span class="g-kicker">B4 · Inputs</span>
+    <h2 class="g-h2">Fields, choices and identifier inputs</h2>
+    <p class="g-lead">
+      One field shell for every input: label above, red asterisk for required, 38 px box, then the message and the hint below it (08 §3) with the border as an overlay
+      (Slate 500 resting, Aurum 500 hover, 2 px Aurum 600 focus). Structured identifiers validate on blur; everything else on submit.
+    </p>
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head">
+      <h3 class="g-demo-title">A reactive form with an error summary</h3>
+      <p class="g-note">Press "Save client details" with the form empty: the summary takes focus, the page title gains "Error: ", each link focuses its field.</p>
+    </div>
+    <form class="f-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <wc-error-summary [form]="form" [labels]="labels" [messages]="messages" [submitted]="submitted()" />
+      <p class="g-note">Fields marked * are required</p>
+      <wc-fieldset legend="Personal details" [columns]="2">
+        <wc-field label="First name" [errorMessages]="messages.firstName">
+          <input wcInput formControlName="firstName" autocomplete="given-name" />
+        </wc-field>
+        <wc-field label="Surname" [errorMessages]="messages.surname">
+          <input wcInput formControlName="surname" autocomplete="family-name" />
+        </wc-field>
+        <wc-field label="Email address" hint="Used for review invitations and documents">
+          <input wcInput type="email" formControlName="email" autocomplete="email" placeholder="name@example.com" />
+        </wc-field>
+        <wc-field label="Date of birth" hint="For example, 27/03/1968" width="s" [errorMessages]="messages.dateOfBirth">
+          <wc-date-input formControlName="dateOfBirth" [pastOnly]="true" />
+        </wc-field>
+        <wc-field label="National Insurance number" hint="It’s on the client’s payslip or P60" width="s" [errorMessages]="messages.niNumber">
+          <wc-ni-number-input formControlName="niNumber" placeholder="QQ 12 34 56 C" />
+        </wc-field>
+        <wc-field label="Postcode" width="s">
+          <wc-postcode-input formControlName="postcode" placeholder="SW1A 1AA" />
+        </wc-field>
+      </wc-fieldset>
+
+      <wc-fieldset legend="Client and identity">
+        <wc-field label="Client type" [errorMessages]="messages.clientType" width="l">
+          <wc-select formControlName="clientType" [options]="clientTypes" placeholder="Select" />
+        </wc-field>
+        <wc-radio-group legend="Identity verification method" formControlName="identityMethod" [options]="identityOptions" />
+      </wc-fieldset>
+
+      <wc-fieldset legend="Contributions and assumptions" [columns]="3">
+        <wc-field label="Monthly contribution" hint="Paid by the client, before tax relief" width="s" [errorMessages]="messages.contribution">
+          <wc-currency-input formControlName="contribution" suffix="a month" [max]="6000000" />
+        </wc-field>
+        <wc-field label="Growth assumption" hint="Per year, net of charges" width="s">
+          <wc-percentage-input formControlName="growth" [decimals]="2" [max]="15" />
+        </wc-field>
+        <wc-field label="Number of dependants" width="s">
+          <wc-number-input formControlName="dependants" [min]="0" [max]="20" [stepper]="true" />
+        </wc-field>
+      </wc-fieldset>
+
+      <wc-fieldset legend="Bank details" description="For direct-debit funding only" [columns]="2">
+        <wc-field label="Sort code" width="s"><wc-sort-code-input formControlName="sortCode" placeholder="30 94 51" /></wc-field>
+        <wc-field label="Account number" width="s"><wc-account-number-input formControlName="accountNumber" /></wc-field>
+      </wc-fieldset>
+
+      <wc-field label="Notes for the operations team" hint="Internal - never shown to the client" [maxLength]="500">
+        <textarea wcInput wcAutosize formControlName="notes"></textarea>
+      </wc-field>
+
+      <wc-checkbox
+        formControlName="consent"
+        label="The client has read the key features and the declaration, and agrees to their data being used to provide advice"
+        [required]="true"
+        [error]="submitted() && form.controls.consent.invalid ? 'Confirm the client has read the declaration' : ''"
+      />
+
+      <div class="f-actions">
+        <button wcButton variant="tertiary" type="button">Save as draft</button>
+        <button wcButton variant="primary" type="submit">Save client details</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="g-grid-3">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Field states</h3></div>
+      <wc-field label="Default"><input wcInput placeholder="For example, Birch" /></wc-field>
+      <wc-field label="Error (after blur)" validateOn="blur">
+        <wc-ni-number-input [formControl]="errorCtrl" />
+      </wc-field>
+      <wc-field label="Required, empty" validateOn="blur" [errorMessages]="{ required: 'Enter the account name' }">
+        <input wcInput [formControl]="requiredEmpty" />
+      </wc-field>
+      <wc-field label="Warning (soft)" warning="This is above the client’s usual contribution of £500.00">
+        <wc-currency-input [value]="120000" />
+      </wc-field>
+      <wc-field label="Disabled" hint="Assigned by your practice manager"><input wcInput [formControl]="disabledCtrl" /></wc-field>
+      <wc-field label="Read-only"><input wcInput [value]="readonlyValue" readonly /></wc-field>
+      <wc-field label="Locked" hint="Locked while the file is with the checker" [locked]="true"><input wcInput value="Sample Holder One" readonly /></wc-field>
+    </div>
+
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Selection controls</h3></div>
+      <wc-field label="Mandate"><wc-select [options]="wrapperOptions" placeholder="Select" /></wc-field>
+      <wc-field label="Objectives" hint="Search appears above 10 options">
+        <wc-multi-select [options]="objectives" [value]="objectivesValue()" (valueChange)="objectivesValue.set($event)" [max]="5" />
+      </wc-field>
+      <wc-field label="Fund" hint="Type 2 or more characters. Try 'baillie' or 'error'">
+        <wc-autocomplete [search]="searchFunds" placeholder="Search by fund name, ISIN or SEDOL" noResults="No funds match '{q}'" [value]="fundValue()" (valueChange)="fundValue.set($event)" />
+      </wc-field>
+      <wc-field label="Review period">
+        <wc-date-range-input [value]="range()" (valueChange)="range.set($any($event))" />
+      </wc-field>
+      <wc-checkbox-group legend="Send documents by" [options]="[{ value: 'email', label: 'Email' }, { value: 'portal', label: 'Client portal' }, { value: 'post', label: 'Post', disabled: true }]" [value]="['portal']" orientation="horizontal" />
+      <wc-checkbox label="Send the client a copy by email" [indeterminate]="false" />
+      <wc-checkbox label="Select all 25 accounts" [indeterminate]="true" />
+      <wc-toggle label="Show snoozed items" [value]="toggleOn()" [pending]="togglePending()" (valueChange)="setPending($event)" />
+      <wc-toggle label="Include issued reports" [disabled]="true" />
+    </div>
+
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Search and file upload</h3></div>
+      <wc-search-field scope="Search by account, client name or reference" [query]="query()" (queryChange)="query.set($event)" [resultCount]="24" noun="accounts" />
+      <p class="g-note">Query: "{{ query() }}" · debounce 300 ms, 2-character minimum</p>
+      <wc-file-upload label="Identity documents" [upload]="fakeUpload" [files]="files()" (filesChange)="files.set($event)" [maxFiles]="5" />
+    </div>
+
+    <div class="g-demo">
+      <div class="g-demo-head">
+        <h3 class="g-demo-title">v2 form system (08): section card, 12-column grid, direct controls</h3>
+        <p class="g-note">Segmented (arrows move and select), chip select (arrows move, Space toggles), a derived value with Override. Full pattern: New lead (PP-NB-21).</p>
+      </div>
+      <wc-form-section sectionId="g-v2" heading="Need and assets" purpose="A headline of what they think they need — the full profile comes later.">
+        <wc-segmented wcSpan="12" label="Subject type" [options]="subjectKinds" [value]="'individual'" hint="Decides which details are asked for" />
+        <wc-chip-select wcSpan="12" label="Broad objective" [options]="objectives.slice(0, 7)" [value]="['retirement-income']" />
+        <wc-field wcSpan="6" label="Estimated investable assets"><wc-currency-input [formControl]="v2Assets" /></wc-field>
+        <wc-derived-value wcSpan="6" label="Client segment" value="HNW" source="HNW (£500k to under £5m) · from the estimated investable assets">
+          <wc-field label="Segment to use"><wc-select [options]="segmentsDemo" placeholder="Use the derived segment" /></wc-field>
+        </wc-derived-value>
+        <wc-field wcSpan="4" label="Postcode" hint="Find checks the address lookup"><wc-postcode-input placeholder="SW1A 1AA" /></wc-field>
+      </wc-form-section>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+@switch (state()) {
+  @case ('loading') {
+    <wc-skeleton preset="list" [rows]="5" />
+  }
+  @case ('error') {
+    <wc-state variant="error" [heading]="'wc.auditHistory.error' | transloco" />
+  }
+  @default {
+    <wc-button-group class="wc-ah__filter" [label]="'wc.auditHistory.filter.label' | transloco" [options]="filterOptions" [value]="filter()" (valueChange)="setFilter($event)" />
+    @if (shown().length) {
+      <ol class="wc-ah__list" [attr.aria-label]="(label() || 'wc.auditHistory.label') | wcLabel">
+        @for (e of shown(); track e.id) {
+          <li class="wc-ah__entry" [class.is-system]="e.kind === 'system'">
+            <p class="wc-ah__what">{{ e.what }}</p>
+            <p class="wc-ah__who">
+              {{ e.who }}
+              @if (e.role) {
+                ({{ e.role }})
+              }
+              @if (e.onBehalfOf) {
+                {{ 'wc.auditHistory.onBehalfOf' | transloco: { name: e.onBehalfOf } }}
+              }
+              · <time [attr.datetime]="e.at">{{ when(e.at) }}</time>
+            </p>
+            @if (e.changes?.length) {
+              <ul class="wc-ah__changes">
+                @for (c of e.changes; track c.field) {
+                  <li>{{ 'wc.auditHistory.change' | transloco: { field: c.field, from: c.from ?? '—', to: c.to ?? '—' } }}</li>
+                }
+              </ul>
+            }
+            @if (e.why) {
+              <p class="wc-ah__why">{{ 'wc.auditHistory.why' | transloco: { reason: e.why } }}</p>
+            }
+            @if (e.source) {
+              <p class="wc-ah__source">{{ 'wc.auditHistory.source' | transloco: { source: e.source } }}</p>
+            }
+          </li>
+        }
+      </ol>
+    } @else {
+      <wc-state variant="empty" [heading]="'wc.auditHistory.empty' | transloco" />
+    }
+  }
+}

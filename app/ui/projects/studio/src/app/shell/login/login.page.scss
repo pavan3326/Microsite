@@ -1,0 +1,62 @@
+// DS-GLB-00 demo sign-in: the shell header's band and brand, then the people and the form. Symphony tokens only.
+:host { display: block; min-height: 100vh; background: var(--color-bg); }
+.ds-login__bar {
+  display: flex; align-items: center; height: var(--wc-shell-header-h, 64px); padding: 0 var(--wc-space-6);
+  background: linear-gradient(180deg, var(--color-header-from), var(--color-header-to)); color: var(--color-slate-0);
+}
+.ds-login__main { max-width: 1280px; margin: 0 auto; padding: var(--wc-space-6) var(--wc-space-6) var(--wc-space-10); }
+.ds-login__h1 { margin: 0 0 var(--wc-space-4); font: var(--wc-type-h1); &:focus { outline: none; } }
+.ds-login__h2 { margin: 0 0 var(--wc-space-2); font: var(--wc-type-h3); }
+.ds-login__h3 { margin: var(--wc-space-5) 0 var(--wc-space-2); font: var(--wc-type-sh2); color: var(--wc-color-text-secondary); }
+.ds-login__intro, .ds-login__note { margin: var(--wc-space-3) 0 0; font: var(--wc-type-body-m); color: var(--wc-color-text-secondary); }
+.ds-login__link {
+  padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-m-bold); cursor: pointer;
+  min-height: var(--wc-target-min, 24px); text-decoration: underline;
+}
+.ds-login__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--wc-space-6); align-items: start; margin-top: var(--wc-space-6);
+}
+.ds-login__cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--wc-space-3);
+  margin: 0; padding: 0; list-style: none;
+}
+.ds-login__card {
+  display: flex; flex-direction: column; gap: var(--wc-space-2); width: 100%; height: 100%; padding: var(--wc-space-4);
+  border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  transition: border-color var(--wc-motion-hover, 120ms) ease, box-shadow var(--wc-motion-hover, 120ms) ease;
+  &:hover { border-color: var(--color-forest-600); box-shadow: var(--wc-elevation-1); }
+  &:focus-visible { outline: 2px solid var(--mat-focus-indicator-border-color, var(--color-forest-600)); outline-offset: 2px; }
+  &:disabled { cursor: progress; opacity: 0.7; }
+}
+.ds-login__who { display: flex; align-items: center; gap: var(--wc-space-3); }
+.ds-login__avatar {
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--color-forest-50, #e8f1ec); color: var(--color-forest-700); font: var(--wc-type-body-s-bold);
+}
+.ds-login__id { display: flex; flex-direction: column; min-width: 0; b { font: var(--wc-type-body-m-bold); } span { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); } }
+.ds-login__does { font: var(--wc-type-body-s); }
+// Wave 8b: one footer layout on every card — "Opens on …" takes the free width and wraps inside it; the username keeps
+// its place at the end of the first line (it dropped to a line of its own on the longer CEO card).
+.ds-login__meta {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--wc-space-3); margin-top: auto;
+  font: var(--wc-type-body-xs); color: var(--wc-color-text-secondary);
+  > code { white-space: nowrap; overflow-wrap: normal; }
+}
+code { font-family: var(--wc-font-mono, ui-monospace, Consolas, monospace); font-size: 0.95em; overflow-wrap: anywhere; }
+.ds-login__form {
+  position: sticky; top: var(--wc-space-4); padding: var(--wc-space-5); border: 1px solid var(--color-divider);
+  border-radius: var(--wc-radius-card); background: var(--color-container);
+  form { display: flex; flex-direction: column; gap: var(--wc-space-4); margin-top: var(--wc-space-3); }
+}
+.ds-login__password { margin: 0; font: var(--wc-type-body-s); code { font-weight: 700; } }
+@media (max-width: 1023.98px) {
+  .ds-login__grid { grid-template-columns: minmax(0, 1fr); }
+  .ds-login__form { position: static; }
+}
+@media (max-width: 599.98px) {
+  .ds-login__bar { height: var(--wc-shell-header-h-xs, 56px); padding: 0 var(--wc-space-4); }
+  .ds-login__main { padding: var(--wc-space-4) var(--wc-space-4) var(--wc-space-8); }
+  .ds-login__cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .ds-login__card { transition: none; } }

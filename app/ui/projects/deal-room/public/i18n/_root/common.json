@@ -1,0 +1,48 @@
+{
+  "common": {
+    "tryAgain": "Try again",
+    "loading": "Loading",
+    "unavailable": "Unavailable",
+    "due": "due {{date}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "continue": "Continue",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "remove": "Remove",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "export": "Export",
+    "more": "More",
+    "dismiss": "Dismiss",
+    "offline": {
+      "title": "You appear to be offline",
+      "detail": "We couldn't reach the service. Check your connection and try again."
+    },
+    "exportJob": {
+      "ready": "Your export {{fileName}} is ready",
+      "download": "Download",
+      "failed": "Your export could not be prepared. {{reason}}",
+      "failedGeneric": "Your export could not be prepared."
+    },
+    "partial": {
+      "label": "Partial",
+      "text": "Return is partial — not every account on the strategy is in it.",
+      "detail": "{{included}} of {{expected}} accounts are in it.",
+      "late": "{{name}}'s valuation was last received on {{date}}.",
+      "withheld": "{{name}} is held back by a reconciliation break opened on {{date}}.",
+      "more": "{{n}} more accounts are missing.",
+      "short": "Partial return — {{included}} of {{expected}} accounts",
+      "named": "{{name}} ({{included}} of {{expected}} accounts)",
+      "list": "Partial return: {{names}}"
+    },
+    "displayCurrency": {
+      "showIn": "Show in",
+      "aria": "Show amounts in",
+      "converted": "Converted at period-end rate"
+    },
+    "notRecorded": "Not recorded"
+  }
+}

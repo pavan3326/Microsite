@@ -1,0 +1,222 @@
+// Global base: reset, canvas, focus-visible, utilities. (03 A.11, A.2)
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light; // light only in this release [A] section 8
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-body-m);
+  font: var(--wc-type-body-m);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  vertical-align: middle;
+}
+
+a {
+  color: var(--color-hyperlink);
+}
+
+// Focus ring: 2 px Aurum 600, offset 2 px, on every focus-visible element (D10 / DV-13).
+:focus-visible {
+  outline: var(--wc-focus-ring-width) solid var(--wc-color-focus-ring);
+  outline-offset: var(--wc-focus-ring-offset);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// Symphony global scrollbar: 4 px, Slate 200 thumb, transparent track.
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-200) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate-200);
+  border-radius: var(--wc-radius-inner);
+}
+
+::selection {
+  background: var(--color-aurum-200);
+  color: var(--color-slate-950);
+}
+
+// Visually hidden but announced (used for accessible prefixes such as "Error:" and "minus").
+.wc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Native inputs inside wc-field (input[wcInput], textarea[wcInput] and the custom inputs' own
+// <input>): the field box draws border and focus, so the element itself is bare (03 B4.1).
+.wc-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-input-active-text);
+  font: var(--wc-type-body-m);
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-input-default-text);
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--color-input-disabled-text);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none; // the field box's 2 px Aurum 600 border is the ring (A.11)
+  }
+}
+
+textarea.wc-input {
+  height: auto;
+  min-height: 72px;
+  padding-block: 8px;
+  resize: vertical;
+  line-height: 1.375rem;
+}
+
+.wc-input--numeric {
+  font-variant-numeric: var(--wc-numeric);
+}
+
+.wc-input--end {
+  text-align: end;
+}
+
+// Overlay panels owned by this library (CDK overlay pane classes are ours, not .mdc).
+.wc-overlay-backdrop {
+  background: var(--wc-color-backdrop);
+}
+
+.wc-overlay-backdrop-light {
+  background: color-mix(in srgb, var(--color-slate-700) 40%, transparent);
+}
+
+// Fix wave 3 (N4, rebalance review High 3): a drawer's content never sets its width. The pane is a flex container, so
+// its child (the feature's panel component) would grow to its widest content — a cost-lots table pushed the drawer
+// 18 px past the screen, with Close and Gain cut off. The child fills the pane and may shrink; wide content scrolls
+// inside the drawer's body.
+.wc-side-panel-pane > * {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wc-side-panel-pane .wc-side-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Popover panel (B8.5): content rendered through [wcPopover] gets this surface.
+.wc-popover-pane {
+  max-width: 320px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-container);
+  box-shadow: var(--wc-elevation-2);
+  color: var(--color-body-m);
+  font: var(--wc-type-body-m);
+}
+
+// On phones the popover is a bottom sheet (RS-06).
+.wc-popover-pane--sheet {
+  max-width: none;
+  max-height: 80vh;
+  overflow: auto;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--wc-radius-card) var(--wc-radius-card) 0 0;
+  box-shadow: var(--wc-elevation-3);
+}
+
+.wc-popover-pane--sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: -8px auto 12px;
+  border-radius: var(--wc-radius-pill);
+  background: var(--color-slate-200);
+}
+
+// Dialog panes (our own classes on the CDK pane): full screen on phones (RS-06).
+.wc-dialog-pane--full {
+  --mat-dialog-container-shape: 0;
+}
+
+// Wave 11 (28 Oct 2026, WCAG 2.4.7): a Highcharts chart is a Tab stop (accessibility module, keyboard navigation); its
+// container showed nothing of its own when focused - the first point's tooltip and halo stay after focus leaves, so they
+// do not mark focus. Inset, because the chart's wrappers clip overflow; !important because Highcharts writes an inline
+// outline: none on the container.
+.highcharts-container:focus-visible { outline: 2px solid var(--wc-color-focus-ring) !important; outline-offset: -2px; border-radius: var(--wc-radius-inner); }

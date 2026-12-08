@@ -1,0 +1,48 @@
+// Decision panel placements (N6): side (sticky column), bar (pinned bottom), sheet (phones).
+:host(.wc-decision-panel--side) {
+  position: sticky;
+  top: calc(var(--wc-shell-header-h, 64px) + var(--wc-space-4));
+}
+// The component sets --wc-dp-max-h from where the panel sits, so before it sticks the buttons are still in view.
+:host(.wc-decision-panel--side) .wc-dp { max-height: var(--wc-dp-max-h, calc(100vh - var(--wc-shell-header-h, 64px) - 2 * var(--wc-space-4))); }
+:host(.wc-decision-panel--bar) {
+  position: sticky;
+  bottom: 0;
+  z-index: 150; // above a table's sticky header (CDK sticky z-index from 100), below the shell drawers and overlays
+}
+:host(.wc-decision-panel--bar) .wc-dp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: 45vh;
+  box-shadow: var(--wc-elevation-3);
+}
+:host(.wc-decision-panel--bar) .wc-dp__head { grid-column: 1 / -1; }
+:host(.wc-decision-panel--bar) .wc-dp__pinned { border-top: 0; border-inline-start: 1px solid var(--color-divider); }
+:host(.wc-decision-panel--sheet) {
+  position: fixed;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  bottom: calc(var(--wc-shell-bottom-h, 64px) + env(safe-area-inset-bottom, 0px));
+  z-index: 150;
+}
+:host(.wc-decision-panel--sheet) .wc-dp { max-height: 75vh; border-radius: var(--wc-radius-card) var(--wc-radius-card) 0 0; box-shadow: var(--wc-elevation-3); }
+:host(.wc-decision-panel--sheet) .wc-dp__head,
+:host(.wc-decision-panel--sheet) .wc-dp__body,
+:host(.wc-decision-panel--sheet) .wc-dp__pinned { padding-inline: var(--wc-space-4); }
+// Collapsed sheet (CR-APR-R01 c): title, Show details and the two buttons only.
+:host(.wc-decision-panel--sheet:not(.is-expanded)) .wc-dp__pinned { padding-block: var(--wc-space-2) var(--wc-space-3); }
+// Check states: warning does not hold Approve; not run and not applicable are neutral.
+.wc-dp__check[data-state='warning'] wc-icon { color: var(--color-status-warning); }
+.wc-dp__check[data-state='not-run'] wc-icon,
+.wc-dp__check[data-state='not-applicable'] wc-icon { color: var(--wc-color-text-secondary); }
+// Collapsed bar (N6 amended, B7): one row — title and summary, the attestation on one line, the two buttons.
+:host(.is-bar-collapsed) .wc-dp { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--wc-space-4); }
+:host(.is-bar-collapsed) .wc-dp__head { flex: 0 1 auto; flex-wrap: wrap; padding-block: var(--wc-space-3); }
+:host(.is-bar-collapsed) .wc-dp__pinned { flex: 1 1 480px; flex-direction: row; align-items: center; border-inline-start: 0; padding-block: var(--wc-space-2); }
+// Fix wave 5 (N6, E15): the whole attestation shows in the bar, so the head takes its own row and the attestation spans
+// the row beside the buttons — two or three lines, never a narrow column and never an ellipsis.
+:host(.is-bar-collapsed) .wc-dp__head { flex-basis: 100%; padding-bottom: 0; }
+:host(.is-bar-collapsed) .wc-dp__pinned { flex-basis: 100%; }
+:host(.is-bar-collapsed) .wc-dp__attest { flex: 1 1 auto; min-width: 0; padding-block: var(--wc-space-1); }
+:host(.is-bar-collapsed) .wc-dp__actions { flex: none; flex-wrap: nowrap; }

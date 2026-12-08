@@ -1,0 +1,267 @@
+openapi: 3.1.0
+info:
+  title: eMACH Wealth UI — shared components
+  version: 0.1.0
+  description: |
+    Shared schemas, parameters and responses referenced by every domain contract.
+    Owner: Foundation B. Conventions (Engineering Guide §5):
+    - Base path `/api/uk/v1/<domain>/…`; resource nouns, plural collections.
+    - State transitions are `POST /…/{id}/actions/<verb>` and return the updated resource.
+    - Money is `{ amount: "1234.56", currency: "GBP" }` — `amount` a 2-dp decimal string, never a float — for every
+      amount in a body. One documented exception: integer-pound query filters (e.g. clients `valueMin`/`valueMax`
+      = whole pounds in a query string), named as such in the parameter's description.
+    - Dates are ISO 8601; every valuation-derived figure carries `asAt`.
+    - Lists take `?q=&sort=field,-field2&page=1&size=25&<filter>=…` and return `Page`.
+    - Errors are RFC 9457 `application/problem+json`; `errors[].code` follows one convention (06 §2):
+      `VAL-<id>` is a field validation, `<id>` as the specification numbers it (VAL-08, VAL-2b, VAL-22a); where
+      the specification gives no id, one of five generic codes — `VAL-REQ` (mandatory), `VAL-LEN` (length or
+      size), `VAL-FMT` (format or type), `VAL-RANGE` (range or date window), `VAL-DUP` (duplicate).
+      `<DOMAIN>-<id>` (upper case, hyphenated, no spaces) is a domain or state rule — the specification's rule id
+      (BR-18, RG-05, MT-S4, CUR-BR-01) or a builder code with a domain prefix (SRCH-01, LEADS-01).
+    - Mutable resources return `ETag` (their `version`). Every PUT/PATCH/DELETE and state-transition POST on a
+      versioned resource accepts `If-Match` (optional; sent whenever the client holds the version) and declares
+      412 for a stale version. A state conflict is 409 `Conflict`; input validation is 422.
+    - Headers: `Authorization: Bearer`, `X-Correlation-Id` (UUID per request), `Accept-Language: en-GB`.
+    - Response-time targets (decided — Decision WS-11, 5 Oct 2026, `docs/decisions/rulings-2.md`; p95 measured
+      at the gateway, per operation, under normal load; Engineering Guide §5.1; engineering service levels, not
+      firm-configurable). The UI is designed around these, so a slower operation needs a different
+      interaction, not just a longer spinner:
+      - Search-as-you-type, lookups and duplicate checks: p95 ≤ 200 ms.
+      - Reads (a record, a list page, a summary or count): p95 ≤ 400 ms, p99 ≤ 1 s.
+      - Saves and actions (`PUT`, `POST …/actions/<verb>`): p95 ≤ 800 ms.
+      - Decision WS-11 (5 Oct 2026): asynchronous — stochastic modelling runs, batch rebalance and drift runs,
+        electronic identity checks, document rendering, exports, e-sign dispatch: `202 Accepted` with a
+        `Location` job resource to poll (or a Pending state), progress UI and a completion notification.
+        Accepted in p95 ≤ 800 ms. The modelling run's completion target, p95 ≤ 10 s at the default 5,000 paths,
+        is the one figure still to be confirmed by load test. Exports: `ExportAccepted` / `ExportJob` (I-03);
+        e-sign dispatch: the request is `Sending` until the provider confirms.
+        Synchronous at p95 ≤ 800 ms — deterministic projection runs, single-portfolio rebalance compute and
+        calculator runs (04 §10.1 spinner labels "Projecting goals…", "Computing rebalance…", "Calculating…";
+        a synchronous action past 30 s is treated as failed and offers Try again).
+      - Any action whose p95 exceeds 800 ms in production becomes asynchronous; it never becomes a longer
+        spinner. No regulated record is written by a computation until it completes.
+paths: {}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: UUID generated per request by the UI; echoed in logs and problem bodies.
+      schema: { type: string, format: uuid }
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      schema: { type: string, enum: [en-GB], default: en-GB }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: |
+        The `ETag` (version) the client last read. Accepted by every PUT, PATCH, DELETE and state-transition
+        POST on a versioned resource. Optional on the wire: when sent, a stale version returns 412 and nothing
+        is written; when absent, the write applies to the current version. The UI sends it whenever it holds
+        the resource's version (Engineering Guide §5 "Concurrency"; 06 §2 conventions).
+      schema: { type: string, example: '"3"' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Wave 8b (26 Oct 2026). Required on every POST that creates something and has no resource version to send as
+        `If-Match`. A UUID the UI generates per user action and reuses when it sends the same request again (a retry after
+        a timeout or a lost connection). The server keeps the first successful answer for a key, per caller and operation,
+        and returns it again — status, body and headers, plus `Idempotent-Replayed: true` — so a retry never creates a
+        second record. The same key with a different request is 422 `VAL-IDEMPOTENCY`; a missing key is 400 `VAL-REQ`
+        (field `Idempotency-Key`). An error answer is not kept, so a corrected request may reuse the key. Keep keys for at
+        least 24 hours.
+      schema: { type: string, minLength: 8, maxLength: 64, example: 3f2b8c1e-6d0a-4c55-9a8e-2b7d1c0f4e91 }
+    Q:
+      name: q
+      in: query
+      description: Quick search, minimum two characters.
+      schema: { type: string, minLength: 2 }
+    Sort:
+      name: sort
+      in: query
+      description: Comma-separated sort keys; `-` prefix for descending, e.g. `bucket,-severity`.
+      schema: { type: string }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, enum: [25, 50, 100], default: 25 }
+  headers:
+    ETag:
+      description: Current version of the resource.
+      schema: { type: string, example: '"4"' }
+    JobLocation:
+      description: The job resource to poll (Decision WS-11), e.g. `/records/export-jobs/{jobId}`.
+      schema: { type: string }
+  responses:
+    ExportAccepted:
+      description: |
+        Decision WS-11 (5 Oct 2026; contract-hygiene I-03): an export is asynchronous. The request is accepted
+        in p95 ≤ 800 ms with the job; poll `Location` (`GET /records/export-jobs/{jobId}`, documents-activity
+        contract) until Complete, then read the file (`GET /records/export-jobs/{jobId}/file`). A Complete or
+        Failed job raises a notification to the requester. The audit entry (who, when, list, scope, rows) is
+        written when the export is accepted.
+      headers:
+        Location: { $ref: '#/components/headers/JobLocation' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ExportJob' }
+    BadRequest:
+      description: |
+        Malformed request — unparseable JSON, a wrong type, or an unknown query value. Declared on every
+        operation. Field-level validation of well-formed input is 422, never 400.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthenticated:
+      description: |
+        Not signed in, or the session expired. Declared on every operation. Returned as a problem body; an API
+        call is never redirected to a sign-in page.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Problem403:
+      description: The role may not perform this action.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Problem404:
+      description: |
+        Not found, or outside the user's entitlement. The two are indistinguishable by design
+        (04 NV-08): the response never reveals whether the record exists.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: |
+        State conflict: the action is not available in the resource's current state (closed, locked,
+        terminal, already done, or not yet possible). `detail` says why in the portal voice; `errors[]`, when
+        present, carries the domain code (e.g. `BR-18`). Input that is wrong whatever the state is 422.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Problem412:
+      description: Precondition failed — someone else changed the resource (If-Match mismatch).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Problem422:
+      description: Validation failed; `errors[]` carries field and VAL-nn code.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id:
+      type: string
+      description: Opaque identifier.
+      examples: [ID-1001]
+    IsoDate:
+      type: string
+      format: date
+      examples: ['2026-09-29']
+    IsoDateTime:
+      type: string
+      format: date-time
+      examples: ['2026-09-29T08:40:00+01:00']
+    AsAt:
+      type: string
+      format: date
+      description: The valuation date a derived figure is true at.
+      examples: ['2026-09-26']
+    Money:
+      type: object
+      required: [amount, currency]
+      additionalProperties: false
+      properties:
+        amount:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'
+          description: Decimal string with exactly two decimal places. Never a float.
+          examples: ['2840500.00']
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          default: GBP
+    Page:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1 }
+        size: { type: integer }
+        total: { type: integer, minimum: 0 }
+        asAt: { $ref: '#/components/schemas/AsAt' }
+    AuditStamp:
+      type: object
+      required: [createdAt, createdBy, updatedAt, updatedBy]
+      properties:
+        createdAt: { $ref: '#/components/schemas/IsoDateTime' }
+        createdBy: { $ref: '#/components/schemas/Id' }
+        updatedAt: { $ref: '#/components/schemas/IsoDateTime' }
+        updatedBy: { $ref: '#/components/schemas/Id' }
+    ProblemFieldError:
+      type: object
+      required: [field, code, message]
+      properties:
+        field: { type: string, description: 'JSON pointer-ish path of the field, e.g. `reason`.' }
+        code: { type: string, pattern: '^[A-Z][A-Z0-9]*(-[A-Za-z0-9.]+)+$', description: 'The rule the field broke: `VAL-<id>` (field validation, incl. the generic `VAL-REQ`/`VAL-LEN`/`VAL-FMT`/`VAL-RANGE`/`VAL-DUP`) or `<DOMAIN>-<id>` (domain or state rule, e.g. `BR-18`). Dots are allowed so a code can cite a document number (DSK-02.2-BR-8, PM Desk catalogue G-23).' }
+        message: { type: string, description: The message shown under the field, in the portal voice. }
+        params:
+          type: object
+          description: Optional values the message's wording takes, keyed by placeholder, so the UI can word it from its own bundle and fall back to `message` (PM Desk CR-ORD-03 / CR-DEP-04). Each domain contract lists its keys.
+          additionalProperties: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlationId: { type: string, format: uuid }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/ProblemFieldError' }
+    Version:
+      type: integer
+      minimum: 1
+      description: Optimistic-concurrency version; returned as ETag.
+    # ------------------------------------------------------------ shared enumerations (exact wording)
+    # eMACH PMS, 6 Oct 2026: the WealthConnect UK enumerations were removed with the UK domain contracts.
+    Severity:
+      type: string
+      enum: [Critical, High, Medium, Low]
+    ExportJob:
+      type: object
+      description: |
+        Decision WS-11 (5 Oct 2026; contract-hygiene I-03) — an asynchronous export, the same job pattern as the
+        modelling run. States Queued · Running · Complete · Failed. On Complete `downloadUrl`, `fileName` and
+        `rows` are set; on Failed `failureReason` says why and the export may be requested again (an export
+        changes no record, so a retry is safe). The requester only may read the job and its file.
+      required: [id, kind, state, requestedBy, requestedAt, finishedAt, fileName, rows, downloadUrl, failureReason]
+      properties:
+        id: { type: string }
+        kind: { type: string, description: 'The export operation that created the job, e.g. `exportHoldings`.' }
+        state: { type: string, enum: [Queued, Running, Complete, Failed] }
+        requestedBy: { $ref: '#/components/schemas/Id' }
+        requestedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        fileName: { type: [string, 'null'] }
+        rows: { type: [integer, 'null'], minimum: 0 }
+        downloadUrl: { type: [string, 'null'], description: 'When Complete: `/records/export-jobs/{jobId}/file`.' }
+        failureReason: { type: [string, 'null'] }

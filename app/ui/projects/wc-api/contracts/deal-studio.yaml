@@ -1,0 +1,459 @@
+openapi: 3.1.0
+info:
+  title: Deal Studio, bids
+  version: 0.2.0
+  description: |
+    Deal Studio (8 Dec 2026): the formal bid and its requirements workbench, as the Studio service serves it
+    (app/api, BidController). A bid answers one bank's RFP; its lines are the bank's requirements, each with our
+    answer, our fit and the bank's code for that fit.
+
+    **Checks, in order.** Sign-in (401 `AUTH-REQUIRED`); the bid permission, its scope and the deal team (403
+    `ACCESS-NO-PERMISSION`, `ACCESS-OUT-OF-SCOPE`, `ACCESS-NOT-ON-TEAM`); the screen the endpoint serves, `DS-BID-04`
+    for lines (403 `ACCESS-SCREEN`); the field policy; the version; the line's state.
+
+    **Field policy.** Each field resolves to edit, read or hidden for this person on this line. A hidden field is left
+    out of the response, never sent as null. Every line carries `access` (field to `edit` or `read`; a field it does
+    not list is hidden) and `actions` (what the person can do next, and why not). A write to a read-only field is 403
+    `FIELD-READ-ONLY`, to a hidden one 403 `FIELD-HIDDEN`; nothing is written.
+
+    **Sign-off.** A line whose open flags need a second person goes to that reviewer (commercial for priced and
+    partner lines, product for dated, downgraded and person-written ones). A line can need both; it is approved when
+    every reviewer kind it needs has signed. Refusals for the line's state are 409 `LINE-STATE`; for the person's role
+    403 `LINE-ACTION`.
+
+    **Versions.** A line's version is its ETag. Writes take `If-Match` (updateLine also accepts `version` in the
+    body); a stale version is 412 `VERSION-STALE`.
+
+    **Errors** are RFC 9457 problems; `errors[]` holds `{ code, field? }` with no message: the problem's `detail`
+    is the text to show.
+servers:
+  - url: /api/ds/v1
+security:
+  - bearerAuth: []
+paths:
+  /bids:
+    get:
+      operationId: listBids
+      summary: The bids the caller can open (any of DS-BID-01, DS-BID-04, DS-BID-08).
+      responses:
+        '200':
+          description: The bids. Not paged.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/BidSummary' } }
+                  total: { type: integer }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /bids/{bidRef}:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: getBid
+      summary: One bid with its sections and named reviewers.
+      responses:
+        '200':
+          description: The bid.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bid' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /bids/{bidRef}/scale:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: getScale
+      summary: The bank's response scale, how our fits map to it, the day rate and the releases a dated line may promise.
+      responses:
+        '200':
+          description: The scale.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BidScale' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /bids/{bidRef}/lines:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: listLines
+      summary: The bid's loaded lines, each filtered for the caller (DS-BID-04).
+      responses:
+        '200':
+          description: The lines. Not paged.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/BidLine' } }
+                  total: { type: integer }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /bids/{bidRef}/lines/{lineRef}:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+      - $ref: '#/components/parameters/LineRef'
+    get:
+      operationId: getLine
+      summary: One line, filtered for the caller.
+      responses:
+        '200': { $ref: '#/components/responses/Line' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updateLine
+      summary: Change the fields in the body. Every one must be editable for the caller on this line.
+      parameters:
+        - $ref: './_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BidLineUpdate' }
+      responses:
+        '200': { $ref: '#/components/responses/Line' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: './_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/Stale' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /bids/{bidRef}/lines/{lineRef}/actions/approve:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+      - $ref: '#/components/parameters/LineRef'
+    post:
+      operationId: approveLine
+      summary: Approve the line, or sign it off as the reviewer it waits on (which may pass it to a second reviewer).
+      parameters:
+        - $ref: './_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '200': { $ref: '#/components/responses/Line' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: './_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/Stale' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /bids/{bidRef}/lines/{lineRef}/actions/send-for-signoff:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+      - $ref: '#/components/parameters/LineRef'
+    post:
+      operationId: sendForSignoff
+      summary: Send the line to the reviewer its open flags need.
+      parameters:
+        - $ref: './_common.yaml#/components/parameters/IfMatch'
+      responses:
+        '200': { $ref: '#/components/responses/Line' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: './_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/Stale' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /bids/{bidRef}/lines/{lineRef}/actions/return:
+    parameters:
+      - $ref: '#/components/parameters/BidRef'
+      - $ref: '#/components/parameters/LineRef'
+    post:
+      operationId: returnLine
+      summary: Send the line back to its owner with a note (the reviewer it waits on).
+      parameters:
+        - $ref: './_common.yaml#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { $ref: '#/components/responses/Line' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: './_common.yaml#/components/responses/Conflict' }
+        '412': { $ref: '#/components/responses/Stale' }
+        '422': { $ref: '#/components/responses/Invalid' }
+components:
+  parameters:
+    BidRef:
+      name: bidRef
+      in: path
+      required: true
+      description: The bid's reference, for example `BID-2027-001`.
+      schema: { type: string }
+    LineRef:
+      name: lineRef
+      in: path
+      required: true
+      description: The bank's reference for the line, for example `A.07`.
+      schema: { type: string }
+  responses:
+    Line:
+      description: The line, filtered for the caller.
+      headers:
+        ETag: { $ref: './_common.yaml#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BidLine' }
+    Forbidden:
+      description: ACCESS-NO-PERMISSION, ACCESS-OUT-OF-SCOPE, ACCESS-NOT-ON-TEAM, ACCESS-SCREEN, FIELD-READ-ONLY, FIELD-HIDDEN or LINE-ACTION.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/DsProblem' }
+    NotFound:
+      description: NOT-FOUND.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/DsProblem' }
+    Stale:
+      description: VERSION-STALE. Someone changed the line since it was read; nothing was written.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/DsProblem' }
+    Invalid:
+      description: VAL-REQ, VAL-RANGE, VAL-FMT or VAL-UNKNOWN, with the field.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/DsProblem' }
+  schemas:
+    DsProblem:
+      type: object
+      description: The service's RFC 9457 problem. `type` is `urn:dealstudio:problem:<code in lower case>`.
+      required: [type, title, status, detail, errors]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: Shown as written. }
+        instance: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code]
+            properties:
+              code:
+                type: string
+                enum: [AUTH-REQUIRED, AUTH-INVALID, AUTH-NOT-CONFIGURED, AUTH-DEMO-OFF, ACCESS-NO-PERMISSION, ACCESS-OUT-OF-SCOPE,
+                       ACCESS-NOT-ON-TEAM, ACCESS-SCREEN, FIELD-READ-ONLY, FIELD-HIDDEN, LINE-ACTION, NOT-FOUND, METHOD,
+                       MEDIA-TYPE, LINE-STATE, VERSION-STALE, VAL-REQ, VAL-RANGE, VAL-FMT, VAL-UNKNOWN, UNEXPECTED]
+              field: { type: string }
+    Fit:
+      type: string
+      enum: [Standard, Configure, Extend, Roadmap, Partner, Not supported]
+    Person:
+      type: object
+      required: [login, name]
+      properties:
+        login: { type: string }
+        name: { type: string }
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    BidSummary:
+      type: object
+      description: account, stage, dueAt and scale are field-policy fields (DS-BID-01) and may be absent.
+      required: [ref, title, productLine, release, status, totalLines, version]
+      properties:
+        ref: { type: string }
+        title: { type: string }
+        account: { type: string }
+        stage: { type: string }
+        productLine: { type: string }
+        release: { type: string }
+        status: { type: string, enum: [open, submitted, closed] }
+        dueAt: { type: string, format: date-time }
+        scale: { type: string }
+        totalLines: { type: integer }
+        version: { type: integer }
+    Bid:
+      allOf:
+        - $ref: '#/components/schemas/BidSummary'
+        - type: object
+          required: [sections, signOff]
+          properties:
+            sections:
+              type: array
+              items:
+                type: object
+                required: [code, name, totalLines, loadedLines, approvedLines]
+                properties:
+                  code: { type: string }
+                  name: { type: string }
+                  totalLines: { type: integer }
+                  loadedLines: { type: integer }
+                  approvedLines: { type: integer }
+                  sectionOwner: { $ref: '#/components/schemas/Person' }
+            signOff:
+              type: object
+              properties:
+                productReviewer: { $ref: '#/components/schemas/Person' }
+                commercialReviewer: { $ref: '#/components/schemas/Person' }
+                finalApprover: { $ref: '#/components/schemas/Person' }
+    BidScale:
+      type: object
+      required: [codes, ourFit, releases]
+      properties:
+        codes:
+          type: array
+          items:
+            type: object
+            required: [code, label, score, moneyRule]
+            properties:
+              code: { type: string }
+              label: { type: string }
+              score: { type: number }
+              moneyRule: { type: string, enum: [none, priced, dated] }
+              note: { type: string }
+        ourFit:
+          type: object
+          description: Our fit label to the bank's code.
+          additionalProperties: { type: string }
+        dayRate: { $ref: '#/components/schemas/Money' }
+        releases:
+          type: object
+          description: Release to its month, for example R27.1 to Jun 2027.
+          additionalProperties: { type: string }
+    LineAction:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        label: { type: string, enum: [Approve, Sign off, Send for sign-off] }
+        outcome: { type: string, enum: [approved, signoff] }
+        reason: { type: string, description: Why not, shown as written. }
+    BidLine:
+      type: object
+      description: Fields outside ref, version, status, approvedBy, actions and access are present only when the caller may see them and they are set.
+      required: [ref, version, status, actions, access]
+      properties:
+        ref: { type: string }
+        version: { type: integer }
+        status: { type: string, enum: [drafted, in_edit, signoff, returned, approved, changed, locked] }
+        section:
+          type: object
+          properties:
+            code: { type: string }
+            name: { type: string }
+        priority: { type: string }
+        requirement: { type: string }
+        answer: { type: string }
+        fit: { $ref: '#/components/schemas/Fit' }
+        bankCode: { type: string }
+        score: { type: number }
+        downgradeReason:
+          type: object
+          properties:
+            from: { $ref: '#/components/schemas/Fit' }
+            reason: { type: string }
+        source:
+          type: object
+          properties:
+            where: { type: string }
+            release: { type: string }
+            passage: { type: string }
+        band: { type: string, enum: [strong, check, none] }
+        origin: { type: string, enum: [library, ai, person, none] }
+        costDays: { type: number }
+        costNote: { type: string }
+        cost: { $ref: '#/components/schemas/Money' }
+        promise:
+          type: object
+          properties:
+            release: { type: string }
+            date: { type: string }
+        partnerCost:
+          allOf:
+            - $ref: '#/components/schemas/Money'
+            - type: object
+              properties:
+                per: { type: string }
+                note: { type: string }
+        flags:
+          type: array
+          items: { type: string, enum: [costed, partner, dated, nosource, personal, claim, name, changed, returned, downgrade] }
+        claim:
+          type: object
+          properties:
+            says: { type: string }
+            source: { type: string }
+            fix: { type: string }
+        returnNote:
+          type: object
+          properties:
+            text: { type: string }
+            by: { $ref: '#/components/schemas/Person' }
+        holder: { $ref: '#/components/schemas/Person' }
+        since: { type: string, format: date-time }
+        owner: { $ref: '#/components/schemas/Person' }
+        approvedBy:
+          allOf:
+            - $ref: '#/components/schemas/Person'
+            - type: object
+              properties:
+                on: { type: string }
+        actions:
+          type: object
+          required: [approve, return]
+          properties:
+            approve: { $ref: '#/components/schemas/LineAction' }
+            return: { $ref: '#/components/schemas/LineAction' }
+        access:
+          type: object
+          description: Field to edit or read for this person on this line. A field not listed is hidden.
+          additionalProperties: { type: string, enum: [edit, read] }
+    BidLineUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        answer: { type: [string, 'null'] }
+        fit: { $ref: '#/components/schemas/Fit' }
+        downgradeReason: { type: string, description: Required with a change of fit away from Extend, Roadmap or Partner. }
+        costDays: { type: [integer, 'null'], minimum: 1, maximum: 100000 }
+        costNote: { type: [string, 'null'] }
+        promise:
+          type: [object, 'null']
+          properties:
+            release: { type: string }
+        partnerCost:
+          type: [object, 'null']
+          properties:
+            amount: { type: string }
+            per: { type: string }
+            note: { type: string }
+        owner:
+          description: A login on the bid's team, or `{ login }`.
+          oneOf:
+            - { type: string }
+            - type: object
+              required: [login]
+              properties:
+                login: { type: string }
+        version: { type: integer, description: Instead of If-Match. }

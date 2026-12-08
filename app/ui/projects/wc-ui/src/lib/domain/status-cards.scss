@@ -1,0 +1,39 @@
+:host { display: block; }
+
+.wc-sc { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: var(--wc-radius-card); background: var(--color-slate-25); }
+.wc-sc__head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wc-sc__icon { color: var(--color-icon-default); }
+.wc-sc__title { flex: 1 1 auto; font: var(--wc-type-sh2); color: var(--color-subheading); }
+.wc-sc__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.wc-sc__role { font: var(--wc-type-body-s-bold); color: var(--wc-color-text-secondary); }
+.wc-sc__meta { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-sc__outcome { padding: 10px 12px; border-radius: var(--wc-radius-control); background: var(--color-container); }
+.wc-sc__next { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.wc-sc__error { color: var(--color-status-error); font-weight: 700; }
+
+// Approval rows
+:host(.wc-approval) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-container);
+}
+
+:host(.wc-approval--card) { padding: 16px 20px; border: 0; border-radius: var(--wc-radius-card); }
+.wc-ap__icon { color: var(--color-icon-default); margin-top: 2px; }
+.wc-ap__main { flex: 1 1 auto; min-width: 0; }
+.wc-ap__name { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.wc-ap__meta { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-ap__reason { margin-top: 4px; font: var(--wc-type-body-s); }
+.wc-ap__status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.wc-ap__chase { padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-s-bold); cursor: pointer; }
+
+@media (max-width: 599.98px) {
+  .wc-sc__cols { grid-template-columns: 1fr; gap: 12px; }
+  :host(.wc-approval) { flex-wrap: wrap; }
+  .wc-ap__status { flex-direction: row; align-items: center; width: 100%; padding-inline-start: 32px; }
+}

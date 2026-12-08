@@ -1,0 +1,72 @@
+<div class="dr-login" data-testid="DR-GLB-00__login">
+  <header class="dr-login__bar">
+    <span class="wc-shell-brand"><span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">{{ 'nav.shell.productName' | transloco }}</span></span> <!-- i18n-ok: brand mark, as in the shell header -->
+  </header>
+
+  <main class="dr-login__main" id="main">
+    <h1 class="dr-login__h1" tabindex="-1">{{ t('heading') }}</h1>
+    <wc-banner tone="warning" scope="page" [title]="t('demoTitle')" [body]="t('demoBody')" data-testid="DR-GLB-00__demo-notice" />
+
+    @if (signedOut) {
+      <wc-banner tone="success" scope="page" [announce]="true" [title]="t('signedOut')" data-testid="DR-GLB-00__signed-out" />
+    }
+    @if (current(); as me) {
+      <p class="dr-login__note" data-testid="DR-GLB-00__current">
+        {{ t('signedInAs', { name: me.name, title: me.jobTitle }) }}
+        <button type="button" class="dr-login__link" (click)="goHome()" data-testid="DR-GLB-00__back-home">{{ t('backHome') }}</button>
+      </p>
+    }
+    @if (returnUrl) {
+      <p class="dr-login__note" data-testid="DR-GLB-00__return">{{ t('returnTo') }}</p>
+    }
+
+    <div class="dr-login__grid">
+      <section class="dr-login__people" aria-labelledby="dr-login-pick" data-testid="DR-GLB-00__people">
+        <h2 id="dr-login-pick" class="dr-login__h2">{{ t('pickHeading') }}</h2>
+        <p class="dr-login__intro">{{ t('pickIntro') }}</p>
+        @for (g of groups; track g.area) {
+          <h3 class="dr-login__h3" [id]="'dr-login-area-' + g.area">{{ t('area.' + g.area) }}</h3>
+          <ul class="dr-login__cards" [attr.aria-labelledby]="'dr-login-area-' + g.area">
+            @for (p of g.people; track p.key) {
+              <li>
+                <button
+                  type="button"
+                  class="dr-login__card"
+                  [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
+                  [attr.aria-describedby]="'dr-login-does-' + p.key"
+                  [disabled]="busy()"
+                  (click)="chooseCard(p)"
+                  [attr.data-testid]="'DR-GLB-00__persona-' + p.key"
+                >
+                  <span class="dr-login__who">
+                    <span class="dr-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
+                    <span class="dr-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
+                  </span>
+                  <span class="dr-login__does" [id]="'dr-login-does-' + p.key">{{ p.does }}</span>
+                  <span class="dr-login__meta"><code>{{ p.username }}</code></span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="dr-login__form" aria-labelledby="dr-login-form" data-testid="DR-GLB-00__form">
+        <h2 id="dr-login-form" class="dr-login__h2">{{ t('formHeading') }}</h2>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (failed()) {
+            <wc-banner tone="error" scope="form" [announce]="true" [title]="t('failedTitle')" [body]="t('failedBody')" data-testid="DR-GLB-00__failed" />
+          }
+          <wc-field [label]="t('username')" [hint]="t('usernameHint')">
+            <input wcInput formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" data-testid="DR-GLB-00__username" />
+          </wc-field>
+          <wc-field [label]="t('password')">
+            <input wcInput type="password" formControlName="password" autocomplete="current-password" data-testid="DR-GLB-00__password" />
+          </wc-field>
+          <p class="dr-login__password" data-testid="DR-GLB-00__demo-password">{{ t('demoPassword') }} <code>{{ password }}</code> {{ t('demoPasswordNote') }}</p>
+          <button wcButton variant="primary" type="submit" [fullWidth]="true" [loading]="busy()" data-testid="DR-GLB-00__submit">{{ t('submit') }}</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>

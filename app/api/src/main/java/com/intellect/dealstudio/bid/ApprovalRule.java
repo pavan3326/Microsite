@@ -27,15 +27,32 @@ public final class ApprovalRule {
     public enum Outcome { APPROVED, SIGNOFF }
 
     /**
-     * The facts the rule reads about a line. Flags are the open ones, upper case. {@code signedKinds} are the reviewer
+     * The facts the rule reads about a line. Flags are the open ones, upper case. {@code authorId} is whoever last wrote the content (answer, fit,
+     * money or promise); {@code waitingFor} is the person a line in sign-off waits on. {@code signedKinds} are the reviewer
      * kinds (COMMERCIAL, PRODUCT) that have signed since the line last changed.
      */
     public record LineFacts(String status, String answer, String fit, Set<String> flags, Number costDays,
-                            String promiseRelease, Long ownerId, Set<String> signedKinds) {
+                            String promiseRelease, Long ownerId, Set<String> signedKinds, Long authorId,
+                            Person waitingFor) {
+
+        public LineFacts(String status, String answer, String fit, Set<String> flags, Number costDays,
+                         String promiseRelease, Long ownerId, Set<String> signedKinds, Long authorId) {
+            this(status, answer, fit, flags, costDays, promiseRelease, ownerId, signedKinds, authorId, null);
+        }
+
+        public LineFacts(String status, String answer, String fit, Set<String> flags, Number costDays,
+                         String promiseRelease, Long ownerId, Set<String> signedKinds) {
+            this(status, answer, fit, flags, costDays, promiseRelease, ownerId, signedKinds, null, null);
+        }
 
         public LineFacts(String status, String answer, String fit, Set<String> flags, Number costDays,
                          String promiseRelease, Long ownerId) {
-            this(status, answer, fit, flags, costDays, promiseRelease, ownerId, Set.of());
+            this(status, answer, fit, flags, costDays, promiseRelease, ownerId, Set.of(), null, null);
+        }
+
+        /** True when this person owns the line or wrote its current answer (decision D1). */
+        boolean ownedOrWrittenBy(Person p) {
+            return p != null && ((ownerId != null && ownerId == p.userId()) || (authorId != null && authorId == p.userId()));
         }
     }
 
@@ -51,7 +68,13 @@ public final class ApprovalRule {
      * Who is asking. {@code approver} means one of their roles on this bid carries line approval.
      * {@code signers} maps a signer kind (COMMERCIAL, PRODUCT) to the person the bid names for it.
      */
-    public record Asker(Person me, boolean approver, Map<String, Person> signers) {
+    public record Asker(Person me, boolean approver, Map<String, Person> signers, boolean fourEyes,
+                        Map<String, List<Person>> alternates, Person finalApprover) {
+
+        /** Without segregation of duties: the named reviewer signs whoever owns the line. */
+        public Asker(Person me, boolean approver, Map<String, Person> signers) {
+            this(me, approver, signers, false, Map.of(), null);
+        }
     }
 
     /**
@@ -59,9 +82,16 @@ public final class ApprovalRule {
      * with 403. Otherwise a refusal is about the line's state, answered with 409.
      * {@code signer} is the reviewer the step concerns. When a reviewer signs and another reviewer kind still has to
      * sign, the outcome is SIGNOFF and {@code next} is that reviewer.
+     * {@code fourEyes} is true when the refusal is segregation of duties: the person is the named reviewer but owns
+     * or wrote the line (decision D1). The API answers that with LINE-FOUR-EYES.
      */
     public record Verdict(boolean ok, String label, Outcome outcome, String reason, String flagCode, Person signer,
-                          Person next, boolean roleRefusal) {
+                          Person next, boolean roleRefusal, boolean fourEyes) {
+
+        Verdict(boolean ok, String label, Outcome outcome, String reason, String flagCode, Person signer,
+                Person next, boolean roleRefusal) {
+            this(ok, label, outcome, reason, flagCode, signer, next, roleRefusal, false);
+        }
 
         static Verdict no(String reason) {
             return new Verdict(false, null, null, reason, null, null, null, false);
@@ -85,6 +115,49 @@ public final class ApprovalRule {
         return rules.stream()
                 .filter(r -> flags.contains(r.flagCode()) && !signedKinds.contains(r.signerKind()))
                 .min(Comparator.comparingInt(SignoffRule::priority));
+    }
+
+    /**
+     * Who signs a reviewer kind on this line (decision D1). The bid's named reviewer, unless segregation of duties is
+     * on and that person owns or wrote the line; then the first other holder of the same reviewer role on the bid,
+     * then the final approver. Null when the bid names nobody, or nobody independent of the line is left.
+     */
+    public static Person routedSigner(String kind, LineFacts l, Asker a) {
+        return routedSigner(kind, l, a, true);
+    }
+
+    /**
+     * {@code current} is true for the reviewer kind the line is waiting on now. Only that kind honours the person the
+     * line was sent to; the next kind in a two-reviewer line is routed fresh.
+     */
+    static Person routedSigner(String kind, LineFacts l, Asker a, boolean current) {
+        // A line already sent waits on one person. Honour that while they are still independent of the line, so the
+        // person the line names is the person who can sign, even if the team changed since it was sent.
+        if (current && "SIGNOFF".equals(l.status()) && l.waitingFor() != null
+                && (!a.fourEyes() || !l.ownedOrWrittenBy(l.waitingFor()))) {
+            return l.waitingFor();
+        }
+        Person named = a.signers().get(kind);
+        if (named == null || !a.fourEyes() || !l.ownedOrWrittenBy(named)) {
+            return named;
+        }
+        for (Person alt : a.alternates().getOrDefault(kind, List.of())) {
+            if (!l.ownedOrWrittenBy(alt)) {
+                return alt;
+            }
+        }
+        if (a.finalApprover() != null && !l.ownedOrWrittenBy(a.finalApprover())) {
+            return a.finalApprover();
+        }
+        return null;
+    }
+
+    private static String noSigner(String kind, LineFacts l, Asker a) {
+        if (a.signers().get(kind) == null) {
+            return "This bid has no " + kind.toLowerCase() + " reviewer named. Ask the bid manager to name one.";
+        }
+        return "Nobody on this bid can sign off this line without signing their own work. Add another "
+                + kind.toLowerCase() + " reviewer to the bid.";
     }
 
     public static Verdict approvalOf(LineFacts l, Asker a, List<SignoffRule> rules) {
@@ -114,10 +187,9 @@ public final class ApprovalRule {
         }
         Optional<SignoffRule> key = signoffKey(l.flags(), rules, l.signedKinds());
         if (key.isPresent()) {
-            Person by = a.signers().get(key.get().signerKind());
+            Person by = routedSigner(key.get().signerKind(), l, a);
             if (by == null) {
-                return Verdict.no("This bid has no " + key.get().signerKind().toLowerCase()
-                        + " reviewer named. Ask the bid manager to name one.");
+                return Verdict.no(noSigner(key.get().signerKind(), l, a));
             }
             String flag = key.get().flagCode();
             if (by.userId() == a.me().userId()) {
@@ -126,23 +198,30 @@ public final class ApprovalRule {
                 after.add(key.get().signerKind());
                 Optional<SignoffRule> remaining = signoffKey(l.flags(), rules, after);
                 if (remaining.isPresent()) {
-                    Person next = a.signers().get(remaining.get().signerKind());
+                    Person next = routedSigner(remaining.get().signerKind(), l, a, false);
                     if (next == null) {
-                        return Verdict.no("This bid has no " + remaining.get().signerKind().toLowerCase()
-                                + " reviewer named. Ask the bid manager to name one.");
+                        return Verdict.no(noSigner(remaining.get().signerKind(), l, a));
                     }
                     return new Verdict(true, "Sign off", Outcome.SIGNOFF, null, flag, by, next, false);
                 }
                 return new Verdict(true, "Sign off", Outcome.APPROVED, null, flag, by, null, false);
             }
+            // D1: the named reviewer owns or wrote this line, so the sign-off was routed to someone else.
+            Person named = a.signers().get(key.get().signerKind());
+            boolean selfReview = a.fourEyes() && named != null && named.userId() == a.me().userId()
+                    && l.ownedOrWrittenBy(a.me());
+            String routedNote = selfReview ? "You own or wrote this line, so you cannot sign it off. " : "";
             if ("SIGNOFF".equals(l.status())) {
-                return new Verdict(false, null, null, "Waiting for " + by.name() + " to sign off.", flag, by, null, false);
+                return new Verdict(false, null, null, routedNote + "Waiting for " + by.name() + " to sign off.",
+                        flag, by, null, selfReview, selfReview);
             }
             if (!a.approver()) {
-                return new Verdict(false, null, null,
-                        a.me().name() + " reads this line. " + by.name() + " signs it off.", flag, by, null, true);
+                return new Verdict(false, null, null, selfReview ? routedNote + by.name() + " signs it off."
+                        : a.me().name() + " reads this line. " + by.name() + " signs it off.", flag, by, null, true, selfReview);
             }
-            return new Verdict(true, "Send for sign-off", Outcome.SIGNOFF, null, flag, by, null, false);
+            // An owner may still send the line on; approve() refuses the self sign-off with LINE-FOUR-EYES.
+            return new Verdict(true, "Send for sign-off", Outcome.SIGNOFF, selfReview ? routedNote + by.name()
+                    + " signs it off instead." : null, flag, by, null, false, selfReview);
         }
         if (!a.approver()) {
             return new Verdict(false, null, null, "Answers are approved by the functional, technical or product leads.",

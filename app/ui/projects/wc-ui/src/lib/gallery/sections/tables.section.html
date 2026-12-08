@@ -1,0 +1,147 @@
+<section class="g-section" id="tables">
+  <div class="g-head">
+    <span class="g-kicker">B6 · Tables and lists</span>
+    <h2 class="g-h2">Account list</h2>
+    <p class="g-lead">
+      Default sort on load: account A→Z. Sort glyph before the label with aria-sort; sticky header and identity column; selection with "Select all matching";
+      one inline row action plus More; expandable rows; density; column chooser; scoped search (300 ms, 2 characters). On phones the list becomes cards.
+    </p>
+  </div>
+  <div class="g-row">
+    <span class="g-label">Demo state</span>
+    <wc-button-group label="Table state" [options]="states" [value]="demoState()" (valueChange)="demoState.set($event)" />
+  </div>
+
+  <wc-data-table
+    [columns]="columns"
+    [rows]="filtered()"
+    [trackBy]="trackBy"
+    caption="Account list"
+    noun="accounts"
+    [state]="tableState()"
+    [sort]="sort()"
+    (sortChange)="sort.set($event)"
+    [page]="page()"
+    (pageChange)="page.set($event)"
+    [selectable]="true"
+    [selection]="selection()"
+    (selectionChange)="selection.set($event)"
+    [allMatchingSelected]="allMatching()"
+    (allMatchingSelectedChange)="allMatching.set($event)"
+    [bulkActions]="bulkActions"
+    [rowActions]="rowActions"
+    [inlineAction]="{ id: 'open', label: 'Open' }"
+    [density]="density()"
+    [visibleColumns]="visibleColumns()"
+    [expandable]="detail"
+    emptyHeading="No accounts yet"
+    emptyBody="Accounts appear here when onboarding is complete."
+    [noResultsHeading]="'No accounts match ‘' + query() + '’ with ' + activeFilters().length + ' filters applied'"
+    errorHeading="The account list could not be loaded"
+    errorReference="7F3K-92QD"
+    (rowAction)="onRow($event)"
+    (bulkAction)="onBulk($event)"
+    (clearFilters)="filters.set({}); query.set('')"
+    (retry)="demoState.set('ready')"
+  >
+    <wc-table-toolbar
+      wcTableToolbar
+      title="Account list"
+      noun="accounts"
+      [count]="{ shown: shown(), total: filtered().length }"
+      searchScope="Search by account or reference"
+      [query]="query()"
+      (searched)="query.set($event); page.set({ index: 0, size: page().size })"
+      [filterCount]="activeFilters().length"
+      [activeFilters]="activeFilters()"
+      [filtersModified]="!(activeFilters().length === 1 && filters()['mine'] === true)"
+      [density]="density()"
+      (densityChange)="density.set($event)"
+      [columns]="columns"
+      [visibleColumns]="visibleColumns()"
+      (visibleColumnsChange)="visibleColumns.set($event)"
+      [columnOrder]="order()"
+      (columnOrderChange)="order.set($event); visibleColumns.set($event)"
+      [sort]="sort()"
+      (sortChange)="sort.set($event)"
+      [exportScopes]="{ selected: selection().length, page: shown(), matching: filtered().length }"
+      [updatesAvailable]="demoState() === 'refreshing' ? 3 : 0"
+      [refreshing]="demoState() === 'refreshing'"
+      updatedText="Updated 2 minutes ago"
+      [features]="['search', 'filters', 'density', 'columns', 'export', 'refresh', 'views']"
+      (openFilters)="openFilters()"
+      (removeFilter)="removeFilter($event)"
+      (clearFilters)="filters.set({})"
+      (resetFilters)="filters.set({ mine: true })"
+    >
+      <wc-saved-views wcToolbarViews listId="account-list" [views]="views" [active]="view()" (activeChange)="view.set($event)" [modified]="activeFilters().length > 0" />
+    </wc-table-toolbar>
+  </wc-data-table>
+
+  <ng-template #detail let-row>
+    <div class="g-grid-2">
+      <wc-description-list
+        [pairs]="[
+          { term: 'Reference', value: row.id, copyable: true },
+          { term: 'Holders', value: row.holders },
+          { term: 'Risk profile', value: row.risk },
+          { term: 'External reference', value: row.reference }
+        ]"
+        variant="columns"
+        [columns]="2"
+      />
+      <wc-description-list [pairs]="[{ term: 'Stage', value: row.stage }, { term: 'Manager', value: row.manager }]" variant="columns" [columns]="2" />
+    </div>
+  </ng-template>
+
+  <div class="g-head">
+    <h2 class="g-h2">Holdings (data grid)</h2>
+    <p class="g-lead">A true data grid keeps the table on phones, scrolling inside its own container with the first column fixed. Money right-aligned with tabular numerals; units to 4 dp; losses in red with a true minus.</p>
+  </div>
+  <wc-banner tone="info" [title]="valuationText" body="Prices more than one business day old are flagged on the holding." />
+  <wc-data-table
+    [columns]="holdingColumns"
+    [rows]="holdings"
+    [trackBy]="holdingTrack"
+    caption="Holdings, Birch account"
+    noun="holdings"
+    mobileMode="scroll"
+    overflow="scroll"
+    [paginate]="false"
+    [sort]="holdingSort()"
+    (sortChange)="holdingSort.set($event)"
+  />
+  <div class="g-head">
+    <h2 class="g-h2">Linked list and chart (N13)</h2>
+    <p class="g-lead">Select a row and the detail beside it redraws for that row: the first row is selected on arrival, Up and Down move the selection, Enter opens the record, the selection is in the address (<code>?sel=</code>), and the previous detail stays dimmed while the next loads. Below 1024 px the detail sits above the list; on a phone it opens under the selected card.</p>
+  </div>
+  <wc-linked-view #lv [ids]="linkedIds" [nameOf]="linkedName" [busy]="linkedBusy()" [sentence]="linkedSentence()" (open)="linkedOpened.set($event)">
+    <div>
+      <wc-data-table
+        [columns]="linkedColumns"
+        [rows]="holdings"
+        [trackBy]="holdingTrack"
+        caption="Holdings, select one to see its weight"
+        noun="holdings"
+        [paginate]="false"
+        overflow="scroll"
+        density="compact"
+        [wrapHeaders]="true"
+        [activeId]="lv.selected()"
+        (activate)="lv.select($event); linkedLoad()"
+        (openRow)="lv.open.emit($event)"
+        [activeDetail]="lv.cardDetail()"
+      />
+      <wc-linked-hint open="or the name opens the record" />
+    </div>
+    <ng-template wcLinkedDetail let-id>
+      <div>
+        <h3 class="g-h2">{{ linkedName(lv.selected() ?? '') }}</h3>
+        <div wcLinkedDim>
+          <p>{{ linkedSentence() }}</p>
+          <p class="g-lead">Detail drawn for <code>{{ id }}</code>.@if (linkedOpened()) { Enter last opened <code>{{ linkedOpened() }}</code>.}</p>
+        </div>
+      </div>
+    </ng-template>
+  </wc-linked-view>
+</section>

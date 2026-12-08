@@ -1,0 +1,44 @@
+/**
+ * Chart gallery (26 Nov 2026): wc-chart-card's small multiples, sparkline table and click-to-select classes. Global (not in
+ * the card's component styles) to keep the card under its style budget; every selector is scoped to the card.
+ */
+.wc-chart-card .wc-cc__multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.wc-chart-card .wc-cc__multiple { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px; border: 1px solid var(--color-divider); border-radius: var(--wc-radius-inner); transition: opacity var(--wc-motion-feedback, 120ms) ease; }
+.wc-chart-card .wc-cc__mhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; padding: 2px 4px; border: 0; border-radius: var(--wc-radius-inner); background: none; font: var(--wc-type-label); color: var(--color-slate-950); text-align: start; cursor: pointer; }
+.wc-chart-card .wc-cc__mname { min-width: 0; overflow-wrap: anywhere; }
+.wc-chart-card .wc-cc__mval { flex: none; font: var(--wc-type-body-s); color: var(--color-body-m); font-variant-numeric: var(--wc-numeric); }
+.wc-chart-card .wc-cc__mplot { height: 120px; min-width: 0; }
+.wc-chart-card .wc-cc__mhead:focus-visible, .wc-chart-card .wc-cc__rowpick:focus-visible { outline: var(--wc-focus-ring-width, 2px) solid var(--wc-color-focus-ring); outline-offset: 1px; }
+.wc-chart-card .wc-cc__spark .wc-cc__sparkcell { width: 40%; min-width: 120px; }
+.wc-chart-card .wc-cc__spark tbody th { white-space: normal; }
+.wc-chart-card .wc-cc__rowpick { padding: 0; border: 0; background: none; font: inherit; color: var(--color-slate-950); text-align: start; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-slate-300); }
+.wc-chart-card .wc-cc__multiple.wc-pt-dim, .wc-chart-card .wc-cc__spark tr.wc-pt-dim { opacity: 0.35; }
+.wc-chart-card .wc-cc__multiple.wc-pt-sel { border-color: var(--color-slate-950); box-shadow: inset 0 0 0 1px var(--color-slate-950); }
+.wc-chart-card .wc-cc__spark tr.wc-pt-sel { background: var(--color-slate-50); }
+
+/* The point classes chart-kinds.ts sets on Highcharts marks (drawn outside the card's view encapsulation). */
+.wc-chart-card .highcharts-point.wc-pt-dim, .wc-chart-card .highcharts-link.wc-pt-dim, .wc-chart-card .wc-pt-dim > .highcharts-point { opacity: 0.35; }
+.wc-chart-card .highcharts-point.wc-pt-sel { stroke: var(--color-slate-950); stroke-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .wc-chart-card .wc-cc__multiple { transition: none; } }
+
+/*
+ * 02-Dec-2026 (re-gate P1-1): a series with no value at the as-at period says "No value at 7 Sep 2026" in the panel
+ * header and the Latest column. Muted, so it reads as a note and not a figure; it may wrap to two lines.
+ */
+.wc-chart-card .wc-cc__mval--none,
+.wc-chart-card .wc-cc__spark td.wc-cc__latest--none { color: var(--wc-color-text-secondary); font-style: italic; }
+.wc-chart-card .wc-cc__mval--none { flex: 0 1 auto; max-width: 60%; text-align: end; }
+.wc-chart-card .wc-cc__spark td.wc-cc__latest--none { white-space: normal; min-width: 6.5rem; }
+/*
+ * 02-Dec-2026 (re-gate P2, phone): at 390 px the Category column shrank to one letter and "Equity" broke letter by
+ * letter. Same rule as the phone table view: names wrap between words only and keep a readable minimum; the trend
+ * column gives way first, and the table scrolls sideways if it still does not fit.
+ */
+.wc-chart-card .wc-cc__spark tbody th,
+.wc-chart-card .wc-cc__spark thead th:first-child { overflow-wrap: normal; word-break: normal; hyphens: manual; min-width: 7.5rem; }
+@media (max-width: 599.98px) {
+  /* Tighter cells and a shorter trend so all four columns fit a 390 px card; Latest and Change are never cut. */
+  .wc-chart-card .wc-cc__spark tbody th,
+  .wc-chart-card .wc-cc__spark thead th:first-child { min-width: 6.5rem; }
+  .wc-chart-card .wc-cc__spark .wc-cc__sparkcell { width: auto; min-width: 56px; }
+}

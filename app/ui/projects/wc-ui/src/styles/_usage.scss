@@ -1,0 +1,296 @@
+// Layer 2 - semantic usage tokens.
+// Part 1: Symphony usage tokens, verbatim names and values (usage_tokens.md).
+// Part 2: WealthConnect additions (--wc-*), each decided in 03_COMPONENT_LIBRARY part A.
+// Components reference these tokens, never a primitive hex.
+
+:root {
+  // ---------------------------------------------------------------- Symphony: General
+  --color-bg: var(--color-slate-50); // BG
+  --color-header-from: var(--color-forest-700); // HDR
+  --color-header-to: var(--color-forest-900); // HDR
+  --color-footer: var(--color-slate-50); // FTR
+  --color-container: var(--color-slate-0); // CTR
+  --color-heading: var(--color-slate-950); // H-TXT
+  --color-subheading: var(--color-slate-800); // S-TXT
+  --color-body-l: var(--color-slate-700); // B-L (Body L, XS)
+  --color-body-m: var(--color-slate-950); // B-M (Body M, S)
+  // Wave 11 (28 Oct 2026, WCAG 1.4.3) - departure from Symphony's value for the TEXT roles only: Aurum 700 as text is
+  // 4.88:1 on white but fails on Symphony's own surfaces - Slate 50 canvas 4.27, Slate 25 4.56 (passes), Warning 100
+  // banner 4.21, Aurum 100 menu hover 4.43, Aurum 200 selected 4.05. Aurum 800 is 7.15 on white, 6.26 on Slate 50,
+  // 6.17 on Warning 100, 5.94 on Aurum 200. Fills (BTN-ACT) keep Aurum 700. See --wc-color-action-text.
+  --color-hyperlink: var(--color-aurum-800); // H-LNK (Symphony: Aurum 700)
+  --color-text-link: var(--color-aurum-800); // TXT-LNK (Symphony: Aurum 700)
+  --color-divider: var(--color-slate-100); // DIV
+
+  // ---------------------------------------------------------------- Symphony: Status
+  --color-status-success: var(--color-success-600); // S-SUC
+  --color-status-warning: var(--color-warning-700); // S-PND
+  --color-status-error: var(--color-error-600); // S-ERR
+  --color-status-info: var(--color-info-700); // S-NFO
+  --color-disabled-bg: var(--color-slate-25); // S-DIS
+
+  // ---------------------------------------------------------------- Symphony: Input fields
+  --color-input-default-bg: var(--color-slate-0); // INP-DEF-BG
+  --color-input-default-border: var(--color-aurum-400); // INP-DEF-BDR - NOT USED (D10, 03 A.1.2)
+  // Wave 11: placeholder text. Slate 500 is 3.36:1 on white (axe: every "Choose a decision" select); Slate 600 is 4.56.
+  --color-input-default-text: var(--color-slate-600); // INP-DEF-TXT (Symphony: Slate 500)
+  --color-input-hover-border: var(--color-aurum-500); // INP-HVR-BDR
+  --color-input-active-bg: var(--color-slate-0); // INP-ACT-BG
+  --color-input-active-border: var(--color-slate-500); // INP-ACT-BDR
+  --color-input-active-text: var(--color-slate-950); // INP-ACT-TXT
+  --color-input-disabled-bg: var(--color-slate-25); // INP-DIS-BG
+  --color-input-disabled-border: var(--color-slate-100); // INP-DIS-BDR
+  --color-input-disabled-text: var(--color-slate-600); // INP-DIS-TXT
+  --color-input-info-text: var(--color-slate-800); // INP-INFO
+  --color-input-mandatory: var(--color-error-500); // INP-MND
+
+  // ---------------------------------------------------------------- Symphony: Icons
+  --color-icon-default: var(--color-slate-800); // ICN-DEF
+  --color-icon-disabled: var(--color-slate-400); // ICN-DIS
+  --color-icon-action: var(--color-aurum-600); // ICN-ACN
+
+  // ---------------------------------------------------------------- Symphony: Buttons
+  --color-btn-active: var(--color-aurum-700); // BTN-ACT
+  // 01-Dec-2026 (release gate, dark contrast): gold TEXT on a card (unselected segment, skip link). Aurum 700 in light;
+  // a theme that darkens the card lightens it (the dark theme maps it to Aurum 400, 8.5:1 on its card).
+  --wc-color-accent-text: var(--color-aurum-700);
+  // Wave 11: white label on the hover fill. Aurum 600 is 3.57:1 (fails 4.5); hover darkens to Aurum 800 (7.15) and
+  // pressed to Aurum 900 (10.65) instead of lightening.
+  --color-btn-hover: var(--color-aurum-800); // BTN-HVR (Symphony: Aurum 600)
+  --color-btn-pressed: var(--color-aurum-900); // BTN-PRS (Symphony: Aurum 800)
+  --color-btn-disabled: var(--color-slate-200); // BTN-DIS
+  --color-btn-text: var(--color-slate-0); // BTN-TXT (filled); ghost uses --color-btn-active
+  --color-btn-disabled-text: var(--color-slate-400); // BTN-DTXT
+
+  // ---------------------------------------------------------------- Symphony: Table
+  --color-table-header: var(--color-slate-25); // TBL-HDR
+  --color-table-row-hover: var(--color-slate-25); // TBL-HVR
+  --color-table-row-selected: var(--color-aurum-50); // TBL-SEL
+
+  // ---------------------------------------------------------------- Symphony: Menu
+  --color-menu-bg: var(--color-slate-0); // MNU-BG
+  --color-menu-hover: var(--color-aurum-100); // MNU-HVR
+  --color-menu-selected: var(--color-aurum-200); // MNU-SEL
+  --color-menu-text: var(--color-slate-950); // MNU-TXT
+  --color-menu-text-selected: var(--color-aurum-900); // MNU-STXT
+
+  // ---------------------------------------------------------------- Symphony: Tab
+  --color-tab-default: var(--color-slate-950); // TAB-DEF
+  --color-tab-selected: var(--color-aurum-800); // TAB-SEL (Symphony: Aurum 700; wave 11, tabs sit on the Slate 50 canvas: 4.27 -> 6.26)
+  --color-tab-inactive: var(--color-slate-400); // TAB-INA
+
+  // ---------------------------------------------------------------- Graph palette (03 A.13, strict order)
+  --graph-color-1: var(--color-fuchsia-blue-500);
+  --graph-color-2: var(--color-blue-slushie-500);
+  --graph-color-3: var(--color-cherry-red-500);
+  --graph-color-4: var(--color-blue-olympus-500);
+  --graph-color-5: var(--color-flamingo-orange-500);
+  --graph-color-6: var(--color-purple-500);
+  --graph-color-7: var(--color-caribbean-blue-500); // fills only
+  --graph-color-8: var(--color-yellow-500); // fills only
+  --graph-color-9: var(--color-pink-500); // fills only
+  --graph-color-10: var(--color-grass-500); // fills only
+  --graph-color-11: var(--color-brown-500); // reserved for "Other"
+  // [D] D-012 / g5 dataviz validator: Symphony teal #008591 fails the chroma floor on white; charts use #008C9C
+  --wc-graph-color-2: #008C9C;
+  // [D] g4 dataviz: the benchmark is grey and dashed (de-emphasis hue, not a categorical slot)
+  --wc-graph-benchmark: var(--color-slate-600);
+
+  // ================================================================ WC additions (every one [D] or [A])
+  // Text roles
+  --wc-color-text-secondary: var(--color-slate-700);
+  --wc-color-text-disabled: var(--color-slate-600);
+  --wc-color-link-on-canvas: var(--color-aurum-800); // DV-05: Aurum 700 on Slate 50 is 4.27:1
+  // Wave 11: Aurum used as text on an action with no fill (ghost and tertiary buttons, text buttons, the current page
+  // number) - the BTN-ACT hue one step darker so it reads on the canvas, banners and tints (ratios above H-LNK).
+  --wc-color-action-text: var(--color-aurum-800);
+
+  // Icon roles
+  --wc-color-icon-active: var(--color-forest-900); // ICN-ACT
+  --wc-color-icon-destructive: var(--color-error-600); // ICN-ERR
+  --wc-color-icon-inverse: var(--color-slate-0); // ICN-WHT
+  --wc-color-icon-warning: var(--color-warning-700); // A.15: Warning 500 as an icon is 2.04:1
+
+  // Status tints (100 steps) - chip, banner and toast backgrounds
+  --wc-color-status-success-tint: var(--color-success-100);
+  --wc-color-status-warning-tint: var(--color-warning-100);
+  --wc-color-status-error-tint: var(--color-error-100);
+  --wc-color-status-info-tint: var(--color-info-100);
+  --wc-color-status-neutral: var(--color-slate-700); // 04 ST 4.1 Neutral
+  --wc-color-status-neutral-tint: var(--color-slate-50);
+
+  // Focus ring (D10, A.11)
+  --wc-color-focus-ring: var(--color-aurum-600);
+  --wc-color-focus-ring-inverse: var(--color-aurum-300);
+  --wc-focus-ring-width: 2px;
+  --wc-focus-ring-offset: 2px;
+
+  // Money, severity, backdrop
+  --wc-color-money-negative: var(--color-error-600);
+  --wc-color-money-positive: var(--color-body-m);
+  --wc-color-severity-critical: var(--color-error-600);
+  --wc-color-severity-high: var(--color-warning-700);
+  --wc-color-severity-medium: var(--color-info-700);
+  // 30-Nov-2026 UX fix 18: Slate 600 on the Slate 100 badge was 3.64:1; Slate 700 passes AA on the badge and on white.
+  --wc-color-severity-low: var(--color-slate-700);
+  --wc-color-backdrop: color-mix(in srgb, var(--color-slate-700) 60%, transparent);
+
+  // Input border (D10 / DV-01): resting Slate 500 = 3.36:1 on white
+  --wc-field-border-rest: var(--color-slate-500);
+  --wc-field-border-hover: var(--color-aurum-500);
+  --wc-field-border-focus: var(--color-aurum-600);
+  --wc-field-border-error: var(--color-error-600);
+  --wc-field-border-warning: var(--color-warning-700);
+  --wc-field-height: 38px;
+  --wc-field-w-xs: 80px;
+  --wc-field-w-s: 160px;
+  --wc-field-w-m: 240px;
+  --wc-field-w-l: 360px;
+  --wc-field-w-full: 100%;
+
+  // Spacing (A.4, proposed 4 px scale)
+  --wc-space-0: 0;
+  --wc-space-1: 4px;
+  --wc-space-2: 8px;
+  --wc-space-3: 12px;
+  --wc-space-4: 16px;
+  --wc-space-5: 20px;
+  --wc-space-6: 24px;
+  --wc-space-8: 32px;
+  --wc-space-10: 40px;
+  --wc-space-12: 48px;
+  --wc-space-16: 64px;
+
+  // Radius (A.5)
+  --wc-radius-inner: 4px;
+  --wc-radius-control: 8px;
+  --wc-radius-card: 12px;
+  --wc-radius-flyout: 20px;
+  --wc-radius-rail: 40px;
+  --wc-radius-pill: 9999px;
+
+  // Elevation (A.6) - layering, never decoration; all from Slate 800
+  --wc-elevation-0: none;
+  --wc-elevation-1: 0 1px 4px 0 color-mix(in srgb, var(--color-slate-800) 16%, transparent);
+  --wc-elevation-2: 0 2px 8px 0 color-mix(in srgb, var(--color-slate-800) 20%, transparent);
+  --wc-elevation-3: 0 4px 15px 0 color-mix(in srgb, var(--color-slate-800) 28%, transparent);
+  --wc-elevation-4: 0 8px 24px 0 color-mix(in srgb, var(--color-slate-800) 32%, transparent);
+  --wc-elevation-rail: 0 4px 15px 0 var(--color-slate-800);
+
+  // Motion (A.7)
+  --wc-motion-instant: 0ms;
+  --wc-motion-feedback: 100ms;
+  --wc-motion-control: 150ms;
+  --wc-motion-enter-s: 200ms;
+  --wc-motion-exit-s: 150ms;
+  --wc-motion-enter-l: 250ms;
+  --wc-motion-exit-l: 200ms;
+  --wc-motion-page: 200ms;
+  --wc-motion-chart: 400ms;
+  --wc-ease-standard: ease;
+  --wc-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --wc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  // Z-index (A.10) - all application layers sit under the CDK overlay container (1000)
+  --wc-z-base: 0;
+  --wc-z-sticky: 10;
+  --wc-z-record-header: 20;
+  --wc-z-rail: 100;
+  --wc-z-header: 110;
+  --wc-z-assistant: 120;
+  --wc-z-skip-link: 900;
+
+  // Icon sizes (A.12)
+  --wc-icon-lg: 48px;
+  --wc-icon-md: 32px;
+  --wc-icon-default: 24px;
+  --wc-icon-sm: 20px;
+  --wc-icon-xs: 16px;
+
+  // Density (A.9) - comfortable defaults; .wc-density-compact swaps them
+  --wc-table-row-height: 46px;
+  --wc-table-cell-padding-inline: 16px;
+  --wc-list-row-height: 48px;
+  --wc-card-padding: 20px;
+  --wc-section-gap: 24px;
+
+  // Breakpoints (01 D11 / 04 section 21 - supersede 03 A.8): XS < 600 | SM 600-1023 | MD 1024-1439 | LG >= 1440.
+  // Custom properties cannot drive media queries; components use the same literal values and
+  // TypeScript reads them through WcBreakpoints (core/breakpoints.ts).
+  --bp-sm: 600px;
+  --bp-md: 1024px;
+  --bp-lg: 1440px;
+
+  // Touch targets (04 RS-12): 24 px minimum (WCAG 2.5.8), 44 px on coarse pointers.
+  --wc-target-min: 24px;
+  --wc-target-comfortable: 38px;
+
+  // Safe areas for fixed bars (04 RS-14).
+  --wc-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  // Layout (A.8)
+  --wc-page-gutter: 20px;
+  --wc-grid-gutter: 20px;
+  --wc-content-max-width: 1600px;
+}
+
+// Compact density: swaps component tokens only (A.9). Controls stay 38 px.
+.wc-density-compact {
+  --wc-table-row-height: 32px;
+  --wc-table-cell-padding-inline: 12px;
+  --wc-list-row-height: 36px;
+  --wc-card-padding: 12px;
+  --wc-section-gap: 16px;
+}
+
+// Coarse pointers (touch): every target at least 44 x 44 px (04 RS-12).
+@media (pointer: coarse) {
+  :root {
+    --wc-target-min: 44px;
+    --wc-target-comfortable: 44px;
+  }
+}
+
+// Hit-area extension (04 RS-12, BT-10): small inline controls (chip remove, text buttons, breadcrumb
+// and card links) keep their visual size but get an invisible 44 x 44 px target on touch.
+@media (pointer: coarse) {
+  .wc-hit {
+    position: relative;
+  }
+  .wc-hit::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--wc-target-min));
+    height: max(100%, var(--wc-target-min));
+    transform: translate(-50%, -50%);
+  }
+}
+
+// Phone band: tighter page gutter (01 D11).
+@media (max-width: 599.98px) {
+  :root {
+    --wc-page-gutter: 16px;
+    --wc-card-padding: 16px;
+  }
+}
+
+// Dark surfaces (header, rail, Forest bands) set the inverse ring for their children.
+.wc-surface-inverse {
+  --wc-color-focus-ring: var(--wc-color-focus-ring-inverse);
+}
+
+// Reduced motion: every duration to instant except short opacity fades (A.7).
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wc-motion-feedback: 0ms;
+    --wc-motion-control: 0ms;
+    --wc-motion-enter-s: 100ms;
+    --wc-motion-exit-s: 100ms;
+    --wc-motion-enter-l: 100ms;
+    --wc-motion-exit-l: 100ms;
+    --wc-motion-page: 0ms;
+    --wc-motion-chart: 0ms;
+  }
+}

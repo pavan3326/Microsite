@@ -1,0 +1,312 @@
+<header class="wc-cc__head">
+  <div class="wc-cc__titles">
+    <h3 class="wc-cc__title">{{ title() | wcLabel }}</h3>
+    @if (subtitle()) {
+      <p class="wc-cc__subtitle">{{ subtitle() | wcLabel }}</p>
+    }
+    @if (asAt()) {
+      <wc-as-at [date]="asAt()" />
+    }
+  </div>
+  <div class="wc-cc__controls">
+    @if (basisOptions().length) {
+      <wc-button-group class="wc-cc__basis" [label]="'wc.chartCard.basis' | transloco" [options]="basisOptions()" [value]="basis()" (valueChange)="basis.set($any($event))" />
+    }
+    <wc-button-group [label]="'wc.chartCard.viewAs' | transloco: { title: title() }" [options]="viewOptions" [value]="shownView()" (valueChange)="toggleView($any($event))" />
+    <button wcIconButton [icon]="more" [label]="'wc.chartCard.more' | transloco" [actionable]="false" [matMenuTriggerFor]="menu"></button>
+  </div>
+</header>
+
+@if (shownView() === 'chart' && state() === 'ready' && (legend().length > 1 || (kind() === 'bullet' && legend().length))) {
+  <ul class="wc-cc__legend" aria-hidden="true">
+    @for (l of legend(); track $index; let i = $index) {
+      <li>
+        <span class="wc-cc__marker" [class]="'wc-cc__marker is-' + l.shape + ' dash-' + ((l.dash ?? i) % 6)" [style.--wc-marker]="l.colour"></span>
+        {{ l.name | wcLabel }}
+        @if (l.value) {
+          <span class="wc-cc__lgval">{{ l.value }}</span>
+        }
+      </li>
+    }
+    <!-- 30-Nov-2026 UX fix 13: a pie names its whole under the parts (the donut also shows it in its hole). -->
+    @if (kind() === 'pie' && totalText()) {
+      <li class="wc-cc__lgtotal">{{ 'wc.chartCard.total' | transloco }} {{ totalText() }}</li>
+    }
+  </ul>
+}
+
+@switch (state()) {
+  @case ('loading') {
+    <wc-skeleton preset="chart" />
+  }
+  @case ('error') {
+    <wc-state variant="error" [heading]="'wc.chartCard.error.heading' | transloco" [body]="'wc.chartCard.error.body' | transloco" />
+  }
+  @case ('empty') {
+    <wc-state variant="empty" [heading]="emptyText() || ('wc.chartCard.empty' | transloco)" />
+  }
+  @default {
+    @if (noData()) {
+      <wc-state variant="empty" [heading]="emptyText() || ('wc.chartCard.empty' | transloco)" />
+    } @else if (shownView() === 'chart' && kind() === 'small-multiples') {
+      <ul class="wc-cc__multiples" [attr.aria-label]="description()">
+        @for (m of multiples(); track m.key) {
+          <li class="wc-cc__multiple" [class]="m.cls">
+            <button type="button" class="wc-cc__mhead" [attr.aria-pressed]="m.cls === 'wc-pt-sel'" (click)="pick(m.key, m.latest)">
+              <span class="wc-cc__mname">{{ m.name | wcLabel }}</span>
+              <!-- 02-Dec-2026 (re-gate P1-1): the value at the as-at period, or "No value at 7 Sep 2026"; never an older value. -->
+              <span class="wc-cc__mval" [class.wc-cc__mval--none]="m.latest === null">{{ latestShort(m.latest) }}</span>
+            </button>
+            <div class="wc-cc__mplot">
+              @if (hc(); as H) {
+                @if (hcKind() === kind()) {
+                  <highcharts-chart class="wc-cc__hc" [Highcharts]="H" [options]="m.options" [oneToOne]="true" />
+                }
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (shownView() === 'chart' && kind() === 'sparkline-table') {
+      <div class="wc-cc__table-wrap">
+        <table class="wc-cc__table wc-cc__spark">
+          <caption class="wc-visually-hidden">{{ title() | wcLabel }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'wc.chartCard.category' | transloco }}</th>
+              <th scope="col">{{ 'wc.chartCard.trend' | transloco }}</th>
+              <th scope="col" class="is-num">{{ 'wc.chartCard.latest' | transloco }}</th>
+              <th scope="col" class="is-num">{{ 'wc.chartCard.change' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of sparkRows(); track r.key) {
+              <tr [class]="r.cls">
+                <th scope="row">
+                  <button type="button" class="wc-cc__rowpick" [attr.aria-pressed]="r.cls === 'wc-pt-sel'" (click)="pick(r.key, r.latest)">{{ r.name | wcLabel }}</button>
+                </th>
+                <td class="wc-cc__sparkcell"><wc-sparkline [values]="r.values" [height]="28" [label]="'wc.chartCard.seriesLatest' | transloco: { series: r.name, value: latestFull(r.latest) }" /></td>
+                <!-- 30-Nov-2026 (chart showcase): the latest value in the short scale ("AED 680.5M"), not to the fils; the table view has the full figure. -->
+                <!-- 02-Dec-2026 (re-gate P1-1): the value at the as-at period; an empty as-at period reads "No value at 7 Sep 2026". -->
+                <td class="is-num" [class.wc-cc__latest--none]="r.latest === null" [attr.title]="latestFull(r.latest)">{{ latestShort(r.latest) }}</td>
+                <td class="is-num">{{ r.change }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (shownView() === 'chart' && kind() === 'bullet') {
+      <div
+        class="wc-cc__bullets"
+        tabindex="0"
+        role="img"
+        [attr.aria-label]="description()"
+        (keydown)="onKey($event)"
+        (blur)="focusRow.set(null)"
+      >
+        @for (r of bullets(); track r.label; let i = $index) {
+          <div class="wc-cc__brow" [class.is-focus]="focusRow() === i" aria-hidden="true">
+            <div class="wc-cc__blabel">
+              @if (r.link) {
+                <a class="wc-cc__bname wc-cc__blink" tabindex="-1" [routerLink]="r.link">{{ r.label | wcLabel }}</a>
+              } @else {
+                <span class="wc-cc__bname">{{ r.label | wcLabel }}</span>
+              }
+              @if (r.warning) {
+                <span class="wc-cc__bwarn"><wc-icon [icon]="warnIcon" size="xs" />{{ r.warning }}</span>
+              }
+            </div>
+            <div class="wc-cc__bcell">
+              <wc-bullet-bar
+                class="wc-cc__track"
+                [value]="r.value"
+                [max]="bulletAxis()"
+                [target]="r.target ?? null"
+                [bandMin]="r.bandMin ?? null"
+                [bandMax]="r.bandMax ?? null"
+                [colour]="r.colour || '--graph-color-1'"
+                [border]="r.border || ''"
+              />
+              <span class="wc-cc__bend">{{ endLabel(r) }}</span>
+            </div>
+          </div>
+        }
+        <div class="wc-cc__brow" aria-hidden="true">
+          <span></span>
+          <div class="wc-cc__axis">
+            @for (t of bulletTicks(); track t; let last = $last) {
+              <span [class.is-last]="last && atEnd(t)" [style.left.%]="pos(t)">{{ tickLabel(t) }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      <span class="wc-visually-hidden" aria-live="polite">{{ announcement() }}</span>
+    } @else if (shownView() === 'table' && kind() === 'bullet') {
+      <div class="wc-cc__table-wrap">
+        <table class="wc-cc__table">
+          <caption class="wc-visually-hidden">{{ title() | wcLabel }}</caption>
+          @if (bulletColumns().length) {
+            <thead>
+              <tr>
+                @for (c of bulletColumns(); track c.id) {
+                  <th scope="col" [class.is-num]="c.numeric">{{ c.header | wcLabel }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of bullets(); track r.label) {
+                <tr>
+                  @for (c of bulletColumns(); track c.id; let first = $first) {
+                    @if (first) {
+                      <th scope="row">
+                        @if (r.link) {
+                          <a class="wc-cc__blink" [routerLink]="r.link">{{ cellText(r.cells?.[c.id]) || (r.label | wcLabel) }}</a>
+                        } @else {
+                          {{ cellText(r.cells?.[c.id]) || (r.label | wcLabel) }}
+                        }
+                      </th>
+                    } @else {
+                      <td [class.is-num]="c.numeric">
+                        @if (cellChip(r.cells?.[c.id]); as chip) {
+                          <wc-status-chip [label]="chip.label" [tone]="chip.tone" [plain]="true" />
+                        } @else {
+                          {{ cellText(r.cells?.[c.id]) }}
+                        }
+                      </td>
+                    }
+                  }
+                </tr>
+              }
+              @if (bulletTotal(); as tot) {
+                <tr class="wc-cc__total">
+                  @for (c of bulletColumns(); track c.id; let first = $first) {
+                    @if (first) {
+                      <th scope="row">{{ cellText(tot[c.id]) }}</th>
+                    } @else {
+                      <td [class.is-num]="c.numeric">
+                        @if (cellChip(tot[c.id]); as chip) {
+                          <wc-status-chip [label]="chip.label" [tone]="chip.tone" [plain]="true" />
+                        } @else {
+                          {{ cellText(tot[c.id]) }}
+                        }
+                      </td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+          } @else {
+            <thead>
+              <tr>
+                <th scope="col">{{ 'wc.chartCard.category' | transloco }}</th>
+                <th scope="col" class="is-num">{{ 'wc.chartCard.bullet.value' | transloco }}</th>
+                <th scope="col" class="is-num">{{ 'wc.chartCard.bullet.target' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of bullets(); track r.label) {
+                <tr>
+                  <th scope="row">
+                    @if (r.link) {
+                      <a class="wc-cc__blink" [routerLink]="r.link">{{ r.label | wcLabel }}</a>
+                    } @else {
+                      {{ r.label | wcLabel }}
+                    }
+                  </th>
+                  <td class="is-num">{{ full(r.value) }}</td>
+                  <td class="is-num">{{ isSet(r.target) ? full(r.target) : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </div>
+    } @else if (shownView() === 'chart') {
+      <div class="wc-cc__plot" [style.height.px]="height()" [attr.data-kind]="kind()">
+        @if (hc(); as H) {
+          <!-- One chart per kind: a kind change (Report Studio's picker) builds a new chart rather than morphing series types. -->
+          @for (k of [kind()]; track k) {
+            @if (hcKind() === k) {
+              <highcharts-chart class="wc-cc__hc" [Highcharts]="H" [options]="options()" [oneToOne]="true" (chartInstance)="onChart($event)" />
+            }
+          }
+        }
+      </div>
+      @if (omittedCount()) {
+        <p class="wc-cc__footnote">{{ 'wc.chartCard.omittedNull' | transloco: { n: omittedCount() } }}</p>
+      }
+      <!-- 30-Nov-2026 (chart showcase): the calendar's grey cells are days with no data; say so, so they never read as zero. -->
+      @if (kind() === 'calendar-heatmap') {
+        <p class="wc-cc__footnote">{{ 'wc.chartCard.calendarNoData' | transloco }}</p>
+      }
+    } @else if (kindTable(); as m) {
+      <div class="wc-cc__table-wrap">
+        <table class="wc-cc__table">
+          <caption class="wc-visually-hidden">{{ title() | wcLabel }}</caption>
+          <thead>
+            <tr>
+              @for (h of m.head; track $index; let i = $index) {
+                <th scope="col" [class.is-num]="m.numeric[i]">{{ h | wcLabel }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of m.rows; track r.key + $index) {
+              <tr>
+                @for (c of r.cells; track $index; let i = $index; let first = $first) {
+                  @if (first) {
+                    <th scope="row">{{ c }}</th>
+                  } @else {
+                    <td [class.is-num]="m.numeric[i]">{{ c }}</td>
+                  }
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="wc-cc__table-wrap">
+        <table class="wc-cc__table">
+          <caption class="wc-visually-hidden">{{ title() | wcLabel }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ categoryLabel() || ((kind() === 'donut' ? 'wc.chartCard.part' : kind() === 'bar-horizontal' ? 'wc.chartCard.category' : 'wc.chartCard.period') | transloco) }}</th>
+              @for (s of tableSeries(); track $index) {
+                <th scope="col" class="is-num">{{ s.name | wcLabel }}</th>
+              }
+              @for (x of tableExtras(); track $index) {
+                <th scope="col" class="is-num">{{ x.name | wcLabel }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of categories(); track c; let i = $index) {
+              <tr>
+                <th scope="row">{{ c }}</th>
+                @for (s of tableSeries(); track $index) {
+                  <td class="is-num">{{ full(s.data[i] ?? null) }}</td>
+                }
+                @for (x of tableExtras(); track $index) {
+                  <td class="is-num">{{ x.cells[i] ?? '' }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}
+
+@if (footnote()) {
+  <p class="wc-cc__footnote">{{ footnote() }}</p>
+}
+
+<mat-menu #menu="matMenu" xPosition="before">
+  @for (item of menuItems(); track item.id) {
+    <button mat-menu-item [disabled]="!!item.disabled" (click)="menuAction.emit(item.id)">{{ item.label | wcLabel }}</button>
+  }
+  <button mat-menu-item (click)="downloadCsv()">{{ 'wc.chartCard.downloadCsv' | transloco }}</button>
+  <button mat-menu-item [disabled]="shownView() !== 'chart' || kind() === 'bullet' || isHtmlKind()" (click)="downloadPng()">{{ 'wc.chartCard.downloadImage' | transloco }}</button>
+</mat-menu>

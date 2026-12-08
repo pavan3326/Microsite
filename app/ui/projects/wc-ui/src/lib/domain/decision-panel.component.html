@@ -1,0 +1,107 @@
+<section class="wc-dp" [attr.aria-labelledby]="id + '-t'" data-testid="wc-decision-panel">
+  <header class="wc-dp__head">
+    <h2 class="wc-dp__title" [id]="id + '-t'">{{ title() | wcLabel }}</h2>
+    @if (barCollapsed() && checks().length) {
+      <p class="wc-dp__summary" data-testid="wc-decision-panel__summary">{{ checkSummary() }}</p>
+    }
+    @if (mode() !== 'side') {
+      <button type="button" class="wc-dp__toggle" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id + '-b'" (click)="expanded.set(!expanded())" data-testid="wc-decision-panel__details">
+        {{ (expanded() ? 'wc.decision.hideDetails' : 'wc.decision.showDetails') | transloco }}
+      </button>
+    }
+  </header>
+
+  <!-- Everything above the attestation scrolls (ruling 9); the attestation and buttons below stay pinned. -->
+  <div class="wc-dp__body" [id]="id + '-b'" [hidden]="collapsed() || barCollapsed()" tabindex="0" role="region" [attr.aria-label]="'wc.decision.evidence' | transloco">
+    @if (legs().length) {
+      <ol class="wc-dp__legs" [attr.aria-label]="'wc.decision.legs' | transloco">
+        @for (leg of legs(); track $index) {
+          <li class="wc-dp__leg" [attr.data-state]="leg.state">
+            <wc-icon [icon]="leg.state === 'signed' ? icons.pass : icons.waiting" size="xs" />
+            <span>
+              <strong>{{ leg.role | wcLabel }}@if (leg.name) { · {{ leg.name }}}</strong>
+              · {{ ('wc.decision.leg.' + leg.state) | transloco: { time: when(leg.at) } }}
+              @if (leg.note) {
+                <span class="wc-dp__leg-note">{{ 'wc.decision.legNote' | transloco: { note: leg.note } }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+    }
+    @if (maker(); as m) {
+      <h3 class="wc-dp__label" data-testid="wc-decision-panel__maker-title">{{ makerTitle() | wcLabel }}</h3>
+      <p class="wc-dp__text" data-testid="wc-decision-panel__maker">{{ 'wc.decision.maker' | transloco: { name: m.name, role: (m.role | wcLabel), time: when(m.at) } }}</p>
+    }
+    <!-- Fix wave 6a (M-ORD-19): no maker's-note line at all when there is no note (the contract's makerNote is null). -->
+    @if (makerNote()) {
+      <h3 class="wc-dp__label">{{ 'wc.decision.makerNote' | transloco }}</h3>
+      <blockquote class="wc-dp__note" data-testid="wc-decision-panel__note">{{ makerNote() }}</blockquote>
+    }
+    @if (releases()) {
+      <h3 class="wc-dp__label" data-testid="wc-decision-panel__releases-title">{{ releasesVerb() ? ('wc.decision.releasesWhen' | transloco: { verb: (releasesVerb() | wcLabel) }) : (releasesTitle() | wcLabel) }}</h3>
+      <p class="wc-dp__text" data-testid="wc-decision-panel__releases">{{ releases() | wcLabel }}</p>
+    }
+    <ng-content select="[wcDecisionFigures]" />
+    @if (checks().length) {
+      <h3 class="wc-dp__label">
+        {{ 'wc.decision.checks' | transloco: { passed: passed(), total: counted() } }}@if (warnings()) { · {{ 'wc.decision.warnings' | transloco: { count: warnings() } }}}
+      </h3>
+      <ul class="wc-dp__checks" data-testid="wc-decision-panel__checks">
+        @for (c of checks(); track $index) {
+          <li class="wc-dp__check" [attr.data-state]="stateOf(c)" [class.is-failed]="blocks(c)">
+            <wc-icon [icon]="icons[stateOf(c)]" size="xs" />
+            <span>
+              <span class="wc-visually-hidden">{{ ('wc.decision.state.' + stateOf(c)) | transloco }}: </span>
+              <strong>{{ c.label | wcLabel }}</strong>
+              @if (c.detail) {
+                — {{ c.detail | wcLabel }}
+              } @else if (stateOf(c) === 'not-run' || stateOf(c) === 'not-applicable') {
+                — {{ ('wc.decision.state.' + stateOf(c)) | transloco }}
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (readOnlyReason()) {
+    <p class="wc-dp__readonly" role="status" data-testid="wc-decision-panel__read-only">{{ readOnlyReason() | wcLabel }}</p>
+  } @else if (returning()) {
+    <div class="wc-dp__pinned">
+      <label class="wc-dp__note-field">
+        <span class="wc-dp__label">{{ 'wc.decision.reasonLabel' | transloco }}</span>
+        <textarea rows="3" maxlength="1000" required [value]="reason()" (input)="reason.set($any($event.target).value.slice(0, 1000))" data-testid="wc-decision-panel__reason"></textarea>
+      </label>
+      <div class="wc-dp__actions">
+        <button wcButton variant="ghost" type="button" (click)="cancelReturn()" data-testid="wc-decision-panel__cancel-return">{{ 'wc.decision.cancel' | transloco }}</button>
+        <button wcButton variant="primary" type="button" [disabledReason]="reason().trim() ? '' : ('wc.decision.reasonNeeded' | transloco)" [loading]="busy()" (click)="confirmReturn()" data-testid="wc-decision-panel__confirm-return">{{ returnLabel() | wcLabel }}</button>
+      </div>
+    </div>
+  } @else {
+    <div class="wc-dp__pinned">
+      @if (allowNote() && !collapsed() && !barCollapsed()) {
+        <label class="wc-dp__note-field">
+          <span class="wc-dp__label">{{ 'wc.decision.noteLabel' | transloco }}</span>
+          <textarea rows="2" maxlength="1000" [value]="note()" (input)="onNote($any($event.target).value)" data-testid="wc-decision-panel__note-input"></textarea>
+        </label>
+      }
+      <!-- Fix wave 3 (N6, E15): the attestation is always above the buttons, on the collapsed phone sheet too; only the evidence collapses. -->
+      <!-- Fix wave 5 (N6, E15): the collapsed bar shows the whole sentence and its id too, so nobody ticks a sentence they cannot read. -->
+      <div class="wc-dp__attest" data-testid="wc-decision-panel__attestation">
+        <wc-checkbox [label]="attestation().text" [value]="attested()" (valueChange)="attested.set($event)" />
+        <span class="wc-dp__attest-id">{{ attestation().id }} {{ attestation().version }}</span>
+      </div>
+      <div class="wc-dp__actions">
+        @if (allowReturn()) {
+          <button wcButton variant="ghost" type="button" (click)="startReturn()" data-testid="wc-decision-panel__return">{{ returnLabel() | wcLabel }}</button>
+        }
+        <button wcButton variant="primary" type="button" [disabledReason]="approveBlocked()" [loading]="busy()" (click)="primary()" data-testid="wc-decision-panel__approve">{{ approveLabel() | wcLabel }}</button>
+      </div>
+      @if (approveBlocked() && !barCollapsed()) {
+        <p class="wc-dp__hint" data-testid="wc-decision-panel__hint">{{ approveBlocked() }}</p>
+      }
+    </div>
+  }
+</section>

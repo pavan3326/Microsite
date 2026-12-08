@@ -1,0 +1,75 @@
+<ng-template #list>
+  <ol class="wc-step__list">
+    @for (s of steps(); track s.id; let i = $index; let last = $last) {
+      <li class="wc-step" [class]="'is-' + s.state" [class.is-last]="last" [class.is-done-next]="s.state === 'complete' && steps()[i + 1]?.state === 'complete'">
+        @if (s.state === 'locked') {
+          <span #stepEl
+            class="wc-step__target"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            [attr.aria-label]="stateText(s, i)"
+            (keydown)="onKey($event, i)"
+          >
+            <ng-container *ngTemplateOutlet="node; context: { $implicit: s, i: i }" />
+          </span>
+        } @else if (s.route) {
+          <a #stepEl
+            class="wc-step__target"
+            [routerLink]="s.route"
+            [attr.aria-current]="s.state === 'current' ? 'step' : null"
+            [attr.aria-label]="stateText(s, i)"
+            (click)="activate(s)"
+            (keydown)="onKey($event, i)"
+          >
+            <ng-container *ngTemplateOutlet="node; context: { $implicit: s, i: i }" />
+          </a>
+        } @else {
+          <button #stepEl
+            type="button"
+            class="wc-step__target"
+            [attr.aria-current]="s.state === 'current' ? 'step' : null"
+            [attr.aria-label]="stateText(s, i)"
+            (click)="activate(s)"
+            (keydown)="onKey($event, i)"
+          >
+            <ng-container *ngTemplateOutlet="node; context: { $implicit: s, i: i }" />
+          </button>
+        }
+      </li>
+    }
+  </ol>
+</ng-template>
+
+<ng-template #node let-s let-i="i">
+  <span class="wc-step__node" aria-hidden="true">
+    @switch (s.state) {
+      @case ('complete') { <wc-icon [icon]="icons.check" size="xs" [strokeWidth]="2.5" /> }
+      @case ('locked') { <wc-icon [icon]="icons.lock" size="xs" /> }
+      @case ('submitted') { <wc-icon [icon]="icons.clock" size="xs" /> }
+      @case ('error') { <span>!</span> }
+      @default { <span>{{ i + 1 }}</span> }
+    }
+  </span>
+  <span class="wc-step__text" aria-hidden="true">
+    <span class="wc-step__label">{{ s.label | wcLabel }}</span>
+    @if (sub(s)) {
+      <span class="wc-step__sub">{{ sub(s) }}</span>
+    }
+  </span>
+</ng-template>
+
+@if (compact()) {
+  <button type="button" class="wc-step__bar" [wcPopover]="list" [label]="navLabel()" [attr.aria-label]="'wc.stepper.barAria' | transloco: { n: currentIndex() + 1, total: steps().length, step: currentStep().label }">
+    <span class="wc-step__bar-text">
+      <strong>{{ 'wc.stepper.stepOf' | transloco: { n: currentIndex() + 1, total: steps().length } }}</strong> · {{ currentStep().label | wcLabel }}
+    </span>
+    <span class="wc-step__bar-meta">{{ 'wc.stepper.completeCount' | transloco: { count: completeCount() } }}</span>
+    <wc-icon [icon]="icons.chevron" size="xs" />
+    <span class="wc-step__bar-progress" aria-hidden="true"><i [style.width.%]="(completeCount() / steps().length) * 100"></i></span>
+  </button>
+} @else {
+  <nav [attr.aria-label]="navLabel()">
+    <ng-container *ngTemplateOutlet="list" />
+  </nav>
+}

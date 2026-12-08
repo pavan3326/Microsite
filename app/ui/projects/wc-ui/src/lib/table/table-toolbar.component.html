@@ -1,0 +1,124 @@
+<div class="wc-tt__row" role="toolbar" [attr.aria-label]="toolbarLabel()">
+  @if (title() || countText()) {
+    <div class="wc-tt__heading">
+      @if (title()) {
+        <h2 class="wc-tt__title">{{ title() }}</h2>
+      }
+      @if (countText()) {
+        <span class="wc-tt__count" aria-live="polite">{{ countText() }}</span>
+      }
+    </div>
+  }
+  @if (has('search')) {
+    <wc-search-field class="wc-tt__search"
+      [scope]="searchScope() || ('wc.tableToolbar.search' | transloco)"
+      [query]="query()"
+      (queryChange)="query.set($event)"
+      [resultCount]="count()?.shown ?? null"
+      [noun]="noun()"
+      (searched)="searched.emit($event)"
+    />
+  }
+  <div class="wc-tt__tools">
+    @if (updatesAvailable() > 0) {
+      <button type="button" class="wc-tt__updates" (click)="refresh.emit()">{{ 'wc.tableToolbar.updates' | transloco: { count: updatesAvailable() } }}</button>
+    }
+    <ng-content select="[wcToolbarViews]" />
+    @if (has('filters') && !bp.isXs()) {
+      <button wcButton variant="ghost" [icon]="icons.filter" (click)="openFilters.emit()">
+        {{ 'wc.tableToolbar.filters' | transloco }}
+        @if (filterCount() > 0) {
+          <span class="wc-tt__badge" [attr.aria-label]="'wc.tableToolbar.applied' | transloco: { count: filterCount() }">{{ filterCount() }}</span>
+        }
+      </button>
+    }
+    @if (has('density') && !bp.isXs()) {
+      <button
+        wcIconButton
+        variant="tile"
+        [icon]="density() === 'compact' ? icons.rows4 : icons.rows3"
+        [label]="'wc.tableToolbar.compact' | transloco"
+        [pressed]="density() === 'compact'"
+        (click)="toggleDensity()"
+      ></button>
+    }
+    @if (has('columns') && columns().length > 5 && !bp.isXs()) {
+      <wc-column-chooser
+        [columns]="columns()"
+        [visible]="visibleColumns()"
+        (visibleChange)="visibleColumns.set($event)"
+        [order]="columnOrder()"
+        (orderChange)="columnOrder.set($event)"
+      />
+    }
+    @if (has('export')) {
+      <wc-export-menu [scopes]="exportScopes()" [preparing]="exporting()" (export)="export.emit($event)" />
+    }
+    @if (has('refresh')) {
+      <button
+        wcIconButton
+        variant="tile"
+        [class.wc-tt__spin]="refreshing()"
+        [icon]="icons.refresh"
+        [label]="refreshLabel()"
+        (click)="refresh.emit()"
+      ></button>
+    }
+  </div>
+</div>
+
+@if (bp.isXs() && (has('filters') || sortable().length)) {
+  <div class="wc-tt__mobile">
+    @if (has('filters')) {
+      <button wcButton variant="ghost" size="small" [icon]="icons.filter" (click)="openFilters.emit()">
+        {{ 'wc.tableToolbar.filter' | transloco }}
+        @if (filterCount() > 0) {
+          <span class="wc-tt__badge">{{ filterCount() }}</span>
+        }
+      </button>
+    }
+    @if (sortable().length) {
+      <button wcButton variant="ghost" size="small" [icon]="icons.sort" [wcPopover]="sortTpl" #sortSheet="wcPopover" [label]="'wc.tableToolbar.sort' | transloco" (click)="openSort()">{{ 'wc.tableToolbar.sort' | transloco }}</button>
+    }
+  </div>
+}
+
+@if (activeFilters().length) {
+  <div class="wc-tt__chips" role="group" [attr.aria-label]="'wc.tableToolbar.appliedFilters' | transloco">
+    @for (f of activeFilters(); track f.label) {
+      <wc-chip variant="filter-applied" [label]="chipText(f)" (remove)="removeFilter.emit(f)" />
+    }
+    <button type="button" class="wc-tt__clear wc-hit" (click)="clearFilters.emit()">{{ 'wc.filterPanel.clearAll' | transloco }}</button>
+    @if (filtersModified()) {
+      <button type="button" class="wc-tt__clear wc-hit" (click)="resetFilters.emit()">{{ 'wc.columnChooser.reset' | transloco }}</button>
+    }
+  </div>
+}
+
+<ng-template #sortTpl>
+  <div class="wc-tt__sheet">
+    <p class="wc-tt__sheet-title">{{ 'wc.tableToolbar.sortBy' | transloco }}</p>
+    <div class="wc-tt__options" role="radiogroup" [attr.aria-label]="'wc.tableToolbar.sortBy' | transloco">
+      @for (c of sortable(); track c.id) {
+        <label class="wc-tt__option">
+          <input type="radio" name="wc-sort-col" [checked]="draftSort()?.active === c.id" (change)="setSortColumn(c.id)" />
+          {{ c.header | wcLabel }}
+        </label>
+      }
+    </div>
+    <div class="wc-tt__options wc-tt__options--row" role="radiogroup" [attr.aria-label]="'wc.tableToolbar.order' | transloco">
+      <label class="wc-tt__option">
+        <input type="radio" name="wc-sort-dir" [disabled]="!draftSort()" [checked]="draftSort()?.direction === 'asc'" (change)="setSortDirection('asc')" />
+        {{ 'wc.tableToolbar.ascending' | transloco }}
+      </label>
+      <label class="wc-tt__option">
+        <input type="radio" name="wc-sort-dir" [disabled]="!draftSort()" [checked]="draftSort()?.direction === 'desc'" (change)="setSortDirection('desc')" />
+        {{ 'wc.tableToolbar.descending' | transloco }}
+      </label>
+    </div>
+    <div class="wc-tt__sheet-actions">
+      <button wcButton variant="ghost" (click)="clearSort()">{{ 'wc.multiSelect.clear' | transloco }}</button>
+      <button wcButton variant="primary" (click)="applySort()">{{ 'wc.filterPanel.apply' | transloco }}</button>
+    </div>
+  </div>
+</ng-template>

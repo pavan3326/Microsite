@@ -1,0 +1,62 @@
+<wc-app-shell [band]="band()" [railMode]="railMode()" [density]="density()" [asideDocked]="helpOpen() && panelMode() === 'docked'" [announcement]="announcement()">
+  <wc-app-header
+    wcShellHeader
+    [productName]="productName()"
+    homeHref="/"
+    [user]="user()"
+    [band]="band()"
+    [isMac]="isMac"
+    [showNotifications]="false"
+    [showAssistant]="false"
+    [showSearch]="false"
+    [showMyPractice]="false"
+    [helpOpen]="helpOpen()"
+    [menuExpanded]="band() === 'sm' ? drawerOpen() : railMode() === 'expanded'"
+    [roles]="session.roles()"
+    [activeRole]="session.activeRole() ?? ''"
+    [density]="prefs.preferences().density"
+    [singleKeyShortcuts]="prefs.preferences().singleKeyShortcuts"
+    [showDevTools]="showDevTools"
+    [showSwitchUser]="!!auth.loginRoute"
+    [themes]="themes"
+    [theme]="themeSvc.theme()"
+    (themeChange)="themeSvc.setTheme($any($event))"
+    (home)="goHome()"
+    (menuToggle)="toggleMenu()"
+    (helpToggle)="toggleHelp()"
+    (densityChange)="onDensity($event)"
+    (singleKeyShortcutsChange)="onSingleKey($event)"
+    (shortcuts)="openHelp()"
+    (resetDemo)="onResetDemo()"
+    (signOut)="onSignOut()"
+    (switchUser)="onSwitchUser()"
+    (roleChange)="onRoleChange($event)"
+  />
+
+  <wc-side-nav wcShellRail [items]="nav()" [mode]="railMode()" [currentUrl]="currentUrl()" [contextLabel]="contextLabel()" (collapsedChange)="setRailCollapsed($event)" />
+
+  <router-outlet />
+
+  @if (helpOpen()) {
+    <wc-right-panel wcShellAside [mode]="panelMode()" [title]="'nav.shell.panel.help' | transloco" headingId="wc-panel-help" testId="DS-GLB-06" (closed)="closeHelp()">
+      <wc-help-panel [pageTitle]="titles.pageTitle()" [screenId]="helpScreenId()" [shortcuts]="shortcutRows()" [singleKeyEnabled]="prefs.preferences().singleKeyShortcuts" />
+    </wc-right-panel>
+  }
+
+  @if (band() === 'xs') {
+    <wc-bottom-nav wcShellBottom [primary]="phone().bar" [overflow]="phone().more" [currentUrl]="currentUrl()" [moreOpen]="moreOpen()" (more)="moreOpen.set(!moreOpen())" />
+  }
+
+  <div wcShellOverlay>
+    <wc-nav-drawer [items]="moreOpen() ? phone().more : nav()" [open]="drawerOpen() || moreOpen()" [currentUrl]="currentUrl()" [contextLabel]="contextLabel()" (closed)="drawerOpen.set(false); moreOpen.set(false)" />
+    @if (sessionExpired()) {
+      <div class="app-shell-alerts">
+        <wc-banner tone="warning" scope="page" [announce]="true" [title]="'nav.shell.session.expiredTitle'" [body]="'nav.shell.session.expiredBody'" data-testid="DS-GLB-01__session-expired">
+          <button type="button" wcBannerAction class="app-shell-alerts__action" data-testid="DS-GLB-01__sign-in-again" (click)="signInAgain()">
+            {{ 'nav.shell.session.signInAgain' | transloco }}
+          </button>
+        </wc-banner>
+      </div>
+    }
+  </div>
+</wc-app-shell>

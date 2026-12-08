@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: Deal Studio, reference data and UI text
+  version: 0.1.0
+  description: |
+    Value lists (WS-02) and firm-level UI text overrides (WS-01).
+
+    **Value lists.** Every list a screen offers or displays is reference data, identified as
+    `<domain>.<Schema>[.<property>]` (the generator `tools/gen-reference-data.py` derives the ids and the
+    seed from the `enum`s in the domain contracts).
+    - A value's `code` is what the domain contracts carry and the backend validates.
+    - Everything a user sees (`label`, `order`, `active`, `effectiveFrom`, `effectiveTo`) is maintained
+      data. Renaming, reordering or retiring a value is a data change, not a release.
+    - A retired value is not offered for new entries, but records that hold it still display its label.
+    - Labels are returned in the request's `Accept-Language`.
+    - Maintenance is an Operations Office function under maker-checker. `PATCH` here represents the
+      approved change being applied.
+    - Codes the system acts on (statuses, client types, risk tiers) stay as `enum`s in the domain
+      contracts: only their labels are data. Descriptive lists that no rule depends on may move to
+      `type: string` with `x-reference-list: <listId>`; the backend then validates against the list.
+
+    **UI text.** Every label, heading, button, message and empty state ships as a resource bundle with the
+    UI (`i18n/<lang>.json`, `i18n/<scope>/<lang>.json`). This endpoint returns the firm's overrides for one
+    scope as flat dotted keys, applied over the bundle at runtime. Changing wording needs no deployment;
+    adding a language is a new set of bundles. Validation messages are keyed in the requesting feature's
+    bundle — `<scope>.val.<code>` then `val.<code>` by the `wc-core` convention; the desk features' exact keys are
+    listed in `pms-desk.yaml` info "Errors" (wave 8b). Problem responses carry the code (`errors[].code`, 06 §2), and
+    the UI resolves the text, falling back to the server's message when the bundle has no entry.
+servers:
+  - url: /api/ds/v1
+security:
+  - bearerAuth: []
+paths:
+  /reference-data/lists:
+    get:
+      operationId: getReferenceLists
+      summary: Several value lists in one request (the UI batches what a screen needs).
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: Comma-separated list ids.
+          schema: { type: string, example: 'common.Severity,desk.OrderType' }
+        - $ref: './_common.yaml#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The lists found. Unknown ids are omitted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceListsResponse' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '422': { $ref: './_common.yaml#/components/responses/Problem422' }
+  /reference-data/lists/{listId}:
+    get:
+      operationId: getReferenceList
+      x-status: reserved
+      x-status-reason: "No screen calls it (wave 8b decision). `WcReferenceData` batches every list a screen needs through `getReferenceLists?ids=`; the single-list read (client method `getList`) is kept for the backend and tools."
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+        - $ref: './_common.yaml#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The list, in maintained order, including inactive values.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '404': { $ref: './_common.yaml#/components/responses/Problem404' }
+  /reference-data/lists/{listId}/items/{code}:
+    patch:
+      operationId: updateReferenceItem
+      x-status: reserved
+      x-status-reason: "No screen calls it (wave 8b decision). Value-list maintenance (maker-checker) is an Operations Office function, outside the workspaces; the operation is the contract the Operations Office applies an approved change through."
+      summary: Apply an approved maintenance change to one value (Operations Office, maker-checker).
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+        - { name: code, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                label: { type: string, minLength: 1 }
+                order: { type: integer, minimum: 1 }
+                active: { type: boolean }
+                effectiveFrom: { type: string, format: date }
+                effectiveTo: { type: string, format: date }
+      responses:
+        '200':
+          description: The updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceList' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '404': { $ref: './_common.yaml#/components/responses/Problem404' }
+        '422': { $ref: './_common.yaml#/components/responses/Problem422' }
+  /ui-text/{lang}/{scope}:
+    get:
+      operationId: getUiTextOverrides
+      summary: The firm's UI text overrides for one bundle scope (`global` for the root bundle).
+      parameters:
+        - { name: lang, in: path, required: true, schema: { type: string, example: en-GB } }
+        - { name: scope, in: path, required: true, schema: { type: string, example: desk } }
+      responses:
+        '200':
+          description: Flat dotted keys to text. Empty when the firm has no overrides.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: { type: string } }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+    put:
+      operationId: putUiTextOverrides
+      x-status: reserved
+      x-status-reason: "No screen calls it (wave 8b decision). Firm text overrides are maintained in the Operations Office (maker-checker); the workspaces only read them (`getUiTextOverrides`)."
+      summary: Replace the firm's overrides for one scope (Operations Office, maker-checker).
+      parameters:
+        - { name: lang, in: path, required: true, schema: { type: string } }
+        - { name: scope, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: { type: string } }
+      responses:
+        '200':
+          description: The overrides now in force.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: { type: string } }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ReferenceItem:
+      type: object
+      required: [code, label, order, active]
+      properties:
+        code: { type: string, description: 'Stable value carried by the domain contracts.' }
+        label: { type: string, description: 'Display text in the requested language.' }
+        order: { type: integer }
+        active: { type: boolean }
+        effectiveFrom: { type: string, format: date }
+        effectiveTo: { type: string, format: date }
+        parentCode: { type: string, description: 'For dependent lists.' }
+    ReferenceList:
+      type: object
+      required: [listId, items]
+      properties:
+        listId: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/ReferenceItem' } }
+    ReferenceListsResponse:
+      type: object
+      required: [lists, version]
+      properties:
+        lists: { type: array, items: { $ref: '#/components/schemas/ReferenceList' } }
+        version: { type: string, description: 'Changes when any requested list changes; the UI cache keys on it.' }

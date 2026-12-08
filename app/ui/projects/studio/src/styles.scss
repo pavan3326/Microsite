@@ -1,0 +1,52 @@
+// Deal Studio global styles: the @wc/ui design system (Symphony), then the app shell, then the dark token set.
+@use '../../wc-ui/src/styles/index';
+@use '../../wc-ui/src/lib/shell/shell';
+// The dark token set (beta), chosen in the user menu; light stays the default. Symphony publishes no dark theme: this
+// one is derived from the Slate and Forest ramps (house decision, 30-Nov-2026).
+@use './theme-dark';
+
+// With "reduce motion" set, nothing slides or fades: one rule for the whole app.
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Boot frame (D-014, the house boot frame; LD-01 frame first): shown inside <ds-root> in index.html until
+// the app replaces it, so the first load is never a blank page. The shell's own tokens and geometry (header, rail
+// expanded at 1440, collapsed 1024-1439, none below), a page skeleton after 300 ms. Tokens with plain fallbacks.
+.ds-boot { min-height: 100vh; background: var(--color-bg, #f6f7f8); }
+.ds-boot__header {
+  display: flex; align-items: center; height: var(--wc-shell-header-h, 64px); padding: 0 var(--wc-space-5, 24px) 0 68px;
+  background: linear-gradient(180deg, var(--color-header-from, #1d4a33), var(--color-header-to, #12341d)); color: var(--color-slate-0, #fff);
+}
+.ds-boot__body { display: flex; gap: var(--wc-space-6, 32px); }
+.ds-boot__rail {
+  flex: none; width: var(--wc-shell-rail-w, 300px); height: calc(100vh - var(--wc-shell-header-h, 64px) - var(--wc-space-4, 16px));
+  background: var(--color-forest-900, #12341d); border-radius: 0 var(--wc-radius-rail, 40px) var(--wc-radius-rail, 40px) 0;
+}
+.ds-boot__main {
+  flex: 1; min-width: 0; padding: var(--wc-space-6, 32px) var(--wc-space-6, 32px) 0 0;
+  opacity: 0; animation: ds-boot-in var(--wc-motion-enter-s, 200ms) ease-out 300ms forwards;
+}
+.ds-boot__bar { height: 12px; margin-bottom: 16px; border-radius: 6px; background: var(--color-slate-100, #e3e6e8); }
+.ds-boot__bar--title { width: 30%; height: 28px; margin-bottom: 24px; }
+.ds-boot__bar--w60 { width: 60%; }
+.ds-boot__bar--w40 { width: 40%; }
+.ds-boot__tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--wc-grid-gutter, 16px); margin-bottom: 32px; }
+.ds-boot__tiles > div { height: 96px; border-radius: var(--wc-radius-card, 16px); background: var(--color-container, #fff); }
+.ds-boot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes ds-boot-in { to { opacity: 1; } }
+@media (max-width: 1439.98px) { .ds-boot__rail { width: var(--wc-shell-rail-w-collapsed, 72px); border-radius: 0 var(--wc-radius-card, 16px) var(--wc-radius-card, 16px) 0; } }
+@media (max-width: 1023.98px) { .ds-boot__rail { display: none; } .ds-boot__main { padding-left: var(--wc-space-6, 24px); } }
+@media (max-width: 599.98px) {
+  .ds-boot__header { height: var(--wc-shell-header-h-xs, 56px); padding-left: 56px; }
+  .ds-boot__main { padding: var(--wc-space-4, 16px); }
+  .ds-boot__tiles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .ds-boot__main { animation-duration: 0ms; } }

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "packageManager": "npm" },
+  "newProjectRoot": ".",
+  "projects": {
+    "wc-ui-harness": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "wc",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "inlineStyleLanguage": "scss",
+            "styles": ["../src/styles/index.scss"],
+            "outputPath": "../../../dist/wc-ui-harness"
+          },
+          "configurations": {
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "wc-ui-harness:build:development", "port": 4312 }
+        }
+      }
+    }
+  }
+}

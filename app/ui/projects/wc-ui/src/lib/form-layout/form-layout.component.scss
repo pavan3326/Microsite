@@ -1,0 +1,90 @@
+// Workspace form layout (08 §2). Three bands by the layout's own width (WcFormLayoutMode):
+// wide = navigator | form | summary · medium = chip-row navigator over form | summary ·
+// narrow = one column with the summary card above the pinned action bar.
+:host {
+  --_top: calc(var(--wc-shell-header-h) + var(--wc-space-4));
+  --_bottom: 0px;
+  --_nav-w: 200px;
+  --_summary-w: var(--wc-form-summary-w, 300px);
+  --wc-form-scroll-offset: calc(var(--wc-shell-header-h) + var(--wc-space-5));
+  display: grid;
+  grid-template-columns: var(--_nav-w) minmax(0, 1fr) var(--_summary-w);
+  grid-template-areas:
+    'nav main summary'
+    'nav actions summary';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--wc-space-6);
+  align-items: start;
+}
+
+:host(:not(.has-nav)) {
+  grid-template-columns: minmax(0, 1fr) var(--_summary-w);
+  grid-template-areas:
+    'main summary'
+    'actions summary';
+}
+
+:host(.wc-form-layout--medium) {
+  --_summary-w: var(--wc-form-summary-w, 300px);
+  --wc-form-scroll-offset: calc(var(--wc-shell-header-h) + 76px);
+  grid-template-columns: minmax(0, 1fr) var(--_summary-w);
+  grid-template-areas:
+    'nav nav'
+    'main summary'
+    'actions summary';
+  grid-template-rows: auto auto 1fr;
+}
+
+:host(.wc-form-layout--narrow) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'nav' 'main' 'summary' 'actions';
+  grid-template-rows: none;
+}
+
+@media (max-width: 599.98px) {
+  // Phones: the shell's bottom bar is fixed, so the action bar pins above it.
+  :host { --_bottom: calc(var(--wc-shell-bottom-h) + env(safe-area-inset-bottom, 0px)); }
+}
+
+.wc-fl__navslot { grid-area: nav; position: sticky; top: var(--_top); z-index: var(--wc-z-sticky); min-width: 0; }
+:host(.wc-form-layout--narrow) .wc-fl__navslot { position: static; }
+.wc-fl__main { grid-area: main; display: flex; flex-direction: column; gap: var(--wc-space-5); min-width: 0; }
+// A summary taller than the viewport scrolls inside itself, so its end is always reachable.
+.wc-fl__summary {
+  grid-area: summary;
+  position: sticky;
+  top: var(--_top);
+  // `--wc-form-summary-reserve`: room for a sticky bar the owner pins below the layout (e.g. a step footer).
+  max-height: calc(100dvh - var(--_top) - var(--wc-space-4) - var(--wc-form-summary-reserve, 0px));
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+:host(.wc-form-layout--narrow) .wc-fl__summary { position: static; max-height: none; margin: var(--wc-space-5) 0 0; padding: 0; overflow: visible; }
+
+// ------------------------------------------------------------------ action bar
+// No `[wcFormActions]` projected (the owner pins its own bar, e.g. a stepper's step footer): no bar.
+.wc-fl__actions:has(> .wc-fl__actions-inner:empty) { display: none; }
+.wc-fl__actions {
+  grid-area: actions;
+  position: sticky;
+  bottom: var(--_bottom);
+  z-index: var(--wc-z-sticky);
+  margin-top: var(--wc-space-5);
+  padding-bottom: var(--wc-space-3);
+  background: linear-gradient(to top, var(--color-bg) 70%, transparent);
+}
+
+.wc-fl__actions-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-space-3);
+  padding: var(--wc-space-3) var(--wc-space-4);
+  border-radius: var(--wc-radius-card);
+  background: var(--color-container);
+  box-shadow: var(--wc-elevation-2);
+}
+

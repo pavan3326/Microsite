@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "area": {
+      "home": "Home",
+      "seller": "Seller workspace",
+      "studio": "Deal studio",
+      "presales": "Presales workbench",
+      "desk": "Deal desk",
+      "leadership": "Leadership",
+      "sandbox": "Sandboxes",
+      "knowledge": "Knowledge and content",
+      "enablement": "Enablement",
+      "admin": "Admin and configuration"
+    },
+    "areaShort": {
+      "home": "Home",
+      "seller": "Seller",
+      "studio": "Studio",
+      "presales": "Presales",
+      "desk": "Desk",
+      "leadership": "Leaders",
+      "sandbox": "Sandbox",
+      "knowledge": "Content",
+      "enablement": "Enable",
+      "admin": "Admin"
+    }
+  }
+}

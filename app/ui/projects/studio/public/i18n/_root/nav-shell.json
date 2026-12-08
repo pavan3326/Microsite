@@ -1,0 +1,64 @@
+{
+  "nav": {
+    "shell": {
+      "productName": "Deal Studio",
+      "context": "{{office}}",
+      "more": "More",
+      "panel": {
+        "help": "Help"
+      },
+      "toast": {
+        "demoReset": "The demo data is back to how it started."
+      },
+      "shortcut": {
+        "help": "Open help and the keyboard shortcuts",
+        "goTo": "Go to {{area}}"
+      },
+      "page": {
+        "signedOut": "Signed out",
+        "notAvailable": "Page not available"
+      },
+      "errors": {
+        "goHome": "Go to the start page",
+        "signedOut": {
+          "heading": "You have been signed out",
+          "body": "Sign in again to continue where you left off.",
+          "signIn": "Sign in"
+        }
+      },
+      "session": {
+        "expiredTitle": "Your session has ended",
+        "expiredBody": "Sign in again to carry on. Anything you had not saved is not kept.",
+        "signInAgain": "Sign in again"
+      },
+      "login": {
+        "pageTitle": "Sign in",
+        "heading": "Sign in to Deal Studio",
+        "demoTitle": "Demo sign-in, replaced by single sign-on at integration",
+        "demoBody": "This page lets you see Deal Studio as each persona does. It is not real security: nothing you enter here is a real username or password, and nothing is checked against a real account.",
+        "signedOut": "You have signed out.",
+        "signedInAs": "You are signed in as {{name}}, {{title}}. Choose someone else below to switch.",
+        "backHome": "Go back to your start page",
+        "returnTo": "Sign in to open the page you asked for.",
+        "pickHeading": "Choose a persona",
+        "pickIntro": "Each card signs you in as that person and opens Home, with the consoles their role works in.",
+        "signInAs": "Sign in as {{name}}, {{title}}",
+        "area": {
+          "pursuit": "Pursuit team",
+          "leadership": "Leadership",
+          "productLine": "Product line owner group",
+          "platform": "Platform owners"
+        },
+        "formHeading": "Or sign in with a username",
+        "username": "Username",
+        "usernameHint": "For example tom.hale. Each card shows the person's username.",
+        "password": "Password",
+        "demoPassword": "Demo password:",
+        "demoPasswordNote": "(the same for every demo person)",
+        "submit": "Sign in",
+        "failedTitle": "The username or password is not right",
+        "failedBody": "Check both and try again. Every demo person uses the demo password shown below."
+      }
+    }
+  }
+}

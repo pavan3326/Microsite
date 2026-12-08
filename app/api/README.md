@@ -37,7 +37,7 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 |---|---|
 | asha.rao | Functional lead (answers and approves) |
 | li.wei | Technical lead |
-| daniel.mensah | Product reviewer (also owns some lines) |
+| daniel.mensah | Product reviewer (also owns some lines; under four eyes his own lines go to someone else) |
 | sofia.costa | Commercial reviewer |
 | tom.hale | Bid manager |
 | sam.okafor | Seller (no workbench access) |
@@ -45,6 +45,7 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 | elena.duarte | Business unit head (whole scope, no workbench access) |
 | casey.morgan | Platform administrator (no bid permission) |
 | noor.haddad | Functional lead on another product line (out of scope) |
+| riya.shah | Security officer (approves configuration, such as turning four eyes off) |
 
 `dealstudio.auth.mode=oidc` switches to single sign-on, which is not connected yet and refuses every request.
 
@@ -63,6 +64,16 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 | approveLine | `POST .../lines/{lineRef}/actions/approve` |
 | sendForSignoff | `POST .../lines/{lineRef}/actions/send-for-signoff` |
 | returnLine | `POST .../lines/{lineRef}/actions/return` with `{"note": "..."}` |
+| Four eyes setting | `GET` and `PUT /api/ds/v1/settings/business-units/{bu}/segregation-of-duties` with `{"enabled": false, "reason": "..."}` (security officer; audited) |
+| listMeetings, createMeeting | `GET`, `POST /api/ds/v1/bids/{bidRef}/meetings` |
+| getMeeting | `GET /api/ds/v1/meetings/{id}` (ETag = version) |
+| uploadMinutes | `POST /api/ds/v1/meetings/{id}/minutes`, multipart field `document` (docx, pdf, txt, vtt; up to 10 MB). Typed minutes: the same path with JSON `{"text": "..."}` |
+| getDraft, editDraft | `GET`, `PUT /api/ds/v1/meetings/{id}/draft` (`If-Match` = the draft's version) |
+| confirmMinutes | `POST /api/ds/v1/meetings/{id}/minutes/actions/confirm` (`If-Match` = the draft's version) |
+| myActions | `GET /api/ds/v1/actions/mine` |
+| listDealActions | `GET /api/ds/v1/bids/{bidRef}/actions` |
+| updateAction, closeAction | `PUT /api/ds/v1/actions/{id}`; `POST /api/ds/v1/actions/{id}/actions/close` with `{"note": "...", "status": "DONE"}` |
+| decisionLog | `GET /api/ds/v1/bids/{bidRef}/decisions` |
 
 ## How a request is checked
 
@@ -76,6 +87,11 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
    Hidden fields are left out of the response. A write to a read-only or hidden field is refused with
    `FIELD-READ-ONLY` or `FIELD-HIDDEN` and the refusal is audited.
 5. **The approval rule** (`ApprovalRule`), the workbench's own, decides approve, send for sign-off and return.
+   Four eyes (D1) routes a sign-off away from anyone who owns or wrote the line: to another holder of the same
+   reviewer role on the bid, then to the final approver. A self sign-off is refused with `LINE-FOUR-EYES`.
+
+Meetings add a visibility check after step 2: commercial-in-confidence meetings reach only attendees, commercial and
+the BU head; a role that reads minutes "of meetings they attended" sees only those. Anything else answers 404.
 
 Every change writes the line, its flags, one audit entry and its outbox events in one transaction. The audit table
 is insert-only (an Oracle trigger, and an H2 twin for local runs).
@@ -86,15 +102,20 @@ Migrations live in `../db/migration` and are copied onto the classpath at build 
 
 | Folder | Holds |
 |---|---|
-| `common` | V1 foundation, V2 bids, V3 roles and demo people, V5 screen and field policy, V101 a second reviewer kind per line |
+| `common` | V1 foundation, V2 bids, V3 roles and demo people, V5 first screen and field policy, V101 a second reviewer kind per line, V102 four eyes (who wrote the line, the setting), V103 meetings, V104 meeting permissions, lists and the security officer, `R__screen_policy` the current screen and field policy |
 | `oracle`, `h2` | V4 audit insert-only trigger for each database |
-| `demo` | V100 the demo bid (a fictional bank, 40 loaded lines). Drop this location where real bids live |
+| `demo` | V100 the demo bid (a fictional bank, 40 loaded lines), V105 a kick-off and a pricing review on it. Drop this location where real bids live |
 
 Numbering: the demo bid took V100 and is applied on the pilot schema, so every new migration is numbered above the
-highest applied version (the next is V102). Flyway refuses a lower number once a higher one is applied.
+highest applied version (the next is V106). Flyway refuses a lower number once a higher one is applied.
 
-V3, V5 and V100 are generated: `python ../db/tools/generate_seed.py` reads the scope's personas, screen policy and
-the workbench prototype's bid data. Change the scope files, then regenerate as a new migration version.
+The seed files are generated: `python ../db/tools/generate_seed.py` reads the scope's personas, lists, screen policy
+and the workbench prototype's bid data. The screen and field policy is a repeatable migration, rewritten on every
+run and reapplied by Flyway when it changes. Versioned seed files are written once: if the scope changes what one
+would hold, the generator keeps it, says so and exits with 1, and the change goes in a new version.
+`../db/demo-files/` holds a sample Word minutes file for trying the upload.
+
+Scheduled jobs: the overdue-action scan runs every 15 minutes (`dealstudio.jobs.*`; `enabled: false` turns it off).
 
 `../db/tools/OracleCheck.java` gives read-only evidence for a migration: the connected schema, objects created in
 MICROSITE and by any other owner since a start time, and row counts.

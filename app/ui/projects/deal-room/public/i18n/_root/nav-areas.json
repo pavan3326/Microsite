@@ -1,0 +1,18 @@
+{
+  "nav": {
+    "area": {
+      "home": "Room home",
+      "fit": "Fit and scope",
+      "technical": "Technical and sandbox",
+      "proposal": "Proposal",
+      "conversation": "Questions and plan"
+    },
+    "areaShort": {
+      "home": "Home",
+      "fit": "Fit",
+      "technical": "Technical",
+      "proposal": "Proposal",
+      "conversation": "Questions"
+    }
+  }
+}

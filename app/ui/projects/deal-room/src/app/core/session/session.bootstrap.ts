@@ -1,0 +1,56 @@
+import { Injectable, inject } from '@angular/core';
+import { WcAuthProvider, WcBusinessDateService, WcPreferencesService, WcSessionService, WcShortcutService } from '@wc/core';
+import { firstValueFrom } from 'rxjs';
+import { AppSession, AppSessionApi } from './app-session';
+
+/**
+ * Loads the session before routing (so the capability guards see it) and pushes it into the @wc/core
+ * services. Also used after a demo reset.
+ */
+@Injectable({ providedIn: 'root' })
+export class SessionBootstrap {
+  private readonly api = inject(AppSessionApi);
+  private readonly session = inject(WcSessionService);
+  private readonly dates = inject(WcBusinessDateService);
+  private readonly prefs = inject(WcPreferencesService);
+  private readonly shortcuts = inject(WcShortcutService);
+
+  private readonly auth = inject(WcAuthProvider);
+
+  /**
+   * Wave 8: the identity first (`WcAuthProvider.restore`: stored demo session, `?demoUser=`, or at integration the ARX
+   * callback). Nobody signed in: no session is loaded, and the shell's guard sends the person to sign in.
+   */
+  async load(): Promise<void> {
+    if (!this.auth.identity() && !(await this.auth.restore())) {
+      this.session.clear();
+      return;
+    }
+    this.apply(await firstValueFrom(this.api.getSession()));
+  }
+
+  apply(s: AppSession): void {
+    const firstLoad = !this.session.loaded();
+    this.session.set({
+      user: {
+        id: s.user.id,
+        name: s.user.name,
+        firstName: s.user.firstName,
+        initials: s.user.initials,
+        officeId: s.user.officeId,
+        officeName: s.user.officeName,
+      },
+      roles: s.roles,
+      activeRole: s.activeRole,
+      capabilities: s.capabilities,
+      businessDate: s.businessDate,
+      valuationAsAt: s.valuationAsAt,
+      adviserScope: [],
+    });
+    this.dates.set({ businessDate: s.businessDate, valuationAsAt: s.valuationAsAt, clock: s.clock ?? null });
+    if (firstLoad) {
+      this.prefs.loadFor(s.user.id);
+      this.shortcuts.setSingleKeyEnabled(this.prefs.preferences().singleKeyShortcuts);
+    }
+  }
+}

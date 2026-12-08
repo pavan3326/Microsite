@@ -1,0 +1,151 @@
+// B4.1 field shell. The box hosts native inputs, mat-select and custom controls; the border is an
+// absolute overlay (pointer-events: none) so focus and error never move the content [S].
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.wc-field__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+:host(.wc-field--w-xs) .wc-field__box { max-width: var(--wc-field-w-xs); }
+:host(.wc-field--w-s) .wc-field__box { max-width: var(--wc-field-w-s); }
+:host(.wc-field--w-m) .wc-field__box { max-width: var(--wc-field-w-m); }
+:host(.wc-field--w-l) .wc-field__box { max-width: var(--wc-field-w-l); }
+
+.wc-field__label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-1);
+  min-height: 18px;
+}
+
+.wc-field__label {
+  font: var(--wc-type-label);
+  color: var(--color-subheading);
+}
+
+.wc-field__asterisk {
+  color: var(--color-input-mandatory);
+}
+
+.wc-field__info {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wc-radius-inner);
+  background: none;
+  color: var(--color-icon-action);
+  cursor: pointer;
+}
+
+.wc-field__hint {
+  font: var(--wc-type-body-s);
+  color: var(--wc-color-text-secondary);
+}
+
+.wc-field__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font: var(--wc-type-body-s);
+
+  wc-icon { margin-top: 1px; }
+}
+
+.wc-field__message--error { color: var(--color-status-error); font-weight: 600; }
+.wc-field__message--warning { color: var(--color-status-warning); font-weight: 600; }
+
+.wc-field__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-2);
+  width: 100%;
+  min-height: var(--wc-field-height);
+  padding: 0 12px;
+  border-radius: var(--wc-radius-control);
+  background: var(--color-input-default-bg);
+  color: var(--color-input-active-text);
+  font: var(--wc-type-body-m);
+  cursor: text;
+}
+
+.wc-field__border {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--wc-field-border-rest);
+  border-radius: var(--wc-radius-control);
+  pointer-events: none;
+  transition: border-color var(--wc-motion-control) ease;
+}
+
+.wc-field__box:hover .wc-field__border { border-color: var(--wc-field-border-hover); }
+.wc-field__box.is-focused .wc-field__border { border: 2px solid var(--wc-field-border-focus); }
+.wc-field__box.is-warning .wc-field__border { border-color: var(--wc-field-border-warning); }
+.wc-field__box.is-error .wc-field__border { border-color: var(--wc-field-border-error); }
+.wc-field__box.is-error.is-focused .wc-field__border { border: 2px solid var(--wc-field-border-error); }
+
+.wc-field__box.is-disabled {
+  background: var(--color-input-disabled-bg);
+  color: var(--color-input-disabled-text);
+  cursor: not-allowed;
+
+  .wc-field__border { border-color: var(--color-input-disabled-border); }
+}
+
+// Read-only and locked: no border, Slate 25 fill, full-contrast text (FM-20).
+.wc-field__box.is-readonly {
+  background: var(--color-slate-25);
+  cursor: default;
+
+  .wc-field__border { border-color: transparent; }
+}
+
+.wc-field__lock { color: var(--color-slate-600); margin-inline-start: auto; }
+
+// Hint and counter share the line under the box (08 §3); the counter keeps to the right.
+.wc-field__footer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-space-3);
+  min-width: 0;
+}
+
+.wc-field__count {
+  flex: none;
+  margin-inline-start: auto;
+  font: var(--wc-type-body-s);
+  color: var(--wc-color-text-secondary);
+  font-variant-numeric: var(--wc-numeric);
+
+  &.is-over { color: var(--color-status-error); font-weight: 600; }
+}
+
+// Inline layout (dense filter panels): 160 px label column; stacks on phones.
+:host(.wc-field--inline) {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--wc-space-4);
+
+  .wc-field__label-row { min-height: var(--wc-field-height); }
+}
+
+@media (max-width: 599.98px) {
+  :host(.wc-field--inline) { display: flex; }
+}
+
+@media (pointer: coarse) {
+  .wc-field__box { min-height: 44px; }
+}

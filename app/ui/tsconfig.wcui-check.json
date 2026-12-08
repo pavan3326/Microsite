@@ -1,0 +1,1 @@
+{ "extends": "./projects/wc-ui/tsconfig.lib.json", "include": ["projects/wc-ui/src/**/*.ts"], "exclude": ["projects/wc-ui/src/**/*.spec.ts"], "angularCompilerOptions": { "strictTemplates": true } }

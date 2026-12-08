@@ -1,0 +1,7 @@
+{
+  "title": "Welcome, {{name}}",
+  "actingAs": "{{room}}. Your role: {{role}}.",
+  "doHeading": "What we ask of you",
+  "nothingToDo": "Nothing needs you yet. Read the room below.",
+  "readHeading": "In this room"
+}

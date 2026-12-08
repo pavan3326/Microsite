@@ -1,0 +1,28 @@
+// N13 linked list and chart: list 7/12, detail 5/12 and sticky; below 1024 px the detail sits above the list; on a
+// phone the detail is drawn by the list, under the selected card.
+:host { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--wc-space-4); align-items: start; min-width: 0; }
+:host(.wc-linked-view--solo) { grid-template-columns: minmax(0, 1fr); }
+.wc-lv__list { min-width: 0; }
+.wc-lv__detail {
+  position: sticky;
+  top: calc(var(--wc-shell-header-h, 64px) + var(--wc-space-4));
+  max-height: calc(100dvh - var(--wc-shell-header-h, 64px) - 2 * var(--wc-space-4));
+  overflow-y: auto;
+  min-width: 0;
+  border-radius: var(--wc-radius-card);
+}
+.wc-lv__progress { height: 2px; margin-bottom: -2px; background: var(--color-btn-active); opacity: 0; transform-origin: left; }
+// A read slower than 400 ms shows the thin progress line.
+.wc-lv__detail.is-busy .wc-lv__progress { animation: wc-lv-progress 1.2s ease-in-out 0.4s infinite; }
+@keyframes wc-lv-progress {
+  0% { opacity: 1; transform: scaleX(0.05); }
+  50% { opacity: 1; transform: scaleX(0.7); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-lv__detail.is-busy .wc-lv__progress { animation: none; opacity: 1; transition: opacity 0s 0.4s; }
+}
+@media (max-width: 1023.98px) {
+  :host { grid-template-columns: minmax(0, 1fr); }
+  .wc-lv__detail { position: static; max-height: none; overflow: visible; order: -1; }
+}

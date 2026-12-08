@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insights Before and After</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f4f2;
+  --surface: #ffffff;
+  --surface-2: #eef1ec;
+  --text: #17231b;
+  --text-2: #4b5a50;
+  --line: #d9dfd8;
+  --brand: #1e542e;
+  --brand-ink: #ffffff;
+  --accent: #8a5a12;
+  --before: #9b2c2c;
+  --before-bg: #fbeaea;
+  --after: #1e6b3a;
+  --after-bg: #e5f3ea;
+  --shadow: 0 1px 2px rgba(20, 35, 25, .06), 0 4px 14px rgba(20, 35, 25, .06);
+  --radius: 12px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111713;
+    --surface: #1a221d;
+    --surface-2: #222c25;
+    --text: #e8eee9;
+    --text-2: #a9b7ad;
+    --line: #2f3b33;
+    --brand: #7fc795;
+    --brand-ink: #0f1a13;
+    --accent: #e0b267;
+    --before: #f19a9a;
+    --before-bg: #3a2222;
+    --after: #8fd6a6;
+    --after-bg: #1d3526;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111713;
+  --surface: #1a221d;
+  --surface-2: #222c25;
+  --text: #e8eee9;
+  --text-2: #a9b7ad;
+  --line: #2f3b33;
+  --brand: #7fc795;
+  --brand-ink: #0f1a13;
+  --accent: #e0b267;
+  --before: #f19a9a;
+  --before-bg: #3a2222;
+  --after: #8fd6a6;
+  --after-bg: #1d3526;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 Lato, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px 48px; }
+header { padding: 28px 0 8px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; font-weight: 900; }
+.lede { margin: 0; color: var(--text-2); max-width: 62ch; }
+.theme-btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.theme-btn:focus-visible, .tab:focus-visible, .shot:focus-visible, .close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.stat b { display: block; font-size: 26px; font-weight: 900; line-height: 1.1; }
+.stat span { color: var(--text-2); font-size: 14px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 20px 0 20px; overflow-x: auto; scrollbar-width: thin; }
+.tab {
+  appearance: none; border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 700;
+  padding: 10px 14px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+}
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--brand); }
+.tab .n { font-weight: 400; color: var(--text-2); margin-left: 4px; }
+.panel[hidden] { display: none; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.fix { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.fix h2 { font-size: 19px; margin: 0 0 4px; font-weight: 900; }
+.fix p.cap { margin: 0 0 14px; color: var(--text-2); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.pair.narrow { grid-template-columns: repeat(2, minmax(0, 300px)); }
+figure { margin: 0; }
+figcaption { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
+.b figcaption { color: var(--before); background: var(--before-bg); }
+.a figcaption { color: var(--after); background: var(--after-bg); }
+.shot { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: zoom-in; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+th { background: var(--surface-2); font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.good { color: var(--after); font-weight: 700; }
+td.same { color: var(--text-2); }
+.note { color: var(--text-2); font-size: 14px; margin: 12px 0 0; max-width: 80ch; }
+.tablewrap { overflow-x: auto; }
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog img { display: block; max-width: 96vw; max-height: 88vh; border-radius: 8px; background: #fff; }
+.close { position: absolute; top: 8px; right: 8px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+footer { color: var(--text-2); font-size: 13px; margin-top: 32px; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px 32px; }
+  h1 { font-size: 24px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pair, .pair.narrow { grid-template-columns: 1fr; }
+  .fix { padding: 14px; }
+  th, td { padding: 8px 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) { .shot { transition: box-shadow .15s; } .shot:hover { box-shadow: 0 4px 16px rgba(0,0,0,.15); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">eMACH Insights · release pack</p>
+      <h1>What changed in this release</h1>
+      <p class="lede">Twelve fixes from the UX review, shown on the same screens with DIB data. Each card shows the old build first, then the new one. Click any picture to see it full size.</p>
+    </div>
+    <button class="theme-btn" type="button" id="theme" aria-label="Switch colour theme">Dark theme</button>
+  </header>
+
+  <section class="stats" aria-label="Crawl summary">
+    <div class="stat"><b>15 → 0</b><span>codes on screen</span></div>
+    <div class="stat"><b>19 → 1</b><span>old words and India terms</span></div>
+    <div class="stat"><b>67 → 23</b><span>"Not connected" labels, now Admin only</span></div>
+    <div class="stat"><b>3 → 0</b><span>screens slower than 10 s</span></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Fix groups">
+    <button class="tab" role="tab" id="t-ask" aria-controls="p-ask" aria-selected="true">Ask<span class="n">2</span></button>
+    <button class="tab" role="tab" id="t-words" aria-controls="p-words" aria-selected="false" tabindex="-1">Words and codes<span class="n">3</span></button>
+    <button class="tab" role="tab" id="t-layout" aria-controls="p-layout" aria-selected="false" tabindex="-1">Layout<span class="n">3</span></button>
+    <button class="tab" role="tab" id="t-numbers" aria-controls="p-numbers" aria-selected="false" tabindex="-1">Numbers and exports<span class="n">4</span></button>
+    <button class="tab" role="tab" id="t-crawl" aria-controls="p-crawl" aria-selected="false" tabindex="-1">Crawl results</button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="p-ask" aria-labelledby="t-ask">
+    <div class="grid">
+      <article class="fix">
+        <h2>Ask says what it changed</h2>
+        <p class="cap">"Only mutual funds" used to be swapped silently. Now a warning says how we read it.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/ask-warning_before.png" alt="Old Ask bar answers 0 with no warning" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/ask-warning_after.png" alt="New Ask bar shows a warning about how mutual funds was read" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Answers read like money</h2>
+        <p class="cap">"AED 1448481662" is now "AED 1.4B". One Ask, the same as in the builder.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/ask-format_before.png" alt="Old answer with raw digits" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/ask-format_after.png" alt="New answer with short amounts" loading="lazy"></button></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-words" aria-labelledby="t-words" hidden>
+    <div class="grid">
+      <article class="fix">
+        <h2>No codes on Audit and Alerts</h2>
+        <p class="cap">Audit reads as sentences. Alert rules name the measure, not its code.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/codes_before.png" alt="Old audit rows full of codes and hashes, alert rule showing a code" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/codes_after.png" alt="New audit rows in plain words, alert rule showing Net new money" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Ops home without the "Not connected" wall</h2>
+        <p class="cap">Operations sees what works. Feeds still to set up are listed for Admin only.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/ops-home_before.png" alt="Old control tower with many Not connected cards" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/ops-home_after.png" alt="New control tower showing only live cards" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>"Page not found" is not "No access"</h2>
+        <p class="cap">A wrong address and a role without access now get different messages.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/not-found_before.png" alt="Old build shows the same message for both cases" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/not-found_after.png" alt="New build shows Page not found and No access separately" loading="lazy"></button></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-layout" aria-labelledby="t-layout" hidden>
+    <div class="grid">
+      <article class="fix">
+        <h2>One navigation layer in Saved views</h2>
+        <p class="cap">No sub-menu in the side bar, no "Reports" or "Studio". Views, History, Schedules, Segments.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/saved-views_before.png" alt="Old saved views with three navigation layers" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/saved-views_after.png" alt="New saved views with one tab row" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Builder panels sit beside the chart</h2>
+        <p class="cap">The Fields panel no longer covers the work, and "Show all" fits inside its column.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/builder-panels_before.png" alt="Old Fields panel covering the chart" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/builder-panels_after.png" alt="New Fields panel docked beside the chart" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Dashboards fit a phone</h2>
+        <p class="cap">The toolbar wraps and nothing runs off the side at 390 px.</p>
+        <div class="pair narrow">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/phone_before.png" alt="Old dashboard cut off on the right on a phone" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/phone_after.png" alt="New dashboard fitting the phone width" loading="lazy"></button></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-numbers" aria-labelledby="t-numbers" hidden>
+    <div class="grid">
+      <article class="fix">
+        <h2>Counts, not AED 0</h2>
+        <p class="cap">Re-KYC and No contact show "42 clients" and "2 clients" instead of AED 0.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/counts_before.png" alt="Old exception list with AED 0 on count rows" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/counts_after.png" alt="New exception list with client counts" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>One as-at date on the screen</h2>
+        <p class="cap">The home chart said 30 Nov while the numbers said 7 Sep. Both say 7 Sep now.</p>
+        <div class="pair narrow">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/as-at_before.png" alt="Old chart dated 30 Nov 2026" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/as-at_after.png" alt="New chart dated 7 Sep 2026" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Donut total and risk in risk order</h2>
+        <p class="cap">The donut shows the total and each slice. Risk runs Conservative to Very aggressive.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/charts_before.png" alt="Old donut with no values, risk sorted by count" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/charts_after.png" alt="New donut with total and labels, risk in risk order" loading="lazy"></button></figure>
+        </div>
+      </article>
+      <article class="fix">
+        <h2>Exports with business headers</h2>
+        <p class="cap">No "(mtd)" in headers, no garbled separators, and the time is in GST.</p>
+        <div class="pair">
+          <figure class="b"><figcaption>Before</figcaption><button class="shot" type="button"><img src="img/exports_before.png" alt="Old Excel export header rows" loading="lazy"></button></figure>
+          <figure class="a"><figcaption>After</figcaption><button class="shot" type="button"><img src="img/exports_after.png" alt="New Excel export header rows" loading="lazy"></button></figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-crawl" aria-labelledby="t-crawl" hidden>
+    <div class="tablewrap">
+      <table>
+        <caption class="note" style="caption-side:bottom;text-align:left">32 screens, six roles, desktop and phone, every tab clicked. DIB data in both builds.</caption>
+        <thead><tr><th>Check</th><th class="num">Old build</th><th class="num">New build</th></tr></thead>
+        <tbody>
+          <tr><td>Screens with script errors</td><td class="num">4</td><td class="num good">2</td></tr>
+          <tr><td>Failed calls</td><td class="num">4</td><td class="num good">2</td></tr>
+          <tr><td>Old words or India terms (screens)</td><td class="num">6</td><td class="num good">1</td></tr>
+          <tr><td>Old words or India terms (hits)</td><td class="num">19</td><td class="num good">1</td></tr>
+          <tr><td>Codes on screen (screens)</td><td class="num">3</td><td class="num good">0</td></tr>
+          <tr><td>Codes on screen (hits)</td><td class="num">15</td><td class="num good">0</td></tr>
+          <tr><td>"Not connected" (screens)</td><td class="num">4</td><td class="num good">1</td></tr>
+          <tr><td>"Not connected" (labels)</td><td class="num">67</td><td class="num good">23</td></tr>
+          <tr><td>Sideways scroll on a phone</td><td class="num">1</td><td class="num good">0</td></tr>
+          <tr><td>Screens slower than 10 s</td><td class="num">3</td><td class="num good">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The remaining errors are two links that point at pages the new build names differently: an old dashboard link and the measure page opened by its address. The one India term and the 23 "Not connected" labels are on the Admin data sources page, where they belong to set-up.</p>
+  </section>
+
+  <footer>eMACH Insights · before and after · 1 Dec 2026</footer>
+</div>
+
+<dialog id="zoom" aria-label="Full size picture">
+  <button class="close" type="button" id="zclose">Close</button>
+  <img id="zimg" alt="">
+</dialog>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+    try { localStorage.setItem('ba-tab', tab.id); } catch (e) {}
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, j = null;
+      if (k === 'ArrowRight') j = (i + 1) % tabs.length;
+      if (k === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      if (k === 'Home') j = 0;
+      if (k === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); show(tabs[j], true); }
+    });
+  });
+  try { var saved = localStorage.getItem('ba-tab'); var st = saved && document.getElementById(saved); if (st) show(st); } catch (e) {}
+
+  var dlg = document.getElementById('zoom'), zimg = document.getElementById('zimg');
+  document.querySelectorAll('.shot').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var img = b.querySelector('img');
+      zimg.src = img.src; zimg.alt = img.alt;
+      if (dlg.showModal) dlg.showModal();
+    });
+  });
+  document.getElementById('zclose').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  var root = document.documentElement, btn = document.getElementById('theme');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function label() { btn.textContent = isDark() ? 'Light theme' : 'Dark theme'; }
+  btn.addEventListener('click', function () { root.setAttribute('data-theme', isDark() ? 'light' : 'dark'); label(); });
+  label();
+})();
+</script>
+</body>
+</html>

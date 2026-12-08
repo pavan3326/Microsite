@@ -1,0 +1,8 @@
+{
+  "mode": {
+    "work": "For you to do",
+    "review": "For you to review",
+    "read": "To read"
+  },
+  "notBuilt": "This page is not built yet. The line above is what you will do on it."
+}

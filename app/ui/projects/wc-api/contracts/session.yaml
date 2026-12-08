@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Deal Studio, session
+  version: 0.1.0
+  description: |
+    Deal Studio (8 Dec 2026; carried over from the house UI, wave 8b): the session the studio and the deal room read
+    at start-up and after every sign-in, sign-out and role switch.
+
+    **Who answers "who is this".** The identity provider (ARX at integration; the demo sign-in until then) proves the
+    person and issues the bearer token. This contract answers "what may this person do here": the person's claims,
+    every role they hold, the role they act in, the capabilities of that role, the reporting line, and the firm's
+    business date and valuation as-at. The UI binds it in `core/session/app-session.ts` (`AppSessionApi`) and applies
+    it in `SessionBootstrap`; the seam to the identity provider is `WcAuthProvider` (`@wc/core`, `auth-provider.ts`).
+
+    **Capabilities, not roles.** The UI hides or shows by capability (`DS_CAPABILITIES` in
+    `projects/studio/src/app/core/capabilities.ts`, `DR_CAPABILITIES` in the deal room); a capability outside that list
+    is ignored. Every API checks the same capability itself; the session only lets the UI agree with it.
+
+    **Roles at a scope.** A role is a persona granted at a scope: a business unit, a product line or a region. The
+    role acted in brings `persona.<code>` (which field policy reads), exactly one `scope.<kind>`, and the `area.*`
+    capabilities of the consoles where that persona works or reviews.
+
+    **Role acted in.** A person mapped to more than one role (00.1 role mapping) acts in one at a time. Either the token
+    carries the role (the demo token's `r` claim), or the UI calls `switchSessionRole`; decide with the ARX team. The
+    sign-in and the role switch are full page loads in the UI, so nothing cached for one role is shown to another.
+servers:
+  - url: /api/ds/v1
+security:
+  - bearerAuth: []
+paths:
+  /session:
+    get:
+      operationId: getSession
+      summary: The signed-in person's session — claims, roles, the role acted in, its capabilities, reporting line, business date.
+      description: |
+        Read at start-up after the identity provider has restored the identity (`WcAuthProvider.restore()`), and after
+        every sign-in and role switch. 401 when the token is absent, expired or not accepted: the UI opens its sign-in.
+      responses:
+        '200':
+          description: The session.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+  /session/actions/sign-out:
+    post:
+      operationId: signOut
+      summary: End the server session (the user menu's Sign out). The UI then ends the identity provider's session.
+      description: Repeating it changes nothing. 204 also when the session had already ended.
+      responses:
+        '204': { description: Signed out. }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+  /session/actions/switch-role:
+    post:
+      operationId: switchSessionRole
+      summary: Act in another of the person's roles (00.1 role mapping; the user menu's "Acting as"). Answers the new session.
+      description: |
+        Only a role in `roles` is accepted. Setting the role already acted in changes nothing. The UI reloads on the new
+        role's start page, so entitlements, rail and counts follow.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, description: One of the session's `roles`. }
+      responses:
+        '200':
+          description: The session in the new role.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: './_common.yaml#/components/responses/BadRequest' }
+        '401': { $ref: './_common.yaml#/components/responses/Unauthenticated' }
+        '422':
+          $ref: './_common.yaml#/components/responses/Problem422'
+          description: '`VAL-RANGE` (`role`) "This role is not one of yours."'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Session:
+      type: object
+      required: [user, roles, activeRole, capabilities, businessDate, valuationAsAt]
+      properties:
+        user: { $ref: '#/components/schemas/SessionUser' }
+        roles:
+          type: array
+          description: Every role the person holds (job titles as the firm names them, e.g. "Portfolio Manager").
+          items: { type: string }
+        activeRole: { type: string, description: The role acted in; one of `roles`. }
+        capabilities:
+          type: array
+          description: The capability codes granted to the active role (`area.*`, `dash.*`, `report.*`, `reg.*`, `admin.*`, `scope.*`; INS_CAPABILITIES).
+          items: { type: string }
+        businessDate: { $ref: './_common.yaml#/components/schemas/IsoDate' }
+        valuationAsAt:
+          $ref: './_common.yaml#/components/schemas/IsoDate'
+          description: The last signed-off valuation date (03.4).
+        clock:
+          type: [string, 'null']
+          format: date-time
+          description: The demo clock when the server runs one; null or absent = the real clock.
+    SessionUser:
+      type: object
+      required: [id, name, firstName, initials, jobTitle, officeId, officeName]
+      properties:
+        id: { type: string, description: The person's user id (00.1), e.g. INS-U-101. }
+        name: { type: string }
+        firstName: { type: string }
+        initials: { type: string }
+        jobTitle: { type: string, description: The person's title, shown in the user menu. }
+        officeId: { type: string }
+        officeName: { type: string }
+        reportsTo:
+          description: The person's manager on the reporting line (00.1; N12), null at the top of the firm.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [userId, name, jobTitle]
+              properties:
+                userId: { type: string }
+                name: { type: string }
+                jobTitle: { type: string }

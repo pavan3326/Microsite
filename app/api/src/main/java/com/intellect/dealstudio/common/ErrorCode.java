@@ -19,11 +19,19 @@ public enum ErrorCode {
     FIELD_READ_ONLY("FIELD-READ-ONLY", HttpStatus.FORBIDDEN),
     FIELD_HIDDEN("FIELD-HIDDEN", HttpStatus.FORBIDDEN),
     ACTION_NOT_ALLOWED("LINE-ACTION", HttpStatus.FORBIDDEN),
+    /** Decision D1: nobody signs off a line they own or wrote. */
+    FOUR_EYES("LINE-FOUR-EYES", HttpStatus.FORBIDDEN),
 
     NOT_FOUND("NOT-FOUND", HttpStatus.NOT_FOUND),
     METHOD_NOT_ALLOWED("METHOD", HttpStatus.METHOD_NOT_ALLOWED),
     MEDIA_TYPE("MEDIA-TYPE", HttpStatus.UNSUPPORTED_MEDIA_TYPE),
     LINE_STATE("LINE-STATE", HttpStatus.CONFLICT),
+    /** Only the person who recorded a meeting confirms its minutes (EV-MTG-03: "the meeting owner confirms"). */
+    MEETING_OWNER("MEETING-OWNER", HttpStatus.FORBIDDEN),
+    /** The minutes are not in a state that allows this step (no draft to confirm, for example). */
+    MINUTES_STATE("MINUTES-STATE", HttpStatus.CONFLICT),
+    /** Confirm is refused while an action has no owner or no due date (decision D6). */
+    MINUTES_INCOMPLETE("MINUTES-INCOMPLETE", HttpStatus.UNPROCESSABLE_ENTITY),
     VERSION_STALE("VERSION-STALE", HttpStatus.PRECONDITION_FAILED),
 
     VAL_REQ("VAL-REQ", HttpStatus.UNPROCESSABLE_ENTITY),

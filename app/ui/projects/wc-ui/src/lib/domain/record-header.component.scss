@@ -1,0 +1,99 @@
+// B9.1 Record header. The full header is in normal flow, never sticky, and never changes size on scroll.
+// The compact bar is fixed (out of flow) and only fades/slides in - no layout change, no feedback loop.
+:host { display: block; }
+
+.wc-rh__full {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-container);
+}
+
+.wc-rh__identity { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.wc-rh__who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wc-rh__name { font: var(--wc-type-h1); color: var(--color-heading); overflow-wrap: anywhere; }
+.wc-rh__name-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.wc-rh__top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.wc-rh__pos { display: inline-flex; align-items: center; gap: 2px; margin-inline-start: auto; }
+.wc-rh__pos-text { padding: 0 4px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); font-variant-numeric: var(--wc-numeric); white-space: nowrap; }
+.wc-rh__pos .is-disabled { opacity: 0.4; pointer-events: none; }
+.wc-rh__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.wc-rh__adviser { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-rh__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wc-rh__rows { display: flex; flex-direction: column; gap: 12px; }
+.wc-rh__danger { color: var(--color-error-600); }
+
+.wc-rh__details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: var(--wc-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-link);
+  font: var(--wc-type-body-s-bold);
+  cursor: pointer;
+
+  .is-open { transform: rotate(180deg); }
+}
+
+// ------------------------------------------------------------------ compact bar
+.wc-rh__bar {
+  position: fixed;
+  top: var(--wc-record-bar-top, var(--wc-shell-header-h, 0px));
+  z-index: var(--wc-z-record-header);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-container);
+  box-shadow: var(--wc-elevation-1);
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--wc-motion-exit-s) var(--wc-ease-exit),
+    transform var(--wc-motion-exit-s) var(--wc-ease-exit),
+    visibility 0s linear var(--wc-motion-exit-s);
+
+  &.is-shown {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity var(--wc-motion-enter-s) var(--wc-ease-enter),
+      transform var(--wc-motion-enter-s) var(--wc-ease-enter),
+      visibility 0s;
+  }
+}
+
+.wc-rh__bar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--wc-type-sh1);
+  color: var(--color-heading);
+}
+
+.wc-rh__bar-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-rh__bar,
+  .wc-rh__bar.is-shown { transition: none; transform: none; }
+}
+
+@media (max-width: 599.98px) {
+  .wc-rh__full { padding: 12px 16px; }
+  .wc-rh__actions { width: 100%; justify-content: flex-end; }
+  .wc-rh__bar { --wc-record-bar-top: var(--wc-shell-header-h-xs, 56px); padding: 8px 12px; gap: 8px; }
+  .wc-rh__bar-status { display: none; }
+}

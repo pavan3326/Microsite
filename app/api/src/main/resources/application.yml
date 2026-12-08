@@ -11,6 +11,11 @@ spring:
     default: local
   jackson:
     default-property-inclusion: non_absent
+  servlet:
+    multipart:
+      # Minutes uploads (decision D6) are capped at 10 MB; a little headroom for the form around the file.
+      max-file-size: 10MB
+      max-request-size: 11MB
   flyway:
     # Shared scripts, then the vendor's own (the audit trigger differs). Each profile adds the demo bid
     # (db/migration/demo) to its own list; drop it in any environment that holds real bids.
@@ -23,6 +28,11 @@ dealstudio:
     # Leave empty to make a fresh key at each start (tokens then end with the process).
     demo-secret: ""
     token-hours: 8
+  jobs:
+    # The overdue-action scan (EV-MTG-06) queues a job on DS_JOB_QUEUE and runs it. Off with enabled: false.
+    enabled: true
+    overdue-scan-ms: 900000
+    overdue-first-run-ms: 120000
 
 logging:
   level:

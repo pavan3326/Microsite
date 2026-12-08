@@ -157,4 +157,73 @@ class ApprovalRuleTest {
         LineFacts empty = new LineFacts("DRAFTED", null, null, Set.of(), null, null, 1L);
         assertThat(ApprovalRule.returnOf(empty, sofia).reason()).isEqualTo("Nothing to return yet.");
     }
+
+    // ---------------------------------------------------------------- D1: segregation of duties
+
+    static final Person JORDAN = new Person(7, "Jordan Lee");     // final approver
+    static final Person PRIYA = new Person(11, "Priya Nair");     // a second product reviewer on the bid
+
+    /** A dated line owned by Daniel, who is also the bid's product reviewer (D3). */
+    static LineFacts danielsDatedLine(String status) {
+        return new LineFacts(status, "An answer.", "ROADMAP", Set.of("DATED"), null, "R27.2", DANIEL.userId(), Set.of(), null);
+    }
+
+    static Verdict fourEyes(Person me, boolean approver, LineFacts l, List<Person> otherProductReviewers) {
+        Asker a = new Asker(me, approver, SIGNERS, true, Map.of("PRODUCT", otherProductReviewers), JORDAN);
+        return ApprovalRule.approvalOf(l, a, RULES);
+    }
+
+    @Test
+    void ownerWhoIsTheReviewerCannotSignOffTheirOwnLine() {
+        Verdict v = fourEyes(DANIEL, true, danielsDatedLine("IN_EDIT"), List.of());
+        assertThat(v.fourEyes()).isTrue();
+        assertThat(v.signer()).isEqualTo(JORDAN);
+        assertThat(v.reason()).startsWith("You own or wrote this line, so you cannot sign it off.");
+    }
+
+    @Test
+    void ownersLineRoutesToAnotherHolderOfTheReviewerRoleFirst() {
+        LineFacts l = danielsDatedLine("IN_EDIT");
+        Asker a = new Asker(ASHA, true, SIGNERS, true, Map.of("PRODUCT", List.of(PRIYA)), JORDAN);
+        assertThat(ApprovalRule.routedSigner("PRODUCT", l, a)).isEqualTo(PRIYA);
+        Verdict signs = fourEyes(PRIYA, true, l, List.of(PRIYA));
+        assertThat(signs.ok()).isTrue();
+        assertThat(signs.label()).isEqualTo("Sign off");
+    }
+
+    @Test
+    void ownersLineFallsThroughToTheFinalApproverWhenNoOtherReviewerIsOnTheBid() {
+        LineFacts l = danielsDatedLine("SIGNOFF");
+        Asker a = new Asker(ASHA, true, SIGNERS, true, Map.of("PRODUCT", List.of()), JORDAN);
+        assertThat(ApprovalRule.routedSigner("PRODUCT", l, a)).isEqualTo(JORDAN);
+        Verdict v = fourEyes(JORDAN, false, l, List.of());
+        assertThat(v.ok()).isTrue();
+        assertThat(v.outcome()).isEqualTo(Outcome.APPROVED);
+    }
+
+    @Test
+    void theWriterOfAnAnswerCannotSignItOffEither() {
+        LineFacts l = new LineFacts("IN_EDIT", "An answer.", "ROADMAP", Set.of("DATED"), null, "R27.2", ASHA.userId(),
+                Set.of(), DANIEL.userId());
+        Verdict v = fourEyes(DANIEL, true, l, List.of());
+        assertThat(v.fourEyes()).isTrue();
+        assertThat(v.signer()).isEqualTo(JORDAN);
+    }
+
+    @Test
+    void nobodyIndependentLeftIsRefusedPlainly() {
+        LineFacts l = new LineFacts("IN_EDIT", "An answer.", "ROADMAP", Set.of("DATED"), null, "R27.2", DANIEL.userId(),
+                Set.of(), JORDAN.userId());
+        Verdict v = fourEyes(ASHA, true, l, List.of());
+        assertThat(v.ok()).isFalse();
+        assertThat(v.reason()).startsWith("Nobody on this bid can sign off this line without signing their own work.");
+    }
+
+    @Test
+    void withSegregationOffTheNamedReviewerSignsTheirOwnLine() {
+        Verdict v = ApprovalRule.approvalOf(danielsDatedLine("IN_EDIT"), new Asker(DANIEL, true, SIGNERS), RULES);
+        assertThat(v.ok()).isTrue();
+        assertThat(v.label()).isEqualTo("Sign off");
+        assertThat(v.fourEyes()).isFalse();
+    }
 }

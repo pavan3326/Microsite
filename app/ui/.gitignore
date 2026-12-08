@@ -1,0 +1,67 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Harness build cache
+/projects/wc-ui/harness/.angular
+__pycache__/
+
+# Review evidence screenshots (28 Oct 2026): 7,771 images / ~760 MB of QA evidence, kept out of the shared repo.
+# The review reports, CSVs and workbooks beside them ARE committed. The images ship separately as an evidence zip.
+/docs/review/**/*.png
+/docs/review/**/*.jpg
+/docs/screens/**/*.png
+
+# Vitest result cache written under library folders during test runs
+**/node_modules/.vite/
+.worktrees/
+
+# Release zips (tools/package_release.py writes them here)
+/release/*.zip
+
+# Tomcat packages written by tools/package_tomcat_war.py (02-Dec-2026)
+/release/tomcat/
+
+# Angular build cache, anywhere
+.angular/

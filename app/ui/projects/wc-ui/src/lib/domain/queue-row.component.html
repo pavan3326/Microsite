@@ -1,0 +1,65 @@
+<div class="wc-qr__main">
+  <button
+    wcIconButton
+    size="dense"
+    class="wc-qr__expand"
+    [actionable]="false"
+    [icon]="expanded() ? icons.collapse : icons.expand"
+    [label]="(expanded() ? 'wc.queueRow.hideGrounding' : 'wc.queueRow.showGrounding') | transloco: { title: item().title, subject: item().household.name }"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  ></button>
+  <wc-severity class="wc-qr__sev" [severity]="item().severity" [nudgeClass]="item().nudgeClass" variant="with-class" />
+  @if (item().household.canOpen && item().household.route) {
+    <a class="wc-qr__household wc-qr__subject-link" [routerLink]="item().household.route">{{ item().household.name }}</a>
+  } @else {
+    <span class="wc-qr__household">{{ item().household.name }}</span>
+  }
+  <span class="wc-qr__title">
+    {{ item().title }}
+    @if (item().status === 'actioned') {
+      <wc-status-chip [label]="'wc.queueRow.actioned' | transloco" tone="neutral" />
+    }
+    @if (item().status === 'snoozed' && item().snoozedUntil) {
+      <span class="wc-qr__snoozed">{{ 'wc.queueRow.snoozedUntil' | transloco: { date: snoozedText() } }}</span>
+    }
+  </span>
+  <wc-status-chip class="wc-qr__stage" [label]="stageKey() | transloco" [tone]="stageTone()" [icon]="null" />
+  <span class="wc-qr__due" [class.is-overdue]="due()?.overdue" [attr.title]="dueDate()">
+    @if (due()?.overdue) {
+      <wc-icon [icon]="icons.overdue" size="xs" />
+    }
+    {{ due()?.text }}
+  </span>
+  <span class="wc-qr__actions">
+    <button wcButton variant="ghost" size="small" [attr.aria-label]="'wc.queueRow.actionAria' | transloco: { action: item().actionLabel, subject: item().household.name }" (click)="act.emit(item())">
+      {{ item().actionLabel }}
+    </button>
+    <button wcButton variant="tertiary" size="small" [matMenuTriggerFor]="draftMenu" [attr.aria-label]="'wc.queueRow.draftFor' | transloco: { subject: item().household.name }">{{ 'wc.queueRow.draft' | transloco }}</button>
+    @if (canSnooze()) {
+      <button
+        wcButton
+        variant="tertiary"
+        size="small"
+        [disabledReason]="snoozeLimit() ? ('wc.queueRow.snoozeLimit' | transloco) : ''"
+        [matMenuTriggerFor]="snoozeMenu"
+      >
+        {{ 'wc.queueRow.snooze' | transloco }}
+      </button>
+    }
+  </span>
+</div>
+@if (expanded() && item().grounding) {
+  <wc-grounding class="wc-qr__grounding" [alert]="item().grounding!" variant="inline" (act)="act.emit(item())" />
+}
+
+<mat-menu #draftMenu="matMenu" xPosition="before">
+  @for (k of draftKinds; track k) {
+    <button mat-menu-item (click)="draft.emit(k)">{{ draftKey(k) | transloco }}</button>
+  }
+</mat-menu>
+<mat-menu #snoozeMenu="matMenu" xPosition="before">
+  @for (n of snoozeDays; track n) {
+    <button mat-menu-item (click)="snooze.emit(n)">{{ 'wc.queueRow.snoozeFor' | transloco: { count: n } }}</button>
+  }
+</mat-menu>

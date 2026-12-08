@@ -1,0 +1,113 @@
+<section class="g-section" id="feedback">
+  <div class="g-head">
+    <span class="g-kicker">B7 · Feedback</span>
+    <h2 class="g-h2">Banners, toasts, loading and empty states</h2>
+    <p class="g-lead">One surface per event. Conditions persist as banners at their scope; finished reversible actions are toasts (6 s, 10 s with Undo, paused on hover and focus, one at a time, bottom-left); errors never look like empty lists.</p>
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head"><h3 class="g-demo-title">Inline banners</h3></div>
+    <wc-banner tone="info" title="Prices as at 28 Sep 2026, 5:30pm" body="Today’s valuation is still running. Values may change after 7pm." [dismissible]="true" />
+    <wc-banner tone="success" title="Risk profile completed" body="The investment proposal is now available for the Birch account." [dismissible]="true" />
+    <wc-banner tone="warning" title="Due diligence expires in 21 days" body="Contact the client now so there is no gap in the client’s record." [dismissible]="true" dismissKey="gallery-dd">
+      <a wcBannerAction wcLink variant="standalone" [arrow]="true" href="#">Record client contact</a>
+    </wc-banner>
+    <wc-banner tone="error" title="Holdings could not be loaded" body="The rest of this record is up to date. Reference 7F3K-92QD.">
+      <button wcBannerAction wcButton variant="ghost" size="small">Try again</button>
+    </wc-banner>
+    <wc-banner tone="error" scope="blocking" title="You cannot issue advice while your Statement of Professional Standing has lapsed">
+      <a wcBannerAction wcLink variant="standalone" [arrow]="true" href="#">Renew in My practice</a>
+    </wc-banner>
+  </div>
+
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Toasts</h3><p class="g-note">Fire five at once: one shows, three queue, the rest collapse into "n updates — View in notifications". Alt+T focuses the toast.</p></div>
+      <div class="g-row">
+        <button wcButton variant="ghost" (click)="toastUndo()">Archive task (Undo)</button>
+        <button wcButton variant="ghost" (click)="toastInfo()">Background job (View)</button>
+        <button wcButton variant="ghost" (click)="toastError()">Background failure</button>
+        <button wcButton variant="ghost" (click)="toastBurst()">Fire 5 toasts</button>
+      </div>
+      <p class="g-note" aria-live="polite">{{ lastResult() }}</p>
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Spinners and progress</h3><p class="g-note">Nothing under 300 ms; the label appears after 3 s; progress is truthful ("3 of 50").</p></div>
+      <div class="g-row">
+        <wc-spinner size="sm" [delay]="0" />
+        <wc-spinner size="md" [delay]="0" />
+        <wc-spinner size="lg" [delay]="0" label="Calculating charges…" />
+      </div>
+      <wc-progress-bar [value]="(progress() / 50) * 100" [valueText]="progress() + ' of 50'" label="Documents uploaded" />
+      <wc-progress-bar label="Refreshing valuations" />
+      <wc-progress-bar [value]="100" state="complete" label="Rebalance complete" valueText="12 of 12" />
+      <wc-progress-bar [value]="42" state="failed" label="Upload failed" valueText="21 of 50" />
+      <div class="g-row"><button wcButton variant="ghost" size="small" (click)="step()">Advance</button></div>
+    </div>
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head"><h3 class="g-demo-title">Skeletons</h3></div>
+    <div class="g-grid-3">
+      <div class="g-cell"><span class="g-label">Table</span><wc-skeleton preset="table" [rows]="3" /></div>
+      <div class="g-cell"><span class="g-label">Form</span><wc-skeleton preset="form" [rows]="3" /></div>
+      <div class="g-cell"><span class="g-label">List</span><wc-skeleton preset="list" [rows]="3" /></div>
+    </div>
+  </div>
+
+  <div class="g-demo">
+    <div class="g-demo-head"><h3 class="g-demo-title">States: never blank, never "No data"</h3></div>
+    <div class="g-grid-3">
+      <wc-state variant="first-use" heading="No clients yet" body="Clients appear here when an onboarding case is activated.">
+        <button wcButton variant="primary">Start an enquiry</button>
+      </wc-state>
+      <wc-state variant="empty" heading="Nothing due today" body="Your next review is on 2 Oct 2026." />
+      <wc-state variant="no-results" heading="No accounts match ‘smyth’ with 2 filters applied">
+        <button wcButton variant="ghost">Clear filters</button>
+        <button wcButton variant="tertiary">Clear search</button>
+      </wc-state>
+      <wc-state variant="error" heading="The client book could not be loaded" body="Your filters are kept. Try again, or come back later." reference="7F3K-92QD">
+        <button wcButton variant="primary">Try again</button>
+      </wc-state>
+      <wc-state variant="permission" heading="You don’t have access to this client" body="Ask the account’s manager or your administrator.">
+        <a wcLink variant="standalone" href="#">Back to client book</a>
+      </wc-state>
+      <wc-state variant="not-applicable" heading="Not applicable for a trust" />
+    </div>
+  </div>
+</section>
+
+<section class="g-section" id="overlays">
+  <div class="g-head">
+    <span class="g-kicker">B8 · Overlays</span>
+    <h2 class="g-h2">Dialogs, confirmations, side panels, popovers and tooltips</h2>
+    <p class="g-lead">Page → drawer → dialog, never deeper. Confirmations name the verb and the object, start focus on Cancel and never default to the destructive button. On phones every surface opens full screen and popovers become bottom sheets.</p>
+  </div>
+  <div class="g-grid-2">
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Dialogs</h3></div>
+      <div class="g-row">
+        <button wcButton variant="ghost" (click)="openDialog()">Raise task (dialog)</button>
+        <button wcButton variant="danger-ghost" (click)="confirmDanger()">Abandon case…</button>
+        <button wcButton variant="danger-ghost" (click)="confirmTyped()">Supersede report…</button>
+        <button wcButton variant="ghost" (click)="confirmDiscard()">Discard changes…</button>
+      </div>
+      <p class="g-note" aria-live="polite">Result: {{ lastResult() || '—' }}</p>
+    </div>
+    <div class="g-demo">
+      <div class="g-demo-head"><h3 class="g-demo-title">Side panels, popover and tooltip</h3></div>
+      <div class="g-row">
+        <button wcButton variant="ghost" (click)="openPanel('standard', true)">Open panel (480, modal)</button>
+        <button wcButton variant="ghost" (click)="openPanel('wide', true)">Open panel (720)</button>
+        <button wcButton variant="ghost" (click)="openPanel('standard', false)">Open non-modal preview</button>
+      </div>
+      <div class="g-row">
+        <button wcButton variant="tertiary" [wcPopover]="why" label="Why this alert">Why?</button>
+        <button wcButton variant="tertiary" wcTooltip="Prices as at 28 Sep 2026, 5:30pm">Hover or focus me</button>
+      </div>
+      <ng-template #why>
+        <wc-grounding [alert]="grounding" variant="popover" />
+      </ng-template>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,98 @@
+// Chip select (08 §4). Pill toggles; selected chips fill Aurum 100 with a tick that grows in, so the
+// state never relies on colour alone.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-2);
+  min-width: 0;
+}
+
+.wc-cs__label {
+  font: var(--wc-type-label);
+  color: var(--color-subheading);
+}
+
+.wc-cs__asterisk { color: var(--color-input-mandatory); }
+
+.wc-cs__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-space-2);
+}
+
+.wc-cs__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-slate-300);
+  border-radius: var(--wc-radius-pill);
+  background: var(--color-container);
+  color: var(--color-slate-800);
+  font: var(--wc-type-body-s-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--wc-motion-control) var(--wc-ease-standard),
+    border-color var(--wc-motion-control) var(--wc-ease-standard),
+    padding var(--wc-motion-control) var(--wc-ease-standard);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-aurum-500);
+    background: var(--color-aurum-50);
+  }
+
+  &.is-selected {
+    gap: 6px;
+    padding-inline-start: 10px;
+    border-color: var(--color-aurum-600);
+    background: var(--color-aurum-100);
+    color: var(--color-aurum-900);
+  }
+
+  &:focus-visible {
+    outline: var(--wc-focus-ring-width) solid var(--wc-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    border-color: var(--color-slate-200);
+    color: var(--wc-color-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.wc-cs__tick {
+  display: inline-grid;
+  place-items: center;
+  width: 0;
+  overflow: hidden;
+  transition: width var(--wc-motion-control) var(--wc-ease-standard);
+}
+
+.is-selected .wc-cs__tick { width: 14px; }
+
+.wc-cs__hint {
+  font: var(--wc-type-body-s);
+  color: var(--wc-color-text-secondary);
+}
+
+.wc-cs__error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font: var(--wc-type-body-s-bold);
+  color: var(--color-status-error);
+
+  wc-icon { margin-top: 1px; }
+}
+
+@media (pointer: coarse) {
+  .wc-cs__chip { min-height: var(--wc-target-comfortable); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-cs__chip,
+  .wc-cs__tick { transition: none; }
+}

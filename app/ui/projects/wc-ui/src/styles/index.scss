@@ -1,0 +1,9 @@
+// @wc/ui global styles - the one stylesheet an application includes (angular.json "styles").
+// Order: primitives (layer 1) -> usage tokens (layer 2) -> type -> Material bridge -> base.
+@use './primitives';
+@use './usage';
+@use './typography';
+@use './theme';
+@use './base';
+@use './form-grid';
+@use './chart-gallery';

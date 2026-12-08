@@ -1,0 +1,98 @@
+// Form navigator (08 §2): a vertical list with progress in the wide band; a chip row otherwise.
+:host { display: block; min-width: 0; }
+
+.wc-fl__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-3);
+  min-width: 0;
+}
+
+.wc-fl__progress { display: flex; flex-direction: column; gap: 6px; padding: 0 var(--wc-space-3); }
+.wc-fl__progress-text { font: var(--wc-type-body-xs); color: var(--wc-color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+.wc-fl__progress-track { height: 4px; border-radius: var(--wc-radius-pill); background: var(--color-slate-200); overflow: hidden; }
+.wc-fl__progress-bar { display: block; height: 100%; border-radius: inherit; background: var(--color-success-600); transition: width var(--wc-motion-feedback) var(--wc-ease-standard); }
+@for $i from 0 through 10 {
+  .wc-fl__progress-bar--#{$i} { width: $i * 10%; }
+}
+
+.wc-fl__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+
+.wc-fl__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--wc-space-3);
+  border: 0;
+  border-radius: var(--wc-radius-control);
+  background: none;
+  color: var(--color-slate-700);
+  font: var(--wc-type-body-s);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--wc-motion-control) var(--wc-ease-standard), color var(--wc-motion-control) var(--wc-ease-standard);
+
+  &:hover { background: var(--color-slate-100); color: var(--color-slate-950); }
+  &:focus-visible { outline: var(--wc-focus-ring-width) solid var(--wc-color-focus-ring); outline-offset: -2px; }
+
+  &.is-current {
+    background: var(--color-container);
+    color: var(--color-slate-950);
+    font: var(--wc-type-body-s-bold);
+    box-shadow: var(--wc-elevation-1);
+  }
+
+  &.is-current::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 8px 0;
+    width: 3px;
+    border-radius: var(--wc-radius-pill);
+    background: var(--color-aurum-600);
+  }
+}
+
+.wc-fl__text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: 6px 0; }
+.wc-fl__label { overflow-wrap: anywhere; }
+.wc-fl__state { flex: none; color: var(--color-slate-400); }
+.is-in-progress .wc-fl__state { color: var(--color-aurum-600); }
+.is-complete .wc-fl__state { color: var(--color-success-600); }
+.is-error .wc-fl__state { color: var(--color-status-error); }
+.is-error .wc-fl__label { color: var(--color-status-error); }
+
+// Row mode (medium and narrow bands): a horizontal chip row that scrolls sideways.
+:host(.wc-form-nav--row) .wc-fl__nav {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: var(--wc-space-5);
+  padding: var(--wc-space-2) 0;
+  background: var(--color-bg);
+}
+:host(.wc-form-nav--row) .wc-fl__progress { display: none; }
+:host(.wc-form-nav--row) .wc-fl__list {
+  flex-direction: row;
+  gap: var(--wc-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+:host(.wc-form-nav--row) .wc-fl__item {
+  width: auto;
+  min-height: 34px;
+  border: 1px solid var(--color-slate-300);
+  border-radius: var(--wc-radius-pill);
+  background: var(--color-container);
+  white-space: nowrap;
+
+  &.is-current { border-color: var(--color-aurum-600); background: var(--color-aurum-100); color: var(--color-aurum-900); box-shadow: none; }
+  &.is-current::before { display: none; }
+}
+:host(.wc-form-nav--row) .wc-fl__text { padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-fl__item, .wc-fl__progress-bar { transition: none; }
+}
+.wc-fl__opt { font: var(--wc-type-body-xs); color: var(--wc-color-text-secondary); }

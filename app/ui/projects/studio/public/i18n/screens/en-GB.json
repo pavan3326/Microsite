@@ -1,0 +1,15 @@
+{
+  "mode": {
+    "work": "You work here",
+    "review": "You review here",
+    "read": "You read here"
+  },
+  "notBuilt": "This screen is not built yet. The line above is what you will do on it.",
+  "fieldsHeading": "What you will see on it",
+  "field": {
+    "edit": "Edit",
+    "editOwn": "Edit where you own it",
+    "editHeld": "Edit when it waits on you",
+    "read": "Read"
+  }
+}

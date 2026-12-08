@@ -1,0 +1,55 @@
+:host { display: flex; flex-direction: column; gap: var(--wc-space-3); }
+
+.wc-upload__zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wc-space-2);
+  min-height: 120px;
+  padding: var(--wc-space-6);
+  border: 1px dashed var(--color-slate-500);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-slate-25);
+  text-align: center;
+  transition: background-color var(--wc-motion-control) ease, border-color var(--wc-motion-control) ease;
+
+  &.is-over { border-color: var(--color-aurum-600); background: var(--color-aurum-50); }
+  &.is-full { color: var(--wc-color-text-disabled); }
+}
+
+.wc-upload__zone-icon { color: var(--color-icon-action); }
+.wc-upload__zone-text { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: var(--wc-space-2); }
+.wc-upload__rules { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+
+.wc-upload__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--wc-radius-control);
+}
+
+.wc-upload__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-3);
+  min-height: 48px;
+  padding: 8px 8px 8px 16px;
+
+  & + & { border-top: 1px solid var(--color-divider); }
+}
+
+.wc-upload__type { color: var(--color-icon-default); }
+.wc-upload__meta { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.wc-upload__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-upload__detail { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); font-variant-numeric: var(--wc-numeric); }
+.wc-upload__error { font: var(--wc-type-body-s-bold); color: var(--color-status-error); }
+.wc-upload__bar { margin-top: 4px; max-width: 280px; }
+.wc-upload__status { display: flex; align-items: center; gap: var(--wc-space-1); flex: none; }
+.is-ok { color: var(--color-status-success); }
+.is-err { color: var(--color-status-error); }
+
+@media (max-width: 599.98px) {
+  .wc-upload__drag { display: none; }
+}

@@ -45,8 +45,9 @@ public class AuditService {
         jdbc.sql("""
                 INSERT INTO DS_AUD_EVENT (ACTOR_LOGIN, ACTOR_KIND, ACTION, ENTITY_TYPE, ENTITY_ID, BU_CODE, SCOPE_TYPE,
                                           SCOPE_VALUE, DETAIL_JSON)
-                VALUES (:actor, 'STAFF', :action, :type, :id, :bu, :st, :sv, :detail)""")
+                VALUES (:actor, :kind, :action, :type, :id, :bu, :st, :sv, :detail)""")
                 .param("actor", e.actorLogin()).param("action", e.action())
+                .param("kind", e.actorLogin() != null && e.actorLogin().startsWith("system:") ? "SYSTEM" : "STAFF")
                 .param("type", e.entityType()).param("id", e.entityId())
                 .param("bu", e.buCode()).param("st", e.scopeType()).param("sv", e.scopeValue())
                 .param("detail", toJson(e.detail()))

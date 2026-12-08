@@ -1,0 +1,160 @@
+// Segmented control (08 §4). A Slate track with the checked segment lifted on white; the track keeps
+// the field height so it lines up with inputs on the same row. Wraps rather than overflowing on phones.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-2);
+  min-width: 0;
+}
+
+.wc-seg__label {
+  font: var(--wc-type-label);
+  color: var(--color-subheading);
+}
+
+.wc-seg__asterisk { color: var(--color-input-mandatory); }
+
+// The frame is a size container: on a narrow card the segments become an even grid instead of
+// wrapping into a ragged second line. Up to three options stay on one row (labels wrap inside the
+// segment); larger counts go two-up (an odd last option spans the row); below 300 px odd counts stack.
+.wc-seg__frame { container-type: inline-size; min-width: 0; }
+
+.wc-seg__track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  min-height: var(--wc-field-height);
+  padding: 3px;
+  border-radius: var(--wc-radius-control);
+  background: var(--color-slate-100);
+  box-shadow: inset 0 0 0 1px var(--color-slate-200);
+}
+
+:host(.wc-segmented--full) .wc-seg__track { display: flex; align-self: stretch; }
+
+.wc-seg__option {
+  flex: 1 1 auto;
+  min-height: calc(var(--wc-field-height) - 6px);
+  padding: 0 var(--wc-space-4);
+  border: 0;
+  border-radius: calc(var(--wc-radius-control) - 2px);
+  background: transparent;
+  color: var(--color-slate-700);
+  font: var(--wc-type-body-s-bold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--wc-motion-control) var(--wc-ease-standard),
+    color var(--wc-motion-control) var(--wc-ease-standard),
+    box-shadow var(--wc-motion-control) var(--wc-ease-standard);
+
+  &:hover:not(:disabled):not(.is-checked) {
+    background: color-mix(in srgb, var(--color-slate-0) 55%, transparent);
+    color: var(--color-slate-950);
+  }
+
+  &.is-checked {
+    background: var(--color-container);
+    color: var(--color-aurum-900);
+    box-shadow: var(--wc-elevation-1);
+  }
+
+  // Decision GAP-69 (5 Oct 2026): in forced-colours (Windows High Contrast) mode fill and shadow are
+  // dropped, so the selected segment carries a Highlight border instead of relying on them.
+  @media (forced-colors: active) {
+    &.is-checked {
+      border: 2px solid Highlight;
+      padding: 0 calc(var(--wc-space-4) - 2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--wc-focus-ring-width) solid var(--wc-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    color: var(--wc-color-text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+// Final polish (8 Oct 2026): with nothing chosen, the Slate track read as disabled. Undecided, each segment is an
+// outlined white choice in body text, so the control reads as waiting for a decision; once one is chosen the track
+// returns to the lifted-segment look.
+.wc-seg__track.is-undecided {
+  gap: var(--wc-space-2);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+
+  .wc-seg__option:not(:disabled) {
+    min-height: var(--wc-field-height);
+    border-radius: var(--wc-radius-control);
+    background: var(--color-container);
+    color: var(--color-body-m);
+    box-shadow: inset 0 0 0 1px var(--color-input-active-border);
+
+    &:hover {
+      background: var(--color-container);
+      color: var(--color-body-m);
+      box-shadow: inset 0 0 0 2px var(--color-input-active-border);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wc-seg__option { border: 1px solid ButtonText; }
+  }
+}
+
+.wc-seg__hint {
+  font: var(--wc-type-body-s);
+  color: var(--wc-color-text-secondary);
+}
+
+.wc-seg__error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font: var(--wc-type-body-s-bold);
+  color: var(--color-status-error);
+
+  wc-icon { margin-top: 1px; }
+}
+
+@container (max-width: 459px) {
+  .wc-seg__track { display: grid; grid-template-columns: minmax(0, 1fr); align-self: stretch; }
+  .wc-seg__track.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wc-seg__track.is-few { grid-template-columns: repeat(var(--_n), minmax(0, 1fr)); }
+  // An odd count above three (5, 7): two-up, the last option spanning the row, so nothing is left ragged.
+  .wc-seg__track:not(.is-few):not(.is-even) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wc-seg__track:not(.is-few):not(.is-even) .wc-seg__option:last-child { grid-column: 1 / -1; }
+  .wc-seg__option { white-space: normal; padding-block: 6px; padding-inline: var(--wc-space-2); }
+}
+
+@container (max-width: 299px) {
+  .wc-seg__track:not(.is-even) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (pointer: coarse) {
+  .wc-seg__option { min-height: var(--wc-target-comfortable); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-seg__option { transition: none; }
+}
+
+// Above five options: a plain select at field height (the control is no longer a segmented choice).
+.wc-seg__select {
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: var(--wc-field-height);
+  padding: 0 var(--wc-space-3);
+  border: 1px solid var(--color-input-active-border);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-container);
+  color: var(--color-body-m);
+  font: var(--wc-type-body-m);
+}

@@ -1,0 +1,16 @@
+import type { MockDomain } from '@wc/api/lib/mock/mock-engine';
+
+/**
+ * The in-browser mock's domains, for the per-domain switch (`environment.mockDomains`; house wave 8b). Each area can
+ * move to the real backend on its own: leave it out of `mockDomains` and its calls go to `apiBaseUrl` while every
+ * other area stays mocked. Prefixes are relative to the API base path (`/api/ds/v1`) and follow the contracts:
+ * `session.yaml`, `reference-data.yaml`, `deal-studio.yaml`.
+ */
+export const DS_MOCK_DOMAINS: readonly MockDomain[] = [
+  { name: 'session', prefixes: ['/session'] },
+  { name: 'reference-data', prefixes: ['/reference-data', '/ui-text'] },
+  { name: 'bids', prefixes: ['/bids'] },
+];
+
+/** No aliases yet; one name may later switch on several area domains together. */
+export const DS_MOCK_ALIASES: Readonly<Record<string, readonly string[]>> = {};

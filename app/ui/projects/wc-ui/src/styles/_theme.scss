@@ -1,0 +1,418 @@
+// Angular Material 22 bridge (03 A.3). Material is themed ONLY through mat.theme,
+// mat.theme-overrides and the per-component mat.*-overrides mixins. Every key below is
+// validated by Material at compile time (an unknown key is a Sass @error).
+// The generated tonal palettes are a fallback only: every system role the portal uses is
+// pinned to a Symphony token with mat.theme-overrides, so no generated tone reaches a screen.
+@use '@angular/material' as mat;
+
+$wc-font: ('Lato', 'Segoe UI', system-ui, -apple-system, sans-serif);
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$green-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: $wc-font,
+        brand-family: $wc-font,
+        regular-weight: 400,
+        medium-weight: 600,
+        bold-weight: 700,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-btn-active),
+      on-primary: var(--color-slate-0),
+      primary-container: var(--color-aurum-100),
+      on-primary-container: var(--color-aurum-900),
+      secondary: var(--color-forest-900),
+      on-secondary: var(--color-slate-0),
+      secondary-container: var(--color-aurum-100),
+      on-secondary-container: var(--color-aurum-900),
+      tertiary: var(--color-forest-700),
+      on-tertiary: var(--color-slate-0),
+      surface: var(--color-container),
+      surface-container-lowest: var(--color-slate-0),
+      surface-container-low: var(--color-slate-25),
+      surface-container: var(--color-slate-0),
+      surface-container-high: var(--color-slate-0),
+      surface-container-highest: var(--color-slate-100),
+      on-surface: var(--color-body-m),
+      on-surface-variant: var(--color-subheading),
+      outline: var(--wc-field-border-rest),
+      outline-variant: var(--color-divider),
+      error: var(--color-status-error),
+      on-error: var(--color-slate-0),
+      error-container: var(--color-error-100),
+      on-error-container: var(--color-error-700),
+      inverse-surface: var(--color-slate-950),
+      inverse-on-surface: var(--color-slate-0),
+      scrim: var(--color-slate-700),
+      body-medium-size: 14px,
+      body-medium-line-height: 22px,
+      body-large-size: 16px,
+      body-large-line-height: 24px,
+      body-small-size: 12px,
+      body-small-line-height: 18px,
+      label-large-size: 14px,
+      label-large-line-height: 22px,
+      label-large-weight: 700,
+      title-large-size: 22px,
+      title-large-line-height: 30px,
+      headline-small-size: 24px,
+      headline-small-line-height: 32px,
+      corner-extra-small: 4px,
+      corner-small: 8px,
+      corner-medium: 12px,
+      corner-large: 20px,
+      corner-extra-large: 40px,
+      corner-full: 9999px,
+    )
+  );
+
+  // ---------------------------------------------------------------- B4.6 Select (no form field)
+  // The Material arrow is made transparent; wc-select draws the Lucide chevron-down itself.
+  @include mat.select-overrides(
+    (
+      trigger-text-font: $wc-font,
+      trigger-text-size: 14px,
+      trigger-text-line-height: 22px,
+      trigger-text-weight: 400,
+      enabled-trigger-text-color: var(--color-body-m),
+      disabled-trigger-text-color: var(--color-input-disabled-text),
+      placeholder-text-color: var(--color-input-default-text),
+      enabled-arrow-color: transparent,
+      disabled-arrow-color: transparent,
+      focused-arrow-color: transparent,
+      invalid-arrow-color: transparent,
+      panel-background-color: var(--color-menu-bg),
+      container-elevation-shadow: var(--wc-elevation-2),
+    )
+  );
+
+  @include mat.option-overrides(
+    (
+      selected-state-layer-color: var(--color-menu-selected),
+      selected-state-label-text-color: var(--color-menu-text-selected),
+      hover-state-layer-color: var(--color-menu-hover),
+      focus-state-layer-color: var(--color-menu-hover),
+      label-text-color: var(--color-menu-text),
+      label-text-font: $wc-font,
+      label-text-size: 14px,
+      label-text-line-height: 22px,
+    )
+  );
+
+  @include mat.autocomplete-overrides(
+    (
+      background-color: var(--color-menu-bg),
+      container-shape: 8px,
+      container-elevation-shadow: var(--wc-elevation-2),
+    )
+  );
+
+  // ---------------------------------------------------------------- B4.9 Checkbox
+  @include mat.checkbox-overrides(
+    (
+      selected-icon-color: var(--color-btn-active),
+      selected-hover-icon-color: var(--color-btn-hover),
+      selected-focus-icon-color: var(--color-btn-active),
+      selected-pressed-icon-color: var(--color-btn-pressed),
+      selected-checkmark-color: var(--color-slate-0),
+      unselected-icon-color: var(--wc-field-border-rest),
+      unselected-hover-icon-color: var(--color-aurum-600),
+      unselected-focus-icon-color: var(--color-aurum-600),
+      disabled-selected-icon-color: var(--color-slate-200),
+      disabled-unselected-icon-color: var(--color-slate-200),
+      disabled-selected-checkmark-color: var(--color-slate-0),
+      disabled-label-color: var(--color-input-disabled-text),
+      selected-hover-state-layer-color: var(--color-aurum-100),
+      unselected-hover-state-layer-color: var(--color-aurum-100),
+      selected-focus-state-layer-color: var(--color-aurum-100),
+      unselected-focus-state-layer-color: var(--color-aurum-100),
+      label-text-color: var(--color-body-m),
+      label-text-font: $wc-font,
+      label-text-size: 14px,
+      label-text-line-height: 22px,
+      state-layer-size: var(--wc-target-comfortable),
+    )
+  );
+
+  // ---------------------------------------------------------------- B4.10 Radio
+  @include mat.radio-overrides(
+    (
+      selected-icon-color: var(--color-btn-active),
+      selected-hover-icon-color: var(--color-btn-hover),
+      selected-focus-icon-color: var(--color-btn-active),
+      selected-pressed-icon-color: var(--color-btn-pressed),
+      unselected-icon-color: var(--wc-field-border-rest),
+      unselected-hover-icon-color: var(--color-aurum-600),
+      unselected-focus-icon-color: var(--color-aurum-600),
+      disabled-selected-icon-color: var(--color-slate-400),
+      disabled-unselected-icon-color: var(--color-slate-200),
+      disabled-label-color: var(--color-input-disabled-text),
+      ripple-color: var(--color-aurum-100),
+      checked-ripple-color: var(--color-aurum-100),
+      label-text-color: var(--color-body-m),
+      label-text-font: $wc-font,
+      label-text-size: 14px,
+      label-text-line-height: 22px,
+      state-layer-size: var(--wc-target-comfortable),
+    )
+  );
+
+  // ---------------------------------------------------------------- B4.11 Toggle (36 x 20 track, 16 thumb)
+  @include mat.slide-toggle-overrides(
+    (
+      track-width: 36px,
+      track-height: 20px,
+      track-shape: 9999px,
+      track-outline-color: transparent,
+      track-outline-width: 0,
+      selected-track-outline-color: transparent,
+      disabled-unselected-track-outline-color: transparent,
+      handle-width: 16px,
+      handle-height: 16px,
+      handle-shape: 9999px,
+      selected-handle-size: 16px,
+      unselected-handle-size: 16px,
+      pressed-handle-size: 16px,
+      with-icon-handle-size: 16px,
+      selected-handle-horizontal-margin: 0 2px,
+      unselected-handle-horizontal-margin: 0 2px,
+      unselected-with-icon-handle-horizontal-margin: 0 2px,
+      selected-with-icon-handle-horizontal-margin: 0 2px,
+      selected-pressed-handle-horizontal-margin: 0 2px,
+      unselected-pressed-handle-horizontal-margin: 0 2px,
+      selected-icon-size: 12px,
+      unselected-icon-size: 0px,
+      selected-icon-color: var(--color-btn-active),
+      unselected-icon-color: transparent,
+      selected-track-color: var(--color-btn-active),
+      selected-hover-track-color: var(--color-btn-pressed),
+      selected-focus-track-color: var(--color-btn-active),
+      selected-pressed-track-color: var(--color-btn-pressed),
+      unselected-track-color: var(--color-slate-300),
+      unselected-hover-track-color: var(--color-slate-400),
+      unselected-focus-track-color: var(--color-slate-300),
+      unselected-pressed-track-color: var(--color-slate-400),
+      selected-handle-color: var(--color-slate-0),
+      selected-hover-handle-color: var(--color-slate-0),
+      selected-focus-handle-color: var(--color-slate-0),
+      selected-pressed-handle-color: var(--color-slate-0),
+      unselected-handle-color: var(--color-slate-0),
+      unselected-hover-handle-color: var(--color-slate-0),
+      unselected-focus-handle-color: var(--color-slate-0),
+      unselected-pressed-handle-color: var(--color-slate-0),
+      handle-elevation-shadow: none,
+      disabled-handle-elevation-shadow: none,
+      disabled-selected-track-color: var(--color-slate-200),
+      disabled-unselected-track-color: var(--color-slate-100),
+      disabled-selected-handle-color: var(--color-slate-0),
+      disabled-unselected-handle-color: var(--color-slate-0),
+      disabled-track-opacity: 1,
+      disabled-selected-handle-opacity: 1,
+      disabled-unselected-handle-opacity: 1,
+      state-layer-size: 32px,
+      selected-hover-state-layer-color: var(--color-aurum-100),
+      unselected-hover-state-layer-color: var(--color-aurum-100),
+      selected-focus-state-layer-color: var(--color-aurum-100),
+      unselected-focus-state-layer-color: var(--color-aurum-100),
+      label-text-color: var(--color-body-m),
+      label-text-font: $wc-font,
+      label-text-size: 14px,
+      label-text-line-height: 22px,
+    )
+  );
+
+  // Touch (04 RS-12): the toggle's touch target is as wide as its track, so the track widens to 44 px.
+  @media (pointer: coarse) {
+    @include mat.slide-toggle-overrides((track-width: var(--wc-target-min)));
+  }
+
+  // ---------------------------------------------------------------- B9.26 / B9.27 Date pickers
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: var(--color-container),
+      calendar-container-shape: 12px,
+      calendar-container-elevation-shadow: var(--wc-elevation-2),
+      calendar-date-selected-state-background-color: var(--color-btn-active),
+      calendar-date-selected-state-text-color: var(--color-slate-0),
+      calendar-date-today-outline-color: var(--color-aurum-600),
+      calendar-date-today-selected-state-outline-color: var(--color-slate-0),
+      calendar-date-hover-state-background-color: var(--color-aurum-100),
+      calendar-date-focus-state-background-color: var(--color-aurum-100),
+      calendar-date-in-range-state-background-color: var(--color-aurum-100),
+      calendar-date-preview-state-outline-color: var(--color-aurum-600),
+      calendar-date-text-color: var(--color-body-m),
+      calendar-date-disabled-state-text-color: var(--color-slate-400),
+      calendar-body-label-text-color: var(--wc-color-text-secondary),
+      calendar-header-text-color: var(--wc-color-text-secondary),
+      calendar-header-divider-color: var(--color-divider),
+      calendar-period-button-text-color: var(--color-heading),
+      calendar-navigation-button-icon-color: var(--color-icon-action),
+      calendar-period-button-icon-color: var(--color-icon-action),
+      calendar-text-font: $wc-font,
+      calendar-text-size: 14px,
+      toggle-icon-color: var(--color-icon-action),
+      toggle-active-state-icon-color: var(--color-btn-active),
+    )
+  );
+
+  // ---------------------------------------------------------------- B3.5 Menu
+  @include mat.menu-overrides(
+    (
+      container-color: var(--color-menu-bg),
+      container-shape: 8px,
+      container-elevation-shadow: var(--wc-elevation-2),
+      item-label-text-color: var(--color-menu-text),
+      item-label-text-font: $wc-font,
+      item-label-text-size: 14px,
+      item-label-text-line-height: 22px,
+      item-label-text-weight: 400,
+      item-icon-color: var(--color-icon-default),
+      item-icon-size: 20px,
+      item-hover-state-layer-color: var(--color-menu-hover),
+      item-focus-state-layer-color: var(--color-menu-hover),
+      item-leading-spacing: 16px,
+      item-trailing-spacing: 16px,
+      item-spacing: 12px,
+      item-with-icon-leading-spacing: 16px,
+      item-with-icon-trailing-spacing: 16px,
+      divider-color: var(--color-divider),
+      divider-top-spacing: 4px,
+      divider-bottom-spacing: 4px,
+    )
+  );
+
+  // ---------------------------------------------------------------- B8.6 Tooltip
+  @include mat.tooltip-overrides(
+    (
+      container-color: var(--color-slate-950),
+      container-shape: 4px,
+      supporting-text-color: var(--color-slate-0),
+      supporting-text-font: $wc-font,
+      supporting-text-size: 12px,
+      supporting-text-line-height: 18px,
+      supporting-text-weight: 400,
+    )
+  );
+
+  // ---------------------------------------------------------------- B8.1 Dialog (wc-dialog draws its own padding)
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--color-container),
+      container-shape: 12px,
+      container-elevation-shadow: var(--wc-elevation-4),
+      container-max-width: calc(100vw - 32px),
+      container-small-max-width: calc(100vw - 32px),
+      subhead-color: var(--color-heading),
+      subhead-font: $wc-font,
+      subhead-size: 22px,
+      subhead-line-height: 30px,
+      subhead-weight: 600,
+      supporting-text-color: var(--color-body-m),
+      supporting-text-font: $wc-font,
+      supporting-text-size: 14px,
+      supporting-text-line-height: 22px,
+      content-padding: 0,
+      with-actions-content-padding: 0,
+      headline-padding: 0,
+      actions-padding: 0,
+    )
+  );
+
+  // ---------------------------------------------------------------- B6.1 Table
+  @include mat.table-overrides(
+    (
+      background-color: var(--color-container),
+      header-container-height: var(--wc-table-row-height),
+      row-item-container-height: var(--wc-table-row-height),
+      footer-container-height: var(--wc-table-row-height),
+      header-headline-color: var(--color-subheading),
+      header-headline-font: $wc-font,
+      header-headline-size: 14px,
+      header-headline-line-height: 22px,
+      header-headline-weight: 600,
+      row-item-label-text-color: var(--color-body-m),
+      row-item-label-text-font: $wc-font,
+      row-item-label-text-size: 14px,
+      row-item-label-text-line-height: 22px,
+      row-item-label-text-weight: 400,
+      row-item-outline-color: var(--color-divider),
+      row-item-outline-width: 1px,
+      footer-supporting-text-font: $wc-font,
+      footer-supporting-text-size: 14px,
+      footer-supporting-text-weight: 600,
+    )
+  );
+
+  // ---------------------------------------------------------------- B5.8 / B5.9 Progress
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-color: var(--color-btn-active),
+      track-color: var(--color-slate-200),
+      active-indicator-height: 6px,
+      track-height: 6px,
+      track-shape: 9999px,
+    )
+  );
+
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: var(--color-btn-active),
+      active-indicator-width: 3px,
+      size: 24px,
+    )
+  );
+
+  // ---------------------------------------------------------------- B3.3 Button group
+  @include mat.button-toggle-overrides(
+    (
+      shape: 8px,
+      height: var(--wc-target-comfortable),
+      background-color: var(--color-container),
+      text-color: var(--wc-color-accent-text, var(--color-btn-active)), // 01-Dec-2026: dark-theme contrast
+      selected-state-background-color: var(--color-btn-active),
+      selected-state-text-color: var(--color-slate-0),
+      divider-color: var(--color-btn-active),
+      state-layer-color: var(--color-aurum-600),
+      hover-state-layer-opacity: 0.08,
+      focus-state-layer-opacity: 0.12,
+      disabled-state-text-color: var(--color-slate-400),
+      disabled-state-background-color: var(--color-container),
+      disabled-selected-state-background-color: var(--color-slate-200),
+      disabled-selected-state-text-color: var(--color-slate-400),
+      label-text-font: $wc-font,
+      label-text-size: 14px,
+      label-text-line-height: 22px,
+      label-text-weight: 700,
+    )
+  );
+}
+
+// Focus indicators: Material's own strong indicators, recoloured to the D10 ring (A.11).
+@include mat.strong-focus-indicators(
+  (
+    border-style: solid,
+    border-width: 2px,
+    border-radius: 8px,
+  )
+);
+
+html {
+  --mat-focus-indicator-border-color: var(--wc-color-focus-ring);
+}
+
+// Wave 11 (28 Oct 2026, WCAG 2.4.7): the Aurum 600 ring is lost on a selected segment's Aurum 700 fill (the chart cards'
+// Chart | Table toggle read as unfocused) - inside a selected segment the ring is white (4.88:1 on the fill).
+.mat-button-toggle-checked {
+  --mat-focus-indicator-border-color: var(--color-slate-0);
+}

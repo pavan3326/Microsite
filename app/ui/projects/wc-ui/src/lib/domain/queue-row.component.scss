@@ -1,0 +1,45 @@
+:host { display: block; container-type: inline-size; border-bottom: 1px solid var(--color-divider); background: var(--color-container); }
+:host(:hover) { background: var(--color-table-row-hover); }
+:host(.is-actioned) .wc-qr__title { color: var(--color-slate-700); }
+
+.wc-qr__household { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.wc-qr__subject-link { color: var(--color-text-link); text-decoration: none; }
+.wc-qr__subject-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.wc-qr__stage { justify-self: start; }
+.wc-qr__main {
+  display: grid;
+  grid-template-columns: 32px 172px minmax(120px, 1fr) minmax(150px, 1.5fr) 84px 132px auto;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--wc-table-row-height);
+  padding: 6px 16px 6px 8px;
+}
+
+.wc-qr__title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 700; color: var(--color-heading); }
+.wc-qr__snoozed { font: var(--wc-type-body-s); font-weight: 400; color: var(--wc-color-text-secondary); }
+.wc-qr__due { display: inline-flex; align-items: center; gap: 4px; font: var(--wc-type-body-s); white-space: nowrap; font-variant-numeric: var(--wc-numeric); }
+.wc-qr__due.is-overdue { color: var(--color-status-error); font-weight: 700; }
+.wc-qr__actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.wc-qr__grounding { margin: 0 16px 16px 48px; }
+
+@container (max-width: 959.98px) {
+  .wc-qr__stage { justify-self: start; }
+.wc-qr__main { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.4fr) auto auto; }
+  .wc-qr__sev { grid-column: 2 / 4; }
+  .wc-qr__household { grid-column: 2; }
+  .wc-qr__title { grid-column: 3; }
+  .wc-qr__stage { grid-row: 1; grid-column: 4; }
+  .wc-qr__due { grid-row: 1; grid-column: 5; }
+  .wc-qr__actions { grid-column: 2 / -1; justify-content: flex-start; }
+}
+
+@container (max-width: 599.98px) {
+  .wc-qr__stage { justify-self: start; }
+.wc-qr__main { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 12px 16px 12px 4px; row-gap: 6px; }
+  .wc-qr__sev { grid-column: 2; grid-row: 1; }
+  .wc-qr__stage { grid-column: 3; grid-row: 1; }
+  .wc-qr__household, .wc-qr__title, .wc-qr__due, .wc-qr__actions { grid-column: 2 / -1; grid-row: auto; }
+  .wc-qr__actions { flex-wrap: wrap; }
+  .wc-qr__grounding { margin: 0 12px 12px; }
+}

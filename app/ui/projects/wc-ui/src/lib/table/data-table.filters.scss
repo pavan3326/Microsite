@@ -1,0 +1,19 @@
+// 4-Dec-2026: column filters (opt-in `columnFilters`). A third stylesheet so each stays inside the 4 kB component budget.
+// Controls take the field tokens (B4.1): same height, border, radius and focus ring as every other input.
+.wc-dt__filters { display: grid; gap: var(--wc-space-2); padding: var(--wc-space-2) 0; }
+.wc-dt__fbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2) var(--wc-space-3); }
+.wc-dt__fcount { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); font-variant-numeric: var(--wc-numeric, tabular-nums); }
+.wc-dt__fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--wc-space-3); }
+.wc-dt__f { display: grid; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.wc-dt__f--range { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--wc-space-2); }
+.wc-dt__f--range > legend { grid-column: 1 / -1; padding: 0; margin-bottom: 4px; }
+.wc-dt__f--range label { display: grid; gap: 2px; min-width: 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-dt__flabel { font: var(--wc-type-label); color: var(--color-subheading); overflow-wrap: anywhere; }
+.wc-dt__f input, .wc-dt__f select {
+  width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--wc-field-height, 40px); padding: 0 10px;
+  border: 1px solid var(--wc-field-border-rest); border-radius: var(--wc-radius-control);
+  background: var(--color-input-default-bg); color: var(--color-body-m); font: var(--wc-type-body-m);
+}
+.wc-dt__f input:hover, .wc-dt__f select:hover { border-color: var(--wc-field-border-hover); }
+.wc-dt__f input:focus-visible, .wc-dt__f select:focus-visible { outline: 2px solid var(--wc-field-border-focus); outline-offset: -1px; }
+.wc-dt__fnote { margin: 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }

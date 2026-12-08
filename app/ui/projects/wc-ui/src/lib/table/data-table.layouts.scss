@@ -1,0 +1,42 @@
+// B6.1 data table - the layouts other than the plain table row: the expanded row's "more" fields, folded columns and
+// the phone cards (RS-04). A second component stylesheet, as decision-panel.placements.scss (wave 11, 28 Oct 2026).
+// Why split: the production build's per-stylesheet component budget is 4 kB and the one sheet had reached 6.26 kB. Moving
+// these rules into the global styles (tried first in wave 11) cleared that warning but put ~2.5 kB into the initial
+// bundle of every page, login included, and broke the 1.10 MB initial budget by 264 bytes. Here they stay encapsulated
+// and load with the table's lazy chunk; data-table.component.scss keeps the table itself.
+
+// Row detail (the expanded row's "more" fields).
+.wc-dt__more { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
+.wc-dt__more-item { display: flex; flex-direction: column; gap: 2px; }
+.wc-dt__more-item dt { font: var(--wc-type-body-s-bold); color: var(--wc-color-text-secondary); }
+.wc-dt__more-item dd { margin: 0; white-space: nowrap; }
+
+// Fix wave 4: dropped columns of a table without row detail, as a wrapping secondary line under the identity cell.
+.wc-dt__folded { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); white-space: normal; }
+.wc-dt__folded-item { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; min-width: 0; }
+.wc-dt__folded-label { font-weight: 600; }
+
+// Phone card layout (RS-04)
+.wc-dt__cards { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.wc-dt__card,
+.wc-dt__card-total { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+.wc-dt__card {
+  border-bottom: 1px solid var(--color-divider);
+
+  &.is-selected { background: var(--color-table-row-selected); }
+  &.is-selectable { cursor: pointer; }
+  &.is-active { background: var(--color-table-row-selected); box-shadow: inset 3px 0 0 var(--color-btn-active); }
+}
+// N13 on a phone: the detail (the chart panel) opens under the selected card.
+.wc-dt__card-detail { margin-top: 4px; padding: 12px; border: 1px solid var(--color-divider); border-radius: var(--wc-radius-inner); background: var(--color-container); cursor: auto; min-width: 0; }
+.wc-dt__card-head { display: flex; align-items: center; gap: 8px; }
+.wc-dt__card-title { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+.wc-dt__card-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; }
+.wc-dt__card-field { display: flex; flex-direction: column; min-width: 0; }
+.wc-dt__card-field dt { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-dt__card-field dd { margin: 0; overflow-wrap: anywhere; }
+.wc-dt__card-field dd.is-num { font-variant-numeric: var(--wc-numeric); }
+.wc-dt__card-actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+// Phone cards: the totals as a final summary block under the list.
+.wc-dt__card-total { border-top: 1px solid var(--color-divider); background: var(--color-table-header); font-weight: 700; }
+.wc-dt__card-total-label { color: var(--color-heading); }

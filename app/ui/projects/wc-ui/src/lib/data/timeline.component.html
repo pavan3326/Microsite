@@ -1,0 +1,81 @@
+@if (searchable()) {
+  <wc-search-field class="wc-tl__search" [scope]="'wc.timeline.searchScope' | transloco" [(query)]="query" />
+}
+@if (showFilters()) {
+  <div class="wc-tl__filters" role="group" [attr.aria-label]="'wc.timeline.filterLabel' | transloco">
+    @for (t of allTypes; track t) {
+      <wc-chip [label]="meta[t].label | transloco" variant="filter-toggle" [selected]="types().includes(t)" (activate)="toggleType(t)" />
+    }
+  </div>
+}
+
+@if (!entries().length && !query().trim() && !filteredEmpty()) {
+  <p class="wc-tl__empty">{{ 'wc.timeline.empty' | transloco }}</p>
+} @else if (!visible().length) {
+  <p class="wc-tl__empty">
+    {{ (query().trim() ? 'wc.timeline.noMatch' : 'wc.timeline.emptyFiltered') | transloco }}
+    <button type="button" class="wc-tl__link" (click)="clearFilters()">{{ 'wc.timeline.clearFilters' | transloco }}</button>
+  </p>
+} @else {
+  <h3 class="wc-visually-hidden">{{ 'wc.timeline.heading' | transloco }}</h3>
+  @for (g of groups(); track g.label) {
+    <section class="wc-tl__group">
+      @if (g.date) {
+        <h4 class="wc-tl__day wc-tl__day--dated" data-testid="wc-timeline__day">{{ 'wc.timeline.dayDated' | transloco: { day: (g.key | transloco), date: g.date } }}</h4>
+      } @else {
+        <h4 class="wc-tl__day" data-testid="wc-timeline__day">{{ g.key ? (g.key | transloco) : g.label }}</h4>
+      }
+      <ol class="wc-tl__list">
+        @for (e of g.items; track e.id) {
+          <li class="wc-tl__entry" [class.is-system]="!e.author">
+            <span class="wc-tl__icon" aria-hidden="true"><wc-icon [icon]="meta[e.type].icon" size="xs" /></span>
+            <div class="wc-tl__content">
+              <div class="wc-tl__head">
+                <span class="wc-tl__title">{{ e.title }}</span>
+                @if (e.internal) {
+                  <span class="wc-tl__internal"><wc-icon [icon]="internalIcon" [size]="12" />{{ 'wc.timeline.internal' | transloco }}</span>
+                }
+                @if (e.edited) {
+                  <span class="wc-tl__edited">{{ 'wc.timeline.edited' | transloco }}</span>
+                }
+              </div>
+              <div class="wc-tl__meta">
+                @if (e.author) {
+                  <wc-avatar [name]="e.author" [size]="24" [decorative]="true" />
+                  <span>{{ e.author }}</span>
+                } @else {
+                  <span>{{ 'wc.timeline.system' | transloco }}</span>
+                }
+                <span aria-hidden="true">·</span>
+                <time [attr.datetime]="iso(e)" [attr.title]="full(e)" [attr.aria-label]="full(e)">{{ time(e) }}</time>
+              </div>
+              @if (e.body) {
+                <p class="wc-tl__body" [class.is-clamped]="!expanded().has(e.id)">{{ e.body }}</p>
+                @if (e.body.length > 220) {
+                  <button type="button" class="wc-tl__link" [attr.aria-expanded]="expanded().has(e.id)" (click)="toggleBody(e.id)">
+                    {{ (expanded().has(e.id) ? 'wc.timeline.showLess' : 'wc.timeline.showMore') | transloco }}
+                  </button>
+                }
+              }
+              @if (e.attachments?.length) {
+                <ul class="wc-tl__files">
+                  @for (a of e.attachments; track a) {
+                    <li><wc-icon [icon]="clipIcon" [size]="12" />{{ a }}</li>
+                  }
+                </ul>
+              }
+              @if (openable() && e.openable !== false) {
+                <button type="button" class="wc-tl__link wc-tl__open" (click)="open.emit(e)">
+                  {{ 'wc.timeline.open' | transloco }}<span class="wc-visually-hidden">: {{ e.title }}</span>
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+  @if (hasMore()) {
+    <button type="button" class="wc-tl__more" (click)="loadMore.emit()">{{ 'wc.timeline.loadMore' | transloco }}</button>
+  }
+}

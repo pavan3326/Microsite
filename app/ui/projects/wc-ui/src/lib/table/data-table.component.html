@@ -1,0 +1,424 @@
+<div class="wc-dt__toolbar" [hidden]="selectionActive() && bulkActions().length > 0">
+  <ng-content select="[wcTableToolbar]" />
+</div>
+@if (selectionActive() && bulkActions().length) {
+  <wc-bulk-action-bar
+    [count]="selection().length"
+    [total]="length()"
+    [pageSize]="pageIds().length"
+    [allMatching]="allMatchingSelected()"
+    (allMatchingChange)="allMatchingSelected.set($event)"
+    [actions]="bulkActions()"
+    (act)="emitBulk($event)"
+    (cancelled)="clearSelection()"
+  />
+}
+<ng-content select="[wcTableBanner]" />
+@if (columnFilters() && !loadingShown() && state() !== 'error' && rows().length) {
+  <!-- 4-Dec-2026: column filters (opt-in). One control per shown column, chosen by its values; count and Clear all. -->
+  <div class="wc-dt__filters" data-testid="wc-dt-filters">
+    <div class="wc-dt__fbar">
+      <button wcButton size="small" variant="tertiary" type="button" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())" data-testid="wc-dt-filters-toggle">
+        {{ (activeFilters() ? 'wc.dataTable.filter.toggleCount' : 'wc.dataTable.filter.toggle') | transloco: { n: activeFilters() } }}
+      </button>
+      @if (activeFilters()) {
+        <span class="wc-dt__fcount" role="status" data-testid="wc-dt-filters-count">{{ filterCountText() }}</span>
+        <button wcButton size="small" variant="tertiary" type="button" (click)="clearColumnFilters()" data-testid="wc-dt-filters-clear">{{ 'wc.dataTable.filter.clearAll' | transloco }}</button>
+      }
+    </div>
+    @if (filtersOpen()) {
+      <div class="wc-dt__fgrid" role="group" [attr.aria-label]="'wc.dataTable.filter.panel' | transloco: { caption: caption() }">
+        @for (f of filterSpecs(); track f.id) {
+          @switch (f.kind) {
+            @case ('number') {
+              <fieldset class="wc-dt__f wc-dt__f--range">
+                <legend class="wc-dt__flabel">{{ f.header }}</legend>
+                <label><span>{{ 'wc.dataTable.filter.from' | transloco }}</span><input type="number" inputmode="decimal" [value]="filterValue(f.id).min ?? ''" (input)="setNumber(f.id, 'min', $any($event.target).value)" [attr.aria-label]="'wc.dataTable.filter.fromLabel' | transloco: { column: f.header }" /></label>
+                <label><span>{{ 'wc.dataTable.filter.to' | transloco }}</span><input type="number" inputmode="decimal" [value]="filterValue(f.id).max ?? ''" (input)="setNumber(f.id, 'max', $any($event.target).value)" [attr.aria-label]="'wc.dataTable.filter.toLabel' | transloco: { column: f.header }" /></label>
+              </fieldset>
+            }
+            @case ('date') {
+              <fieldset class="wc-dt__f wc-dt__f--range">
+                <legend class="wc-dt__flabel">{{ f.header }}</legend>
+                <label><span>{{ 'wc.dataTable.filter.from' | transloco }}</span><input type="date" [value]="filterValue(f.id).from ?? ''" (change)="setFilter(f.id, { from: $any($event.target).value })" [attr.aria-label]="'wc.dataTable.filter.fromLabel' | transloco: { column: f.header }" /></label>
+                <label><span>{{ 'wc.dataTable.filter.to' | transloco }}</span><input type="date" [value]="filterValue(f.id).to ?? ''" (change)="setFilter(f.id, { to: $any($event.target).value })" [attr.aria-label]="'wc.dataTable.filter.toLabel' | transloco: { column: f.header }" /></label>
+              </fieldset>
+            }
+            @case ('pick') {
+              <label class="wc-dt__f">
+                <span class="wc-dt__flabel">{{ f.header }}</span>
+                <select [value]="filterValue(f.id).pick ?? ''" (change)="setFilter(f.id, { pick: $any($event.target).value })">
+                  <option value="">{{ 'wc.dataTable.filter.any' | transloco }}</option>
+                  @for (o of f.options; track o) {
+                    <option [value]="o" [selected]="filterValue(f.id).pick === o">{{ o }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @default {
+              <label class="wc-dt__f">
+                <span class="wc-dt__flabel">{{ f.header }}</span>
+                <input type="search" [value]="filterValue(f.id).contains ?? ''" (input)="setFilter(f.id, { contains: $any($event.target).value })" [placeholder]="'wc.dataTable.filter.contains' | transloco" />
+              </label>
+            }
+          }
+        }
+      </div>
+    }
+    @if (activeFilters() && columnFilterNote()) {
+      <p class="wc-dt__fnote" data-testid="wc-dt-filters-note">{{ columnFilterNote() }}</p>
+    }
+  </div>
+}
+
+<ng-template #cellTpl let-c let-row="row">
+  @if (c.cell) {
+    <ng-container *ngTemplateOutlet="c.cell; context: { $implicit: row }" />
+  } @else {
+    @switch (c.type) {
+      @case ('link') {
+        @if (link(c, row); as href) {
+          <a class="wc-dt__link" [routerLink]="href">{{ text(c, row) }}</a>
+        } @else {
+          <span class="wc-dt__strong">{{ text(c, row) }}</span>
+        }
+      }
+      @case ('money') {
+        <wc-money [amount]="money(c, row)" [currency]="moneyCurrency(c, row)" [adverse]="c.adverse ?? false" [variant]="moneyVariant(c)" />
+      }
+      @case ('status') {
+        @if (c.value(row)) {
+          <wc-status-chip [label]="$any(c.value(row))" />
+        } @else {
+          <span aria-hidden="true">—</span><span class="wc-visually-hidden">{{ 'wc.descriptionList.notProvided' | transloco }}</span>
+        }
+      }
+      @case ('severity') {
+        <!-- 4-Dec-2026: a row with no severity shows a dash, never the raw key "wc.severity.null" or a missing icon. -->
+        @if (severity(c, row)) {
+          <wc-severity [severity]="severity(c, row)!" variant="label" />
+        } @else {
+          <span aria-hidden="true">—</span><span class="wc-visually-hidden">{{ 'wc.descriptionList.notProvided' | transloco }}</span>
+        }
+      }
+      @case ('identifier') {
+        <span class="wc-dt__id">{{ text(c, row) }}</span>
+      }
+      @default {
+        {{ text(c, row) }}
+      }
+    }
+  }
+</ng-template>
+
+<!-- Totals row value (03 B6.1 footer row, 04 LT-20): formatted by the column's type; absent columns show nothing. -->
+<ng-template #footTpl let-c>
+  @if (hasFooterValue(c)) {
+    @switch (c.type) {
+      @case ('money') {
+        <wc-money [amount]="footerMoney(c)" [currency]="footerCurrency(c)" [adverse]="c.adverse ?? false" [variant]="footerVariant(c)" />
+      }
+      @default {
+        {{ footerText(c) }}
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #stateTpl>
+  @if (colFilterEmpty()) {
+    <wc-state variant="no-results" [heading]="'wc.dataTable.filter.noMatch' | transloco" data-testid="wc-dt-filters-empty">
+      <button wcButton variant="ghost" type="button" (click)="clearColumnFilters()">{{ 'wc.dataTable.filter.clearAll' | transloco }}</button>
+    </wc-state>
+  } @else {
+  @switch (state()) {
+    @case ('error') {
+      <wc-state variant="error" [heading]="errorHeading() || ('wc.dataTable.error.heading' | transloco)" [body]="'wc.dataTable.error.body' | transloco" [reference]="errorReference()">
+        <button wcButton variant="primary" (click)="retry.emit()">{{ 'common.tryAgain' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('no-results') {
+      <wc-state variant="no-results" [heading]="noResultsHeading() || ('wc.dataTable.noResults' | transloco)">
+        <button wcButton variant="ghost" (click)="clearFilters.emit()">{{ 'wc.timeline.clearFilters' | transloco }}</button>
+      </wc-state>
+    }
+    @default {
+      <wc-state variant="first-use" [heading]="emptyHeading() || ('wc.dataTable.empty' | transloco)" [body]="emptyBody()">
+        <ng-content select="[wcTableEmptyAction]" />
+      </wc-state>
+    }
+  }
+  }
+</ng-template>
+
+@if (refreshShown()) {
+  <mat-progress-bar class="wc-dt__refresh" mode="indeterminate" [attr.aria-label]="'wc.dataTable.updating' | transloco" />
+}
+
+@if (loadingShown()) {
+  <wc-skeleton preset="table" [rows]="5" />
+} @else if (cards()) {
+  @if (!tableRows().length) {
+    <ng-container *ngTemplateOutlet="stateTpl" />
+  } @else {
+    <ul class="wc-dt__cards" [attr.aria-label]="captionText()">
+      @for (row of tableRows(); track id(row)) {
+        @if (groupOf(row); as g) {
+          <li class="wc-dt__group-card" [style.list-style]="'none'"><wc-dt-group [group]="g" /></li>
+        }
+        <li
+          class="wc-dt__card"
+          [class.is-selected]="isSelected(row)"
+          [class.is-active]="isActive(row)"
+          [class.is-selectable]="singleSelect()"
+          [attr.aria-current]="isActive(row) ? 'true' : null"
+          [attr.tabindex]="singleSelect() ? 0 : null"
+          [attr.data-row-id]="singleSelect() ? id(row) : null"
+          (click)="onRowClick($event, row)"
+          (keydown)="onCardKey($event, row)"
+        >
+          <div class="wc-dt__card-head">
+            @if (selectable()) {
+              <mat-checkbox [checked]="isSelected(row)" (change)="toggleRow(row)" [aria-label]="'wc.dataTable.selectRow' | transloco: { row: rowLabel(row) }" />
+            }
+            <span class="wc-dt__card-title">
+              @if (titleColumn(); as tc) {
+                <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: tc, row: row }" />
+              }
+            </span>
+            @if (statusColumn(); as sc) {
+              <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: sc, row: row }" />
+            }
+          </div>
+          @if (keyColumns().length) {
+            <dl class="wc-dt__card-fields">
+              @for (kc of keyColumns(); track kc.id) {
+                <div class="wc-dt__card-field">
+                  <dt>{{ kc.header | wcLabel }}</dt>
+                  <dd [class.is-num]="isNumeric(kc)"><ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: kc, row: row }" /></dd>
+                </div>
+              }
+            </dl>
+          }
+          @if (hasActions()) {
+            <div class="wc-dt__card-actions">
+              @if (inlineFor(row); as ia) {
+                <button wcButton [variant]="inlineVariant(row)" size="small" [disabledReason]="ia.disabledReason ?? ''" (click)="runInline(ia, row)" [attr.data-testid]="'wc-data-table__next-' + id(row)">{{ ia.label | wcLabel }}</button>
+              }
+              @if (actionsFor(row).length) {
+                <button wcIconButton size="dense" [icon]="icons.more" [label]="'wc.dataTable.moreActions' | transloco: { row: rowLabel(row) }" [matMenuTriggerFor]="rowMenu" [matMenuTriggerData]="{ row: row }"></button>
+              }
+            </div>
+          }
+          @if (isActive(row) && activeDetail(); as detail) {
+            <div class="wc-dt__card-detail"><ng-container *ngTemplateOutlet="detail; context: { $implicit: id(row) }" /></div>
+          }
+        </li>
+      }
+    </ul>
+    @if (showFooter() && footer(); as f) {
+      <div class="wc-dt__card-total" data-testid="wc-data-table__total">
+        <span class="wc-dt__card-total-label">{{ f.label | wcLabel }}</span>
+        @if (footerCardColumns().length) {
+          <dl class="wc-dt__card-fields">
+            @for (fc of footerCardColumns(); track fc.id) {
+              <div class="wc-dt__card-field">
+                <dt>{{ fc.header | wcLabel }}</dt>
+                <dd [class.is-num]="isNumeric(fc)"><ng-container *ngTemplateOutlet="footTpl; context: { $implicit: fc }" /></dd>
+              </div>
+            }
+          </dl>
+        }
+      </div>
+    }
+  }
+} @else {
+  <!-- Focusable scroll region (WCAG 2.1.1): clicking in the table focuses it, so arrow keys scroll it sideways. -->
+  <div
+    class="wc-dt__scroll"
+    [class.is-refreshing]="refreshShown()"
+    [attr.tabindex]="singleSelect() ? null : 0"
+    role="region"
+    [attr.aria-label]="captionText()"
+  >
+    <table mat-table class="wc-dt__table" [attr.role]="singleSelect() ? 'grid' : null" [dataSource]="tableData()" [trackBy]="trackFn" multiTemplateDataRows>
+      <caption class="wc-visually-hidden">{{ captionText() }}</caption>
+
+      <ng-container matColumnDef="__expand" [sticky]="true">
+        <th mat-header-cell *matHeaderCellDef class="wc-dt__narrow"><span class="wc-visually-hidden">{{ 'wc.dataTable.expand' | transloco }}</span></th>
+        <td mat-cell *matCellDef="let row" class="wc-dt__narrow">
+          <button
+            wcIconButton
+            size="dense"
+            [actionable]="false"
+            [icon]="expandedId() === id(row) ? icons.collapse : icons.expand"
+            [label]="(expandedId() === id(row) ? 'wc.dataTable.hideDetails' : 'wc.dataTable.showDetails') | transloco: { row: rowLabel(row) }"
+            [attr.aria-expanded]="expandedId() === id(row)"
+            (click)="toggleExpand(row)"
+          ></button>
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="wc-dt__narrow"></td>
+      </ng-container>
+
+      <ng-container matColumnDef="__select" [sticky]="true">
+        <th mat-header-cell *matHeaderCellDef class="wc-dt__narrow">
+          <mat-checkbox
+            [checked]="pageState() === 'all' || allMatchingSelected()"
+            [indeterminate]="pageState() === 'some' && !allMatchingSelected()"
+            [aria-label]="'wc.dataTable.selectPage' | transloco: { count: pageIds().length }"
+            (change)="togglePage()"
+          />
+        </th>
+        <td mat-cell *matCellDef="let row" class="wc-dt__narrow">
+          <mat-checkbox [checked]="isSelected(row)" [aria-label]="'wc.dataTable.selectRow' | transloco: { row: rowLabel(row) }" (change)="toggleRow(row)" />
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="wc-dt__narrow"></td>
+      </ng-container>
+
+      @for (c of shownColumns(); track c.id; let first = $first) {
+        <ng-container [matColumnDef]="c.id" [sticky]="first || !!c.sticky">
+          <th mat-header-cell *matHeaderCellDef
+            class="wc-dt__th"
+            [class.is-num]="isNumeric(c)"
+            [class.is-sorted]="sort()?.active === c.id"
+            [style.width]="c.width ?? null"
+            [style.min-width]="minWidth(c)"
+            [attr.aria-sort]="ariaSort(c)"
+            scope="col"
+          >
+            @if (c.sortable) {
+              <button type="button" class="wc-dt__sort" (click)="sortBy(c)">
+                <wc-icon
+                  class="wc-dt__glyph"
+                  [icon]="sort()?.active === c.id ? (sort()!.direction === 'asc' ? icons.up : icons.down) : icons.sortIdle"
+                  size="xs"
+                />
+                <span class="wc-dt__hlabel" [attr.title]="c.header | wcLabel">{{ c.header | wcLabel }}</span>
+              </button>
+            } @else {
+              <span class="wc-dt__hlabel" [attr.title]="c.header | wcLabel">{{ c.header | wcLabel }}</span>
+            }
+          </th>
+          <td mat-cell *matCellDef="let row" class="wc-dt__td" [class.is-num]="isNumeric(c)" [class.is-nowrap]="c.type === 'date' || c.type === 'status' || c.type === 'severity' || c.type === 'identifier'" [class.is-first]="first" [style.min-width]="minWidth(c)">
+            <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: c, row: row }" />
+            @if (first && folded().length) {
+              <span class="wc-dt__folded" data-testid="wc-data-table__folded">
+                @for (hc of folded(); track hc.id) {
+                  <span class="wc-dt__folded-item"><span class="wc-dt__folded-label">{{ hc.header | wcLabel }}</span> <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: hc, row: row }" /></span>
+                }
+              </span>
+            }
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="wc-dt__td" [class.is-num]="!first && isNumeric(c)" [class.is-first]="first" [style.min-width]="minWidth(c)">
+            @if (first) {
+              <span class="wc-dt__total-label">{{ (footer()?.label ?? '') | wcLabel }}</span>
+            } @else {
+              <ng-container *ngTemplateOutlet="footTpl; context: { $implicit: c }" />
+            }
+          </td>
+        </ng-container>
+      }
+
+      <ng-container matColumnDef="__actions" [stickyEnd]="true">
+        <th mat-header-cell *matHeaderCellDef class="wc-dt__actions"><span class="wc-visually-hidden">{{ 'wc.dataTable.actions' | transloco }}</span></th>
+        <td mat-cell *matCellDef="let row" class="wc-dt__actions">
+          <span class="wc-dt__actions-inner">
+            @if (inlineFor(row); as ia) {
+              <button wcButton [variant]="inlineVariant(row)" size="small" [disabledReason]="ia.disabledReason ?? ''" (click)="runInline(ia, row)" [attr.data-testid]="'wc-data-table__next-' + id(row)">{{ ia.label | wcLabel }}</button>
+            }
+            @if (actionsFor(row).length) {
+              <button
+                wcIconButton
+                size="dense"
+                [icon]="icons.more"
+                [label]="'wc.dataTable.moreActions' | transloco: { row: rowLabel(row) }"
+                [matMenuTriggerFor]="rowMenu"
+                [matMenuTriggerData]="{ row: row }"
+              ></button>
+            }
+          </span>
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="wc-dt__actions"></td>
+      </ng-container>
+
+      <ng-container matColumnDef="__detail">
+        <td mat-cell *matCellDef="let row" [attr.colspan]="displayed().length" class="wc-dt__detail">
+          @if (fitDetail() && fitHidden().length) {
+            <dl class="wc-dt__more">
+              @for (hc of fitHidden(); track hc.id) {
+                <div class="wc-dt__more-item">
+                  <dt>{{ hc.header | wcLabel }}</dt>
+                  <dd [class.is-num]="isNumeric(hc)"><ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: hc, row: row }" /></dd>
+                </div>
+              }
+            </dl>
+          }
+          @if (expandable(); as tpl) {
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" />
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="__group">
+        <td mat-cell *matCellDef="let row" [attr.colspan]="displayed().length" class="wc-dt__group" [style.padding.px]="0">
+          @if (groupOf(row); as g) {
+            <wc-dt-group [group]="g" />
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayed(); sticky: true" class="wc-dt__header-row"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['__group']; when: isGroupStart" class="wc-dt__group-row"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayed()"
+        class="wc-dt__row"
+        [class.is-selected]="isSelected(row)"
+        [class.is-expanded]="expandedId() === id(row)"
+        [class.is-active]="isActive(row)"
+        [class.is-selectable]="singleSelect()"
+        [attr.aria-selected]="singleSelect() ? isActive(row) : null"
+        [attr.tabindex]="singleSelect() ? (rovingId() === id(row) ? 0 : -1) : null"
+        [attr.data-row-id]="singleSelect() ? id(row) : null"
+        (click)="onRowClick($event, row)"
+        (keydown)="onRowKey($event, row)"
+      ></tr>
+      <tr mat-row *matRowDef="let row; columns: ['__detail']; when: isExpanded" class="wc-dt__detail-row"></tr>
+      <!-- Always defined: cdk-table does not remove a rendered footer row when its def is removed, so it is hidden instead. -->
+      <tr mat-footer-row *matFooterRowDef="displayed()" class="wc-dt__footer-row" data-testid="wc-data-table__total" [hidden]="!showFooter()"></tr>
+      <tr class="wc-dt__nodata" *matNoDataRow>
+        <td [attr.colspan]="displayed().length">
+          @if (!stateOutside()) {
+            <ng-container *ngTemplateOutlet="stateTpl" />
+          }
+        </td>
+      </tr>
+    </table>
+  </div>
+  @if (stateOutside()) {
+    <!-- Scroll mode: the state sits outside the horizontal scroller, at the container's width (CR-F5-01). -->
+    <div class="wc-dt__state"><ng-container *ngTemplateOutlet="stateTpl" /></div>
+  }
+}
+
+@if (paginate() && !loadingShown() && state() !== 'error' && tableRows().length) {
+  <wc-pagination
+    [length]="length()"
+    [pageIndex]="page().index"
+    [pageSize]="page().size"
+    [noun]="nounText()"
+    [disabled]="state() === 'refreshing'"
+    (page)="onPage($event)"
+  />
+}
+
+<mat-menu #rowMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-row="row">
+    @for (a of actionsFor(row); track a.id) {
+      <button mat-menu-item [class.wc-dt__menu-danger]="a.destructive" [disabled]="!!a.disabledReason" (click)="rowAction.emit({ id: a.id, row: row })">
+        @if (a.icon) {
+          <wc-icon [icon]="a.icon" size="sm" />
+        }
+        <span>{{ a.label | wcLabel }}</span>
+      </button>
+    }
+  </ng-template>
+</mat-menu>

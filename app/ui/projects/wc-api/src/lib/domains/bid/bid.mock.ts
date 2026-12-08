@@ -1,0 +1,652 @@
+/**
+ * The bid domain's stand-in (`contracts/deal-studio.yaml`, 9 operations), for running the UI without the service.
+ *
+ * The real service is app/api (BidController, BidService, LineView, ApprovalRule, FieldPolicyService). This file
+ * mirrors it so the UI sees the same JSON and the same refusals for the same person:
+ * - the same request checks in the same order: permission, deal team, screen, field policy, version, line state;
+ * - the same line resource: hidden fields left out, `access` and `actions` on every line;
+ * - the same change rules for answer, fit (with the downgrade reason), days, promise, partner cost and owner;
+ * - the same approval rule, sign-off chain (two reviewer kinds) and return rule, with the server's own wording;
+ * - RFC 9457 problems with the server's codes (ACCESS-*, FIELD-READ-ONLY, FIELD-HIDDEN, LINE-STATE, LINE-ACTION,
+ *   VERSION-STALE, VAL-*).
+ * Not mirrored: the audit trail and outbox events, the business-unit and product-line scope check (every demo person
+ * is in the demo bid's scope), and the database's byte-length limits. When the two disagree, the service is right.
+ */
+import { WcScreenFieldPolicy, resolveFieldMode } from '@wc/core';
+import type { MockStore } from '../../mock/mock-store';
+import { MockHandler, MockRequest, MockResponse } from '../../mock/mock-types';
+import { ifMatchVersion } from '../../mock/mock-helpers';
+import type { LineRecord, PersonRef } from './bid.records';
+import { BID_DEMO } from './bid.seed';
+
+// ------------------------------------------------------------------ the server's constants
+
+const SCREEN_SETUP = 'DS-BID-01';
+const SCREEN_SCALE = 'DS-BID-03';
+const SCREEN_WORKBENCH = 'DS-BID-04';
+const SCREEN_READINESS = 'DS-BID-08';
+const BID_SCREENS = [SCREEN_SETUP, SCREEN_WORKBENCH, SCREEN_READINESS];
+const BID_STRUCTURAL = new Set(['ref', 'title', 'status', 'productLine', 'release', 'totalLines', 'progress', 'version', 'sections', 'signOff']);
+const LINE_STRUCTURAL = new Set(['ref', 'version', 'status', 'approvedBy', 'actions', 'access']);
+const WRITABLE = new Set(['answer', 'fit', 'downgradeReason', 'costDays', 'costNote', 'promise', 'partnerCost', 'owner']);
+const LOCKED = 'This line is locked because the response was submitted.';
+
+/** app/db/tools/generate_seed.py ROLE_PERMISSIONS, the two bid permissions the workbench checks. */
+const BID_READ = new Set(['SEL', 'FNL', 'TEC', 'SIZ', 'LEG', 'PRV', 'COM', 'BID', 'FAP', 'BUH']);
+const BID_LINE_APPROVE = new Set(['FNL', 'TEC', 'SIZ', 'LEG', 'PRV']);
+/** Roles that read every bid in their scope without being on the deal team. */
+const WHOLE_SCOPE = new Set(['BUH', 'ADM', 'SEC', 'SOP']);
+
+const FIT_LABEL: Record<string, string> = {
+  STANDARD: 'Standard', CONFIGURE: 'Configure', EXTEND: 'Extend', ROADMAP: 'Roadmap', PARTNER: 'Partner', NOT_SUPPORTED: 'Not supported',
+};
+const GUARDED = new Set(['EXTEND', 'ROADMAP', 'PARTNER']);
+const MONEY_FLAG: Record<string, string> = { EXTEND: 'COSTED', ROADMAP: 'DATED', PARTNER: 'PARTNER' };
+const STATUS_TEXT: Record<number, string> = { 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 409: 'Conflict', 412: 'Precondition Failed', 422: 'Unprocessable Entity' };
+const CODE_STATUS: Record<string, number> = {
+  'AUTH-REQUIRED': 401, 'ACCESS-NO-PERMISSION': 403, 'ACCESS-NOT-ON-TEAM': 403, 'ACCESS-SCREEN': 403, 'FIELD-READ-ONLY': 403,
+  'FIELD-HIDDEN': 403, 'LINE-ACTION': 403, 'NOT-FOUND': 404, 'LINE-STATE': 409, 'VERSION-STALE': 412, 'VAL-REQ': 422,
+  'VAL-RANGE': 422, 'VAL-FMT': 422, 'VAL-UNKNOWN': 422,
+};
+
+// ------------------------------------------------------------------ what the app tells the stand-in
+
+/** The caller, as the service resolves it from a verified token: login, display name and every role they hold. */
+export interface BidCaller {
+  readonly login: string;
+  readonly name: string;
+  readonly roles: readonly string[];
+}
+
+export interface BidMockAccess {
+  /** Null when the request carries no usable sign-in (401). */
+  caller(req: MockRequest): BidCaller | null;
+  /** True when one of the roles is listed for one of the screens (the screen policy). */
+  screenAllowed(screenIds: readonly string[], roles: readonly string[]): boolean;
+  /** The generated field policies: DS-BID-04 for the line, DS-BID-01 for the bid, its sections and its sign-off. */
+  readonly linePolicy: WcScreenFieldPolicy;
+  readonly bidPolicy: WcScreenFieldPolicy;
+}
+
+// ------------------------------------------------------------------ problems, as the service's ProblemHandler writes them
+
+class Refusal extends Error {
+  constructor(readonly code: string, detail: string, readonly field?: string) {
+    super(detail);
+  }
+}
+
+function problemOf(req: MockRequest, e: Refusal): MockResponse {
+  const status = CODE_STATUS[e.code] ?? 500;
+  return new MockResponse(
+    status,
+    {
+      type: `urn:dealstudio:problem:${e.code.toLowerCase()}`,
+      title: STATUS_TEXT[status] ?? 'Error',
+      status,
+      detail: e.message,
+      instance: req.path,
+      errors: [e.field ? { code: e.code, field: e.field } : { code: e.code }],
+    },
+    { 'Content-Type': 'application/problem+json' },
+  );
+}
+
+function withEtag(body: { version: number }): MockResponse {
+  return new MockResponse(200, body, { ETag: `"${body.version}"` });
+}
+
+// ------------------------------------------------------------------ stored rows
+
+const LINES = 'bid.lines';
+type Line = LineRecord & { since: string };
+
+function lines(store: MockStore): Line[] {
+  const now = Date.parse(BID_DEMO.now);
+  return store.getDoc<Line[]>(LINES, () =>
+    BID_DEMO.lines.map((l) => ({ ...l, since: new Date(now - l.sinceDays * 86_400_000).toISOString() })),
+  );
+}
+
+function person(login: string | null | undefined): PersonRef | undefined {
+  if (!login) return undefined;
+  return BID_DEMO.people.find((p) => p.login === login) ?? { login, name: login };
+}
+
+/** A map that skips null and undefined values, so absent facts are absent keys (LineView.map). */
+function compact(o: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+}
+
+const money = (amount: number, currency: string) => ({ amount: amount.toFixed(2), currency });
+
+// ------------------------------------------------------------------ field policy, resolved the service's way
+
+type Access = Record<string, 'edit' | 'read'>;
+
+function resolveAccess(policy: WcScreenFieldPolicy, resource: string, roles: readonly string[], isOwner = false, isHolder = false): Access {
+  const out: Access = {};
+  for (const f of policy.fields) {
+    if ((f.resource ?? 'line') !== resource) continue;
+    const mode = resolveFieldMode(policy, f.field, { personas: roles, isOwner, isHolder });
+    if (mode !== 'hidden') out[f.field] = mode;
+  }
+  return out;
+}
+
+function visible(full: Record<string, unknown>, access: Access, structural: Set<string>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(full).filter(([k]) => structural.has(k) || k in access));
+}
+
+// ------------------------------------------------------------------ the approval rule (ApprovalRule.java)
+
+interface Verdict {
+  ok: boolean;
+  label?: string;
+  outcome?: 'APPROVED' | 'SIGNOFF';
+  reason?: string;
+  flag?: string;
+  signer?: PersonRef;
+  next?: PersonRef;
+  roleRefusal?: boolean;
+}
+
+function signoffKey(flags: readonly string[], signed: readonly string[]) {
+  return [...BID_DEMO.signoffRules]
+    .filter((r) => flags.includes(r.flag) && !signed.includes(r.signerKind))
+    .sort((a, b) => a.priority - b.priority)[0];
+}
+
+function signerOf(kind: string): PersonRef | undefined {
+  return person(kind === 'COMMERCIAL' ? BID_DEMO.bid.commercialSigner : BID_DEMO.bid.productSigner);
+}
+
+function approvalOf(l: Line, me: BidCaller, approver: boolean): Verdict {
+  if (l.status === 'LOCKED') return { ok: false, reason: LOCKED };
+  if (l.status === 'APPROVED') return { ok: false, reason: 'Already approved. Edit it to reopen.' };
+  if (!l.answer?.trim()) return { ok: false, reason: 'No answer yet. Ask an expert or write it.' };
+  if (l.flags.includes('NAME')) return { ok: false, reason: "Remove the other client's name first." };
+  if (l.flags.includes('CLAIM')) return { ok: false, reason: 'The answer says more than its source. Fix it first.' };
+  if (!l.fit) return { ok: false, reason: 'Pick our fit first.' };
+  if (l.flags.includes('COSTED') && !(Number(l.costDays) > 0)) return { ok: false, reason: 'Add the days before a priced line goes forward.' };
+  if (l.flags.includes('DATED') && !l.promiseRelease) return { ok: false, reason: 'Pick the release before a dated line goes forward.' };
+  const key = signoffKey(l.flags, l.signedKinds);
+  if (key) {
+    const by = signerOf(key.signerKind);
+    if (!by) return { ok: false, reason: `This bid has no ${key.signerKind.toLowerCase()} reviewer named. Ask the bid manager to name one.` };
+    if (by.login === me.login) {
+      const remaining = signoffKey(l.flags, [...l.signedKinds, key.signerKind]);
+      if (remaining) {
+        const next = signerOf(remaining.signerKind);
+        if (!next) return { ok: false, reason: `This bid has no ${remaining.signerKind.toLowerCase()} reviewer named. Ask the bid manager to name one.` };
+        return { ok: true, label: 'Sign off', outcome: 'SIGNOFF', flag: key.flag, signer: by, next };
+      }
+      return { ok: true, label: 'Sign off', outcome: 'APPROVED', flag: key.flag, signer: by };
+    }
+    if (l.status === 'SIGNOFF') return { ok: false, reason: `Waiting for ${by.name} to sign off.`, flag: key.flag, signer: by };
+    if (!approver) return { ok: false, reason: `${me.name} reads this line. ${by.name} signs it off.`, flag: key.flag, signer: by, roleRefusal: true };
+    return { ok: true, label: 'Send for sign-off', outcome: 'SIGNOFF', flag: key.flag, signer: by };
+  }
+  if (!approver) return { ok: false, reason: 'Answers are approved by the functional, technical or product leads.', roleRefusal: true };
+  return { ok: true, label: 'Approve', outcome: 'APPROVED' };
+}
+
+function returnOf(l: Line, me: BidCaller): { ok: boolean; reason?: string } {
+  if (l.status === 'LOCKED') return { ok: false, reason: LOCKED };
+  if (l.status === 'APPROVED') return { ok: false, reason: 'Approved lines are reopened by editing them.' };
+  if (!l.answer?.trim()) return { ok: false, reason: 'Nothing to return yet.' };
+  if (l.owner && l.owner === me.login) return { ok: false, reason: 'You own this line. Edit it instead.' };
+  return { ok: true };
+}
+
+// ------------------------------------------------------------------ handlers
+
+export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): MockHandler[] {
+  const BASE = `${apiBasePath}/bids`;
+  const bid = BID_DEMO.bid;
+  const scale = BID_DEMO.scale;
+
+  interface Opened {
+    me: BidCaller;
+    roles: string[];
+    approver: boolean;
+  }
+
+  const who = (req: MockRequest): BidCaller => {
+    const me = access.caller(req);
+    if (!me) throw new Refusal('AUTH-REQUIRED', 'Sign in to continue.');
+    return me;
+  };
+
+  /** AccessService.decide: permission, then the deal team unless the role reads its whole scope. */
+  const rolesOn = (me: BidCaller): string[] => {
+    const onTeam = bid.team.includes(me.login);
+    return me.roles.filter((r) => BID_READ.has(r) && (WHOLE_SCOPE.has(r) || onTeam));
+  };
+
+  const open = (req: MockRequest, screens: readonly string[]): Opened => {
+    if (req.params['bidRef'] !== bid.ref) throw new Refusal('NOT-FOUND', `There is no bid ${req.params['bidRef']}.`);
+    const me = who(req);
+    if (!me.roles.some((r) => BID_READ.has(r))) throw new Refusal('ACCESS-NO-PERMISSION', 'Your role does not open bids.');
+    const roles = rolesOn(me);
+    if (!roles.length) throw new Refusal('ACCESS-NOT-ON-TEAM', 'You are not on this bid\'s deal team.');
+    if (!access.screenAllowed(screens, roles)) throw new Refusal('ACCESS-SCREEN', 'This screen is not part of your role. Ask an administrator if you need it.');
+    return { me, roles, approver: roles.some((r) => BID_LINE_APPROVE.has(r)) };
+  };
+
+  const openForChange = (req: MockRequest): Opened => {
+    const o = open(req, [SCREEN_WORKBENCH]);
+    if (bid.status !== 'OPEN') throw new Refusal('LINE-STATE', `This bid is ${bid.status.toLowerCase()}. Its lines can no longer change.`);
+    return o;
+  };
+
+  const lineOf = (store: MockStore, ref: string): Line => {
+    const l = lines(store).find((x) => x.ref === ref);
+    if (!l) throw new Refusal('NOT-FOUND', `Bid ${bid.ref} has no line ${ref}.`);
+    return l;
+  };
+
+  const relation = (me: BidCaller, l: Line) => ({
+    isOwner: !!l.owner && l.owner === me.login,
+    isHolder: l.status === 'SIGNOFF' && !!l.waitingFor && l.waitingFor === me.login,
+  });
+
+  const lineAccess = (o: Opened, l: Line): Access => {
+    const rel = relation(o.me, l);
+    return resolveAccess(access.linePolicy, 'line', o.roles, rel.isOwner, rel.isHolder);
+  };
+
+  /** LineView.full, then actions and access, then the policy filter (BidService.view). */
+  const view = (o: Opened, l: Line): Record<string, unknown> => {
+    const section = bid.sections.find((s) => s.code === l.sectionCode);
+    const bankCode = l.fit ? scale.fits[l.fit] : undefined;
+    const code = bankCode ? scale.codes.find((c) => c.code === bankCode) : undefined;
+    const holder = l.waitingFor ?? l.owner;
+    const full = compact({
+      ref: l.ref,
+      version: l.version,
+      status: l.status.toLowerCase(),
+      section: { code: l.sectionCode, name: section?.name ?? l.sectionCode },
+      priority: l.priority,
+      requirement: l.requirement,
+      answer: l.answer,
+      fit: l.fit ? FIT_LABEL[l.fit] : null,
+      bankCode,
+      score: code?.score,
+      downgradeReason: l.downgradeFrom ? compact({ from: FIT_LABEL[l.downgradeFrom], reason: l.downgradeReason }) : null,
+      source: l.source && (l.source.where || l.source.passage) ? compact({ ...l.source }) : null,
+      band: l.band.toLowerCase(),
+      origin: l.origin.toLowerCase(),
+      costDays: l.costDays,
+      costNote: l.costNote,
+      cost: l.costDays !== null ? money(l.costDays * Number(bid.dayRate), bid.currency) : null,
+      promise: l.promiseRelease ? compact({ release: l.promiseRelease, date: l.promiseDate }) : null,
+      partnerCost: l.partnerCost !== null ? compact({ ...money(Number(l.partnerCost), bid.currency), per: l.partnerCostPer, note: l.partnerCostNote }) : null,
+      flags: l.flags.map((f) => f.toLowerCase()),
+      claim: l.claim ? compact({ ...l.claim }) : null,
+      returnNote: l.returnNote ? compact({ text: l.returnNote, by: person(l.returnNoteBy) }) : null,
+      holder: person(holder),
+      since: l.since,
+      owner: person(l.owner),
+      approvedBy: l.approvedBy ? compact({ ...person(l.approvedBy), on: l.approvedAt ?? l.approvedOnLabel }) : null,
+    });
+    const fa = lineAccess(o, l);
+    const v = approvalOf(l, o.me, o.approver);
+    const rv = returnOf(l, o.me);
+    const canReturn = rv.ok && fa['returnNote'] === 'edit';
+    full['actions'] = {
+      approve: compact({ ok: v.ok, label: v.label, outcome: v.outcome?.toLowerCase(), reason: v.reason }),
+      return: compact({ ok: canReturn, reason: canReturn ? null : rv.ok ? 'Lines are returned by the reviewer they wait on.' : rv.reason }),
+    };
+    full['access'] = fa;
+    return visible(full, fa, LINE_STRUCTURAL);
+  };
+
+  const bidSummary = () =>
+    compact({
+      ref: bid.ref, title: bid.title, account: bid.account, stage: bid.stage, productLine: bid.productLine, release: bid.release,
+      status: bid.status.toLowerCase(), dueAt: bid.dueAt, scale: bid.scaleName, totalLines: bid.totalLines, version: bid.version,
+    });
+
+  const save = (store: MockStore, l: Line, changes: Partial<Line>, stateChanged: boolean): Line => {
+    const next: Line = { ...l, ...changes, version: l.version + 1, ...(stateChanged ? { since: new Date(Date.parse(BID_DEMO.now)).toISOString() } : {}) };
+    store.setDoc(LINES, lines(store).map((x) => (x.ref === l.ref ? next : x)));
+    return next;
+  };
+
+  const requireVersion = (req: MockRequest): number => {
+    const v = ifMatchVersion(req);
+    if (v === undefined) throw new Refusal('VAL-REQ', 'Send If-Match with the version of the line you read, so you act on what you saw.', 'version');
+    return v;
+  };
+
+  const checkVersion = (l: Line, version: number) => {
+    if (l.version !== version) throw new Refusal('VERSION-STALE', 'Someone changed this line since you opened it. Reload it to see their change.', 'version');
+  };
+
+  const refuseUnlessEditable = (o: Opened, l: Line, keys: readonly string[]) => {
+    const fa = lineAccess(o, l);
+    for (const k of [...keys].sort()) {
+      const a = fa[k];
+      if (a === 'read') throw new Refusal('FIELD-READ-ONLY', `You can read ${k} on this line but not change it.`, k);
+      if (a !== 'edit') throw new Refusal('FIELD-HIDDEN', `You cannot change ${k} on this line.`, k);
+    }
+  };
+
+  const text = (v: unknown, field: string): string | null => {
+    if (v === null || v === undefined) return null;
+    if (typeof v !== 'string') throw new Refusal('VAL-FMT', `${field} must be text.`, field);
+    const t = v.trim();
+    return t ? t : null;
+  };
+
+  const guard = (req: MockRequest, fn: () => MockResponse): MockResponse => {
+    try {
+      return fn();
+    } catch (e) {
+      if (e instanceof Refusal) return problemOf(req, e);
+      throw e;
+    }
+  };
+
+  /** BidService.updateLine, with its change rules. */
+  const update = (req: MockRequest, store: MockStore): MockResponse => {
+    const o = openForChange(req);
+    const l = lineOf(store, req.params['lineRef']);
+    const changes: Record<string, unknown> = { ...((req.body as Record<string, unknown> | null) ?? {}) };
+    const bodyVersion = changes['version'];
+    delete changes['version'];
+    const version = ifMatchVersion(req) ?? (typeof bodyVersion === 'number' ? bodyVersion : undefined);
+    if (version === undefined) throw new Refusal('VAL-REQ', 'Send the version of the line you edited.', 'version');
+    for (const k of Object.keys(changes)) {
+      if (!WRITABLE.has(k)) throw new Refusal('VAL-UNKNOWN', `A line has no field called ${k} that can be changed.`, k);
+    }
+    if (!Object.keys(changes).length) throw new Refusal('VAL-REQ', 'Nothing to change was sent.');
+    refuseUnlessEditable(o, l, Object.keys(changes));
+    checkVersion(l, version);
+    if (l.status === 'LOCKED') throw new Refusal('LINE-STATE', LOCKED);
+
+    const next: { -readonly [K in keyof Line]?: Line[K] } & { flags: string[] } = { flags: [...l.flags] };
+    let status = l.status as Line['status'];
+    let moneyChanged = false;
+    let fitChanged = false;
+    let answerChanged = false;
+    const raise = (f: string) => !next.flags.includes(f) && next.flags.push(f);
+    const clear = (f: string) => (next.flags = next.flags.filter((x) => x !== f));
+    const resetApprovalOrEdit = (why: string) => {
+      if (status === 'APPROVED') {
+        status = 'CHANGED';
+        next.changedWhy = why;
+        raise('CHANGED');
+      } else if (status !== 'CHANGED' && status !== 'IN_EDIT') {
+        status = 'IN_EDIT';
+        next.waitingFor = null;
+      }
+    };
+
+    if ('answer' in changes) {
+      const v = text(changes['answer'], 'answer');
+      if (v !== l.answer) {
+        resetApprovalOrEdit('Edited after approval');
+        next.answer = v;
+        next.origin = 'PERSON';
+        answerChanged = true;
+        if (v && next.flags.includes('NOSOURCE')) {
+          clear('NOSOURCE');
+          raise('PERSONAL');
+        }
+        const mentions = (phrase: string) => !!v && v.toLowerCase().replace(/\s+/g, ' ').includes(phrase.toLowerCase().replace(/\s+/g, ' ').trim());
+        if (next.flags.includes('NAME') && l.nameFound && !mentions(l.nameFound)) clear('NAME');
+        if (next.flags.includes('CLAIM') && l.claim?.says && !mentions(l.claim.says)) clear('CLAIM');
+      }
+    }
+    if ('fit' in changes) {
+      const label = text(changes['fit'], 'fit');
+      if (!label) throw new Refusal('VAL-REQ', 'Pick our fit.', 'fit');
+      const to = Object.keys(FIT_LABEL).find((k) => FIT_LABEL[k].toLowerCase() === label.toLowerCase() || k === label.toUpperCase());
+      if (!to) throw new Refusal('VAL-RANGE', 'Pick one of Standard, Configure, Extend, Roadmap, Partner or Not supported.', 'fit');
+      const from = l.fit;
+      const reasonRaw = changes['downgradeReason'];
+      if (to === from) {
+        if (reasonRaw !== undefined && reasonRaw !== null) throw new Refusal('VAL-RANGE', 'The fit did not change, so there is nothing to explain.', 'downgradeReason');
+      } else {
+        if (from && GUARDED.has(from)) {
+          const reason = text(reasonRaw, 'downgradeReason');
+          if (!reason) throw new Refusal('VAL-REQ', `Give a reason for changing the fit from ${FIT_LABEL[from]}. The reviewer sees it.`, 'downgradeReason');
+          next.downgradeFrom = from;
+          next.downgradeReason = reason;
+          if (o.me.login !== bid.productSigner) raise('DOWNGRADE');
+        } else if (reasonRaw !== undefined && reasonRaw !== null) {
+          throw new Refusal('VAL-RANGE', 'A downgrade reason goes with a change of fit away from Extend, Roadmap or Partner.', 'downgradeReason');
+        } else if (l.downgradeFrom && (GUARDED.has(to) || to === l.downgradeFrom)) {
+          next.downgradeFrom = null;
+          next.downgradeReason = null;
+          clear('DOWNGRADE');
+        }
+        ['COSTED', 'DATED', 'PARTNER'].forEach(clear);
+        if (MONEY_FLAG[to]) raise(MONEY_FLAG[to]);
+        if (status === 'APPROVED') resetApprovalOrEdit('Fit changed after approval');
+        else if (status === 'SIGNOFF') {
+          status = 'IN_EDIT';
+          next.waitingFor = null;
+        }
+        next.fit = to;
+        fitChanged = true;
+      }
+    } else if ('downgradeReason' in changes) {
+      throw new Refusal('VAL-RANGE', 'A downgrade reason goes with a change of fit away from Extend, Roadmap or Partner.', 'downgradeReason');
+    }
+    if ('costDays' in changes) {
+      const raw = changes['costDays'];
+      const days = raw === null || raw === undefined ? null : Number(raw);
+      if (days !== null && (!Number.isInteger(days) || days <= 0 || days > 100_000)) throw new Refusal('VAL-RANGE', 'Enter the days as a whole number from 1 to 100,000.', 'costDays');
+      if (days !== l.costDays) {
+        next.costDays = days;
+        moneyChanged = true;
+      }
+    }
+    if ('costNote' in changes) next.costNote = text(changes['costNote'], 'costNote');
+    if ('promise' in changes) {
+      const raw = changes['promise'];
+      if (raw === null) {
+        if (l.promiseRelease) {
+          next.promiseRelease = null;
+          next.promiseDate = null;
+          moneyChanged = true;
+        }
+      } else {
+        if (typeof raw !== 'object') throw new Refusal('VAL-FMT', 'Send the promise as { "release": "R27.1" }.', 'promise');
+        const release = text((raw as { release?: unknown }).release, 'promise');
+        if (!release || !(release in scale.releases)) throw new Refusal('VAL-RANGE', `Pick one of the planned releases: ${Object.keys(scale.releases).join(', ')}.`, 'promise');
+        if (release !== l.promiseRelease) {
+          next.promiseRelease = release;
+          next.promiseDate = scale.releases[release];
+          moneyChanged = true;
+        }
+      }
+    }
+    if ('partnerCost' in changes) {
+      const raw = changes['partnerCost'];
+      if (raw === null) {
+        if (l.partnerCost !== null) {
+          next.partnerCost = null;
+          next.partnerCostPer = null;
+          next.partnerCostNote = null;
+          moneyChanged = true;
+        }
+      } else {
+        if (typeof raw !== 'object') throw new Refusal('VAL-FMT', 'Send the partner cost as { "amount": "18000.00", "per": "a year" }.', 'partnerCost');
+        const pc = raw as { amount?: unknown; per?: unknown; note?: unknown };
+        const amount = Number(pc.amount);
+        if (pc.amount === undefined || pc.amount === null || !Number.isFinite(amount) || amount < 0 || amount > 999_999_999_999.9999) {
+          throw new Refusal('VAL-RANGE', 'The partner cost must be zero or more, below a trillion, with at most four decimals.', 'partnerCost');
+        }
+        if (l.partnerCost === null || Number(l.partnerCost) !== amount) moneyChanged = true;
+        next.partnerCost = amount.toFixed(2);
+        next.partnerCostPer = text(pc.per, 'partnerCost');
+        next.partnerCostNote = text(pc.note, 'partnerCost');
+      }
+    }
+    if ('owner' in changes) {
+      const raw = changes['owner'];
+      const login = typeof raw === 'object' && raw !== null ? text((raw as { login?: unknown }).login, 'owner') : text(raw, 'owner');
+      if (!login) throw new Refusal('VAL-REQ', 'Pick who answers the line.', 'owner');
+      if (!bid.team.includes(login)) throw new Refusal('VAL-RANGE', "Only people on this bid's team can own a line.", 'owner');
+      if (login !== l.owner) {
+        next.owner = login;
+        if (status === 'RETURNED') next.waitingFor = login;
+      }
+    }
+    if (moneyChanged) {
+      if (status === 'APPROVED') resetApprovalOrEdit('Price or date changed after approval');
+      else if (status === 'SIGNOFF' && l.waitingFor !== o.me.login) {
+        status = 'IN_EDIT';
+        next.waitingFor = null;
+      }
+    }
+    if ((moneyChanged || fitChanged || answerChanged) && l.signedKinds.length) next.signedKinds = [];
+    const flagsChanged = next.flags.join() !== l.flags.join();
+    const changedKeys = Object.keys(next).filter((k) => k !== 'flags');
+    if (!changedKeys.length && !flagsChanged && status === l.status) return withEtag(view(o, l) as { version: number });
+    const saved = save(store, l, { ...next, status }, status !== l.status || answerChanged);
+    return withEtag(view(o, saved) as { version: number });
+  };
+
+  const approve = (req: MockRequest, store: MockStore): MockResponse => {
+    const o = openForChange(req);
+    const l = lineOf(store, req.params['lineRef']);
+    checkVersion(l, requireVersion(req));
+    const v = approvalOf(l, o.me, o.approver);
+    if (!v.ok) throw new Refusal(v.roleRefusal ? 'LINE-ACTION' : 'LINE-STATE', v.reason ?? '');
+    const isSignoff = v.label === 'Sign off';
+    if (v.outcome !== 'APPROVED' && !isSignoff) throw new Refusal('LINE-STATE', `This line needs ${v.signer?.name} to sign it off. Send it for sign-off instead.`);
+    if (isSignoff && v.outcome === 'SIGNOFF') {
+      const kind = BID_DEMO.signoffRules.find((r) => r.flag === v.flag)!.signerKind;
+      const saved = save(store, l, { status: 'SIGNOFF', signedKinds: [...new Set([...l.signedKinds, kind])].sort(), waitingFor: v.next!.login }, false);
+      return withEtag(view(o, saved) as { version: number });
+    }
+    const saved = save(
+      store,
+      l,
+      {
+        status: 'APPROVED', approvedBy: o.me.login, approvedAt: BID_DEMO.now, approvedText: l.answer, approvedOnLabel: null, waitingFor: null,
+        changedWhy: null, signedKinds: [], flags: l.flags.filter((f) => !['CHANGED', 'RETURNED', 'DOWNGRADE'].includes(f)),
+      },
+      true,
+    );
+    return withEtag(view(o, saved) as { version: number });
+  };
+
+  const sendForSignoff = (req: MockRequest, store: MockStore): MockResponse => {
+    const o = openForChange(req);
+    const l = lineOf(store, req.params['lineRef']);
+    checkVersion(l, requireVersion(req));
+    const v = approvalOf(l, o.me, o.approver);
+    if (!v.ok) throw new Refusal(v.roleRefusal ? 'LINE-ACTION' : 'LINE-STATE', v.reason ?? '');
+    if (v.label === 'Sign off') throw new Refusal('LINE-STATE', 'You are the reviewer for this line. Sign it off instead.');
+    if (v.outcome !== 'SIGNOFF') throw new Refusal('LINE-STATE', `This line needs no sign-off. ${v.label} it instead.`);
+    const saved = save(store, l, { status: 'SIGNOFF', waitingFor: v.signer!.login }, true);
+    return withEtag(view(o, saved) as { version: number });
+  };
+
+  const returnLine = (req: MockRequest, store: MockStore): MockResponse => {
+    const o = openForChange(req);
+    const l = lineOf(store, req.params['lineRef']);
+    refuseUnlessEditable(o, l, ['returnNote']);
+    checkVersion(l, requireVersion(req));
+    const rv = returnOf(l, o.me);
+    if (!rv.ok) throw new Refusal('LINE-STATE', rv.reason ?? '');
+    const note = text((req.body as { note?: unknown } | null)?.note, 'note');
+    if (!note) throw new Refusal('VAL-REQ', 'Add a short note so the owner knows what to fix.', 'note');
+    const saved = save(
+      store,
+      l,
+      { status: 'RETURNED', returnNote: note, returnNoteBy: o.me.login, waitingFor: l.owner, signedKinds: [], flags: [...l.flags.filter((f) => f !== 'RETURNED'), 'RETURNED'] },
+      true,
+    );
+    return withEtag(view(o, saved) as { version: number });
+  };
+
+  const LINE = `${BASE}/:bidRef/lines/:lineRef`;
+  return [
+    {
+      method: 'GET',
+      path: BASE,
+      operationId: 'listBids',
+      handle: (req, ctx) =>
+        guard(req, () => {
+          const me = who(req);
+          if (!access.screenAllowed(BID_SCREENS, me.roles)) throw new Refusal('ACCESS-SCREEN', 'This screen is not part of your role. Ask an administrator if you need it.');
+          const roles = rolesOn(me);
+          const items = roles.length ? [visible(bidSummary(), resolveAccess(access.bidPolicy, 'bid', roles), BID_STRUCTURAL)] : [];
+          return new MockResponse(200, { items, total: items.length });
+        }),
+    },
+    {
+      method: 'GET',
+      path: `${BASE}/:bidRef`,
+      operationId: 'getBid',
+      handle: (req, ctx) =>
+        guard(req, () => {
+          const o = open(req, BID_SCREENS);
+          const all = lines(ctx.store);
+          const sectionAccess = resolveAccess(access.bidPolicy, 'sections', o.roles);
+          const sections = bid.sections.map((s) => {
+            const mine = all.filter((l) => l.sectionCode === s.code);
+            const row = compact({
+              code: s.code, name: s.name, totalLines: s.totalLines, loadedLines: mine.length,
+              approvedLines: mine.filter((l) => l.status === 'APPROVED').length, sectionOwner: person(s.owner),
+            });
+            return visible(row, sectionAccess, new Set(['code', 'name', 'totalLines', 'loadedLines', 'approvedLines']));
+          });
+          const signOff = visible(
+            compact({ productReviewer: person(bid.productSigner), commercialReviewer: person(bid.commercialSigner), finalApprover: person(bid.finalApprover) }),
+            resolveAccess(access.bidPolicy, 'signOff', o.roles),
+            new Set(),
+          );
+          const full = { ...bidSummary(), sections, signOff };
+          return withEtag(visible(full, resolveAccess(access.bidPolicy, 'bid', o.roles), BID_STRUCTURAL) as { version: number });
+        }),
+    },
+    {
+      method: 'GET',
+      path: `${BASE}/:bidRef/scale`,
+      operationId: 'getScale',
+      handle: (req) =>
+        guard(req, () => {
+          open(req, [SCREEN_WORKBENCH, SCREEN_SCALE]);
+          return new MockResponse(200, {
+            codes: scale.codes.map((c) => compact({ code: c.code, label: c.label, score: c.score, moneyRule: c.moneyRule.toLowerCase(), note: c.note })),
+            ourFit: Object.fromEntries(Object.entries(scale.fits).map(([fit, code]) => [FIT_LABEL[fit], code])),
+            dayRate: money(Number(bid.dayRate), bid.currency),
+            releases: scale.releases,
+          });
+        }),
+    },
+    {
+      method: 'GET',
+      path: `${BASE}/:bidRef/lines`,
+      operationId: 'listLines',
+      handle: (req, ctx) =>
+        guard(req, () => {
+          const o = open(req, [SCREEN_WORKBENCH]);
+          const items = lines(ctx.store).map((l) => view(o, l));
+          return new MockResponse(200, { items, total: items.length });
+        }),
+    },
+    {
+      method: 'GET',
+      path: LINE,
+      operationId: 'getLine',
+      handle: (req, ctx) =>
+        guard(req, () => {
+          const o = open(req, [SCREEN_WORKBENCH]);
+          return withEtag(view(o, lineOf(ctx.store, req.params['lineRef'])) as { version: number });
+        }),
+    },
+    { method: 'PUT', path: LINE, operationId: 'updateLine', handle: (req, ctx) => guard(req, () => update(req, ctx.store)) },
+    { method: 'POST', path: `${LINE}/actions/approve`, operationId: 'approveLine', handle: (req, ctx) => guard(req, () => approve(req, ctx.store)) },
+    { method: 'POST', path: `${LINE}/actions/send-for-signoff`, operationId: 'sendForSignoff', handle: (req, ctx) => guard(req, () => sendForSignoff(req, ctx.store)) },
+    { method: 'POST', path: `${LINE}/actions/return`, operationId: 'returnLine', handle: (req, ctx) => guard(req, () => returnLine(req, ctx.store)) },
+  ];
+}

@@ -1,0 +1,125 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-3);
+  min-width: 0;
+  padding: var(--wc-card-padding);
+  border-radius: var(--wc-radius-card);
+  background: var(--color-container);
+}
+
+.wc-cc__head { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.wc-cc__titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 280px; }
+.wc-cc__title { font: var(--wc-type-sh2); color: var(--color-subheading); }
+.wc-cc__subtitle { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.wc-cc__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.wc-cc__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font: var(--wc-type-body-s); color: var(--color-body-m); }
+.wc-cc__legend li { display: inline-flex; align-items: center; gap: 6px; }
+/* 30-Nov-2026 UX fix 13: a part's value and share after its name, in secondary ink (text never wears the series colour). */
+.wc-cc__lgval { color: var(--wc-color-text-secondary); font-variant-numeric: var(--wc-numeric); }
+.wc-cc__lgtotal { font-weight: 700; font-variant-numeric: var(--wc-numeric); }
+
+.wc-cc__marker {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--wc-marker);
+
+  &.is-line { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px solid var(--wc-marker); }
+  &.is-line.dash-1 { border-top-style: dashed; }
+  &.is-line.dash-2 { border-top-style: dotted; }
+  &.is-reference { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--color-slate-950); }
+  &.is-band { width: 14px; height: 10px; background: var(--color-slate-100); }
+  &.is-fan-band { width: 14px; height: 10px; background: color-mix(in srgb, var(--wc-marker) 20%, transparent); border: 1px solid var(--wc-marker); }
+  &.is-tick { width: 2px; height: 14px; background: var(--color-slate-950); }
+  &.is-dot { width: 10px; height: 10px; border-radius: 50%; }
+  &.is-ring { width: 10px; height: 10px; border-radius: 50%; background: var(--color-container); border: 2px solid var(--wc-marker); }
+}
+
+
+.wc-cc__bullets { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; border-radius: var(--wc-radius-control); }
+.wc-cc__brow { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); align-items: center; gap: 12px; padding: 4px 8px; border-radius: var(--wc-radius-inner); }
+.wc-cc__brow.is-focus { background: var(--color-slate-50); }
+.wc-cc__blabel { display: flex; flex-direction: column; min-width: 0; }
+.wc-cc__bname { font: var(--wc-type-label); color: var(--color-slate-950); }
+.wc-cc__bwarn { display: inline-flex; align-items: center; gap: 4px; font: var(--wc-type-body-s); color: var(--color-status-warning); }
+.wc-cc__bcell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wc-cc__track { display: block; height: 24px; border-radius: var(--wc-radius-inner); overflow: hidden; }
+.wc-cc__bend { font: var(--wc-type-body-s); color: var(--color-body-m); font-variant-numeric: var(--wc-numeric); }
+.wc-cc__axis { position: relative; height: 18px; font: var(--wc-type-body-s); color: var(--color-slate-700); }
+.wc-cc__axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.wc-cc__axis span.is-last { transform: translateX(-100%); }
+.wc-cc__total > * { font-weight: 700; border-top: 1px solid var(--color-slate-300); }
+
+@media (max-width: 1023.98px) {
+  .wc-cc__brow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+.wc-cc__plot { width: 100%; min-height: 200px; border-radius: var(--wc-radius-control); }
+.wc-cc__hc { display: block; width: 100%; height: 100%; }
+.wc-cc__bullets:focus-visible { outline-offset: 4px; }
+
+.wc-cc__table-wrap { overflow-x: auto; }
+.wc-cc__table { width: 100%; border-collapse: collapse; font: var(--wc-type-body-m); }
+
+.wc-cc__table th,
+.wc-cc__table td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--color-divider); text-align: start; white-space: nowrap; }
+.wc-cc__table thead th { background: var(--color-table-header); color: var(--color-subheading); font-weight: 600; }
+.wc-cc__table tbody th { font-weight: 400; }
+/* 01-Dec-2026 (release gate): names and headers wrap, figures do not, so a phone shows the name and the amount. */
+.wc-cc__table th { white-space: normal; overflow-wrap: anywhere; }
+.wc-cc__table .is-num { text-align: end; font-variant-numeric: var(--wc-numeric); }
+/*
+ * 30-Nov-2026 (usability re-gate T4 / SHOW-7: on a phone the first header stacked one letter per line and the
+ * comparison columns were cut off). The table view keeps its rows and columns on a phone, because a comparison is read
+ * across a row; it scrolls sideways with the name column pinned. Headers and names wrap between words only (never
+ * inside a word, which is what let the first column shrink to one letter); every column keeps a readable minimum.
+ */
+.wc-cc__table:not(.wc-cc__spark) {
+  th { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  thead th { vertical-align: bottom; line-height: 1.25; padding-block: 8px; }
+  thead th.is-num { min-width: 7.5rem; }
+  td.is-num { min-width: 7.5rem; }
+  tr > :first-child {
+    position: sticky; inset-inline-start: 0; z-index: 1;
+    min-width: 8.5rem; max-width: 14rem;
+    background: var(--color-container);
+    box-shadow: inset -1px 0 0 var(--color-divider);
+  }
+  thead tr > :first-child { background: var(--color-table-header); z-index: 2; }
+}
+:host-context([dir='rtl']) .wc-cc__table:not(.wc-cc__spark) tr > :first-child { box-shadow: inset 1px 0 0 var(--color-divider); }
+.wc-cc__footnote { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+
+@media (max-width: 599.98px) {
+  .wc-cc__legend { order: 10; }
+  .wc-cc__footnote { order: 11; }
+}
+.wc-cc__blink { color: var(--color-text-link); text-decoration: underline; }
+
+/*
+ * 02-Dec-2026 (re-gate P2, phone: the bullet tile's table cut its Target column with nothing to say more was there).
+ * On a phone the column minimums shrink so a three-column table (name, value, target) fits a 390 px card; a wider table
+ * still scrolls sideways, and the end edge shows a fade while more columns sit off-screen (scroll-linked shadow: the
+ * cover rides with the content, the shade stays at the edge, so the fade disappears once scrolled to the end).
+ */
+@media (max-width: 599.98px) {
+  /* Sparkline table: tighter cells so Category, Trend, Latest and Change all fit a 390 px card. */
+  .wc-cc__table.wc-cc__spark th, .wc-cc__table.wc-cc__spark td { padding-inline: 6px; }
+  .wc-cc__table:not(.wc-cc__spark) {
+    thead th.is-num, td.is-num { min-width: 5.5rem; }
+    tr > :first-child { min-width: 7rem; }
+  }
+  .wc-cc__table-wrap {
+    background:
+      linear-gradient(to left, var(--color-container), var(--color-container)) right / 24px 100% no-repeat local,
+      linear-gradient(to left, color-mix(in srgb, var(--wc-color-text-secondary) 35%, transparent), transparent) right / 20px 100% no-repeat scroll;
+  }
+  :host-context([dir='rtl']) .wc-cc__table-wrap {
+    background:
+      linear-gradient(to right, var(--color-container), var(--color-container)) left / 24px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--wc-color-text-secondary) 35%, transparent), transparent) left / 20px 100% no-repeat scroll;
+  }
+}

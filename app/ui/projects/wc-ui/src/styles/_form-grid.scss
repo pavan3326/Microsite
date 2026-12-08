@@ -1,0 +1,22 @@
+// The 12-column field grid inside `wc-form-section` (08 §2). Global because the spans sit on the
+// feature's own elements (`wcSpan` adds `.wc-span-N`), which component-scoped styles cannot reach.
+// The grid is a size container: below 400 px of card width every field takes the full row.
+.wc-form-grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--wc-space-5) var(--wc-space-4);
+  align-items: start;
+}
+
+.wc-form-grid > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@container (min-width: 400px) {
+  @for $i from 1 through 12 {
+    .wc-form-grid > .wc-span-#{$i} { grid-column: span $i; }
+    .wc-form-grid > .wc-span-#{$i}.wc-span-new-row { grid-column: 1 / span $i; }
+  }
+}

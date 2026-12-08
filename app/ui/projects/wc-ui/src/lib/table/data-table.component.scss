@@ -1,0 +1,124 @@
+// B6.1 data table. Container flush in a card: radius 12, horizontal scroll only inside the container.
+// Wave 11 (27-28 Oct 2026): the row-detail, folded-column and phone-card blocks live in data-table.layouts.scss (the second
+// component stylesheet; per-stylesheet budget 4 kB); the four row kinds share one cell rule here.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--wc-radius-card);
+  background: var(--color-container);
+  --wc-dt-pad: var(--wc-table-cell-padding-inline);
+}
+
+.wc-dt__toolbar[hidden], .wc-dt__footer-row[hidden] { display: none; }
+.wc-dt__refresh { height: 2px; }
+.wc-dt__scroll { position: relative; overflow: auto; max-width: 100%; }
+.wc-dt__scroll:focus { outline: none; }
+.wc-dt__scroll:focus-visible { outline: 2px solid var(--wc-color-focus-ring); outline-offset: 2px; border-radius: var(--wc-radius-inner); }
+.wc-dt__scroll.is-refreshing .wc-dt__table { opacity: 0.6; transition: opacity var(--wc-motion-control) ease; }
+
+.wc-dt__table { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+// Every cell of the header, body, detail and totals rows (not the group heading or no-data rows).
+.wc-dt__header-row th, .wc-dt__row td, .wc-dt__detail-row td, .wc-dt__footer-row td {
+  height: var(--wc-table-row-height);
+  padding: 0 var(--wc-dt-pad);
+  font: var(--wc-type-body-m);
+  vertical-align: middle;
+}
+.wc-dt__header-row th {
+  background: var(--color-table-header);
+  color: var(--color-subheading);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-divider);
+}
+:host(.wc-data-table--wrap-headers) .wc-dt__header-row th { white-space: normal; line-height: 1.2; }
+// Wrapped headers: at most two lines, then an ellipsis (the full label is in the title attribute).
+:host(.wc-data-table--wrap-headers) .wc-dt__hlabel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.wc-dt__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--wc-radius-inner);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible { outline-offset: 0; }
+}
+
+.wc-dt__glyph { color: var(--color-slate-500); }
+.is-sorted .wc-dt__glyph { color: var(--color-btn-active); }
+.is-sorted .wc-dt__sort { color: var(--color-heading); }
+
+.wc-dt__row td,
+.wc-dt__detail-row td {
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-container);
+  color: var(--color-body-m);
+}
+
+.wc-dt__row:hover td { background: var(--color-table-row-hover); }
+.wc-dt__row.is-selected td, .wc-dt__row.is-active td { background: var(--color-table-row-selected); }
+.wc-dt__row.is-expanded td { border-bottom-color: transparent; }
+// N13 single selection: the row selects (pointer), the active row carries an accent bar, a tint and a chevron that
+// points at the detail beside the list. The rows are one tab stop (roving tabindex), so the row shows the focus ring.
+.wc-dt__row.is-selectable { cursor: pointer; }
+.wc-dt__row.is-selectable:focus { outline: none; }
+.wc-dt__row.is-selectable:focus-visible td { box-shadow: inset 0 2px 0 var(--wc-color-focus-ring), inset 0 -2px 0 var(--wc-color-focus-ring); }
+.wc-dt__row.is-active td:first-child { box-shadow: inset 3px 0 0 var(--color-btn-active); }
+.wc-dt__row.is-active:focus-visible td:first-child { box-shadow: inset 3px 0 0 var(--color-btn-active), inset 0 2px 0 var(--wc-color-focus-ring), inset 0 -2px 0 var(--wc-color-focus-ring); }
+.wc-dt__row.is-selectable td:last-child { position: relative; padding-inline-end: calc(var(--wc-dt-pad) + 14px); }
+.wc-dt__row.is-active td:last-child::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid var(--color-btn-active);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+th.is-num { text-align: end; }
+td.is-num { text-align: end; font-variant-numeric: var(--wc-numeric); white-space: nowrap; }
+// Dates, money, numbers and chips never wrap or clip (RS-13); the column min-width fits them.
+td.is-nowrap { white-space: nowrap; }
+tr .wc-dt__narrow { width: 48px; padding: 0 0 0 8px; }
+.wc-dt__actions { width: 1%; text-align: end; white-space: nowrap; box-shadow: inset 1px 0 0 var(--color-divider); }
+.wc-dt__actions-inner { display: inline-flex; align-items: center; gap: 4px; }
+
+.wc-dt__row td.is-first { min-width: 200px; }
+.wc-dt__link { color: var(--color-text-link); font-weight: 700; text-decoration: none; }
+.wc-dt__link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.wc-dt__strong { font-weight: 700; }
+.wc-dt__id { font-variant-numeric: var(--wc-numeric); color: var(--wc-color-text-secondary); }
+
+.wc-dt__detail-row td.wc-dt__detail {
+  height: auto;
+  padding: 16px 20px 20px 64px;
+  background: var(--color-slate-25);
+}
+
+// Totals row (B6.1 footer, LT-20): bold, divider above, header background.
+.wc-dt__footer-row td {
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-table-header);
+  color: var(--color-heading);
+  font-weight: 700;
+}
+// Fix wave 3: the total label may wrap. On one line a long label ("Total of 127 accounts · cash … · investible …")
+// widened the first column until the last columns were cut at the right edge (Cash & liquidity, Sweep proposed).
+.wc-dt__total-label { font-weight: 700; white-space: normal; }
+
+.wc-dt__nodata td { padding: 0; border-bottom: 0; }
+.wc-dt__state { width: 100%; min-width: 0; }
+.wc-dt__menu-danger { color: var(--color-error-600); }

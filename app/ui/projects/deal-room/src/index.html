@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>Deal Room</title> <!-- i18n-ok: product name shown before the app and its bundles load -->
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Frame first (D-014, the house boot frame): the shell frame and a skeleton until the app starts; styles in styles.scss "Boot frame" -->
+  </head>
+  <body>
+    <dr-root>
+      <div class="dr-boot" aria-busy="true">
+        <div class="dr-boot__header">
+          <span class="wc-shell-brand"><span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">Deal Room</span></span> <!-- i18n-ok: product name shown before the app and its bundles load -->
+        </div>
+        <div class="dr-boot__body">
+          <div class="dr-boot__rail"></div>
+          <div class="dr-boot__main" aria-hidden="true">
+            <div class="dr-boot__bar dr-boot__bar--title"></div>
+            <div class="dr-boot__tiles"><div></div><div></div><div></div><div></div></div>
+            <div class="dr-boot__bar"></div>
+            <div class="dr-boot__bar dr-boot__bar--w60"></div>
+            <div class="dr-boot__bar dr-boot__bar--w40"></div>
+          </div>
+        </div>
+        <p class="dr-boot__sr" role="status">Loading the deal room</p> <!-- i18n-ok: shown before the app and its text bundles load -->
+      </div>
+    </dr-root>
+  </body>
+</html>

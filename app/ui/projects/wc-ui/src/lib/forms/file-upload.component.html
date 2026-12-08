@@ -1,0 +1,73 @@
+<div
+  class="wc-upload__zone"
+  [class.is-over]="dragOver()"
+  [class.is-full]="full()"
+  (dragover)="over($event)"
+  (dragleave)="dragOver.set(false)"
+  (drop)="dropped($event)"
+>
+  <wc-icon [icon]="icons.upload" size="default" class="wc-upload__zone-icon" />
+  @if (full()) {
+    <p class="wc-upload__zone-text">{{ 'wc.fileUpload.full' | transloco: { count: accepted(), max: maxFiles() } }}</p>
+  } @else {
+    <p class="wc-upload__zone-text">
+      <span class="wc-upload__drag">{{ 'wc.fileUpload.drag' | transloco }}</span>
+      <button wcButton variant="ghost" size="small" type="button" [attr.aria-describedby]="id + '-rules'" (click)="choose()">{{ 'wc.fileUpload.choose' | transloco }}</button>
+    </p>
+  }
+  <p class="wc-upload__rules" [id]="id + '-rules'">{{ constraints() }}</p>
+  <input #picker
+    type="file"
+    class="wc-visually-hidden"
+    tabindex="-1"
+    aria-hidden="true"
+    [attr.accept]="accept().join(',')"
+    multiple
+    (change)="picked($any($event.target).files)"
+  />
+</div>
+
+@if (files().length) {
+  <ul class="wc-upload__list" [attr.aria-label]="label() || ('wc.fileUpload.label' | transloco)">
+    @for (f of files(); track f.id) {
+      <li class="wc-upload__row" [class]="'is-' + f.status">
+        <wc-icon [icon]="fileIcon(f)" size="sm" class="wc-upload__type" />
+        <div class="wc-upload__meta">
+          <span class="wc-upload__name" [title]="f.name">{{ middle(f.name) }}</span>
+          <span class="wc-upload__detail">
+            {{ size(f) }}
+            @switch (f.status) {
+              @case ('uploading') { · {{ 'wc.fileUpload.status.uploading' | transloco: { progress: f.progress ?? 0 } }} }
+              @default { · {{ 'wc.fileUpload.status.' + f.status | transloco }} }
+            }
+          </span>
+          @if (f.status === 'uploading') {
+            <mat-progress-bar mode="determinate" [value]="f.progress ?? 0" class="wc-upload__bar" aria-hidden="true" />
+          }
+          @if (f.error) {
+            <span class="wc-upload__error">{{ f.error }}</span>
+          }
+        </div>
+        <span class="wc-upload__status">
+          @switch (f.status) {
+            @case ('uploaded') { <wc-icon [icon]="icons.ok" size="sm" class="is-ok" [label]="'wc.fileUpload.status.uploaded' | transloco" /> }
+            @case ('scanning') { <wc-spinner size="sm" [delay]="0" [hideLabel]="true" [label]="'wc.fileUpload.checking' | transloco" /> }
+            @case ('rejected') { <wc-icon [icon]="icons.err" size="sm" class="is-err" [label]="'wc.fileUpload.status.rejected' | transloco" /> }
+            @case ('failed') {
+              <button wcIconButton size="dense" [icon]="icons.retry" [label]="'wc.fileUpload.retry' | transloco: { name: f.name }" (click)="retry(f)"></button>
+            }
+          }
+          <button
+            wcIconButton
+            size="dense"
+            [icon]="icons.x"
+            [actionable]="false"
+            [label]="(f.status === 'uploading' ? 'wc.fileUpload.cancel' : 'wc.fileUpload.remove') | transloco: { name: f.name }"
+            (click)="remove(f)"
+          ></button>
+        </span>
+      </li>
+    }
+  </ul>
+}
+<span class="wc-visually-hidden" aria-live="polite">{{ announcement() }}</span>
