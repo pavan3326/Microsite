@@ -250,6 +250,20 @@ class BidApiTest {
                 .get("status").asText()).isEqualTo("approved");
     }
 
+    /**
+     * Answers are shaped per person but the ETag is the shared version, so no browser may keep a copy to revalidate
+     * (it would show the next person the previous person's fields). Checked on a line, the line list and meetings.
+     */
+    @Test
+    void noAnswerIsKeptByTheBrowserBecauseEachPersonSeesTheirOwnFields() throws Exception {
+        for (String path : new String[] {BID + "/lines/B.52", BID + "/lines", "/api/ds/v1/meetings"}) {
+            var res = mvc.perform(get(path).header("Authorization", "Bearer " + token("asha.rao")))
+                    .andReturn().getResponse();
+            assertThat(res.getHeader("Cache-Control")).as(path).isEqualTo("no-store");
+            assertThat(res.getHeaders("Vary")).as(path).contains("Authorization");
+        }
+    }
+
     /** A second product reviewer on the demo bid, inside this test's transaction only. */
     private void addSecondProductReviewer() {
         jdbc.sql("INSERT INTO DS_IAM_USER (LOGIN, DISPLAY_NAME, JOB_TITLE, SOURCE, BU_CODE, CREATED_BY) "
