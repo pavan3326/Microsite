@@ -66,6 +66,21 @@
   &:hover { background: var(--color-aurum-50); }
   &:focus-visible { outline: 2px solid var(--wc-color-focus-ring); outline-offset: 1px; }
 }
+.ds-min__note { margin: 0; font: var(--wc-type-body-s); color: var(--color-body-m); }
+// Attendees: one compact row per person. A name that matches nobody gets a quiet info edge, not the warning edge
+// actions use, because it never blocks confirm.
+.ds-min__people { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-2); }
+.ds-min__person {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wc-space-2) var(--wc-space-3);
+  min-width: 0; padding: var(--wc-space-2) var(--wc-space-3); border-radius: var(--wc-radius-card); box-shadow: inset 0 0 0 1px var(--color-divider);
+  &.is-unmatched { box-shadow: inset 0 0 0 1px var(--color-divider), inset 4px 0 0 var(--color-status-info); }
+}
+.ds-min__person-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2); min-width: 0; flex: 1 1 200px; }
+.ds-min__person-name { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-min__person-note { font: var(--wc-type-body-s); }
+.ds-min__person-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2); min-width: 0; }
+.ds-min__person-match { min-width: min(100%, 220px); }
+.ds-min__person-add { max-width: 360px; }
 .ds-min__pair { display: grid; gap: var(--wc-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 
 .ds-min__bar {

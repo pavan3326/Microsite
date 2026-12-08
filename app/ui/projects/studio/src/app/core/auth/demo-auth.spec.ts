@@ -18,7 +18,14 @@ describe('demo sign-in (Deal Studio personas)', () => {
   it('signs a persona card in and carries the person in the bearer token', async () => {
     expect((await auth.signInAs('bid')).ok).toBe(true);
     expect(auth.person()?.name).toBe('Tom Hale');
-    expect(decodeDemoToken(`Bearer ${auth.accessToken()}`)).toEqual({ userId: 'DS-U-BID', activeRole: null });
+    const claims = decodeDemoToken(`Bearer ${auth.accessToken()}`);
+    expect(claims).toMatchObject({ userId: 'DS-U-BID', activeRole: null });
+    // Each sign-in carries its own nonce, so signing out ends this session only.
+    expect(claims?.nonce).toBeTruthy();
+    const first = claims?.nonce;
+    await auth.signOut();
+    await auth.signInAs('bid');
+    expect(decodeDemoToken(`Bearer ${auth.accessToken()}`)?.nonce).not.toBe(first);
   });
 
   it('signs in by login alone (no password), and refuses an unknown login', async () => {

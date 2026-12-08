@@ -13,7 +13,6 @@ import { fromServiceSession, isServiceSession } from '../../core/session/service
 import { orderActions } from './actions.page';
 import { closeNoteReason } from './close-action.dialog';
 import { byMeetingDay } from './decision-log.page';
-import { linesFromText } from './minutes-source';
 import { actionTone } from './meeting-tones';
 import { readMinutes, plainMinutes } from '@wc/api/lib/domains/meeting/minutes';
 
@@ -38,7 +37,10 @@ function standIn() {
 
 describe('live service session adapter', () => {
   it('turns the service session into the house session', () => {
-    const body = { user: { login: 'asha.rao', name: 'Asha Rao', jobTitle: 'Functional lead' }, roles: ['FNL'], screens: [] };
+    const body = {
+      user: { login: 'asha.rao', name: 'Asha Rao', jobTitle: 'Functional lead' }, roles: ['FNL'], screens: [],
+      grants: [{ role: 'FNL', scope: { kind: 'productLine', code: 'EMACH_WEALTH', name: 'eMACH.ai Wealth', businessUnit: 'WEALTH' } }],
+    };
     expect(isServiceSession(body)).toBe(true);
     const s = fromServiceSession(body);
     expect(s.user.id).toBe('DS-U-FNL');
@@ -166,7 +168,7 @@ describe('meeting screens: pure helpers', () => {
   });
 
   it('numbers typed lines the way the service does', () => {
-    const lines = linesFromText('Summary: done\n\nAction: Li to send the list');
+    const lines = plainMinutes('Summary: done\n\nAction: Li to send the list');
     expect(lines[0].number).toBe(1);
     expect(lines.at(-1)?.text).toContain('Li to send');
   });

@@ -78,7 +78,7 @@
       "readOnlyTitle": "You can read this draft",
       "onlyRecorder": "Only the person who recorded the meeting can change or confirm these minutes.",
       "sourceHeading": "What the minutes said",
-      "noSource": "The source lines stay in the browser tab they were uploaded from. Each row still shows the line it came from.",
+      "noSource": "We have no source lines for this draft. Each row still shows the line it came from.",
       "draftHeading": "What we drafted",
       "readBy": "Drafted automatically",
       "decisionN": "Decision {{n}}",
@@ -129,7 +129,17 @@
       "summaryLabel": "Summary",
       "decisionsHeading": "Decisions",
       "actionsHeading": "Actions",
-      "savedReady": "Draft saved. Everything is filled in, so you can confirm."
+      "savedReady": "Draft saved. Everything is filled in, so you can confirm.",
+      "attendeesHeading": "Attendees",
+      "attendeesIntro": "Matched people join the meeting when you confirm, so they can open it from then on.",
+      "noAttendees": "The notes list nobody as present. Add the people who were there.",
+      "unmatchedAttendees": "Names that match nobody on the deal team: {{count}}. They stay in the minutes only and do not stop you confirming.",
+      "notOnTeam": "Not on the deal team",
+      "matchTo": "Match to a team member",
+      "matchLabel": "Who is {{name}} on the deal team?",
+      "removeAttendee": "Remove {{name}}",
+      "addAttendee": "Add an attendee",
+      "allTeamListed": "Everyone on the deal team is listed."
     },
     "actions": {
       "tabsLabel": "Action lists",

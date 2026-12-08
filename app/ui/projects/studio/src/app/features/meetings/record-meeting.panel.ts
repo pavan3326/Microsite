@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { resolveFieldMode } from '@wc/core';
+import { WcBusinessDateService, resolveFieldMode } from '@wc/core';
 import { MeetingApi } from '@wc/api/lib/domains/meeting/meeting.api';
 import type { Meeting, MeetingPerson } from '@wc/api/lib/domains/meeting/meeting.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -12,7 +12,8 @@ import { WcTimeInput } from '@wc/ui/lib/forms/time-input.component';
 import { WC_SIDE_PANEL_DATA, WcSidePanelRef, WcSidePanelShell } from '@wc/ui/lib/overlays';
 import { firstValueFrom } from 'rxjs';
 import { DS_FIELD_POLICIES } from '../../policy/field-policies.generated';
-import { MTG, fieldLabel, listOptions, problemText, toDate, toIsoDate, today } from './meeting-context';
+import { MTG, fieldLabel, problemText, toDate, toIsoDate } from './meeting-context';
+import { MeetingRefs } from './meeting-refs';
 
 export interface RecordMeetingPanelData {
   readonly deal: string;
@@ -46,7 +47,7 @@ const CIC = 'COMMERCIAL_IN_CONFIDENCE';
         </wc-field>
         @if (mode('meetingType') === 'edit') {
           <wc-field [label]="label('meetingType')" [required]="true">
-            <wc-select formControlName="meetingType" [options]="types" [placeholder]="'meetings.record.choose' | transloco" data-testid="DS-MTG-01__rec-type" />
+            <wc-select formControlName="meetingType" [options]="types()" [placeholder]="'meetings.record.choose' | transloco" data-testid="DS-MTG-01__rec-type" />
           </wc-field>
         }
         @if (mode('meetingAt') === 'edit') {
@@ -62,7 +63,7 @@ const CIC = 'COMMERCIAL_IN_CONFIDENCE';
         }
         @if (mode('visibility') === 'edit') {
           <wc-field [label]="label('visibility')" [hint]="visibilityHint()">
-            <wc-select formControlName="visibility" [options]="visibilities" data-testid="DS-MTG-01__rec-visibility" />
+            <wc-select formControlName="visibility" [options]="visibilities()" data-testid="DS-MTG-01__rec-visibility" />
           </wc-field>
         }
         @if (mode('summary') === 'edit') {
@@ -90,8 +91,10 @@ export class RecordMeetingPanel {
   private readonly api = inject(MeetingApi);
   private readonly i18n = inject(TranslocoService);
 
-  protected readonly types = listOptions('MEETING_TYPE');
-  protected readonly visibilities = listOptions('MEETING_VISIBILITY');
+  private readonly refs = inject(MeetingRefs);
+  /** The lists come from the service; the open meeting page has already asked for them. */
+  protected readonly types = computed(() => this.refs.options('MEETING_TYPE'));
+  protected readonly visibilities = computed(() => this.refs.options('MEETING_VISIBILITY'));
   protected readonly people = this.data.team.map((p) => ({ value: p.login, label: p.name }));
   protected readonly saving = signal(false);
   protected readonly error = signal('');
@@ -99,7 +102,7 @@ export class RecordMeetingPanel {
   protected readonly form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(300)] }),
     meetingType: new FormControl<string | null>(null, Validators.required),
-    date: new FormControl<Date | null>(toDate(today()), Validators.required),
+    date: new FormControl<Date | null>(toDate(inject(WcBusinessDateService).businessDate()), Validators.required),
     time: new FormControl<string | null>('10:00', Validators.required),
     attendees: new FormControl<string[]>([], { nonNullable: true }),
     visibility: new FormControl<string>('DEAL_TEAM', { nonNullable: true }),

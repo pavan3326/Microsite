@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { MeetingApi } from '@wc/api/lib/domains/meeting/meeting.api';
@@ -8,7 +8,8 @@ import { WcBanner } from '@wc/ui/lib/feedback';
 import { WcDateInput, WcField, WcInput, WcSelect } from '@wc/ui/lib/forms';
 import { WC_SIDE_PANEL_DATA, WcSidePanelRef, WcSidePanelShell } from '@wc/ui/lib/overlays';
 import { firstValueFrom } from 'rxjs';
-import { MTG, edits, fieldLabel, listOptions, problemText, toDate, toIsoDate } from './meeting-context';
+import { MTG, edits, fieldLabel, problemText, toDate, toIsoDate } from './meeting-context';
+import { MeetingRefs } from './meeting-refs';
 
 export interface UpdateActionPanelData {
   readonly action: MeetingAction;
@@ -42,7 +43,7 @@ const OPEN_STATUSES = new Set(['OPEN', 'IN_PROGRESS', 'WAITING_ON_SOMEONE']);
           <wc-date-input [ngModel]="due()" (ngModelChange)="due.set($event)" [readonly]="!edits(a.access, 'dueDate')" data-testid="DS-MTG-03__upd-due" />
         </wc-field>
         <wc-field [label]="label('status')" [hint]="'meetings.actions.statusHint' | transloco">
-          <wc-select [options]="statuses" [value]="status()" (valueChange)="status.set($event)" [readonly]="!edits(a.access, 'status')" data-testid="DS-MTG-03__upd-status" />
+          <wc-select [options]="statuses()" [value]="status()" (valueChange)="status.set($event)" [readonly]="!edits(a.access, 'status')" data-testid="DS-MTG-03__upd-status" />
         </wc-field>
       </div>
       <div wcPanelFooter>
@@ -64,7 +65,8 @@ export class UpdateActionPanel {
   protected readonly edits = edits;
 
   protected readonly owners = this.data.team.map((p) => ({ value: p.login, label: p.name }));
-  protected readonly statuses = listOptions('ACTION_STATUS').filter((o) => OPEN_STATUSES.has(o.value));
+  private readonly refs = inject(MeetingRefs);
+  protected readonly statuses = computed(() => this.refs.options('ACTION_STATUS').filter((o) => OPEN_STATUSES.has(o.value)));
   protected readonly text = signal(this.a.text ?? '');
   protected readonly owner = signal<string | null>(this.a.owner?.login ?? null);
   protected readonly due = signal<Date | null>(toDate(this.a.dueDate));

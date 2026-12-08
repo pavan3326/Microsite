@@ -6,7 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideCircleCheck, LucidePlus, LucideTrash2 } from '@lucide/angular';
 import { ApiError } from '@wc/core';
 import { MeetingApi } from '@wc/api/lib/domains/meeting/meeting.api';
-import type { Meeting, MinutesDraft } from '@wc/api/lib/domains/meeting/meeting.models';
+import type { DraftSourceLine, Meeting, MinutesDraft } from '@wc/api/lib/domains/meeting/meeting.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcIconButton } from '@wc/ui/lib/actions/icon-button.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
@@ -14,10 +14,10 @@ import { WcBanner, WcSkeleton, WcState, WcToastService } from '@wc/ui/lib/feedba
 import { WcAutosize, WcDateInput, WcField, WcFileUpload, WcInput, WcSegmented, WcSelect } from '@wc/ui/lib/forms';
 import { WcDatePipe } from '@wc/ui/lib/format/pipes';
 import { WcPageHeader } from '@wc/ui/lib/shell';
-import { Observable, catchError, firstValueFrom, from, map, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
 import { screenById } from '../../core/consoles';
-import { MTG, dealTeam, edits, fieldLabel, listLabel, meetingPageContext, problemText, toDate, toIsoDate } from './meeting-context';
-import { SourceLine, linesFromFile, linesFromText, loadLines, saveLines } from './minutes-source';
+import { MTG, edits, fieldLabel, meetingPageContext, problemText, toDate, toIsoDate } from './meeting-context';
+import type { MeetingListId } from './meeting-refs';
 
 interface EditDecision {
   readonly key: string;
@@ -40,6 +40,16 @@ interface EditAction {
   readonly sourceLine?: number;
 }
 
+/** A drafted attendee: matched to a team member (`userId`), or a name the notes gave that matches nobody. */
+interface EditAttendee {
+  readonly key: string;
+  readonly id?: string;
+  /** The name as the minutes wrote it, or the team member's name for a row added here. */
+  readonly name: string;
+  readonly userId: number | null;
+  readonly sourceLine?: number;
+}
+
 /** Something to fill before confirming: the words, and the row to take the person to. */
 interface Blocker {
   readonly text: string;
@@ -53,8 +63,11 @@ const ACCEPT = ['application/vnd.openxmlformats-officedocument.wordprocessingml.
  *
  * - No draft yet: upload a Word, PDF, text or transcript file (10 MB), or type the notes. The reader drafts a summary,
  *   decisions and actions, each tied to the line it came from.
- * - A draft: the source lines on the left, the draft on the right to correct. An owner or date the reader could not
- *   match is left empty and marked, with what the notes said. On a phone, one side at a time.
+ * - A draft: the source lines on the left (sent by the service with the draft), the draft on the right to correct. An
+ *   owner or date the reader could not match is left empty and marked, with what the notes said. On a phone, one side
+ *   at a time.
+ * - Attendees the notes list come first: matched people join the meeting on confirm; a name that matches nobody is
+ *   marked for review (match it, or leave it in the minutes only) and never stops confirm.
  * - Confirm stays unavailable, with the reason, until the summary and every action's owner and due date are in. It
  *   saves the draft first, then confirms against that version (If-Match), so nobody confirms what they did not see.
  * - Without a meeting on the address: the person's meetings still waiting for minutes.
@@ -78,10 +91,10 @@ export class MinutesCheckPage {
   protected readonly icons = { back: LucideArrowLeft, add: LucidePlus, remove: LucideTrash2, confirm: LucideCircleCheck };
   protected readonly screen = screenById(MTG.minutes);
   protected readonly accept = ACCEPT;
-  protected readonly listLabel = listLabel;
+  protected readonly listLabel = (list: MeetingListId, code: string | undefined | null) => this.ctx.refs.label(list, code);
 
   protected readonly meetingId = computed(() => Number(this.ctx.params().get('meeting')) || null);
-  protected readonly team = computed(() => dealTeam(this.ctx.deal()));
+  protected readonly team = this.ctx.team;
   protected readonly ownerOptions = computed(() => this.team().map((p) => ({ value: p.userId, label: p.name })));
 
   protected readonly state = signal<'loading' | 'pick' | 'upload' | 'check' | 'confirmed' | 'gone' | 'error'>('loading');
@@ -89,7 +102,10 @@ export class MinutesCheckPage {
   protected readonly meeting = signal<Meeting | null>(null);
   protected readonly waiting = signal<readonly Meeting[]>([]);
   protected readonly draft = signal<MinutesDraft | null>(null);
-  protected readonly lines = signal<SourceLine[] | null>(null);
+  protected readonly lines = computed<readonly DraftSourceLine[] | null>(() => {
+    const ls = this.draft()?.sourceLines;
+    return ls?.length ? ls : null;
+  });
   protected readonly activeLine = signal<number | null>(null);
   protected readonly view = signal<'source' | 'draft'>('draft');
   protected readonly typed = signal('');
@@ -99,6 +115,7 @@ export class MinutesCheckPage {
   protected readonly summary = signal('');
   protected readonly decisions = signal<EditDecision[]>([]);
   protected readonly actions = signal<EditAction[]>([]);
+  protected readonly attendees = signal<EditAttendee[]>([]);
   protected readonly dirty = signal(false);
   protected readonly busy = signal<'save' | 'confirm' | null>(null);
   protected readonly saveError = signal('');
@@ -107,6 +124,15 @@ export class MinutesCheckPage {
   protected readonly savedNote = signal(false);
 
   protected readonly canEdit = computed(() => edits(this.draft()?.access, 'summary') || edits(this.draft()?.access, 'actions'));
+  protected readonly canEditAttendees = computed(() => edits(this.draft()?.access, 'attendees'));
+  /** Shown when the service sent the drafted attendees (the field policy can hide them). */
+  protected readonly showsAttendees = computed(() => this.draft()?.attendees !== undefined || this.canEditAttendees());
+  protected readonly unmatchedAttendees = computed(() => this.attendees().filter((a) => a.userId === null).length);
+  /** Team members not listed yet: the people the add and match pickers offer. */
+  protected readonly freeTeam = computed(() => {
+    const used = new Set(this.attendees().map((a) => a.userId));
+    return this.team().filter((p) => !used.has(p.userId)).map((p) => ({ value: p.userId, label: p.name }));
+  });
   protected readonly viewOptions = computed(() => [
     { value: 'source' as const, label: this.i18n.translate('meetings.minutes.viewSource') },
     { value: 'draft' as const, label: this.i18n.translate('meetings.minutes.viewDraft') },
@@ -178,13 +204,15 @@ export class MinutesCheckPage {
   /** Puts a draft from the service into the editable copy. */
   private useDraft(d: MinutesDraft): void {
     this.draft.set(d);
-    this.lines.set(loadLines(d.meetingId));
     this.summary.set(d.summary ?? '');
     this.decisions.set(
       (d.decisions ?? []).map((x) => ({ key: this.key(), id: x.id, text: x.text, decidedById: x.decidedById ?? null, decidedByRaw: x.decidedByRaw, reason: x.reason ?? '', sourceLine: x.sourceLine })),
     );
     this.actions.set(
       (d.actions ?? []).map((x) => ({ key: this.key(), id: x.id, text: x.text, ownerId: x.ownerId ?? null, ownerRaw: x.ownerRaw, dueDate: toDate(x.dueDate), dueRaw: x.dueRaw, sourceLine: x.sourceLine })),
+    );
+    this.attendees.set(
+      (d.attendees ?? []).map((x) => ({ key: this.key(), id: x.id, name: x.name, userId: x.matched && x.userId != null ? x.userId : null, sourceLine: x.sourceLine })),
     );
     this.dirty.set(false);
     this.attempted.set(false);
@@ -197,15 +225,11 @@ export class MinutesCheckPage {
 
   // ------------------------------------------------------------------ upload or type
 
-  /** The house upload control's call: send the file, and read its lines here for the side-by-side view. */
+  /** The house upload control's call: send the file; the draft comes back with the lines the service read. */
   protected readonly uploadFile = (file: File): Observable<HttpEvent<unknown>> => {
     const id = this.meetingId()!;
     this.uploadError.set('');
-    return from(linesFromFile(file)).pipe(
-      switchMap((lines) => {
-        saveLines(id, lines);
-        return this.api.uploadMinutes(id, file);
-      }),
+    return this.api.uploadMinutes(id, file).pipe(
       map((body) => new HttpResponse<unknown>({ body, status: 200 })),
       catchError((e: unknown) => {
         this.uploadError.set(problemText(e, this.i18n.translate('meetings.minutes.uploadFailed')));
@@ -226,7 +250,6 @@ export class MinutesCheckPage {
     this.reading.set(true);
     this.uploadError.set('');
     try {
-      saveLines(id, linesFromText(text));
       this.uploaded(await firstValueFrom(this.api.typeMinutes(id, text)));
     } catch (e) {
       this.uploadError.set(problemText(e, this.i18n.translate('meetings.minutes.uploadFailed')));
@@ -291,6 +314,44 @@ export class MinutesCheckPage {
     this.savedNote.set(false);
   }
 
+  protected patchAttendee(key: string, change: Partial<EditAttendee>): void {
+    this.attendees.update((rows) => rows.map((r) => (r.key === key ? { ...r, ...change } : r)));
+    this.dirty.set(true);
+    this.savedNote.set(false);
+  }
+
+  /** Adds a team member who was there but is not in the notes. */
+  protected addAttendee(userId: number | null): void {
+    const p = this.team().find((x) => x.userId === userId);
+    if (!p) return;
+    this.attendees.update((rows) => [...rows, { key: this.key(), name: p.name, userId: p.userId }]);
+    this.dirty.set(true);
+    this.savedNote.set(false);
+  }
+
+  protected removeAttendee(key: string): void {
+    this.attendees.update((rows) => rows.filter((r) => r.key !== key));
+    this.dirty.set(true);
+    this.savedNote.set(false);
+  }
+
+  /** The name to show: the team member's when matched, else what the notes said. */
+  protected attendeeName(a: EditAttendee): string {
+    return (a.userId !== null && this.team().find((p) => p.userId === a.userId)?.name) || a.name;
+  }
+
+  /** "The notes said ..." when a matched row's name differs from the minutes' spelling. */
+  protected attendeeNote(a: EditAttendee): string {
+    const shown = this.attendeeName(a);
+    return a.id && a.name.trim().toLowerCase() !== shown.trim().toLowerCase() ? this.i18n.translate('meetings.minutes.notesSaid', { value: a.name }) : '';
+  }
+
+  /** The match picker's people: those not listed yet, plus the person this row already names. */
+  protected matchOptions(a: EditAttendee): { value: number; label: string }[] {
+    const own = a.userId === null ? [] : this.team().filter((p) => p.userId === a.userId).map((p) => ({ value: p.userId, label: p.name }));
+    return [...own, ...this.freeTeam()];
+  }
+
   /** Shows the line a row came from, on the source side. */
   protected showLine(line: number | undefined): void {
     if (!line) return;
@@ -329,6 +390,8 @@ export class MinutesCheckPage {
         .filter((d) => d.text.trim())
         .map((d) => ({ ...(d.id ? { id: d.id } : {}), text: d.text.trim(), decidedById: d.decidedById, reason: d.reason.trim() || null })),
       actions: this.actions().map((a) => ({ ...(a.id ? { id: a.id } : {}), text: a.text.trim(), ownerId: a.ownerId, dueDate: toIsoDate(a.dueDate) })),
+      // Sent only where the person may change them, so the service never refuses the save for a field they cannot see.
+      ...(this.canEditAttendees() ? { attendees: this.attendees().map((a) => ({ ...(a.id ? { id: a.id } : {}), userId: a.userId })) } : {}),
     };
   }
 
@@ -364,7 +427,6 @@ export class MinutesCheckPage {
         return;
       }
       const m = await firstValueFrom(this.api.confirmMinutes(d.meetingId, saved.version));
-      saveLines(d.meetingId, null);
       this.toast.show({
         tone: 'success',
         message: this.i18n.translate('meetings.minutes.confirmed', { decisions: m.decisions?.length ?? 0, actions: m.actions?.length ?? 0 }),

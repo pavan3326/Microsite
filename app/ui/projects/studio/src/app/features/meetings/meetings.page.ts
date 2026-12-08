@@ -12,7 +12,8 @@ import { WcSidePanel } from '@wc/ui/lib/overlays';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
 import { screenById } from '../../core/consoles';
-import { MTG, dealOf, dealTeam, edits, fieldLabel, listLabel, meetingPageContext, problemText, shows } from './meeting-context';
+import { MTG, dealOf, edits, fieldLabel, meetingPageContext, problemText, shows } from './meeting-context';
+import type { MeetingListId } from './meeting-refs';
 import { actionTone, meetingStatusTone, visibilityTone } from './meeting-tones';
 import { RecordMeetingPanel, RecordMeetingPanelData } from './record-meeting.panel';
 
@@ -61,7 +62,7 @@ export class MeetingsPage {
 
   protected readonly label = (field: string) => fieldLabel(MTG.list, field);
   protected readonly shows = shows;
-  protected readonly listLabel = listLabel;
+  protected readonly listLabel = (list: MeetingListId, code: string | undefined | null) => this.ctx.refs.label(list, code);
   protected readonly statusTone = meetingStatusTone;
   protected readonly visibilityTone = visibilityTone;
   protected readonly actionTone = actionTone;
@@ -118,7 +119,7 @@ export class MeetingsPage {
 
   protected record(): void {
     const ref = this.panel.open<RecordMeetingPanel, RecordMeetingPanelData, Meeting>(RecordMeetingPanel, {
-      data: { deal: this.ctx.deal(), team: dealTeam(this.ctx.deal()), personas: this.ctx.personas() },
+      data: { deal: this.ctx.deal(), team: this.ctx.team(), personas: this.ctx.personas() },
       modal: true,
       width: 'medium',
       surfaceName: 'meetings.record.title',

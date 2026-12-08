@@ -56,6 +56,10 @@ export interface ActionRecord {
 export interface MeetingSeed {
   readonly people: readonly MeetingPersonRecord[];
   readonly lists: Readonly<Record<string, readonly { readonly code: string; readonly label: string }[]>>;
+  /** Each list's name and whether a business unit may change it (DS_CFG_LIST). */
+  readonly listInfo: Readonly<Record<string, { readonly name: string; readonly fixed: boolean }>>;
+  /** The demo bid's team and the role each plays on it (DS_BID_TEAM, V100). */
+  readonly team: readonly { readonly login: string; readonly bidRole: string }[];
   /** Role code -> its meeting permissions (MEETING_READ, MEETING_RECORD, ACTION_WORK). */
   readonly permissions: Readonly<Record<string, readonly string[]>>;
   readonly meetings: readonly MeetingRecord[];

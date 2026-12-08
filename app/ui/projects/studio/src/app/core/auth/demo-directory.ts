@@ -39,9 +39,9 @@ const GROUP_AREA: Record<string, DemoArea> = {
 };
 
 /**
- * Persona code -> the illustrative person who holds it. The ten people the API's demo sign-in knows (app/api README,
- * app/db/tools/generate_seed.py DEMO_PEOPLE) carry the same names and logins here, so one person is one person on
- * both sides; the other personas have names only the stand-in uses.
+ * Persona code -> the illustrative person who holds it. All 22 carry the names and logins the API's demo sign-in knows
+ * (app/db/tools/generate_seed.py DEMO_PEOPLE, SECURITY_OFFICER and MORE_DEMO_NAMES), so one person is one person on both
+ * sides and every persona card signs in live. The security officer is Riya Shah, as the service has her.
  */
 const NAMES: Record<string, string> = {
   SEL: 'Sam Okafor',
@@ -63,7 +63,7 @@ const NAMES: Record<string, string> = {
   SOP: 'Ben Carter',
   OPS: 'Ivan Kowalski',
   ADM: 'Casey Morgan',
-  SEC: 'Hugo Brandt',
+  SEC: 'Riya Shah',
   ENB: 'Lena Varga',
   MKT: 'Paolo Ricci',
 };

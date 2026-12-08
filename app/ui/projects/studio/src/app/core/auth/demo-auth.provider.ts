@@ -3,7 +3,7 @@ import { WC_ENVIRONMENT, WcAuthIdentity, WcAuthProvider, WcSignInRequest, WcSign
 import type { DsEnvironment } from '../../../environments/ds-environment';
 import { APP_MARKET } from '../market';
 import { DemoPerson, demoPersonById, demoPersonByKey, demoPersonByUsername } from './demo-directory';
-import { encodeDemoToken } from './demo-token';
+import { encodeDemoToken, newNonce } from './demo-token';
 
 /**
  * Wave 8 (26 Oct 2026): the demo implementation of the identity seam (`WcAuthProvider`, @wc/core). Replaced by single
@@ -28,6 +28,8 @@ const STORAGE_KEY = 'ds.demo.auth.v1';
 interface Stored extends WcAuthIdentity {
   /** The service's bearer token (live only). */
   readonly token?: string | null;
+  /** This sign-in's nonce (stand-in only), so signing out ends this session and no other. */
+  readonly nonce?: string | null;
 }
 
 @Injectable()
@@ -35,6 +37,7 @@ export class DemoAuthProvider extends WcAuthProvider {
   private readonly env = inject(WC_ENVIRONMENT) as DsEnvironment;
   private readonly state = signal<WcAuthIdentity | null>(null);
   private token: string | null = null;
+  private nonce: string | null = null;
   readonly identity = this.state.asReadonly();
   readonly loginRoute = '/login';
 
@@ -57,6 +60,7 @@ export class DemoAuthProvider extends WcAuthProvider {
     const stored = readStored();
     if (stored && demoPersonById(stored.userId) && (!this.live || stored.token)) {
       this.token = stored.token ?? null;
+      this.nonce = stored.nonce ?? null;
       return this.establish({ userId: stored.userId, activeRole: stored.activeRole });
     }
     this.state.set(null);
@@ -79,6 +83,7 @@ export class DemoAuthProvider extends WcAuthProvider {
   async signOut(): Promise<void> {
     this.state.set(null);
     this.token = null;
+    this.nonce = null;
     try {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -95,12 +100,13 @@ export class DemoAuthProvider extends WcAuthProvider {
     const s = this.state();
     if (!s?.userId) return null;
     if (this.live) return this.token;
-    return encodeDemoToken({ userId: s.userId, activeRole: s.activeRole });
+    return encodeDemoToken({ userId: s.userId, activeRole: s.activeRole, nonce: this.nonce });
   }
 
   private async signInPerson(person: DemoPerson): Promise<WcSignInResult> {
     if (!this.live) {
       this.token = null;
+      this.nonce = newNonce();
       return { ok: true, identity: this.establish({ userId: person.userId, activeRole: null }) };
     }
     try {
@@ -125,7 +131,7 @@ export class DemoAuthProvider extends WcAuthProvider {
   private establish(identity: WcAuthIdentity): WcAuthIdentity {
     this.state.set(identity);
     try {
-      const stored: Stored = { ...identity, token: this.token };
+      const stored: Stored = { ...identity, token: this.token, nonce: this.nonce };
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     } catch {
       // storage blocked: the session lasts for this page only
@@ -147,7 +153,12 @@ function readStored(): Stored | null {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     const v = raw ? (JSON.parse(raw) as Partial<Stored>) : null;
     return v && typeof v.userId === 'string'
-      ? { userId: v.userId, activeRole: typeof v.activeRole === 'string' ? v.activeRole : null, token: typeof v.token === 'string' ? v.token : null }
+      ? {
+          userId: v.userId,
+          activeRole: typeof v.activeRole === 'string' ? v.activeRole : null,
+          token: typeof v.token === 'string' ? v.token : null,
+          nonce: typeof v.nonce === 'string' ? v.nonce : null,
+        }
       : null;
   } catch {
     return null;

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
 import {
-  Meeting, MeetingAction, MeetingActionUpdate, MeetingCreate, MeetingDecision, MeetingList, MinutesDraft, MinutesDraftEdit,
+  ConfigList, DealTeamMember, Meeting, MeetingAction, MeetingActionUpdate, MeetingCreate, MeetingDecision, MeetingList, MinutesDraft, MinutesDraftEdit,
 } from './meeting.models';
 
 /** A record's version as the service takes it: `If-Match: "3"`. */
@@ -16,11 +16,12 @@ export class MeetingApi {
   private readonly bids = injectApiUrl('bids');
   private readonly meetings = injectApiUrl('meetings');
   private readonly actions = injectApiUrl('actions');
+  private readonly lists = injectApiUrl('lists');
 
   /** One base per resource, so no address carries a doubled slash. */
   private url(path: string): string {
     const [head, ...rest] = path.split('/');
-    const base = head === 'bids' ? this.bids : head === 'meetings' ? this.meetings : this.actions;
+    const base = head === 'bids' ? this.bids : head === 'meetings' ? this.meetings : head === 'lists' ? this.lists : this.actions;
     return base(rest.join('/'));
   }
 
@@ -84,6 +85,16 @@ export class MeetingApi {
   /** operationId closeAction - POST /actions/{id}/actions/close (If-Match). The note is required. */
   closeAction(id: number, version: number, note: string, status: 'DONE' | 'DROPPED' = 'DONE'): Observable<MeetingAction> {
     return this.http.post<MeetingAction>(this.url(`actions/${id}/actions/close`), { note, status }, { headers: ifMatch(version) });
+  }
+
+  /** GET /bids/{bidRef}/team: the deal team, by name, with each person's role on the bid. */
+  team(bidRef: string): Observable<MeetingList<DealTeamMember>> {
+    return this.http.get<MeetingList<DealTeamMember>>(this.url(`bids/${encodeURIComponent(bidRef)}/team`));
+  }
+
+  /** GET /lists/{listCode}: one configuration list's active values (MEETING_TYPE, ACTION_STATUS, ...). */
+  list(listCode: string): Observable<ConfigList> {
+    return this.http.get<ConfigList>(this.url(`lists/${encodeURIComponent(listCode)}`));
   }
 
   /** operationId decisionLog - GET /bids/{bidRef}/decisions */

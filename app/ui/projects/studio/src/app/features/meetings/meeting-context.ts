@@ -1,19 +1,20 @@
-import { computed, inject } from '@angular/core';
+import { computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { ApiError, WcEntitlementService, personasFromCapabilities } from '@wc/core';
+import { ApiError, WcBusinessDateService, WcEntitlementService, personasFromCapabilities } from '@wc/core';
 import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
-import type { FieldAccessMap, MeetingPerson } from '@wc/api/lib/domains/meeting/meeting.models';
-import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
+import type { FieldAccessMap } from '@wc/api/lib/domains/meeting/meeting.models';
 import { screenById, screenRoute, taskOn } from '../../core/consoles';
 import { DS_FIELD_POLICIES } from '../../policy/field-policies.generated';
+import { MeetingRefs } from './meeting-refs';
 
 /**
  * Slice 1a (8 Dec 2026): what the four meeting screens share.
  *
  * - The deal: `?deal=` on the address, else the demo bid (the only deal the Studio serves today).
- * - The deal team and the meeting lists: the service sends neither, so both come from the demo seed generated from
- *   the service's own seed generator (tools/gen-meeting-seed.py). Listed as an open item in SCAFFOLD_NOTES.
+ * - The deal team and the meeting lists come from the service (`GET /bids/{ref}/team`, `GET /lists/{code}`) through
+ *   `MeetingRefs`; the stand-in serves the same calls.
+ * - Today is the session's business date, the date the service judges overdue against.
  * - Field labels come from the generated field policy, so the screens use the scope pack's words.
  * - Whether a field shows, and whether it can be changed, comes from the record's `access` map (the server's
  *   per-record answer). Components never test a persona: screen access goes through the generated screen policy.
@@ -27,27 +28,7 @@ export function dealOf(ref: string): { ref: string; title: string; account: stri
   return ref === BID_DEMO.bid.ref ? { ref, title: BID_DEMO.bid.title, account: BID_DEMO.bid.account } : null;
 }
 
-/** The deal team, by display name, as the service lists it. */
-export function dealTeam(ref: string): MeetingPerson[] {
-  if (ref !== BID_DEMO.bid.ref) return [];
-  const team = BID_DEMO.bid.team as readonly string[];
-  return MEETING_SEED.people
-    .filter((p) => team.includes(p.login))
-    .map((p) => ({ userId: p.userId, login: p.login, name: p.name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export type MeetingListId = 'MEETING_TYPE' | 'MEETING_VISIBILITY' | 'ACTION_STATUS' | 'MINUTES_SOURCE';
-
-/** One meeting list's label for a code; the code itself when the list does not know it. */
-export function listLabel(list: MeetingListId, code: string | undefined | null): string {
-  if (!code) return '';
-  return MEETING_SEED.lists[list]?.find((i) => i.code === code)?.label ?? code;
-}
-
-export function listOptions(list: MeetingListId): { value: string; label: string }[] {
-  return (MEETING_SEED.lists[list] ?? []).map((i) => ({ value: i.code, label: i.label }));
-}
+export type { MeetingListId } from './meeting-refs';
 
 /** The scope pack's label for a field on a screen. */
 export function fieldLabel(screenId: string, field: string): string {
@@ -73,10 +54,6 @@ export function isGone(e: unknown): boolean {
   return e instanceof ApiError && (e.status === 404 || e.status === 403);
 }
 
-/** Today's date (yyyy-mm-dd) on the deal's clock: the demo business date. */
-export function today(): string {
-  return BID_DEMO.businessDate;
-}
 
 /** A local date from an ISO date, for the house date input. */
 export function toDate(iso: string | undefined | null): Date | null {
@@ -95,6 +72,14 @@ export function meetingPageContext() {
   const route = inject(ActivatedRoute);
   const entitlement = inject(WcEntitlementService);
   const params = toSignal(route.queryParamMap, { initialValue: route.snapshot.queryParamMap });
+  const refs = inject(MeetingRefs);
+  const dates = inject(WcBusinessDateService);
+  const deal = computed(() => params().get('deal') || DEFAULT_DEAL);
+  // The deal's team and the meeting lists, fetched once per tab when a meeting page first needs them.
+  effect(() => {
+    const d = deal();
+    untracked(() => void refs.load(d));
+  });
   const personas = computed(() => personasFromCapabilities(entitlement.granted()));
   const modeOn = (screenId: string) => {
     const s = screenById(screenId);
@@ -107,8 +92,13 @@ export function meetingPageContext() {
   return {
     params,
     personas,
-    deal: computed(() => params().get('deal') || DEFAULT_DEAL),
+    deal,
     modeOn,
     routeOf,
+    refs,
+    /** The deal team (by name), from the service; empty until it arrives. */
+    team: computed(() => refs.team(deal())),
+    /** The session's business date (yyyy-mm-dd): what overdue is judged against. */
+    today: computed(() => dates.businessDate()),
   };
 }

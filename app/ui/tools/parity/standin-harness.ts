@@ -23,15 +23,21 @@ export interface Call {
   readonly login: string;
   readonly body?: unknown;
   readonly headers?: Record<string, string>;
+  /** A session of its own (sign-out): the same key sends the same token, with its own nonce. */
+  readonly tokenKey?: string;
 }
 
 export async function standIn(c: Call): Promise<{ status: number; body: unknown; headers: Record<string, string> }> {
   const person = demoPersonByUsername(c.login);
   if (!person) throw new Error(`No demo person ${c.login}`);
   const [path, qs] = c.path.split('?');
-  let headers = new HttpHeaders({ Authorization: `Bearer ${encodeDemoToken({ userId: person.userId, activeRole: null })}`, ...(c.headers ?? {}) });
+  const nonce = c.tokenKey ? `parity-${c.tokenKey}` : null;
+  let headers = new HttpHeaders({ Authorization: `Bearer ${encodeDemoToken({ userId: person.userId, activeRole: null, nonce })}`, ...(c.headers ?? {}) });
   const req = new HttpRequest(c.method as 'GET', path, c.body ?? null, { headers });
   headers = req.headers;
   const res = await dispatch(APP_MOCK_HANDLERS, req, path, new URLSearchParams(qs ?? ''), ctx as never);
-  return { status: res.status, body: res.body === undefined ? null : JSON.parse(JSON.stringify(res.body ?? null)), headers: { ...(res.headers ?? {}) } };
+  const out = { ...(res.headers ?? {}) } as Record<string, string>;
+  // A file (the submission export): its type and layout, as compare-standin-live.mjs reads the service's answer.
+  if (res.body instanceof Blob) return { status: res.status, body: { file: res.body.type, layout: out['X-Response-Layout'] ?? null }, headers: out };
+  return { status: res.status, body: res.body === undefined ? null : JSON.parse(JSON.stringify(res.body ?? null)), headers: out };
 }

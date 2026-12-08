@@ -16,7 +16,7 @@ import type { WcMenuItem } from '@wc/ui/lib/core/types';
 import { firstValueFrom } from 'rxjs';
 import { screenById } from '../../core/consoles';
 import { CloseActionDialog, CloseActionDialogData } from './close-action.dialog';
-import { MTG, dealOf, dealTeam, edits, listLabel, meetingPageContext, problemText, today } from './meeting-context';
+import { MTG, dealOf, edits, meetingPageContext, problemText } from './meeting-context';
 import { actionTone } from './meeting-tones';
 import { UpdateActionPanel, UpdateActionPanelData } from './update-action.panel';
 
@@ -38,7 +38,8 @@ export function orderActions(rows: readonly MeetingAction[], todayIso: string): 
  *
  * Update opens a side panel; Close asks for the note the service requires (Done or Dropped); Reopen sets the action
  * back to open. Each is offered only where the action's `access` map allows the change, so a reader sees the list and
- * nothing to press. Overdue is worked out on the deal's clock, so the stand-in and the service agree on it.
+ * nothing to press. Overdue is worked out on the session's business date, the date the service judges it against.
+ * The Deal column on My actions shows the deal's name (`dealName`), not its code.
  */
 @Component({
   selector: 'ds-actions',
@@ -57,7 +58,7 @@ export class ActionsPage {
   protected readonly ctx = meetingPageContext();
   protected readonly screen = screenById(MTG.actions);
   protected readonly deal = computed(() => dealOf(this.ctx.deal()));
-  protected readonly listLabel = listLabel;
+  protected readonly listLabel = (list: 'ACTION_STATUS', code: string | undefined | null) => this.ctx.refs.label(list, code);
   protected readonly MTG = MTG;
 
   protected readonly tab = computed<Tab>(() => (this.ctx.params().get('tab') === 'deal' ? 'deal' : 'mine'));
@@ -70,7 +71,7 @@ export class ActionsPage {
   private readonly dueCell = viewChild.required<TemplateRef<{ $implicit: MeetingAction }>>('dueCell');
   private readonly statusCell = viewChild.required<TemplateRef<{ $implicit: MeetingAction }>>('statusCell');
 
-  protected readonly rows = computed(() => orderActions(this.tab() === 'mine' ? this.mine() : this.dealRows(), today()));
+  protected readonly rows = computed(() => orderActions(this.tab() === 'mine' ? this.mine() : this.dealRows(), this.ctx.today()));
   protected readonly tabs = computed(() => [
     { id: 'mine', label: this.i18n.translate('meetings.actions.tabMine'), count: this.mine().length },
     { id: 'deal', label: this.i18n.translate('meetings.actions.tabDeal'), count: this.dealRows().length },
@@ -81,9 +82,10 @@ export class ActionsPage {
     const l = (f: string) => this.i18n.translate(`meetings.actions.col.${f}`);
     const cols: WcColumn<MeetingAction>[] = [
       { id: 'text', header: l('text'), type: 'custom', value: (a) => a.text ?? '', cell: this.textCell(), priority: 'title', width: '44%' },
-      // On My actions every row is mine, so the owner column would repeat my name: it shows the deal instead.
+      // On My actions every row is mine, so the owner column would repeat my name: it shows the deal instead, by the
+      // name people know it by (the code only when the service sends no name).
       this.tab() === 'mine'
-        ? { id: 'deal', header: l('deal'), type: 'text', value: (a) => a.bidRef, priority: 'key', hidePriority: 2 }
+        ? { id: 'deal', header: l('deal'), type: 'text', value: (a) => a.dealName || a.bidRef, priority: 'key', hidePriority: 2 }
         : { id: 'owner', header: l('owner'), type: 'text', value: (a) => a.owner?.name ?? '', priority: 'key', hidePriority: 2 },
       { id: 'dueDate', header: l('dueDate'), type: 'custom', value: (a) => a.dueDate ?? '', cell: this.dueCell(), priority: 'key', minWidth: 130 },
       { id: 'status', header: l('status'), type: 'custom', value: (a) => a.status ?? '', cell: this.statusCell(), priority: 'status', minWidth: 150 },
@@ -123,7 +125,7 @@ export class ActionsPage {
   }
 
   protected overdue(a: MeetingAction): boolean {
-    return !a.closed && !!a.dueDate && a.dueDate < today();
+    return !a.closed && !!a.dueDate && a.dueDate < this.ctx.today();
   }
 
   protected tone(a: MeetingAction) {
@@ -147,7 +149,7 @@ export class ActionsPage {
   };
 
   protected onRowAction(e: WcRowAction<MeetingAction>): void {
-    if (e.id === 'update') this.update(e.row);
+    if (e.id === 'update') void this.update(e.row);
     else if (e.id === 'close') void this.close(e.row);
     else if (e.id === 'reopen') void this.reopen(e.row);
   }
@@ -158,9 +160,10 @@ export class ActionsPage {
     this.dealRows.update(swap);
   }
 
-  private update(a: MeetingAction): void {
+  private async update(a: MeetingAction): Promise<void> {
+    const team = await this.ctx.refs.loadTeam(a.bidRef);
     const ref = this.panel.open<UpdateActionPanel, UpdateActionPanelData, MeetingAction>(UpdateActionPanel, {
-      data: { action: a, team: dealTeam(a.bidRef) },
+      data: { action: a, team },
       modal: true,
       surfaceName: 'meetings.actions.update',
     });

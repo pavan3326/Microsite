@@ -7,7 +7,7 @@
  * Three kinds:
  * - `area.*`     one per console on the rail (C02-C09, C11) plus Home.
  * - `persona.*`  the persona the role acts as. Field policy reads these (`WcFieldPolicyScope`); screens never do.
- * - `scope.*`    where the role is granted: a business unit, a product line or a region. Exactly one per role.
+ * - `scope.*`    where the role is granted: everywhere (global), a business unit, a product line or a region. Exactly one per role.
  */
 export const DS_CAPABILITIES = [
   // Rail areas
@@ -44,7 +44,8 @@ export const DS_CAPABILITIES = [
   'persona.SEC',
   'persona.ENB',
   'persona.MKT',
-  // Grant scope
+  // Grant scope (platform roles are granted globally, as the service grants them)
+  'scope.global',
   'scope.businessUnit',
   'scope.productLine',
   'scope.region',

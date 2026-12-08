@@ -123,6 +123,63 @@
             </wc-field>
           </div>
 
+          @if (showsAttendees()) {
+          <div class="ds-min__block" data-testid="DS-MTG-02__attendees">
+            <h3 class="ds-min__h3">{{ 'meetings.minutes.attendeesHeading' | transloco }} <span class="ds-min__n">{{ attendees().length }}</span></h3>
+            <p class="ds-min__muted">{{ 'meetings.minutes.attendeesIntro' | transloco }}</p>
+            @if (!attendees().length) {
+              <p class="ds-min__muted">{{ 'meetings.minutes.noAttendees' | transloco }}</p>
+            }
+            @if (unmatchedAttendees()) {
+              <p class="ds-min__note" role="status" data-testid="DS-MTG-02__attendees-unmatched">{{ 'meetings.minutes.unmatchedAttendees' | transloco: { count: unmatchedAttendees() } }}</p>
+            }
+            <ul class="ds-min__people" role="list">
+              @for (p of attendees(); track p.key; let i = $index) {
+                <li class="ds-min__person" [class.is-unmatched]="p.userId === null" (focusin)="focusLine(p.sourceLine)" [attr.data-testid]="'DS-MTG-02__attendee-' + i">
+                  <div class="ds-min__person-main">
+                    <span class="ds-min__person-name">{{ attendeeName(p) }}</span>
+                    @if (p.userId === null) {
+                      <wc-status-chip [label]="'meetings.minutes.notOnTeam' | transloco" tone="info" [plain]="true" />
+                    } @else if (attendeeNote(p)) {
+                      <span class="ds-min__muted ds-min__person-note">{{ attendeeNote(p) }}</span>
+                    }
+                  </div>
+                  <div class="ds-min__person-tools">
+                    @if (p.sourceLine) {
+                      <button type="button" class="ds-min__line-link" (click)="showLine(p.sourceLine)">{{ 'meetings.minutes.line' | transloco: { line: p.sourceLine } }}</button>
+                    }
+                    @if (canEditAttendees() && p.userId === null && matchOptions(p).length) {
+                      <wc-select
+                        class="ds-min__person-match"
+                        [options]="matchOptions(p)"
+                        [value]="p.userId"
+                        (valueChange)="patchAttendee(p.key, { userId: $event })"
+                        [placeholder]="'meetings.minutes.matchTo' | transloco"
+                        [attr.aria-label]="'meetings.minutes.matchLabel' | transloco: { name: p.name }"
+                        [attr.data-testid]="'DS-MTG-02__attendee-' + i + '-match'"
+                      />
+                    }
+                    @if (canEditAttendees()) {
+                      <button wcIconButton type="button" size="dense" [icon]="icons.remove" [label]="'meetings.minutes.removeAttendee' | transloco: { name: attendeeName(p) }" [attr.aria-label]="'meetings.minutes.removeAttendee' | transloco: { name: attendeeName(p) }" (click)="removeAttendee(p.key)"></button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+            @if (canEditAttendees()) {
+              @if (freeTeam().length) {
+                <div class="ds-min__person-add">
+                  <wc-field [label]="'meetings.minutes.addAttendee' | transloco">
+                    <wc-select [options]="freeTeam()" [value]="null" (valueChange)="addAttendee($event)" [placeholder]="'meetings.minutes.choosePerson' | transloco" data-testid="DS-MTG-02__attendee-add" />
+                  </wc-field>
+                </div>
+              } @else if (team().length) {
+                <p class="ds-min__muted">{{ 'meetings.minutes.allTeamListed' | transloco }}</p>
+              }
+            }
+          </div>
+          }
+
           <div class="ds-min__block">
             <h3 class="ds-min__h3">{{ 'meetings.minutes.decisionsHeading' | transloco }} <span class="ds-min__n">{{ decisions().length }}</span></h3>
             @if (!decisions().length) {

@@ -497,6 +497,11 @@ components:
       properties:
         id:
           type: integer
+        bidRef:
+          type: string
+        dealName:
+          description: The bid's title, the name people know the deal by.
+          type: string
         text:
           type: string
         decidedBy:
@@ -704,6 +709,34 @@ components:
                 type: string
               sourceLine:
                 type: integer
+        attendees:
+          description: Names the minutes list as present. Matched ones join the meeting on confirm; an unmatched name stays in the minutes only.
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              userId:
+                type: integer
+              person:
+                $ref: '#/components/schemas/Person'
+              matched:
+                type: boolean
+              sourceLine:
+                type: integer
+        sourceLines:
+          description: Every line the reader read, numbered as the rows' sourceLine. Follows the document field's policy.
+          type: array
+          items:
+            type: object
+            properties:
+              number:
+                type: integer
+              text:
+                type: string
         unmatched:
           type: array
           items:
@@ -713,9 +746,11 @@ components:
                 type: string
               field:
                 type: string
+                description: owner and dueDate block confirm; attendee is flagged for review only.
                 enum:
                 - owner
                 - dueDate
+                - attendee
               value:
                 type: string
               sourceLine:
@@ -746,6 +781,19 @@ components:
           maxItems: 200
           items:
             type: object
+        attendees:
+          description: A kept id keeps the name the minutes wrote; a new row names a team member by userId; a null userId leaves a name unmatched.
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              userId:
+                type:
+                - integer
+                - 'null'
     MeetingAction:
       type: object
       required:
@@ -759,6 +807,9 @@ components:
         id:
           type: integer
         bidRef:
+          type: string
+        dealName:
+          description: The bid's title, the name people know the deal by.
           type: string
         version:
           type: integer
