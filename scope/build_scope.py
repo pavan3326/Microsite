@@ -128,7 +128,8 @@ if orphan_ev:
 
 # ------------------------------------------------------------------ screen and field policy checks
 MODES = ("Work", "Review", "Read")
-FMODES = {"E": "Edit", "E owner": "Edit as the line's owner", "E holder": "Edit while it waits on them", "R": "Read"}
+FMODES = {"E": "Edit", "E owner": "Edit as the line's owner", "E holder": "Edit while it waits on them",
+          "E own side": "Edit only the steps on their own side of the plan", "R": "Read"}
 screen_items = {i["id"]: i for i in items if i["type"] == "Screen"}
 screens = [{"sid": s[0], "code": s[1], "who": s[2]} for s in SP.SCREENS]
 scr_by_code = {s["code"]: s for s in screens}
@@ -151,7 +152,18 @@ for s in screens:
             problems.append(f"{s['code']} {p}: mode '{mode}' not one of {MODES}")
         if len(purpose.split()) < 2:
             problems.append(f"{s['code']} {p}: purpose too thin")
-FC = ["code", "section", "field", "what", "input", "dtype", "lov", "mandatory", "who"]
+        # Purposes show on the person's home page, so they speak to that person, not about them.
+        if re.search(r"\b(Same|their|they)\b|our call", purpose):
+            problems.append(f"{s['code']} {p}: purpose reads like a spec line, write it to the person: '{purpose}'")
+    label = SP.MENU.get(s["code"])
+    if not label:
+        problems.append(f"{s['code']}: no menu label in MENU")
+    elif len(label.split()) > 4:
+        problems.append(f"{s['code']}: menu label longer than 4 words: '{label}'")
+for c in SP.MENU:
+    if c not in {s["code"] for s in screens}:
+        problems.append(f"MENU label for unknown screen {c}")
+FC =["code", "section", "field", "what", "input", "dtype", "lov", "mandatory", "who"]
 fields = [dict(zip(FC, f)) for f in SP.FIELDS]
 for f in fields:
     s = scr_by_code.get(f["code"])
