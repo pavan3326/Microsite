@@ -43,6 +43,13 @@ public class BidController {
         return bids.getBid(c, bidRef);
     }
 
+    /** The deal team: people with the role they play on the bid. */
+    @GetMapping("/{bidRef}/team")
+    public Map<String, Object> team(Caller c, @PathVariable String bidRef) {
+        List<Map<String, Object>> items = bids.team(c, bidRef);
+        return Map.of("items", items, "total", items.size());
+    }
+
     @GetMapping("/{bidRef}/scale")
     public Map<String, Object> getScale(Caller c, @PathVariable String bidRef) {
         return bids.getScale(c, bidRef);

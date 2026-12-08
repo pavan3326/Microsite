@@ -102,6 +102,19 @@ class MeetingApiTest {
         assertThat(actions.get(2).has("dueDate")).as("'next week' is not guessed").isFalse();
         assertThat(actions.get(3).at("/owner/login").asText()).isEqualTo("tom.hale");
         assertThat(actions.get(3).get("dueDate").asText()).isEqualTo("2026-12-12");
+        // The owner and date the reader took out are removed from the action; the source line keeps them.
+        assertThat(actions.get(3).get("text").asText()).isEqualTo("Book the pricing review");
+        assertThat(actions.get(3).get("ownerRaw").asText()).isEqualTo("Tom Hale");
+        int line = actions.get(3).get("sourceLine").asInt();
+        JsonNode src = d.get("sourceLines");
+        assertThat(src).hasSize(15);
+        assertThat(src.get(line - 1).get("number").asInt()).isEqualTo(line);
+        assertThat(src.get(line - 1).get("text").asText()).isEqualTo("AP: Tom Hale to book the pricing review by 12 Dec 2026");
+        // Attendees are drafted from the "Attendees:" line and matched like owners.
+        assertThat(d.get("attendees")).hasSize(4);
+        d.get("attendees").forEach(a -> assertThat(a.get("matched").asBoolean()).isTrue());
+        assertThat(d.get("attendees").get(3).at("/person/login").asText()).isEqualTo("daniel.mensah");
+        assertThat(d.get("attendees").get(0).get("sourceLine").asInt()).isEqualTo(3);
         List<Integer> lines = new ArrayList<>();
         actions.forEach(x -> lines.add(x.get("sourceLine").asInt()));
         assertThat(lines).isSorted().doesNotHaveDuplicates().allMatch(n -> n > 0);
@@ -142,6 +155,81 @@ class MeetingApiTest {
         assertThat(code(fail(multipart("/api/ds/v1/meetings/" + id + "/minutes")
                 .file(new MockMultipartFile("document", "call.vtt", "text/vtt", "no header".getBytes())), "tom.hale", 422)))
                 .isEqualTo("VAL-FMT");
+    }
+
+    @Test
+    void sourceLinesFollowTheDocumentFieldAndSurviveAnEdit() throws Exception {
+        long id = newSolutionReview("tom.hale");
+        JsonNode d = uploadSample(id);
+        JsonNode again = ok(get("/api/ds/v1/meetings/" + id + "/draft"), "asha.rao");
+        assertThat(again.get("sourceLines")).isEqualTo(d.get("sourceLines"));
+        assertThat(again.at("/access/sourceLines").asText()).isEqualTo("edit");
+        JsonNode edited = ok(put("/api/ds/v1/meetings/" + id + "/draft").header("If-Match", "\"" + d.get("version").asLong() + "\"")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"summary\":\"Changed.\"}"), "tom.hale");
+        assertThat(edited.get("sourceLines")).isEqualTo(d.get("sourceLines"));
+    }
+
+    @Test
+    void aDraftMadeBeforeSourceLinesWereKeptRebuildsThemFromTheExtractedText() throws Exception {
+        long id = newSolutionReview("tom.hale");
+        JsonNode d = uploadSample(id);
+        long minutesId = d.get("minutesId").asLong();
+        com.fasterxml.jackson.databind.node.ObjectNode stored = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(
+                jdbc.sql("SELECT DRAFT_JSON FROM DS_MTG_MINUTES WHERE MINUTES_ID = " + minutesId).query(String.class).single());
+        stored.remove("sourceLines");
+        jdbc.sql("UPDATE DS_MTG_MINUTES SET DRAFT_JSON = :d, EXTRACTED_TEXT = :x WHERE MINUTES_ID = :id")
+                .param("d", stored.toString()).param("x", "1: Title\n2: First part\n10:30 the call\n3: Action: x")
+                .param("id", minutesId).update();
+        JsonNode lines = ok(get("/api/ds/v1/meetings/" + id + "/draft"), "tom.hale").get("sourceLines");
+        assertThat(lines).hasSize(3);
+        assertThat(lines.get(1).get("text").asText()).isEqualTo("First part\n10:30 the call");
+        assertThat(lines.get(2).get("number").asInt()).isEqualTo(3);
+    }
+
+    @Test
+    void anUnmatchedAttendeeIsFlaggedButDoesNotBlockAndConfirmAddsTheMatchedOnes() throws Exception {
+        long id = newSolutionReview("tom.hale", List.of("asha.rao"));
+        JsonNode d = ok(post("/api/ds/v1/meetings/" + id + "/minutes").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"text\":\"Attendees: Asha Rao, Li Wei, Priya Nair\\nSummary\\nWe met.\\nAction: Li Wei to send the list by 18 Dec 2026\"}"),
+                "tom.hale");
+        assertThat(d.get("actions").get(0).get("text").asText()).isEqualTo("Send the list");
+        assertThat(d.get("unmatched").toString()).contains("\"field\":\"attendee\"", "\"value\":\"Priya Nair\"");
+        assertThat(d.get("canConfirm").asBoolean()).as("an unknown attendee does not block").isTrue();
+        assertThat(d.get("attendees").get(2).get("matched").asBoolean()).isFalse();
+
+        // The recorder drops Li from the drafted attendees, then confirms.
+        long li = userId("li.wei");
+        JsonNode bad = fail(put("/api/ds/v1/meetings/" + id + "/draft").header("If-Match", "\"" + d.get("version").asLong() + "\"")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"attendees\":[{\"userId\":999999}]}"), "tom.hale", 422);
+        assertThat(code(bad)).isEqualTo("VAL-UNKNOWN");
+        JsonNode edited = ok(put("/api/ds/v1/meetings/" + id + "/draft").header("If-Match", "\"" + d.get("version").asLong() + "\"")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"attendees\":[{\"id\":\"p1\"},{\"id\":\"p3\"},{\"userId\":"
+                        + userId("daniel.mensah") + "}]}"), "tom.hale");
+        assertThat(edited.get("attendees")).hasSize(3);
+        assertThat(edited.get("attendees").get(2).get("name").asText()).isEqualTo("Daniel Mensah");
+        JsonNode m = ok(post("/api/ds/v1/meetings/" + id + "/minutes/actions/confirm")
+                .header("If-Match", "\"" + edited.get("version").asLong() + "\""), "tom.hale");
+        assertThat(m.get("attendees").toString()).contains("daniel.mensah", "asha.rao", "tom.hale").doesNotContain("li.wei");
+        assertThat(count("SELECT COUNT(*) FROM DS_MTG_ATTENDEE WHERE MEETING_ID = " + id + " AND USER_ID = " + li)).isZero();
+    }
+
+    @Test
+    void actionsAndDecisionsCarryTheDealsName() throws Exception {
+        JsonNode mine = ok(get("/api/ds/v1/actions/mine"), "li.wei");
+        String title = jdbc.sql("SELECT TITLE FROM DS_BID_BID WHERE BID_REF = 'BID-2027-001'").query(String.class).single();
+        assertThat(mine.get("items").get(0).get("dealName").asText()).isEqualTo(title);
+        assertThat(ok(get(BID + "/actions"), "tom.hale").get("items").get(0).get("dealName").asText()).isEqualTo(title);
+        JsonNode dec = ok(get(BID + "/decisions"), "elena.duarte").get("items").get(0);
+        assertThat(dec.get("dealName").asText()).isEqualTo(title);
+        assertThat(dec.get("bidRef").asText()).isEqualTo("BID-2027-001");
+    }
+
+    @Test
+    void theOverdueEventIsAuditedAtTheProductLine() {
+        overdue.enqueue();
+        overdue.runReady();
+        assertThat(jdbc.sql("SELECT DISTINCT SCOPE_TYPE || ':' || SCOPE_VALUE FROM DS_AUD_EVENT WHERE ACTION = 'action.overdue'")
+                .query(String.class).list()).containsExactly("PRODUCT_LINE:EMACH_WEALTH");
     }
 
     // ------------------------------------------------------------------ confirm

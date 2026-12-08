@@ -3,8 +3,10 @@
  * service's TextExtractor and RulesMinutesReader (app/api, meeting module), so the stand-in drafts exactly what the
  * service drafts and the check screen can show the source lines of a file it has just uploaded.
  *
- * Used twice: by the meetings stand-in (meeting.mock.ts) and by the check screen, which shows the source lines next to
- * the draft (the service keeps the extracted text but does not send it yet; see docs/dev/SCAFFOLD_NOTES.md).
+ * Used twice: by the meetings stand-in (meeting.mock.ts) and by the check screen. The service now sends the source
+ * lines on the draft (`sourceLines`), so the check screen can stop reading the file itself once it uses them.
+ * The action text has the owner and date phrase the reader took out removed, exactly as the service does; the tests
+ * in studio features/meetings/minutes-reader.spec.ts mirror the service's RulesMinutesReaderTest cases.
  *
  * Not ported: PDF. The service reads PDF with PDFBox; in the browser a PDF is refused with a plain message.
  */
@@ -304,10 +306,18 @@ export interface DraftActionRow {
   readonly sourceLine: number | null;
 }
 
+/** A name the minutes list as present; `userId` is null when it matches nobody on the deal team. */
+export interface DraftAttendeeRow {
+  readonly name: string;
+  readonly userId: number | null;
+  readonly sourceLine: number | null;
+}
+
 export interface ReadDraft {
   readonly summary: string | null;
   readonly decisions: DraftDecisionRow[];
   readonly actions: DraftActionRow[];
+  readonly attendees: DraftAttendeeRow[];
 }
 
 const HEADING =
@@ -322,6 +332,13 @@ const NAME_TO = /^([A-Z][A-Za-z'\-]+(?:\s+[A-Z][A-Za-z'\-]+)?)\s+(?:to|will)\s+(
 const BECAUSE = /^(.*?)\s*(?:\bbecause\b|\breason\s*:|\bas\b(?= the\b))\s*(.+)$/i;
 const DECIDED_BY = /\(?(?:decided by|per)\s+([A-Za-z][A-Za-z .'\-]+?)\)?\s*$/i;
 const SPEAKER = /^([A-Z][A-Za-z.'\-]+(?:\s+[A-Z][A-Za-z.'\-]+)?):\s+(.+)$/;
+const ATTENDEES_LINE = /^\s*(?:[-*•]\s*)?(?:attendees|attending|present|participants)\s*[:\-–]\s*(.+)$/i;
+/** Between names on an attendee line: commas, semicolons, slashes, ampersands and "and". */
+const NAME_SPLIT = /\s*(?:[,;/&]|\band\b)\s*/i;
+/** "I will", "I'll", "I" or "me" opening a transcript action whose owner is the speaker. */
+const SELF = /^(?:i will|i'll|i shall|i|me)\b\s*(?:to\s+)?/i;
+/** A preposition just before a bare date ("on 18 Dec"), removed with the date. */
+const DATE_PREP = /\b(?:on|by|before|until|for)\s+$/i;
 
 const ISO = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/;
 const UK = /\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b/;
@@ -335,13 +352,14 @@ const MONTHS: Record<string, number> = {};
 );
 ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sept', 'oct', 'nov', 'dec'].forEach((m, i) => (MONTHS[m] = i + 1));
 
-type Section = 'NONE' | 'SUMMARY' | 'DECISIONS' | 'ACTIONS' | 'OTHER';
+type Section = 'NONE' | 'SUMMARY' | 'DECISIONS' | 'ACTIONS' | 'ATTENDEES' | 'OTHER';
 
 /** Drafts minutes: summary, decisions and actions, each tied to its source line. Never guesses a name or a date. */
 export function readMinutes(lines: readonly MinutesLine[], team: readonly ReaderMember[], meetingDate: string): ReadDraft {
   const names = new Names(team);
   const decisions: DraftDecisionRow[] = [];
   const actions: DraftActionRow[] = [];
+  const attendees: DraftAttendeeRow[] = [];
   const summary: string[] = [];
   let section: Section = 'NONE';
   const anySummaryHeading = lines.some((l) => !l.cells && isHeading(l.text, 'summary', 'notes', 'discussion'));
@@ -352,14 +370,24 @@ export function readMinutes(lines: readonly MinutesLine[], team: readonly Reader
       continue;
     }
     let t = (line.text ?? '').trim();
-    if (!t) continue;
+    if (!t) {
+      if (section === 'ATTENDEES') section = 'NONE'; // a blank line ends an attendee list that has no heading after it
+      continue;
+    }
     const h = HEADING.exec(t);
     if (h) {
       const w = h[1].toLowerCase();
       section = w.startsWith('decision') || w === 'agreed' ? 'DECISIONS'
         : w.startsWith('action') || w === 'next steps' ? 'ACTIONS'
         : w === 'summary' || w === 'notes' || w === 'discussion' || w === 'minutes' ? 'SUMMARY'
+        : w === 'attendees' || w === 'present' ? 'ATTENDEES'
         : 'OTHER';
+      continue;
+    }
+    // An attendee line outside the action and decision lists, when it names at least one person; otherwise the line
+    // is read as usual ("- Present: revised pricing to the CFO" under Actions is an action).
+    const al = ATTENDEES_LINE.exec(t);
+    if (al && section !== 'ACTIONS' && section !== 'DECISIONS' && addAttendees(al[1], line.number, names, attendees) > 0) {
       continue;
     }
     let speaker: string | null = null;
@@ -374,11 +402,32 @@ export function readMinutes(lines: readonly MinutesLine[], team: readonly Reader
     else if (d) decisions.push(decision(d[1], line.number, names));
     else if (section === 'ACTIONS') actions.push(action(unbullet(t), null, line.number, names, meetingDate));
     else if (section === 'DECISIONS') decisions.push(decision(unbullet(t), line.number, names));
+    else if (section === 'ATTENDEES') addAttendees(unbullet(t), line.number, names, attendees);
     else if (section === 'SUMMARY' || (section === 'NONE' && !anySummaryHeading)) summary.push(t);
   }
   let s = summary.join('\n').trim();
   if (s.length > 4000) s = s.slice(0, 4000);
-  return { summary: s ? s : null, decisions, actions };
+  return { summary: s ? s : null, decisions, actions, attendees };
+}
+
+/** The names on one attendee line, as RulesMinutesReader.attendees: roles dropped, matched like owners, no repeats. */
+function addAttendees(raw: string, lineNo: number, names: Names, out: DraftAttendeeRow[]): number {
+  let found = 0;
+  // Commas and semicolons first, then drop a role after a dash, then split on "and", "&" and "/".
+  const parts = raw
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;]/)
+    .flatMap((seg) => seg.replace(/\s[-–].*$/, '').split(new RegExp(NAME_SPLIT.source, 'i')));
+  for (const part of parts) {
+    const n = part.replace(/^@/, '').replace(/[.:]+$/, '').trim();
+    if (!n || n.length > 60 || n.split(/\s+/).length > 5) continue;
+    found++;
+    const m = names.match(n);
+    const id = m?.userId ?? null;
+    const dup = out.some((a) => (id !== null ? a.userId === id : a.userId === null && norm(a.name) === norm(n)));
+    if (!dup) out.push({ name: n, userId: id, sourceLine: lineNo });
+  }
+  return found;
 }
 
 function readTable(
@@ -419,13 +468,19 @@ function action(body: string, speaker: string | null, lineNo: number, names: Nam
   const text = body.trim();
   let ownerRaw: string | null = null;
   let dueRaw: string | null = null;
+  // The phrases the reader takes out, as [start, end) spans of text; removed from the action's own text.
+  const cuts: [number, number][] = [];
   const o = OWNER_TAG.exec(text);
-  if (o) ownerRaw = o[1].trim();
+  if (o) {
+    ownerRaw = o[1].trim();
+    cuts.push([o.index, o.index + o[0].length]);
+  }
   DUE_TAG.lastIndex = 0;
   let du: RegExpExecArray | null;
   while ((du = DUE_TAG.exec(text))) {
     if (parseDate(du[1], meeting) !== null || du[0].toLowerCase().startsWith('due')) {
       dueRaw = du[1].trim();
+      if (wordStart(text, du.index)) cuts.push([du.index, du.index + du[0].length]);
       break;
     }
     if (du[0].length === 0) DUE_TAG.lastIndex++;
@@ -434,13 +489,69 @@ function action(body: string, speaker: string | null, lineNo: number, names: Nam
   if (ownerRaw === null) {
     const at = AT_NAME.exec(text);
     const nt = NAME_TO.exec(text);
-    if (at) ownerRaw = at[1].trim();
-    else if (nt && names.match(nt[1])) ownerRaw = nt[1];
-    else if (speaker !== null && /^(i|i'll|i will|me)\b.*$/i.test(text)) ownerRaw = speaker;
+    if (at) {
+      ownerRaw = at[1].trim();
+      if (atEdge(text, at.index, at.index + at[0].length)) cuts.push([at.index, at.index + at[0].length]);
+    } else if (nt && names.match(nt[1])) {
+      ownerRaw = nt[1];
+      cuts.push([0, text.length - nt[2].length]);
+    } else if (speaker !== null && /^(i|i'll|i will|me)\b.*$/i.test(text)) {
+      ownerRaw = speaker;
+      const self = SELF.exec(text);
+      if (self) cuts.push([0, self[0].length]);
+    }
   }
-  if (dueRaw === null) dueRaw = findDate(text, meeting);
+  if (dueRaw === null) {
+    const span = findDateSpan(text, meeting);
+    if (span) {
+      dueRaw = text.slice(span[0], span[1]);
+      // A bare date is the due date's phrase only after "on", "by" and the like, or at the end of the line;
+      // "Re-run the 30/09/2026 valuation" keeps its date in the text.
+      const prep = DATE_PREP.exec(text.slice(0, span[0]));
+      if (prep) cuts.push([prep.index, span[1]]);
+      else if (/^[\s,;:.)\-–]*$/.test(text.slice(span[1]))) cuts.push([span[0], span[1]]);
+    }
+  }
   const m = names.match(ownerRaw);
-  return { text, ownerId: m?.userId ?? null, ownerRaw: blank(ownerRaw), dueDate: parseDate(dueRaw, meeting), dueRaw: blank(dueRaw), sourceLine: lineNo };
+  return { text: withoutSpans(text, cuts), ownerId: m?.userId ?? null, ownerRaw: blank(ownerRaw), dueDate: parseDate(dueRaw, meeting), dueRaw: blank(dueRaw), sourceLine: lineNo };
+}
+
+/**
+ * The text with the spans removed and the seams tidied (RulesMinutesReader.without): no empty brackets, doubled or
+ * dangling separators. When the start was cut, a first word in lower case gets its capital; "eMACH" and "iOS" are left
+ * alone. Unchanged when nothing was taken out; kept whole if nothing is left.
+ */
+export function withoutSpans(text: string, cuts: readonly (readonly [number, number])[]): string {
+  if (!cuts.length) return text;
+  const sorted = [...cuts].sort((a, b) => a[0] - b[0]);
+  let out = '';
+  let at = 0;
+  for (const [s, e] of sorted) {
+    if (s > at) out += text.slice(at, s);
+    at = Math.max(at, e);
+  }
+  if (at < text.length) out += text.slice(at);
+  const t = out
+    .replace(/\(\s*(?:[,;:\-–]\s*)*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/ ([,;:.!?)])/g, '$1')
+    .replace(/([,;:\-–])(?:\s*[,;:\-–])+/g, '$1')
+    .replace(/^[\s,;:\-–]+/, '')
+    .replace(/[\s,;:\-–]+$/, '')
+    .replace(/[\s,;:\-–]+([.!?])$/, '$1')
+    .trim();
+  if (!t || /^[.!?]+$/.test(t)) return text;
+  const startCut = sorted[0][0] === 0 || !text.slice(0, sorted[0][0]).trim();
+  return startCut && /^\p{Ll}+(?![\p{L}\p{N}])/u.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
+function wordStart(text: string, i: number): boolean {
+  return i === 0 || !/[\p{L}\p{N}]/u.test(text.charAt(i - 1));
+}
+
+/** True when only punctuation or spaces stand between the span and one end of the text. */
+function atEdge(text: string, start: number, end: number): boolean {
+  return /^[\s,;:(\-–]*$/.test(text.slice(0, start)) || /^[\s,;:).\-–]*$/.test(text.slice(end));
 }
 
 function decision(body: string, lineNo: number, names: Names): DraftDecisionRow {
@@ -461,12 +572,13 @@ function decision(body: string, lineNo: number, names: Names): DraftDecisionRow 
   return { text, decidedById: m?.userId ?? null, decidedByRaw: blank(byRaw), reason, sourceLine: lineNo };
 }
 
-function findDate(text: string, meeting: string): string | null {
+/** Where the first date in the text that parses is, as [start, end), or null. */
+function findDateSpan(text: string, meeting: string): [number, number] | null {
   for (const p of [ISO, UK, DAY_MONTH, MONTH_DAY]) {
     const g = new RegExp(p.source, 'g');
     let m: RegExpExecArray | null;
     while ((m = g.exec(text))) {
-      if (parseDate(m[0], meeting) !== null) return m[0];
+      if (parseDate(m[0], meeting) !== null) return [m.index, m.index + m[0].length];
     }
   }
   return null;

@@ -35,7 +35,7 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     @Bean
-    public Clock clock() {
+    public static Clock clock() {
         return Clock.systemUTC();
     }
 

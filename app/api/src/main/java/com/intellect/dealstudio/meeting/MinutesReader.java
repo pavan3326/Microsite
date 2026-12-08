@@ -23,14 +23,27 @@ public interface MinutesReader {
     record Context(List<Member> team, LocalDate meetingDate) {
     }
 
-    record Draft(String summary, List<DraftDecision> decisions, List<DraftAction> actions) {
+    /** {@code attendees} are the names the minutes list as present, each matched to the team or left unmatched. */
+    record Draft(String summary, List<DraftDecision> decisions, List<DraftAction> actions, List<DraftAttendee> attendees) {
+
+        public Draft(String summary, List<DraftDecision> decisions, List<DraftAction> actions) {
+            this(summary, decisions, actions, List.of());
+        }
+    }
+
+    /** {@code userId} is null when the name matches nobody on the deal team; the name is kept as written. */
+    record DraftAttendee(String name, Long userId, Integer sourceLine) {
     }
 
     /** {@code decidedById} is null when no team member was named. */
     record DraftDecision(String text, Long decidedById, String decidedByRaw, String reason, Integer sourceLine) {
     }
 
-    /** {@code ownerId} and {@code dueDate} are null when the reader could not place them; the raw text is kept. */
+    /**
+     * {@code ownerId} and {@code dueDate} are null when the reader could not place them; the raw text is kept.
+     * {@code text} is the action itself: an owner or due-date phrase the reader took out of the line ("Tom Hale to",
+     * "by 12 Dec 2026") is removed from it, and stays in the source line.
+     */
     record DraftAction(String text, Long ownerId, String ownerRaw, LocalDate dueDate, String dueRaw, Integer sourceLine) {
     }
 }

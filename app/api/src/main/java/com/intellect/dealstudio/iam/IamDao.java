@@ -1,5 +1,7 @@
 package com.intellect.dealstudio.iam;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,6 +73,45 @@ public class IamDao {
         return jdbc.sql("SELECT COUNT(*) FROM DS_BID_TEAM WHERE BID_ID = :b AND USER_ID = :u")
                 .param("b", bidId).param("u", userId)
                 .query(Integer.class).single() > 0;
+    }
+
+    // ------------------------------------------------------------------ signed-out tokens
+
+    public boolean signedOut(String tokenSha256) {
+        return jdbc.sql("SELECT COUNT(*) FROM DS_IAM_SIGNED_OUT WHERE TOKEN_SHA256 = :h")
+                .param("h", tokenSha256).query(Integer.class).single() > 0;
+    }
+
+    /** Remembers a signed-out token until it would have expired. Returns 0 when it was already signed out. */
+    public int recordSignOut(String tokenSha256, String login, Instant expiresAt) {
+        try {
+            return insertSignOut(tokenSha256, login, expiresAt);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            return 0; // two sign-outs of the same session at once: the other one recorded it
+        }
+    }
+
+    private int insertSignOut(String tokenSha256, String login, Instant expiresAt) {
+        return jdbc.sql("""
+                INSERT INTO DS_IAM_SIGNED_OUT (TOKEN_SHA256, LOGIN, EXPIRES_AT)
+                SELECT :h, :l, :e FROM DUAL
+                 WHERE NOT EXISTS (SELECT 1 FROM DS_IAM_SIGNED_OUT WHERE TOKEN_SHA256 = :h)""")
+                .param("h", tokenSha256).param("l", login).param("e", Timestamp.from(expiresAt)).update();
+    }
+
+    /** Forgets signed-out tokens that have expired anyway. */
+    public int purgeSignOuts(Instant now) {
+        return jdbc.sql("DELETE FROM DS_IAM_SIGNED_OUT WHERE EXPIRES_AT < :now")
+                .param("now", Timestamp.from(now)).update();
+    }
+
+    /** Scope names by "TYPE:CODE" (BU:WEALTH -> Wealth business unit), for showing where a grant sits. */
+    public Map<String, String> scopeNames() {
+        Map<String, String> out = new HashMap<>();
+        jdbc.sql("SELECT SCOPE_TYPE, SCOPE_CODE, SCOPE_NAME FROM DS_CFG_SCOPE")
+                .query((rs, n) -> out.put(rs.getString(1) + ":" + rs.getString(2), rs.getString(3)))
+                .list();
+        return out;
     }
 
     public record ScreenRow(String scopeItem, String screenId, String roleCode, String mode, String purpose) {

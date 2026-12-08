@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.intellect.dealstudio.audit.AuditService;
+import com.intellect.dealstudio.common.BusinessDate;
 import com.intellect.dealstudio.meeting.MeetingDao;
 import com.intellect.dealstudio.meeting.MeetingDao.OverdueRow;
 
@@ -23,7 +24,8 @@ import com.intellect.dealstudio.meeting.MeetingDao.OverdueRow;
  * Raises action.overdue (EV-MTG-06) once per action. A scan is a job on DS_JOB_QUEUE: the schedule queues one
  * (unless one is already waiting), then a worker claims it and runs it. Each overdue action is marked in its own
  * transaction with its event and audit entry; the mark is guarded, so two workers never raise the same action twice.
- * Moving an action's due date clears the mark, so the new date is chased once too.
+ * Moving an action's due date clears the mark, so the new date is chased once too. "Past its due date" is judged
+ * against the business date, the same day the actions screens use.
  */
 @Component
 public class OverdueActionJob {
@@ -38,16 +40,18 @@ public class OverdueActionJob {
     private final AuditService audit;
     private final TransactionTemplate tx;
     private final Clock clock;
+    private final BusinessDate businessDate;
     private final String worker;
 
     public OverdueActionJob(JdbcClient jdbc, MeetingDao meetings, OutboxService outbox, AuditService audit,
-                            TransactionTemplate tx, Clock clock) {
+                            TransactionTemplate tx, Clock clock, BusinessDate businessDate) {
         this.jdbc = jdbc;
         this.meetings = meetings;
         this.outbox = outbox;
         this.audit = audit;
         this.tx = tx;
         this.clock = clock;
+        this.businessDate = businessDate;
         String host;
         try {
             host = InetAddress.getLocalHost().getHostName();
@@ -116,7 +120,7 @@ public class OverdueActionJob {
 
     /** One pass: every open action past its due date that has not been raised yet. */
     int scan() {
-        LocalDate today = LocalDate.now(clock);
+        LocalDate today = businessDate.today();
         int raised = 0;
         for (OverdueRow r : meetings.overdueUnraised(today)) {
             Boolean done = tx.execute(s -> {
@@ -132,7 +136,7 @@ public class OverdueActionJob {
                 p.put("dueDate", r.dueDate().toString());
                 outbox.publish("action.overdue", "ACTION", String.valueOf(r.actionId()), p);
                 audit.record(new AuditService.Entry(ACTOR, "action.overdue", "ACTION", String.valueOf(r.actionId()),
-                        r.buCode(), "BU", r.buCode(), p));
+                        r.buCode(), "PRODUCT_LINE", r.productLine(), p));
                 return true;
             });
             if (Boolean.TRUE.equals(done)) {

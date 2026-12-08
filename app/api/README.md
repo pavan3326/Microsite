@@ -47,6 +47,19 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 | noor.haddad | Functional lead on another product line (out of scope) |
 | riya.shah | Security officer (approves configuration, such as turning four eyes off) |
 
+Every other staff persona also has a demo person (V107, generated), so every persona card in the web app signs in
+live: kenji.sato (sizing), clara.novak (legal), omar.haddad, grace.lindqvist, samuel.osei, nadia.rahman, lucas.moreau
+(product line owner group), aisha.bello (regional owner, Middle East), ben.carter, ivan.kowalski, lena.varga and
+paolo.ricci (platform owners). None of them is on the demo bid's team.
+
+`POST /api/ds/v1/session/actions/sign-out` ends the session: the token is refused from then on (204, audited). Each
+sign-in is a distinct token, so signing out of one session never ends another.
+
+### The business date
+
+Overdue is judged against the business date, never the real clock directly. It is today by default; for a demo, fix
+it with `--dealstudio.business-date=2027-01-11`. The session returns it as `businessDate`.
+
 `dealstudio.auth.mode=oidc` switches to single sign-on, which is not connected yet and refuses every request.
 
 ## Endpoints
@@ -54,7 +67,9 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 | Operation | Method and path |
 |---|---|
 | Health | `GET /health/live`, `GET /health/ready` |
-| Session | `POST /api/ds/v1/session/actions/demo-sign-in`, `GET /api/ds/v1/session` |
+| Session | `POST /api/ds/v1/session/actions/demo-sign-in`, `GET /api/ds/v1/session` (roles, grants with their scope, screens, business date), `POST /api/ds/v1/session/actions/sign-out` (204) |
+| Deal team | `GET /api/ds/v1/bids/{bidRef}/team` (people, their bid role and role codes) |
+| Configuration list | `GET /api/ds/v1/lists/{listCode}` (for example `MEETING_TYPE`, `MEETING_VISIBILITY`, `MINUTES_SOURCE`, `ACTION_STATUS`) |
 | listBids | `GET /api/ds/v1/bids` |
 | getBid | `GET /api/ds/v1/bids/{bidRef}` |
 | getScale | `GET /api/ds/v1/bids/{bidRef}/scale` |
@@ -68,7 +83,7 @@ Send the token as `Authorization: Bearer <token>`. Demo people (illustrative nam
 | listMeetings, createMeeting | `GET`, `POST /api/ds/v1/bids/{bidRef}/meetings` |
 | getMeeting | `GET /api/ds/v1/meetings/{id}` (ETag = version) |
 | uploadMinutes | `POST /api/ds/v1/meetings/{id}/minutes`, multipart field `document` (docx, pdf, txt, vtt; up to 10 MB). Typed minutes: the same path with JSON `{"text": "..."}` |
-| getDraft, editDraft | `GET`, `PUT /api/ds/v1/meetings/{id}/draft` (`If-Match` = the draft's version) |
+| getDraft, editDraft | `GET`, `PUT /api/ds/v1/meetings/{id}/draft` (`If-Match` = the draft's version). The draft carries `sourceLines` (number and text of every line read) and the drafted `attendees` |
 | confirmMinutes | `POST /api/ds/v1/meetings/{id}/minutes/actions/confirm` (`If-Match` = the draft's version) |
 | myActions | `GET /api/ds/v1/actions/mine` |
 | listDealActions | `GET /api/ds/v1/bids/{bidRef}/actions` |
@@ -102,12 +117,12 @@ Migrations live in `../db/migration` and are copied onto the classpath at build 
 
 | Folder | Holds |
 |---|---|
-| `common` | V1 foundation, V2 bids, V3 roles and demo people, V5 first screen and field policy, V101 a second reviewer kind per line, V102 four eyes (who wrote the line, the setting), V103 meetings, V104 meeting permissions, lists and the security officer, `R__screen_policy` the current screen and field policy |
+| `common` | V1 foundation, V2 bids, V3 roles and demo people, V5 first screen and field policy, V101 a second reviewer kind per line, V102 four eyes (who wrote the line, the setting), V103 meetings, V104 meeting permissions, lists and the security officer, V106 signed-out sessions, `R__screen_policy` the current screen and field policy |
 | `oracle`, `h2` | V4 audit insert-only trigger for each database |
-| `demo` | V100 the demo bid (a fictional bank, 40 loaded lines), V105 a kick-off and a pricing review on it. Drop this location where real bids live |
+| `demo` | V100 the demo bid (a fictional bank, 40 loaded lines), V105 a kick-off and a pricing review on it, V107 a demo person for every other staff persona. Drop this location where real bids live |
 
 Numbering: the demo bid took V100 and is applied on the pilot schema, so every new migration is numbered above the
-highest applied version (the next is V106). Flyway refuses a lower number once a higher one is applied.
+highest applied version (the next is V108). Flyway refuses a lower number once a higher one is applied.
 
 The seed files are generated: `python ../db/tools/generate_seed.py` reads the scope's personas, lists, screen policy
 and the workbench prototype's bid data. The screen and field policy is a repeatable migration, rewritten on every

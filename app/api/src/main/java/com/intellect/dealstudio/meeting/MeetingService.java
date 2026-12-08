@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Timestamp;
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,6 +31,7 @@ import com.intellect.dealstudio.audit.AuditService;
 import com.intellect.dealstudio.bid.BidDao;
 import com.intellect.dealstudio.bid.BidDao.BidRow;
 import com.intellect.dealstudio.common.ApiException;
+import com.intellect.dealstudio.common.BusinessDate;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.config.FieldAccess;
 import com.intellect.dealstudio.config.FieldPolicyService;
@@ -49,6 +49,7 @@ import com.intellect.dealstudio.meeting.MeetingDao.MeetingRow;
 import com.intellect.dealstudio.meeting.MeetingDao.MinutesRow;
 import com.intellect.dealstudio.meeting.MeetingDao.Person;
 import com.intellect.dealstudio.meeting.MinutesReader.DraftAction;
+import com.intellect.dealstudio.meeting.MinutesReader.DraftAttendee;
 import com.intellect.dealstudio.meeting.MinutesReader.DraftDecision;
 
 /**
@@ -88,7 +89,7 @@ public class MeetingService {
             "recordedBy", "access");
     static final Set<String> DRAFT_STRUCTURAL = Set.of("minutesId", "meetingId", "version", "status", "source", "reader",
             "createdAt", "canConfirm", "confirmBlockers", "access");
-    static final Set<String> ACTION_STRUCTURAL = Set.of("id", "bidRef", "version", "closed", "closedBy", "closedAt",
+    static final Set<String> ACTION_STRUCTURAL = Set.of("id", "bidRef", "dealName", "version", "closed", "closedBy", "closedAt",
             "overdue", "access");
 
     private static final int MAX_TEXT = 4000;
@@ -104,11 +105,11 @@ public class MeetingService {
     private final TextExtractor extractor;
     private final MinutesReader reader;
     private final ObjectMapper json;
-    private final Clock clock;
+    private final BusinessDate businessDate;
 
     public MeetingService(MeetingDao dao, BidDao bids, IamDao iam, AccessService access, FieldPolicyService policy,
                           AuditService audit, OutboxService outbox, TextExtractor extractor, MinutesReader reader,
-                          ObjectMapper json, Clock clock) {
+                          ObjectMapper json, BusinessDate businessDate) {
         this.dao = dao;
         this.bids = bids;
         this.iam = iam;
@@ -119,7 +120,7 @@ public class MeetingService {
         this.extractor = extractor;
         this.reader = reader;
         this.json = json;
-        this.clock = clock;
+        this.businessDate = businessDate;
     }
 
     // ================================================================== who may see what
@@ -344,12 +345,13 @@ public class MeetingService {
         String sha = bytes == null ? null : sha256(bytes);
         dao.supersedeDrafts(meetingId, c.login());
         long minutesId = dao.insertMinutes(meetingId, source, fileName, mimeType, bytes == null ? null : (long) bytes.length,
-                sha, bytes, extracted, toJson(draftJson(draft)), reader.code(), c.login());
+                sha, bytes, extracted, toJson(draftJson(draft, text)), reader.code(), c.login());
         if (!"DRAFTED".equals(m.status()) && dao.markMeeting(meetingId, m.version(), "DRAFTED", c.login()) == 0) {
             throw stale();
         }
         Map<String, Object> detail = payload("minutesId", minutesId, "source", source, "reader", reader.code(),
-                "decisions", draft.decisions().size(), "actions", draft.actions().size());
+                "decisions", draft.decisions().size(), "actions", draft.actions().size(),
+                "attendees", draft.attendees().size());
         if (bytes != null) {
             detail.put("file", fileName);
             detail.put("sha256", sha);
@@ -369,8 +371,8 @@ public class MeetingService {
     }
 
     /**
-     * Edits the draft before confirm: the summary, and the decision and action rows (each list replaces the old one).
-     * A row that keeps its id keeps its source line and the reader's raw text; a new row has no source line.
+     * Edits the draft before confirm: the summary, and the decision, action and attendee rows (each list replaces the
+     * old one). A row that keeps its id keeps its source line and the reader's raw text; a new row has no source line.
      */
     @Transactional
     public Map<String, Object> editDraft(Caller c, long meetingId, Long ifMatch, Map<String, Object> body) {
@@ -381,7 +383,7 @@ public class MeetingService {
         long version = requireVersion(ifMatch);
         Map<String, Object> in = body == null ? Map.of() : body;
         for (String k : in.keySet()) {
-            if (!Set.of("summary", "decisions", "actions").contains(k)) {
+            if (!Set.of("summary", "decisions", "actions", "attendees").contains(k)) {
                 throw new ApiException(ErrorCode.VAL_UNKNOWN, "Draft minutes have no field called " + k + " that can be changed.", k);
             }
         }
@@ -406,6 +408,9 @@ public class MeetingService {
         }
         if (in.containsKey("actions")) {
             draft.put("actions", editRows(rows(draft.get("actions")), in.get("actions"), "actions", teamIds, true));
+        }
+        if (in.containsKey("attendees")) {
+            draft.put("attendees", editAttendees(rows(draft.get("attendees")), in.get("attendees"), team));
         }
         if (dao.updateDraft(d.minutesId(), version, toJson(draft), c.login()) == 0) {
             throw stale();
@@ -468,8 +473,19 @@ public class MeetingService {
                     "action", id, "owner", owner, "dueDate", due.toString(), "sourceLine", r.get("sourceLine")));
             na++;
         }
+        // The drafted attendees the recorder kept, matched to the team, join the meeting's attendee list. A name that
+        // matches nobody on the team stays in the minutes only.
+        Set<Long> already = dao.attendees(meetingId).stream().map(Person::userId).collect(Collectors.toSet());
+        int added = 0;
+        for (Map<String, Object> r : rows(draft.get("attendees"))) {
+            Long u = asLong(r.get("userId"));
+            if (u != null && teamIds.contains(u) && already.add(u)) {
+                dao.addAttendee(meetingId, u, c.login());
+                added++;
+            }
+        }
         Map<String, Object> detail = payload("minutesId", d.minutesId(), "confirmedVersion", confirmedVersion,
-                "decisions", nd, "actions", na);
+                "decisions", nd, "actions", na, "attendeesAdded", added);
         record(c, "minutes.confirmed", "MEETING", agg, m.buCode(), m.productLine(), detail);
         outbox.publish("minutes.confirmed", "MEETING", agg, detail);
         return meetingView(c, o, dao.meeting(meetingId).orElseThrow(), true);
@@ -509,8 +525,19 @@ public class MeetingService {
             x.put("owner", owner == null || !byId.containsKey(owner) ? null : person(byId.get(owner)));
             actions.add(x);
         }
+        List<Map<String, Object>> attendees = new ArrayList<>();
+        for (Map<String, Object> r : rows(draft.get("attendees"))) {
+            Map<String, Object> x = new LinkedHashMap<>(r);
+            Long u = asLong(r.get("userId"));
+            boolean matched = u != null && byId.containsKey(u);
+            x.put("person", matched ? person(byId.get(u)) : null);
+            x.put("matched", matched);
+            attendees.add(x);
+        }
         full.put("decisions", decisions);
         full.put("actions", actions);
+        full.put("attendees", attendees);
+        full.put("sourceLines", sourceLines(draft, d));
         full.put("unmatched", unmatched(draft, teamIds));
         List<String> blockers = blockers(draft, teamIds);
         full.put("canConfirm", blockers.isEmpty() && m.recordedBy().userId() == c.userId());
@@ -519,7 +546,10 @@ public class MeetingService {
         return FieldPolicyService.visible(full, fa, DRAFT_STRUCTURAL);
     }
 
-    /** Owners and dates not placed yet: one entry per blank, with the reader's raw text and its source line. */
+    /**
+     * Owners and dates not placed yet, and attendee names that match nobody on the team: one entry per blank, with
+     * the reader's raw text and its source line. Unmatched attendees are flagged only; they do not block confirm.
+     */
     private static List<Map<String, Object>> unmatched(Map<String, Object> draft, Set<Long> teamIds) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> r : rows(draft.get("actions"))) {
@@ -529,6 +559,38 @@ public class MeetingService {
             }
             if (r.get("dueDate") == null) {
                 out.add(payload("item", r.get("id"), "field", "dueDate", "value", r.get("dueRaw"), "sourceLine", r.get("sourceLine")));
+            }
+        }
+        for (Map<String, Object> r : rows(draft.get("attendees"))) {
+            Long u = asLong(r.get("userId"));
+            if (u == null || !teamIds.contains(u)) {
+                out.add(payload("item", r.get("id"), "field", "attendee", "value", r.get("name"), "sourceLine", r.get("sourceLine")));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The numbered lines the reader read, so the check screen shows each row's source without reading the file again.
+     * Kept in the draft since this version; an older draft has them only as the extracted text ("12: the line").
+     */
+    private List<Map<String, Object>> sourceLines(Map<String, Object> draft, MinutesRow d) {
+        if (draft.get("sourceLines") instanceof List<?>) {
+            return rows(draft.get("sourceLines"));
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        // Written as number + ": " + text, numbers rising; a continuation that happens to start "10:30" is not a line.
+        java.util.regex.Pattern numbered = java.util.regex.Pattern.compile("^(\\d{1,9}): (.*)$");
+        int last = 0;
+        for (String line : dao.extractedText(d.minutesId()).orElse("").split("\n", -1)) {
+            java.util.regex.Matcher m = numbered.matcher(line);
+            if (m.matches() && Integer.parseInt(m.group(1)) > last) {
+                last = Integer.parseInt(m.group(1));
+                out.add(payload("number", last, "text", m.group(2)));
+            } else if (!out.isEmpty()) {
+                // A line that held a line break (a Word paragraph with a break, a table cell): it continues the last one.
+                Map<String, Object> prev = out.get(out.size() - 1);
+                prev.put("text", prev.get("text") + "\n" + line);
             }
         }
         return out;
@@ -553,7 +615,7 @@ public class MeetingService {
         return out;
     }
 
-    private static Map<String, Object> draftJson(MinutesReader.Draft d) {
+    private static Map<String, Object> draftJson(MinutesReader.Draft d, MinutesText text) {
         List<Map<String, Object>> decisions = new ArrayList<>();
         int i = 0;
         for (DraftDecision x : d.decisions()) {
@@ -567,7 +629,62 @@ public class MeetingService {
                     "dueDate", x.dueDate() == null ? null : x.dueDate().toString(), "dueRaw", cut(x.dueRaw()),
                     "sourceLine", x.sourceLine()));
         }
-        return payload("summary", d.summary(), "decisions", decisions, "actions", actions);
+        List<Map<String, Object>> attendees = new ArrayList<>();
+        i = 0;
+        for (DraftAttendee x : d.attendees()) {
+            attendees.add(payload("id", "p" + (++i), "name", cut(x.name()), "userId", x.userId(), "sourceLine", x.sourceLine()));
+        }
+        List<Map<String, Object>> lines = new ArrayList<>();
+        for (MinutesText.Line l : text.lines()) {
+            lines.add(payload("number", l.number(), "text", cut(l.text() == null ? "" : l.text())));
+        }
+        return payload("summary", d.summary(), "decisions", decisions, "actions", actions, "attendees", attendees,
+                "sourceLines", lines);
+    }
+
+    /**
+     * Replaces the attendee rows. A kept id keeps the name as the minutes wrote it and its source line; a new row
+     * names a team member by {@code userId}. {@code userId} may be cleared (null) to leave a name unmatched.
+     */
+    private static List<Map<String, Object>> editAttendees(List<Map<String, Object>> old, Object raw, List<Person> team) {
+        if (!(raw instanceof List<?> list)) {
+            throw new ApiException(ErrorCode.VAL_FMT, "attendees must be a list of rows.", "attendees");
+        }
+        if (list.size() > 100) {
+            throw new ApiException(ErrorCode.VAL_RANGE, "Keep attendees to 100 people.", "attendees");
+        }
+        Map<Long, Person> byId = team.stream().collect(Collectors.toMap(Person::userId, p -> p));
+        Map<String, Map<String, Object>> before = new HashMap<>();
+        old.forEach(r -> before.put(String.valueOf(r.get("id")), r));
+        int next = old.stream().map(r -> String.valueOf(r.get("id")).substring(1)).filter(x -> x.matches("\\d{1,6}"))
+                .mapToInt(Integer::parseInt).max().orElse(0);
+        List<Map<String, Object>> out = new ArrayList<>();
+        Set<String> seen = new TreeSet<>();
+        Set<Long> people = new TreeSet<>();
+        for (Object o : list) {
+            if (!(o instanceof Map<?, ?> row)) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Each row in attendees must be an object.", "attendees");
+            }
+            Object idRaw = row.get("id");
+            Map<String, Object> was = idRaw == null ? null : before.get(String.valueOf(idRaw));
+            String id = was != null ? String.valueOf(idRaw) : "p" + (++next);
+            if (!seen.add(id)) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Row " + id + " appears twice in attendees.", "attendees");
+            }
+            Long u = asLongField(row.get("userId"), "attendees.userId");
+            if (u != null && !byId.containsKey(u)) {
+                throw new ApiException(ErrorCode.VAL_UNKNOWN, "Attendee " + id + " is not on this deal's team.", "attendees.userId");
+            }
+            if (u != null && !people.add(u)) {
+                throw new ApiException(ErrorCode.VAL_FMT, byId.get(u).name() + " is listed twice in attendees.", "attendees");
+            }
+            String name = was != null ? (String) was.get("name") : u != null ? byId.get(u).name() : null;
+            if (name == null) {
+                throw new ApiException(ErrorCode.VAL_REQ, "A new attendee needs a person from the deal team.", "attendees.userId");
+            }
+            out.add(payload("id", id, "name", name, "userId", u, "sourceLine", was == null ? null : was.get("sourceLine")));
+        }
+        return out;
     }
 
     /** Keeps reader output within the column size: confirm writes these texts to 4000-byte columns. */
@@ -779,6 +896,7 @@ public class MeetingService {
         Map<String, Object> full = new LinkedHashMap<>();
         full.put("id", a.actionId());
         full.put("bidRef", a.bidRef());
+        full.put("dealName", a.dealName());
         full.put("version", a.version());
         full.put("text", a.text());
         full.put("owner", person(a.owner()));
@@ -788,7 +906,7 @@ public class MeetingService {
         full.put("closed", CLOSED.contains(a.status()));
         full.put("closedBy", a.closedBy() == null ? null : person(a.closedBy()));
         full.put("closedAt", a.closedAt());
-        full.put("overdue", !CLOSED.contains(a.status()) && a.dueDate() != null && a.dueDate().isBefore(LocalDate.now(clock)));
+        full.put("overdue", !CLOSED.contains(a.status()) && a.dueDate() != null && a.dueDate().isBefore(businessDate.today()));
         full.put("sourceMeeting", payload("id", a.meetingId(), "title", a.meetingTitle()));
         full.put("sourceLine", a.sourceLine());
         full.put("access", accessMap(fa));
@@ -801,7 +919,7 @@ public class MeetingService {
     }
 
     private static Map<String, Object> decisionMap(DecisionRow d) {
-        return payload("id", d.decisionId(), "text", d.text(), "decidedBy", d.decidedBy() == null ? null : person(d.decidedBy()),
+        return payload("id", d.decisionId(), "bidRef", d.bidRef(), "dealName", d.dealName(), "text", d.text(), "decidedBy", d.decidedBy() == null ? null : person(d.decidedBy()),
                 "reason", d.reason(), "sourceMeeting", payload("id", d.meetingId(), "title", d.meetingTitle(),
                         "meetingAt", d.meetingAt()), "sourceLine", d.sourceLine(), "recordedAt", d.createdAt());
     }

@@ -222,6 +222,21 @@ public class BidDao {
         return rs.wasNull() ? null : v;
     }
 
+    /** A deal team member with the role they play on the bid ("Functional lead") and their job title. */
+    public record TeamMember(long userId, String login, String name, String jobTitle, String bidRole) {
+    }
+
+    public List<TeamMember> teamMembers(long bidId) {
+        return jdbc.sql("""
+                SELECT u.USER_ID, u.LOGIN, u.DISPLAY_NAME, u.JOB_TITLE, t.TEAM_ROLE
+                  FROM DS_BID_TEAM t JOIN DS_IAM_USER u ON u.USER_ID = t.USER_ID
+                 WHERE t.BID_ID = :b ORDER BY u.DISPLAY_NAME, u.USER_ID""")
+                .param("b", bidId)
+                .query((rs, n) -> new TeamMember(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getString(5)))
+                .list();
+    }
+
     /** Everyone on the bid's team. */
     public List<Person> team(long bidId) {
         return jdbc.sql("""

@@ -1,5 +1,6 @@
 package com.intellect.dealstudio.iam;
 
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -19,4 +20,12 @@ public interface AuthProvider {
 
     /** Signs in a named demo person. Providers other than the demo one refuse. */
     String issueDemoToken(String login);
+
+    /**
+     * When an accepted token stops being accepted anyway, so a sign-out need only be remembered until then.
+     * Empty when the provider cannot say.
+     */
+    default Optional<Instant> expiresAt(String bearerToken) {
+        return Optional.empty();
+    }
 }

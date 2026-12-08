@@ -36,6 +36,7 @@ import com.intellect.dealstudio.config.RecordRelation;
 import com.intellect.dealstudio.config.SettingService;
 import com.intellect.dealstudio.iam.AccessService;
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.iam.Grant;
 import com.intellect.dealstudio.iam.IamDao;
 import com.intellect.dealstudio.iam.ScopedRecord;
 import com.intellect.dealstudio.jobs.OutboxService;
@@ -163,6 +164,33 @@ public class BidService {
     public Map<String, Object> getLine(Caller c, String bidRef, String lineRef) {
         Opened o = open(c, bidRef, List.of(SCREEN_WORKBENCH));
         return view(context(o, c), line(o, lineRef));
+    }
+
+    /** Screens that show the deal team: the bid screens, and the meeting screens (attendees, owners). */
+    static final List<String> TEAM_SCREENS = List.of(SCREEN_SETUP, SCREEN_WORKBENCH, SCREEN_READINESS, "DS-MTG-01",
+            "DS-MTG-02", "DS-MTG-03", "DS-MTG-04");
+
+    /**
+     * The deal team: each person, the role they play on this bid, and the role codes they hold within the bid's scope.
+     * Anyone who may open the bid or its meetings may see who is on it.
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> team(Caller c, String bidRef) {
+        BidRow b = dao.bid(bidRef).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "There is no bid " + bidRef + "."));
+        ScopedRecord rec = scoped(b);
+        BooleanSupplier team = onTeam(b, c);
+        if (!access.decide(c, "MEETING_READ", rec, team).allowed()) {
+            access.require(c, "BID_READ", rec, team);
+        }
+        policy.requireAnyScreen(TEAM_SCREENS, access.rolesOn(c, rec, team));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (BidDao.TeamMember m : dao.teamMembers(b.bidId())) {
+            List<String> roles = iam.activeGrants(m.userId()).stream().filter(g -> g.contains(rec)).map(Grant::roleCode)
+                    .distinct().sorted().toList();
+            out.add(LineView.map("userId", m.userId(), "login", m.login(), "name", m.name(), "jobTitle", m.jobTitle(),
+                    "bidRole", m.bidRole(), "roles", roles));
+        }
+        return out;
     }
 
     // ================================================================== changes

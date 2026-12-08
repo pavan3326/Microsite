@@ -104,6 +104,125 @@ class RulesMinutesReaderTest {
         assertThat(d.decisions()).hasSize(1);
     }
 
+    // ------------------------------------------------------------------ the action text without the owner and date
+
+    @Test
+    void theOwnerAndDateTakenOutOfAnActionLineAreRemovedFromItsText() {
+        Draft d = read("""
+                Actions
+                - Li Wei to book the pricing review by 12 Dec 2026
+                - owner: Asha Rao; due: 2026-12-20; update the tracker
+                - Send the API list (owner: Li Wei, due 18/12/2026)
+                - @Asha draft section B on 18 Dec.
+                - Ask @Asha to draft section C
+                - Dan to call the bank by Friday
+                """);
+        assertThat(d.actions()).extracting(MinutesReader.DraftAction::text).containsExactly(
+                "Book the pricing review",
+                "Update the tracker",
+                "Send the API list",
+                "Draft section B.",
+                "Ask @Asha to draft section C",
+                "Dan to call the bank by Friday");
+        assertThat(d.actions().get(0).ownerId()).isEqualTo(2L);
+        assertThat(d.actions().get(0).ownerRaw()).as("the phrase stays in the raw text").isEqualTo("Li Wei");
+        assertThat(d.actions().get(0).dueDate()).isEqualTo(LocalDate.of(2026, 12, 12));
+        assertThat(d.actions().get(0).dueRaw()).isEqualTo("12 Dec 2026");
+        assertThat(d.actions().get(0).sourceLine()).as("the source line is kept").isEqualTo(2);
+        assertThat(d.actions().get(2).ownerId()).isEqualTo(2L);
+        assertThat(d.actions().get(2).dueDate()).isEqualTo(LocalDate.of(2026, 12, 18));
+        assertThat(d.actions().get(3).ownerId()).isEqualTo(1L);
+        assertThat(d.actions().get(3).dueDate()).isEqualTo(LocalDate.of(2026, 12, 18));
+        assertThat(d.actions().get(4).ownerId()).as("a name inside the sentence is kept in it").isEqualTo(1L);
+        assertThat(d.actions().get(5).ownerId()).as("nothing placed, nothing removed").isNull();
+    }
+
+    @Test
+    void aSpeakersIWillIsRemovedWithTheDate() {
+        MinutesText t = TextExtractor.plain("Li Wei: Action: I will send the API list by 16 Dec 2026");
+        Draft d = reader.read(t, CTX);
+        assertThat(d.actions().get(0).text()).isEqualTo("Send the API list");
+        assertThat(d.actions().get(0).ownerId()).isEqualTo(2L);
+    }
+
+    @Test
+    void tableActionsKeepTheirTextAsWritten() {
+        Draft d = read("""
+                | Action | Owner | Due |
+                | Li Wei to check the release by 3 Jan | Li Wei | 3 Jan |
+                """);
+        assertThat(d.actions().get(0).text()).isEqualTo("Li Wei to check the release by 3 Jan");
+    }
+
+    @Test
+    void tidyingTheSeamsNeverLeavesAnEmptyAction() {
+        assertThat(RulesMinutesReader.without("Li Wei by 12 Dec", List.of(new int[] {0, 16}))).isEqualTo("Li Wei by 12 Dec");
+        assertThat(RulesMinutesReader.without("send it, due 3 Jan.", List.of(new int[] {9, 18}))).isEqualTo("send it.");
+        assertThat(RulesMinutesReader.without("eMACH demo by 12 Dec", List.of(new int[] {11, 20}))).isEqualTo("eMACH demo");
+        assertThat(RulesMinutesReader.without("as is", List.of())).isEqualTo("as is");
+    }
+
+    @Test
+    void aDateInsideTheTaskStaysInTheText() {
+        Draft d = read("""
+                Actions
+                - Asha Rao to re-run the 30/09/2026 valuation for the bank
+                - Li Wei to send the pack 18 Dec
+                """);
+        assertThat(d.actions().get(0).text()).isEqualTo("Re-run the 30/09/2026 valuation for the bank");
+        assertThat(d.actions().get(0).dueDate()).as("still read as the due date").isEqualTo(LocalDate.of(2026, 9, 30));
+        assertThat(d.actions().get(1).text()).isEqualTo("Send the pack");
+    }
+
+    @Test
+    void aPresentLineUnderActionsIsStillAnAction() {
+        Draft d = read("""
+                Actions
+                - Present: revised pricing to the CFO by 18 Dec
+                """);
+        assertThat(d.actions()).hasSize(1);
+        assertThat(d.attendees()).isEmpty();
+    }
+
+    @Test
+    void aRoleAfterADashStaysWithItsPerson() {
+        Draft d = read("Attendees: Asha Rao - Head of Sales and Marketing, Li Wei & Daniel Mensah");
+        assertThat(d.attendees()).extracting(MinutesReader.DraftAttendee::name)
+                .containsExactly("Asha Rao", "Li Wei", "Daniel Mensah");
+    }
+
+    // ------------------------------------------------------------------ attendees
+
+    @Test
+    void anAttendeesLineIsMatchedToTheTeamAndUnknownNamesAreFlagged() {
+        Draft d = read("""
+                Attendees: Asha Rao (Functional lead), li wei, Priya Nair - bank CIO; Daniel Mensah and Asha Rao
+                Summary
+                We met.
+                """);
+        assertThat(d.attendees()).extracting(MinutesReader.DraftAttendee::name)
+                .containsExactly("Asha Rao", "li wei", "Priya Nair", "Daniel Mensah");
+        assertThat(d.attendees()).extracting(MinutesReader.DraftAttendee::userId).containsExactly(1L, 2L, null, 3L);
+        assertThat(d.attendees()).allMatch(a -> a.sourceLine() == 1);
+        assertThat(d.summary()).isEqualTo("We met.");
+    }
+
+    @Test
+    void theListUnderAnAttendeesHeadingIsRead() {
+        Draft d = read("""
+                Present
+                - Asha Rao
+                - Dan
+                - Li Wei
+
+                Talked about the plan.
+                """);
+        assertThat(d.attendees()).extracting(MinutesReader.DraftAttendee::name).containsExactly("Asha Rao", "Dan", "Li Wei");
+        assertThat(d.attendees().get(1).userId()).as("two people are called Dan").isNull();
+        assertThat(d.attendees().get(2).sourceLine()).isEqualTo(4);
+        assertThat(d.summary()).as("a blank line ends the list").isEqualTo("Talked about the plan.");
+    }
+
     @Test
     void linesIndentedWithATabAreStillReadAsLines() {
         Draft d = read("Actions\n\t- Asha Rao to draft section B by 18 Dec\n\t- Li Wei to confirm the API by 20 Dec\n");

@@ -62,9 +62,8 @@ final class LineView {
             put(pc, "note", l.partnerCostNote());
             m.put("partnerCost", pc);
         }
-        List<String> flags = new ArrayList<>();
-        l.flags().forEach(f -> flags.add(f.toLowerCase()));
-        m.put("flags", flags);
+        // Sorted, so the same line answers with its flags in the same order every time (the set has no order).
+        m.put("flags", l.flags().stream().map(String::toLowerCase).sorted().toList());
         if (l.claimSays() != null) {
             m.put("claim", map("says", l.claimSays(), "source", l.claimSource(), "fix", l.claimFix()));
         }

@@ -18,17 +18,23 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>Decision and Action headings, and the bullet or plain lines under them;</li>
  *   <li>lines that start "Action:", "AP:" or "Decision:" anywhere in the text;</li>
- *   <li>tables with Action, Owner and Due columns (Word tables, or pipe and tab separated text).</li>
+ *   <li>tables with Action, Owner and Due columns (Word tables, or pipe and tab separated text);</li>
+ *   <li>an "Attendees:" (or "Present:") line, or the list under an Attendees heading.</li>
  * </ul>
- * Owners are matched to the deal team by full name or login, ignoring case and spacing, or by a first name only
- * one team member has. Dates are read in UK order. Anything it cannot place is left blank, never guessed.
+ * Owners and attendees are matched to the deal team by full name or login, ignoring case and spacing, or by a first
+ * name only one team member has. Dates are read in UK order. Anything it cannot place is left blank, never guessed.
+ * When an owner or due date is taken out of an action line, that phrase is removed from the action's text ("Tom Hale
+ * to book the pricing review by 12 Dec 2026" becomes "Book the pricing review"); the source line keeps it.
+ *
+ * <p>The web app's stand-in carries a line-for-line port of this class (app/ui, wc-api meeting/minutes.ts). Change
+ * both together: the parity check compares their drafts.
  */
 @Component
 public class RulesMinutesReader implements MinutesReader {
 
     public static final String CODE = "RULES_V1";
 
-    private enum Section { NONE, SUMMARY, DECISIONS, ACTIONS, OTHER }
+    private enum Section { NONE, SUMMARY, DECISIONS, ACTIONS, ATTENDEES, OTHER }
 
     private static final Pattern HEADING = Pattern.compile(
             "^\\s*(?:#+\\s*)?(decisions?(?: made| taken)?|agreed|actions?(?: items| points| log)?|action items|next steps|"
@@ -50,6 +56,14 @@ public class RulesMinutesReader implements MinutesReader {
     private static final Pattern DECIDED_BY = Pattern.compile("\\(?(?:decided by|per)\\s+([A-Za-z][A-Za-z .'\\-]+?)\\)?\\s*$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern SPEAKER = Pattern.compile("^([A-Z][A-Za-z.'\\-]+(?:\\s+[A-Z][A-Za-z.'\\-]+)?):\\s+(.+)$");
+    private static final Pattern ATTENDEES_LINE = Pattern.compile(
+            "^\\s*(?:[-*•]\\s*)?(?:attendees|attending|present|participants)\\s*[:\\-–]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+    /** Between names on an attendee line: commas, semicolons, slashes, ampersands and "and". */
+    private static final Pattern NAME_SPLIT = Pattern.compile("\\s*(?:[,;/&]|\\band\\b)\\s*", Pattern.CASE_INSENSITIVE);
+    /** "I will", "I'll", "I" or "me" opening a transcript action whose owner is the speaker. */
+    private static final Pattern SELF = Pattern.compile("^(?:i will|i'll|i shall|i|me)\\b\\s*(?:to\\s+)?", Pattern.CASE_INSENSITIVE);
+    /** A preposition just before a bare date ("on 18 Dec"), removed with the date. */
+    private static final Pattern DATE_PREP = Pattern.compile("\\b(?:on|by|before|until|for)\\s+$", Pattern.CASE_INSENSITIVE);
 
     private static final Pattern ISO = Pattern.compile("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b");
     private static final Pattern UK = Pattern.compile("\\b(\\d{1,2})[/.](\\d{1,2})[/.](\\d{2,4})\\b");
@@ -66,6 +80,7 @@ public class RulesMinutesReader implements MinutesReader {
         Names names = new Names(ctx.team());
         List<DraftDecision> decisions = new ArrayList<>();
         List<DraftAction> actions = new ArrayList<>();
+        List<DraftAttendee> attendees = new ArrayList<>();
         List<String> summary = new ArrayList<>();
         Section section = Section.NONE;
         boolean anySummaryHeading = text.lines().stream().anyMatch(l -> !l.isRow() && isHeading(l.text(), "summary", "notes", "discussion"));
@@ -79,6 +94,9 @@ public class RulesMinutesReader implements MinutesReader {
             }
             String t = line.text() == null ? "" : line.text().strip();
             if (t.isEmpty()) {
+                if (section == Section.ATTENDEES) {
+                    section = Section.NONE; // a blank line ends an attendee list that has no heading after it
+                }
                 continue;
             }
             Matcher h = HEADING.matcher(t);
@@ -87,7 +105,15 @@ public class RulesMinutesReader implements MinutesReader {
                 section = w.startsWith("decision") || w.equals("agreed") ? Section.DECISIONS
                         : w.startsWith("action") || w.equals("next steps") ? Section.ACTIONS
                         : w.equals("summary") || w.equals("notes") || w.equals("discussion") || w.equals("minutes") ? Section.SUMMARY
+                        : w.equals("attendees") || w.equals("present") ? Section.ATTENDEES
                         : Section.OTHER;
+                continue;
+            }
+            // An attendee line outside the action and decision lists, when it names at least one person; otherwise
+            // the line is read as usual ("- Present: revised pricing to the CFO" under Actions is an action).
+            Matcher al = ATTENDEES_LINE.matcher(t);
+            if (al.matches() && section != Section.ACTIONS && section != Section.DECISIONS
+                    && attendees(al.group(1), line.number(), names, attendees) > 0) {
                 continue;
             }
             // A transcript line: "Asha Rao: Action: I will draft section B by 18 Dec". The speaker is a hint for the owner.
@@ -107,6 +133,8 @@ public class RulesMinutesReader implements MinutesReader {
                 actions.add(action(unbullet(t), null, line.number(), names, ctx));
             } else if (section == Section.DECISIONS) {
                 decisions.add(decision(unbullet(t), line.number(), names));
+            } else if (section == Section.ATTENDEES) {
+                attendees(unbullet(t), line.number(), names, attendees);
             } else if (section == Section.SUMMARY || (section == Section.NONE && !anySummaryHeading)) {
                 summary.add(t);
             }
@@ -115,7 +143,37 @@ public class RulesMinutesReader implements MinutesReader {
         if (s.length() > 4000) {
             s = s.substring(0, 4000);
         }
-        return new Draft(s.isEmpty() ? null : s, decisions, actions);
+        return new Draft(s.isEmpty() ? null : s, decisions, actions, attendees);
+    }
+
+    /**
+     * Adds the names on one attendee line. A role in brackets or after a dash is dropped ("Asha Rao (Functional
+     * lead)"). Each name is matched like an owner; one that matches nobody is kept as written, unmatched. A name
+     * already listed is not added twice. Anything longer than five words is not a name and is skipped.
+     */
+    private static int attendees(String raw, int lineNo, Names names, List<DraftAttendee> out) {
+        int found = 0;
+        List<String> parts = new ArrayList<>();
+        // Commas and semicolons first, then drop a role after a dash, then split on "and", "&" and "/": so "Asha Rao -
+        // Head of Sales and Marketing" stays one person.
+        for (String seg : raw.replaceAll("\\([^)]*\\)", " ").split("[,;]")) {
+            parts.addAll(List.of(NAME_SPLIT.split(seg.replaceAll("\\s[-–].*$", ""))));
+        }
+        for (String part : parts) {
+            String n = part.replaceAll("^@", "").replaceAll("[.:]+$", "").strip();
+            if (n.isEmpty() || n.length() > 60 || n.split("\\s+").length > 5) {
+                continue;
+            }
+            found++;
+            MinutesReader.Member m = names.match(n);
+            Long id = m == null ? null : m.userId();
+            boolean dup = out.stream().anyMatch(a -> id != null ? id.equals(a.userId())
+                    : a.userId() == null && Names.norm(a.name()).equals(Names.norm(n)));
+            if (!dup) {
+                out.add(new DraftAttendee(n, id, lineNo));
+            }
+        }
+        return found;
     }
 
     /** Reads one table from {@code start}; returns the index after it. Only Action/Owner/Due tables become actions. */
@@ -164,14 +222,20 @@ public class RulesMinutesReader implements MinutesReader {
         String text = body.strip();
         String ownerRaw = null;
         String dueRaw = null;
+        // The phrases the reader takes out, as [start, end) spans of text; removed from the action's own text.
+        List<int[]> cuts = new ArrayList<>();
         Matcher o = OWNER_TAG.matcher(text);
         if (o.find()) {
             ownerRaw = o.group(1).strip();
+            cuts.add(new int[] {o.start(), o.end()});
         }
         Matcher du = DUE_TAG.matcher(text);
         while (du.find()) {
             if (date(du.group(1), ctx.meetingDate()) != null || du.group(0).toLowerCase(Locale.ROOT).startsWith("due")) {
                 dueRaw = du.group(1).strip();
+                if (wordStart(text, du.start())) {
+                    cuts.add(new int[] {du.start(), du.end()});
+                }
                 break;
             }
         }
@@ -180,18 +244,84 @@ public class RulesMinutesReader implements MinutesReader {
             Matcher nt = NAME_TO.matcher(text);
             if (at.find()) {
                 ownerRaw = at.group(1).strip();
+                if (atEdge(text, at.start(), at.end())) {
+                    cuts.add(new int[] {at.start(), at.end()}); // "@Li send the list"; "Ask @Li to send" keeps the name
+                }
             } else if (nt.matches() && names.match(nt.group(1)) != null) {
                 ownerRaw = nt.group(1);
+                cuts.add(new int[] {0, nt.start(2)});
             } else if (speaker != null && text.matches("(?i)^(i|i'll|i will|me)\\b.*")) {
                 ownerRaw = speaker; // "I will..." in a transcript: the speaker owns it
+                Matcher self = SELF.matcher(text);
+                if (self.find()) {
+                    cuts.add(new int[] {0, self.end()});
+                }
             }
         }
         if (dueRaw == null) {
-            dueRaw = findDate(text, ctx.meetingDate());
+            int[] span = findDateSpan(text, ctx.meetingDate());
+            if (span != null) {
+                dueRaw = text.substring(span[0], span[1]);
+                // A bare date is the due date's phrase only after "on", "by" and the like, or at the end of the line;
+                // "Re-run the 30/09/2026 valuation" keeps its date in the text.
+                Matcher prep = DATE_PREP.matcher(text.substring(0, span[0]));
+                if (prep.find()) {
+                    cuts.add(new int[] {prep.start(), span[1]});
+                } else if (text.substring(span[1]).matches("[\\s,;:.)\\-–]*")) {
+                    cuts.add(new int[] {span[0], span[1]});
+                }
+            }
         }
         MinutesReader.Member m = names.match(ownerRaw);
-        return new DraftAction(text, m == null ? null : m.userId(), blank(ownerRaw), date(dueRaw, ctx.meetingDate()),
-                blank(dueRaw), lineNo);
+        return new DraftAction(without(text, cuts), m == null ? null : m.userId(), blank(ownerRaw),
+                date(dueRaw, ctx.meetingDate()), blank(dueRaw), lineNo);
+    }
+
+    /**
+     * The text with the spans removed and the seams tidied: no empty brackets, doubled or dangling separators. When the
+     * start was cut ("Tom Hale to book"), a first word in lower case gets its capital ("Book"); "eMACH" and "iOS" are
+     * left alone. Unchanged when nothing was taken out, and kept whole if nothing would be left.
+     */
+    static String without(String text, List<int[]> cuts) {
+        if (cuts.isEmpty()) {
+            return text;
+        }
+        List<int[]> sorted = new ArrayList<>(cuts);
+        sorted.sort((a, b) -> Integer.compare(a[0], b[0]));
+        StringBuilder sb = new StringBuilder();
+        int at = 0;
+        for (int[] c : sorted) {
+            if (c[0] > at) {
+                sb.append(text, at, c[0]);
+            }
+            at = Math.max(at, c[1]);
+        }
+        if (at < text.length()) {
+            sb.append(text.substring(at));
+        }
+        String t = sb.toString()
+                .replaceAll("\\(\\s*(?:[,;:\\-–]\\s*)*\\)", " ")
+                .replaceAll("\\s+", " ")
+                .replaceAll(" ([,;:.!?)])", "$1")
+                .replaceAll("([,;:\\-–])(?:\\s*[,;:\\-–])+", "$1")
+                .replaceAll("^[\\s,;:\\-–]+", "")
+                .replaceAll("[\\s,;:\\-–]+$", "")
+                .replaceAll("[\\s,;:\\-–]+([.!?])$", "$1")
+                .strip();
+        if (t.isEmpty() || t.matches("[.!?]+")) {
+            return text;
+        }
+        boolean startCut = sorted.get(0)[0] == 0 || text.substring(0, sorted.get(0)[0]).isBlank();
+        return startCut && t.matches("^\\p{Ll}+(?![\\p{L}\\p{N}]).*") ? Character.toUpperCase(t.charAt(0)) + t.substring(1) : t;
+    }
+
+    private static boolean wordStart(String text, int i) {
+        return i == 0 || !Character.isLetterOrDigit(text.charAt(i - 1));
+    }
+
+    /** True when only punctuation or spaces stand between the span and one end of the text. */
+    private static boolean atEdge(String text, int start, int end) {
+        return text.substring(0, start).matches("[\\s,;:(\\-–]*") || text.substring(end).matches("[\\s,;:).\\-–]*");
     }
 
     private DraftDecision decision(String body, int lineNo, Names names) {
@@ -214,13 +344,13 @@ public class RulesMinutesReader implements MinutesReader {
 
     // ------------------------------------------------------------------ dates
 
-    /** The first date in the text that parses, as written, or null. */
-    private static String findDate(String text, LocalDate meeting) {
+    /** Where the first date in the text that parses is, as [start, end), or null. */
+    private static int[] findDateSpan(String text, LocalDate meeting) {
         for (Pattern p : List.of(ISO, UK, DAY_MONTH, MONTH_DAY)) {
             Matcher m = p.matcher(text);
             while (m.find()) {
                 if (date(m.group(), meeting) != null) {
-                    return m.group();
+                    return new int[] {m.start(), m.end()};
                 }
             }
         }

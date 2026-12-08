@@ -51,6 +51,21 @@ schema and its own UI contract, so a few rules do not fit. Each difference below
 - **The minutes reader** is rules-based (D6) behind `MinutesReader`, so the AI reader replaces it without touching
   the service. It matches a first name only when no other team member's first name starts with it ("Dan" with a Dan
   and a Daniel stays blank), and reads dates in UK order; weekdays and "next week" stay blank.
+- **Action text.** When the reader takes an owner or a due date out of an action line, it removes that phrase from
+  the action's text ("Tom Hale to book the pricing review by 12 Dec 2026" becomes "Book the pricing review"). The
+  source line keeps it. A name inside the sentence ("Ask @Li to send") stays, and table rows are kept as written.
+  The web app's stand-in carries the same reader; both change together.
+- **Attendees** are drafted from an "Attendees:" or "Present:" line, or the list under that heading, and matched like
+  owners. A name that matches nobody is flagged in `unmatched` but does not block confirm. On confirm, the matched
+  attendees the recorder kept join the meeting's attendee list, so they see the meeting from then on.
+- **Sign-out.** Demo tokens are signed, not stored, so signing out keeps the token's hash (never the token) until it
+  would have expired, and the token is refused. Each token carries a random nonce so two sign-ins are never the same
+  token.
+- **Business date.** Overdue (screens and the overdue job) is judged on the business date, `dealstudio.business-date`,
+  default today.
+- **Scope.** A bid belongs to a product line within a business unit. Line owners and the bid manager hold their roles
+  at the product line; commercial, legal and the final approver at the business unit. Audit entries about a deal's
+  records are scoped to its product line (the overdue job used the business unit until 8 Dec 2026).
 - **Events.** Outbox names come from the scope's event master. `line.updated` (EV-BID-17, product decision D4) is
   raised for an answer, days, promise or partner cost edit that is not a fit change or an assignment.
 - **Time zone.** The service runs in UTC whatever the host's zone, so a due time of 17:00 GMT stays 17:00 GMT.

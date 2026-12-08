@@ -40,13 +40,15 @@ public class MeetingDao {
                              Long confirmedVersion, long version, Instant createdAt, String createdBy) {
     }
 
+    /** {@code dealName} is the bid's title, the name people know the deal by. */
     public record DecisionRow(long decisionId, long meetingId, String meetingTitle, Instant meetingAt, String text,
-                              Person decidedBy, String reason, Integer sourceLine, Instant createdAt) {
+                              Person decidedBy, String reason, Integer sourceLine, Instant createdAt, String bidRef,
+                              String dealName) {
     }
 
     public record ActionRow(long actionId, long meetingId, String meetingTitle, long bidId, String bidRef, String text,
                             Person owner, LocalDate dueDate, String status, String closingNote, Person closedBy,
-                            Instant closedAt, Integer sourceLine, long version) {
+                            Instant closedAt, Integer sourceLine, long version, String dealName) {
     }
 
     // ------------------------------------------------------------------ meetings
@@ -153,6 +155,12 @@ public class MeetingDao {
                 rs.getLong(12), instant(rs.getTimestamp(13)), rs.getString(14));
     }
 
+    /** The numbered text the reader read ("12: the line"), for drafts made before the source lines were kept. */
+    public Optional<String> extractedText(long minutesId) {
+        return jdbc.sql("SELECT EXTRACTED_TEXT FROM DS_MTG_MINUTES WHERE MINUTES_ID = :id").param("id", minutesId)
+                .query((rs, n) -> Optional.ofNullable(rs.getString(1))).optional().flatMap(o -> o);
+    }
+
     public void supersedeDrafts(long meetingId, String actor) {
         jdbc.sql("""
                 UPDATE DS_MTG_MINUTES SET STATUS = 'SUPERSEDED', VERSION_NO = VERSION_NO + 1, UPDATED_BY = :by,
@@ -194,9 +202,10 @@ public class MeetingDao {
 
     private static final String DECISION_SELECT = """
             SELECT d.DECISION_ID, d.MEETING_ID, m.TITLE, m.MEETING_AT, d.DECISION_TEXT, u.USER_ID, u.LOGIN, u.DISPLAY_NAME,
-                   d.REASON_TEXT, d.SOURCE_LINE, d.CREATED_AT
+                   d.REASON_TEXT, d.SOURCE_LINE, d.CREATED_AT, b.BID_REF, b.TITLE
               FROM DS_MTG_DECISION d
               JOIN DS_MTG_MEETING m ON m.MEETING_ID = d.MEETING_ID
+              JOIN DS_BID_BID b ON b.BID_ID = d.BID_ID
               LEFT JOIN DS_IAM_USER u ON u.USER_ID = d.DECIDED_BY_ID
             """;
 
@@ -212,7 +221,8 @@ public class MeetingDao {
 
     private static DecisionRow decision(ResultSet rs) throws SQLException {
         return new DecisionRow(rs.getLong(1), rs.getLong(2), rs.getString(3), instant(rs.getTimestamp(4)), rs.getString(5),
-                person(rs, 6), rs.getString(9), integer(rs, 10), instant(rs.getTimestamp(11)));
+                person(rs, 6), rs.getString(9), integer(rs, 10), instant(rs.getTimestamp(11)), rs.getString(12),
+                rs.getString(13));
     }
 
     public long insertDecision(long meetingId, long minutesId, long bidId, String text, Long decidedBy, String reason,
@@ -233,7 +243,7 @@ public class MeetingDao {
     private static final String ACTION_SELECT = """
             SELECT a.ACTION_ID, a.MEETING_ID, m.TITLE, a.BID_ID, b.BID_REF, a.ACTION_TEXT,
                    o.USER_ID, o.LOGIN, o.DISPLAY_NAME, a.DUE_DATE, a.STATUS, a.CLOSING_NOTE,
-                   c.USER_ID, c.LOGIN, c.DISPLAY_NAME, a.CLOSED_AT, a.SOURCE_LINE, a.VERSION_NO
+                   c.USER_ID, c.LOGIN, c.DISPLAY_NAME, a.CLOSED_AT, a.SOURCE_LINE, a.VERSION_NO, b.TITLE
               FROM DS_MTG_ACTION a
               JOIN DS_MTG_MEETING m ON m.MEETING_ID = a.MEETING_ID
               JOIN DS_BID_BID b ON b.BID_ID = a.BID_ID
@@ -264,7 +274,7 @@ public class MeetingDao {
         java.sql.Date due = rs.getDate(10);
         return new ActionRow(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getLong(4), rs.getString(5), rs.getString(6),
                 person(rs, 7), due == null ? null : due.toLocalDate(), rs.getString(11), rs.getString(12), person(rs, 13),
-                instant(rs.getTimestamp(16)), integer(rs, 17), rs.getLong(18));
+                instant(rs.getTimestamp(16)), integer(rs, 17), rs.getLong(18), rs.getString(19));
     }
 
     public long insertAction(long meetingId, long minutesId, long bidId, String text, long owner, LocalDate due,
@@ -304,13 +314,14 @@ public class MeetingDao {
     // ------------------------------------------------------------------ overdue job
 
     public record OverdueRow(long actionId, long meetingId, long bidId, String bidRef, long ownerId, String ownerLogin,
-                             LocalDate dueDate, long recordedBy, String buCode) {
+                             LocalDate dueDate, long recordedBy, String buCode, String productLine) {
     }
 
     /** Open actions past their due date that have not been raised as overdue yet. */
     public List<OverdueRow> overdueUnraised(LocalDate today) {
         return jdbc.sql("""
-                SELECT a.ACTION_ID, a.MEETING_ID, a.BID_ID, b.BID_REF, a.OWNER_ID, o.LOGIN, a.DUE_DATE, m.RECORDED_BY_ID, a.BU_CODE
+                SELECT a.ACTION_ID, a.MEETING_ID, a.BID_ID, b.BID_REF, a.OWNER_ID, o.LOGIN, a.DUE_DATE, m.RECORDED_BY_ID, a.BU_CODE,
+                       b.PRODUCT_LINE
                   FROM DS_MTG_ACTION a
                   JOIN DS_MTG_MEETING m ON m.MEETING_ID = a.MEETING_ID
                   JOIN DS_BID_BID b ON b.BID_ID = a.BID_ID
@@ -319,7 +330,7 @@ public class MeetingDao {
                  ORDER BY a.ACTION_ID""")
                 .param("today", java.sql.Date.valueOf(today))
                 .query((rs, n) -> new OverdueRow(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getLong(5),
-                        rs.getString(6), rs.getDate(7).toLocalDate(), rs.getLong(8), rs.getString(9)))
+                        rs.getString(6), rs.getDate(7).toLocalDate(), rs.getLong(8), rs.getString(9), rs.getString(10)))
                 .list();
     }
 

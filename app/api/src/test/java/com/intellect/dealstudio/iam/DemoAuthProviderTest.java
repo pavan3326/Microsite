@@ -36,6 +36,24 @@ class DemoAuthProviderTest {
     }
 
     @Test
+    void twoSignInsInTheSameSecondAreTwoTokensAndCarryTheirExpiry() {
+        DemoAuthProvider p = new DemoAuthProvider("test-secret", Duration.ofHours(1), now);
+        String a = p.issueDemoToken("asha.rao");
+        String b = p.issueDemoToken("asha.rao");
+        assertThat(a).isNotEqualTo(b);
+        assertThat(p.verify(b)).contains("asha.rao");
+        assertThat(p.expiresAt(a)).contains(now.instant().plus(Duration.ofHours(1)));
+    }
+
+    @Test
+    void aTokenHasOneSpellingSoASignedOutTokenCannotComeBackPadded() {
+        DemoAuthProvider p = new DemoAuthProvider("test-secret", Duration.ofHours(1), now);
+        String t = p.issueDemoToken("asha.rao");
+        assertThatThrownBy(() -> p.verify(t + "=")).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> p.verify(t.replace(".", "=."))).isInstanceOf(ApiException.class);
+    }
+
+    @Test
     void expiredTokenIsRefused() {
         String t = new DemoAuthProvider("s", Duration.ofHours(1), now).issueDemoToken("asha.rao");
         DemoAuthProvider later = new DemoAuthProvider("s", Duration.ofHours(1), Clock.offset(now, Duration.ofHours(2)));
