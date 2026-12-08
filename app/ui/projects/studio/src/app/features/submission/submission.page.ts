@@ -40,7 +40,7 @@ type Tab = 'check' | 'bank';
   imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcTabs, WcDecisionPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './submission.page.html',
-  styleUrl: './submission.page.scss',
+  styleUrls: ['./submission.page.scss', './submission-detail.scss'],
 })
 export class SubmissionPage {
   private readonly api = inject(SubmissionApi);

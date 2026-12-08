@@ -1,0 +1,52 @@
+// DS-BID-11 submission check, second stylesheet: blocker tables, the bank's view and the sign-off panel.
+// Split from submission.page.scss to stay inside the 8 kB component style budget. Tokens only.
+// ------------------------------------------------------------------ tables (blockers, the bank's view)
+.sb-group + .sb-group { margin-top: var(--wc-space-4); }
+.sb-group__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--wc-space-1) var(--wc-space-3); margin: var(--wc-space-3) 0 var(--wc-space-2); font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.sb-table { width: 100%; border-collapse: collapse; font: var(--wc-type-body-s); }
+.sb-table th { text-align: left; font-weight: 700; color: var(--sb-muted); padding: 6px var(--wc-space-2); border-bottom: 1px solid var(--color-divider); }
+.sb-table td { padding: var(--wc-space-2); border-bottom: 1px solid var(--color-divider); vertical-align: top; color: var(--color-body-m); overflow-wrap: anywhere; }
+.sb-table tbody tr:hover { background: var(--color-table-row-hover); }
+.sb-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.is-old { color: var(--color-warning-700); font-weight: 700; }
+:host-context([data-theme='dark']) td.is-old { color: var(--color-warning-300); }
+.sb-ref { font-weight: 700; color: var(--color-text-link); font-variant-numeric: tabular-nums; white-space: nowrap; }
+span.sb-ref { color: var(--color-heading); }
+.sb-prio { display: block; }
+.sb-table--bank td:nth-child(2) { min-width: 180px; }
+.sb-table--bank td:last-child { min-width: 240px; }
+.sb-table--bank tr.is-draft td:first-child { box-shadow: inset 3px 0 0 var(--color-status-warning); } // a quiet edge; the chip says why
+.sb-code { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: var(--wc-radius-pill); background: var(--color-slate-100); color: var(--color-heading); font-variant-numeric: tabular-nums; }
+// Dark needs no override: the dark theme inverts the slate scale, so Slate 100 is already a dark chip there.
+.sb-answer { margin: 4px 0 0; white-space: pre-wrap; }
+.sb-answer mark { background: var(--wc-color-status-error-tint); color: inherit; outline: 1px solid var(--color-status-error); border-radius: 2px; }
+.sb-warn { display: inline-flex; align-items: center; gap: 4px; margin-left: var(--wc-space-2); color: var(--color-status-error); font-weight: 700; }
+
+.sb-bank { display: grid; gap: var(--wc-space-4); padding-top: var(--wc-space-4); }
+.sb-codes { display: flex; flex-wrap: wrap; gap: var(--wc-space-2) var(--wc-space-4); list-style: none; margin: var(--wc-space-3) 0 0; padding: 0; font: var(--wc-type-body-s); }
+
+// Narrow: each row becomes a small card; the first cell is its title.
+@container sb (max-width: 640px) {
+  .sb-card { padding: var(--wc-space-3) var(--wc-space-4); }
+  .sb-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sb-table, .sb-table tbody, .sb-table tr, .sb-table td { display: block; width: 100%; }
+  .sb-table tr { box-sizing: border-box; border-bottom: 1px solid var(--color-divider); padding: var(--wc-space-2) 0; }
+  .sb-table td { border: 0; padding: 2px 0; min-width: 0 !important; }
+  /* One row per field on a card: label left, value right of it, so a line reads in three short rows. */
+  .sb-table:not(.sb-table--bank) td[data-label]:not([data-label='']) { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--wc-space-2); padding-block: 2px; }
+  .sb-table td[data-label]:not([data-label=''])::before { content: attr(data-label); font-weight: 700; color: var(--sb-muted); }
+  .sb-table--bank td[data-label]:not([data-label=''])::before { display: block; }
+  .sb-table--bank tr.is-draft { box-shadow: inset 3px 0 0 var(--color-status-warning); padding-left: var(--wc-space-3); }
+  .sb-table--bank tr.is-draft td:first-child { box-shadow: none; }
+  .sb-num { text-align: left !important; }
+  .sb-figs { gap: var(--wc-space-4); }
+  .sb-fig { text-align: left; }
+}
+
+// ------------------------------------------------------------------ sign-off
+.sb-done { border-inline-start: 4px solid var(--sb-approved); }
+.sb-done .sb-h3 wc-icon { color: var(--sb-approved); }
+.sb-done p { margin: 0 0 var(--wc-space-2); font: var(--wc-type-body-m); color: var(--color-body-m); }
+.sb-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); font: var(--wc-type-body-s); color: var(--color-body-m); }
+.sb-hist li { display: grid; gap: 4px; justify-items: start; }
+q.sb-note { quotes: none; }
