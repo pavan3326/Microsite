@@ -1,0 +1,358 @@
+import { HttpEvent, HttpResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { LucideArrowLeft, LucideCircleCheck, LucideMerge, LucidePlus, LucideScale, LucideScissors, LucideTable2, LucideTrash2 } from '@lucide/angular';
+import { BidSetupApi } from '@wc/api/lib/domains/bid-setup/bid-setup.api';
+import type { ColumnMapping, ImportRow, RfpImport, SectionCount, SplitPart } from '@wc/api/lib/domains/bid-setup/bid-setup.models';
+import { WcButton } from '@wc/ui/lib/actions/button.component';
+import { WcIconButton } from '@wc/ui/lib/actions/icon-button.component';
+import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
+import { WcBanner, WcSkeleton, WcState, WcToastService } from '@wc/ui/lib/feedback';
+import { WcField, WcFileUpload, WcInput, WcSegmented, WcSelect } from '@wc/ui/lib/forms';
+import type { WcStep } from '@wc/ui/lib/navigation/stepper.component';
+import { WcStepper } from '@wc/ui/lib/navigation/stepper.component';
+import { WcPageHeader } from '@wc/ui/lib/shell';
+import type { WcOption, WcTone } from '@wc/ui/lib/core/types';
+import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
+import { screenById } from '../../core/consoles';
+import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
+
+const ACCEPT = [
+  '.xlsx', '.xls', '.csv',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'text/csv',
+];
+type StepId = 'upload' | 'map' | 'check' | 'done';
+const STEPS: readonly StepId[] = ['upload', 'map', 'check', 'done'];
+type MapKey = 'reference' | 'section' | 'requirement' | 'priority';
+const BLOCKING = new Set(['noReference', 'duplicateReference', 'longReference', 'noRequirement', 'unknownSection', 'longPriority']);
+
+interface SplitDraft {
+  rowId: number;
+  original: string;
+  parts: { ref: string; text: string }[];
+}
+
+/**
+ * DS-BID-02 RFP import and line split. One page in four steps, following the import's own status: upload the bank's
+ * spreadsheet; map its columns (we guess from the headings); check the lines against the RFP's own count per section,
+ * splitting a cell that holds two requirements and joining a requirement that ran onto a second row; then create the
+ * lines, which land with each section's owner in the workbench.
+ *
+ * The functional lead reads the checked lines (lineCountBySection) but changes nothing; what shows follows `access`.
+ */
+@Component({
+  selector: 'ds-rfp-import',
+  imports: [
+    FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
+    WcSelect, WcSegmented, WcFileUpload, WcStepper,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './rfp-import.page.html',
+  styleUrl: './rfp-import.page.scss',
+})
+export class RfpImportPage {
+  private readonly api = inject(BidSetupApi);
+  private readonly toast = inject(WcToastService);
+  private readonly i18n = inject(TranslocoService);
+  protected readonly ctx = bidSetupContext();
+  protected readonly screen = screenById(BID.import);
+  protected readonly accept = ACCEPT;
+  protected readonly icons = {
+    back: LucideArrowLeft, split: LucideScissors, merge: LucideMerge, add: LucidePlus, remove: LucideTrash2, done: LucideCircleCheck,
+    scale: LucideScale, workbench: LucideTable2,
+  };
+  protected readonly label = (field: string) => fieldLabel(BID.import, field);
+  protected readonly shows = shows;
+  protected readonly edits = edits;
+  protected readonly MAP_KEYS: readonly MapKey[] = ['reference', 'section', 'requirement', 'priority'];
+
+  protected readonly state = signal<'loading' | 'ready' | 'none' | 'error' | 'gone'>('loading');
+  protected readonly error = signal('');
+  protected readonly imp = signal<RfpImport | null>(null);
+  protected readonly view = signal<StepId | null>(null);
+  protected readonly busy = signal<string | null>(null);
+  protected readonly actionError = signal('');
+  protected readonly uploadError = signal('');
+  protected readonly staleNote = signal(false);
+  protected readonly mapping = signal<ColumnMapping>({});
+  protected readonly counts = signal<Record<string, number | null>>({});
+  protected readonly filter = signal<'all' | 'attention'>('attention');
+  protected readonly split = signal<SplitDraft | null>(null);
+  protected readonly acceptCounts = signal(false);
+
+  protected readonly canUpload = computed(() => this.ctx.modeOn(BID.import) === 'work');
+  /** The step the import is on, from its status; the person may step back to look at an earlier one. */
+  protected readonly atStep = computed<StepId>(() => {
+    const i = this.imp();
+    if (!i) return 'upload';
+    return i.status === 'committed' ? 'done' : i.status === 'mapped' ? 'check' : i.status === 'uploaded' ? 'map' : 'upload';
+  });
+  protected readonly step = computed<StepId>(() => this.view() ?? this.atStep());
+  protected readonly steps = computed<WcStep[]>(() => {
+    const at = STEPS.indexOf(this.atStep());
+    const now = STEPS.indexOf(this.step());
+    const done = this.imp()?.status === 'committed';
+    return STEPS.map((id, i) => ({
+      id,
+      label: this.i18n.translate(`bidSetup.import.step.${id}`),
+      state: i === now ? 'current' : done || i < at ? 'complete' : i === at ? 'available' : 'locked',
+    }));
+  });
+
+  protected readonly columnOptions = computed<WcOption<number | null>[]>(() => [
+    { value: null, label: this.i18n.translate('bidSetup.import.noColumn') },
+    ...(this.imp()?.columns ?? []).map((c) => ({
+      value: c.index,
+      label: c.header ? this.i18n.translate('bidSetup.import.columnFull', { letter: c.letter, header: c.header }) : this.i18n.translate('bidSetup.import.column', { letter: c.letter }),
+      hint: c.sample.slice(0, 60),
+    })),
+  ]);
+  protected readonly filterOptions = computed<WcOption<'all' | 'attention'>[]>(() => [
+    { value: 'attention', label: this.i18n.translate('bidSetup.import.filter.attention') },
+    { value: 'all', label: this.i18n.translate('bidSetup.import.filter.all') },
+  ]);
+  protected readonly rows = computed<readonly ImportRow[]>(() => this.imp()?.rows ?? []);
+  protected readonly shownRows = computed(() =>
+    this.filter() === 'all' ? this.rows() : this.rows().filter((r) => r.problems.length || r.suggestion),
+  );
+  protected readonly offSections = computed(() => (this.imp()?.counts ?? []).filter((c) => c.status !== 'match'));
+  protected readonly countsDirty = computed(() =>
+    (this.imp()?.counts ?? []).some((c) => (this.counts()[c.code] ?? null) !== (c.expected ?? null)),
+  );
+  protected readonly canFix = computed(() => edits(this.imp()?.access, 'mergeOrSplit') && this.imp()?.status === 'mapped');
+  protected readonly canCommit = computed(() => edits(this.imp()?.access, 'rfpFile') && this.imp()?.status === 'mapped');
+  protected readonly commitBlock = computed(() => {
+    const i = this.imp();
+    if (!i) return '';
+    if ((i.blockers ?? 0) > 0) return this.i18n.translate('bidSetup.import.blockersLeft', { n: i.blockers });
+    if (this.countsDirty()) return this.i18n.translate('bidSetup.import.saveCountsFirst');
+    if (this.offSections().length && !this.acceptCounts()) {
+      return this.i18n.translate('bidSetup.import.countsOff', { sections: this.offSections().map((c) => c.code).join(', ') });
+    }
+    return '';
+  });
+  protected readonly mapBlock = computed(() => {
+    const m = this.mapping();
+    if (m.reference === undefined || m.reference === null) return this.i18n.translate('bidSetup.new.missing', { field: this.i18n.translate('bidSetup.import.reference') });
+    if (m.requirement === undefined || m.requirement === null) return this.i18n.translate('bidSetup.new.missing', { field: this.i18n.translate('bidSetup.import.requirement') });
+    return '';
+  });
+
+  constructor() {
+    effect(() => {
+      const ref = this.ctx.bid();
+      untracked(() => (ref ? void this.load(ref) : this.state.set('gone')));
+    });
+  }
+
+  protected async load(ref: string): Promise<void> {
+    this.state.set('loading');
+    try {
+      // Before any upload the service answers the current import with 404, which the browser logs as an error.
+      // The bid plan already says whether a file was uploaded, so ask it first and skip that call when there is none.
+      // If the plan cannot be read (another screen's access), fall through to the import call as before.
+      const plan = await firstValueFrom(this.api.setup(ref)).catch(() => null);
+      if (plan?.importStatus === 'none') {
+        this.imp.set(null);
+        this.state.set('none');
+        return;
+      }
+      this.use(await firstValueFrom(this.api.currentImport(ref)));
+      this.state.set('ready');
+    } catch (e) {
+      const code = problemCode(e);
+      if (code === 'NOT-FOUND' && /RFP file/.test(problemText(e, ''))) {
+        this.imp.set(null);
+        this.state.set('none');
+      } else if (code === 'NOT-FOUND' || code?.startsWith('ACCESS')) {
+        this.error.set(problemText(e, ''));
+        this.state.set('gone');
+      } else {
+        this.error.set(problemText(e, ''));
+        this.state.set('error');
+      }
+    }
+  }
+
+  private use(i: RfpImport): void {
+    this.imp.set(i);
+    this.view.set(null);
+    this.split.set(null);
+    this.mapping.set({ ...(i.mapping ?? {}), headerRow: i.headerRow });
+    this.counts.set(Object.fromEntries((i.counts ?? []).map((c) => [c.code, c.expected ?? null])));
+    if (i.status === 'mapped' && !(i.rows ?? []).some((r) => r.problems.length || r.suggestion)) this.filter.set('all');
+  }
+
+  protected goTo(s: WcStep): void {
+    const i = STEPS.indexOf(s.id as StepId);
+    if (i <= STEPS.indexOf(this.atStep()) && this.imp()?.status !== 'committed') this.view.set(i === STEPS.indexOf(this.atStep()) ? null : STEPS[i]);
+  }
+
+  // ------------------------------------------------------------------ upload
+
+  protected readonly uploadFile = (file: File): Observable<HttpEvent<unknown>> => {
+    this.uploadError.set('');
+    return this.api.upload(this.ctx.bid(), file).pipe(
+      map((body) => new HttpResponse<unknown>({ body, status: 201 })),
+      catchError((e: unknown) => {
+        this.uploadError.set(problemText(e, this.i18n.translate('bidSetup.loadError')));
+        return throwError(() => e);
+      }),
+    );
+  };
+
+  protected uploaded(body: unknown): void {
+    if (!body) return;
+    this.use(body as RfpImport);
+    this.state.set('ready');
+  }
+
+  protected fileSize(bytes: number | undefined): string {
+    const b = bytes ?? 0;
+    return b >= 1024 * 1024
+      ? this.i18n.translate('bidSetup.import.size.mb', { n: (b / 1024 / 1024).toFixed(1) })
+      : this.i18n.translate('bidSetup.import.size.kb', { n: Math.max(1, Math.round(b / 1024)) });
+  }
+
+  // ------------------------------------------------------------------ map
+
+  protected setMap(key: MapKey, col: number | null): void {
+    this.mapping.update((m) => ({ ...m, [key]: col ?? undefined }));
+  }
+
+  protected setHeaderRow(v: string | number | null): void {
+    const n = Number(v);
+    this.mapping.update((m) => ({ ...m, headerRow: Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined }));
+  }
+
+  protected async readLines(): Promise<void> {
+    const i = this.imp();
+    if (!i || this.mapBlock()) return;
+    const m = this.mapping();
+    const body: Record<string, number> = {};
+    for (const k of ['headerRow', ...this.MAP_KEYS] as const) {
+      const v = m[k];
+      if (v !== undefined && v !== null) body[k] = v;
+    }
+    await this.run('map', () => this.api.mapColumns(this.ctx.bid(), i, body as ColumnMapping));
+  }
+
+  // ------------------------------------------------------------------ counts
+
+  protected setCount(code: string, v: string | number | null): void {
+    const raw = v === null || v === '' ? null : Number(v);
+    this.counts.update((c) => ({ ...c, [code]: raw === null || !Number.isFinite(raw) ? null : Math.max(0, Math.floor(raw)) }));
+  }
+
+  protected async saveCounts(): Promise<void> {
+    const i = this.imp();
+    if (!i) return;
+    await this.run('counts', () => this.api.setCounts(this.ctx.bid(), i, this.counts()));
+  }
+
+  protected countText(c: SectionCount): string {
+    if (c.status === 'match' || c.status === 'missing') return this.i18n.translate(`bidSetup.import.countStatus.${c.status}`);
+    return this.i18n.translate(`bidSetup.import.countStatus.${c.status}`, { n: Math.abs((c.expected ?? 0) - c.imported) });
+  }
+
+  protected countTone(c: SectionCount): WcTone {
+    return c.status === 'match' ? 'success' : c.status === 'missing' ? 'neutral' : 'warning';
+  }
+
+  // ------------------------------------------------------------------ rows
+
+  protected isBlocking(r: ImportRow): boolean {
+    return r.problems.some((p) => BLOCKING.has(p));
+  }
+
+  protected problemTone(p: string): WcTone {
+    return BLOCKING.has(p) ? 'error' : 'warning';
+  }
+
+  protected startSplit(r: ImportRow): void {
+    const text = r.requirement ?? '';
+    const s = r.suggestion?.kind === 'split' ? r.suggestion : null;
+    const at = s?.at ?? Math.floor(text.length / 2);
+    let rest = text.slice(at).trim();
+    // The second part starts with its own reference; the parts carry it as a reference, not as text.
+    if (s?.ref && rest.startsWith(s.ref)) rest = rest.slice(s.ref.length).trim();
+    this.split.set({
+      rowId: r.id,
+      original: text,
+      parts: [{ ref: r.ref ?? '', text: text.slice(0, at).trim() }, { ref: s?.ref ?? '', text: rest }],
+    });
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-testid="DS-BID-02__split-part-0"]`)?.focus(), 30);
+  }
+
+  protected patchPart(i: number, patch: Partial<{ ref: string; text: string }>): void {
+    this.split.update((d) => (d ? { ...d, parts: d.parts.map((p, k) => (k === i ? { ...p, ...patch } : p)) } : d));
+  }
+
+  protected addPart(): void {
+    this.split.update((d) => (d && d.parts.length < 10 ? { ...d, parts: [...d.parts, { ref: '', text: '' }] } : d));
+  }
+
+  protected removePart(i: number): void {
+    this.split.update((d) => (d && d.parts.length > 2 ? { ...d, parts: d.parts.filter((_, k) => k !== i) } : d));
+  }
+
+  protected async doSplit(): Promise<void> {
+    const i = this.imp();
+    const d = this.split();
+    if (!i || !d) return;
+    const parts: SplitPart[] = d.parts.map((p) => (p.ref.trim() ? { ref: p.ref.trim(), text: p.text } : { text: p.text }));
+    if (await this.run('split', () => this.api.split(this.ctx.bid(), i, d.rowId, parts))) {
+      this.toast.show({ tone: 'success', message: this.i18n.translate('bidSetup.import.splitDone') });
+    }
+  }
+
+  protected async join(r: ImportRow): Promise<void> {
+    const i = this.imp();
+    const idx = this.rows().findIndex((x) => x.id === r.id);
+    const above = r.suggestion?.with ?? this.rows()[idx - 1]?.id;
+    if (!i || above === undefined) return;
+    if (await this.run('merge', () => this.api.merge(this.ctx.bid(), i, [above, r.id]))) {
+      this.toast.show({ tone: 'success', message: this.i18n.translate('bidSetup.import.joined') });
+    }
+  }
+
+  // ------------------------------------------------------------------ commit
+
+  protected async commit(): Promise<void> {
+    const i = this.imp();
+    if (!i || this.commitBlock()) return;
+    await this.run('commit', () => this.api.commit(this.ctx.bid(), i, this.offSections().length > 0 && this.acceptCounts()));
+  }
+
+  /** One step against the service: on a stale version reload and say so; otherwise show the service's words. */
+  private async run(name: string, call: () => Observable<RfpImport>): Promise<boolean> {
+    if (this.busy()) return false;
+    this.busy.set(name);
+    this.actionError.set('');
+    this.staleNote.set(false);
+    try {
+      this.use(await firstValueFrom(call()));
+      return true;
+    } catch (e) {
+      if (problemCode(e) === 'VERSION-STALE') {
+        await this.load(this.ctx.bid());
+        this.staleNote.set(true);
+      } else {
+        this.actionError.set(problemText(e, this.i18n.translate('bidSetup.loadError')));
+      }
+      return false;
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  protected linkTo(screenId: string): string {
+    return this.ctx.routeOf(screenId);
+  }
+
+  protected opens(screenId: string): boolean {
+    return this.ctx.modeOn(screenId) !== null;
+  }
+}

@@ -52,6 +52,10 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-BID-04': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
   'DS-BID-05': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
   'DS-BID-07': () => import('./features/workbench/workbench.page').then((m) => m.WorkbenchPage),
+  'DS-BID-11': () => import('./features/submission/submission.page').then((m) => m.SubmissionPage),
+  'DS-BID-01': () => import('./features/bid-setup/bid-setup.page').then((m) => m.BidSetupPage),
+  'DS-BID-02': () => import('./features/bid-setup/rfp-import.page').then((m) => m.RfpImportPage),
+  'DS-BID-03': () => import('./features/bid-setup/scale-mapping.page').then((m) => m.ScaleMappingPage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */

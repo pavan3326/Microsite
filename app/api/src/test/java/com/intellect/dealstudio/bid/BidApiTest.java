@@ -134,7 +134,7 @@ class BidApiTest {
     @Test
     void listBidsAndScale() throws Exception {
         JsonNode list = ok(get("/api/ds/v1/bids"), "asha.rao");
-        assertThat(list.get("total").asInt()).isEqualTo(1);
+        assertThat(list.get("total").asInt()).isEqualTo(2);   // the demo bid and the ready-to-submit demo bid (V121)
         assertThat(ok(get("/api/ds/v1/bids"), "noor.haddad").get("total").asInt()).isZero();
         JsonNode lines = ok(get(BID + "/lines"), "asha.rao");
         assertThat(lines.get("total").asInt()).isEqualTo(40);

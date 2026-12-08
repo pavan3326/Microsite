@@ -1,0 +1,136 @@
+<wc-page-header [title]="screen?.title ?? ''" [description]="'bidSetup.scale.description' | transloco" [loading]="state() === 'loading'">
+  @if (ctx.bid()) {
+    <div wcPageActions class="ds-bs__head-actions">
+      @if (opens('DS-BID-01')) {
+        <a wcButton variant="ghost" size="small" [icon]="icons.back" [routerLink]="linkTo('DS-BID-01')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-03__to-setup">{{ 'bidSetup.links.setup' | transloco }}</a>
+      }
+      @if (opens('DS-BID-04')) {
+        <a wcButton variant="ghost" size="small" [icon]="icons.workbench" [routerLink]="linkTo('DS-BID-04')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-03__to-workbench">{{ 'bidSetup.links.workbench' | transloco }}</a>
+      }
+    </div>
+  }
+</wc-page-header>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="ds-bs__card"><wc-skeleton preset="table" [rows]="6" /></div>
+  }
+  @case ('gone') {
+    @if (!ctx.bid()) {
+      <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.scale.noBidHeading' | transloco" [body]="'bidSetup.scale.noBidBody' | transloco" />
+    } @else {
+      <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
+    }
+  }
+  @case ('error') {
+    <wc-state variant="error" size="page" [heading]="'bidSetup.loadError' | transloco" [body]="error()">
+      <button wcButton variant="tertiary" (click)="load(ctx.bid())">{{ 'bidSetup.retry' | transloco }}</button>
+    </wc-state>
+  }
+  @case ('ready') {
+    @if (scale(); as s) {
+      <div class="ds-sc__name">
+        <h2 class="ds-bs__h2" data-testid="DS-BID-03__name">{{ s.name }}</h2>
+        <wc-status-chip [label]="(s.own ? 'bidSetup.scale.own' : 'bidSetup.plan.scaleLibrary') | transloco" [tone]="s.own ? 'success' : 'neutral'" data-testid="DS-BID-03__own" />
+      </div>
+      @if (!s.own && canEdit()) {
+        <p class="ds-bs__muted">{{ 'bidSetup.scale.library' | transloco }}</p>
+      }
+      @if (!canEdit()) {
+        <p class="ds-bs__muted">{{ 'bidSetup.scale.readOnly' | transloco }}</p>
+      }
+      @if (staleNote()) {
+        <wc-banner tone="warning" [title]="'bidSetup.scale.stale' | transloco" [dismissible]="true" (dismissed)="staleNote.set(false)" />
+      }
+
+      <div class="ds-sc">
+        @if (s.fits) {
+          <section class="ds-bs__card" aria-labelledby="ds-sc-fits-h">
+            <h3 class="ds-bs__h3" id="ds-sc-fits-h">{{ label('bankCodeForEachOfOurFits') }}</h3>
+            <p class="ds-bs__muted">{{ 'bidSetup.scale.fitsHint' | transloco }}</p>
+            <div class="ds-bs__table-wrap">
+              <table class="ds-bs__table" data-testid="DS-BID-03__fits">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'bidSetup.scale.ourFit' | transloco }}</th>
+                    <th scope="col">{{ 'bidSetup.scale.bankCode' | transloco }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (f of s.fits; track f.fit) {
+                    <tr>
+                      <th scope="row" class="ds-sc__fit">{{ f.fit }}</th>
+                      <td>
+                        @if (edits(s.access, 'bankCodeForEachOfOurFits')) {
+                          <wc-select [options]="codeOptions()" [value]="fits()[f.fit] ?? null" (valueChange)="setFit(f.fit, $event)" [attr.aria-label]="('bidSetup.scale.bankCode' | transloco) + ' ' + f.fit" [attr.data-testid]="'DS-BID-03__fit-' + f.fit" />
+                        } @else {
+                          <span class="ds-bs__tag">{{ f.code ?? '–' }}</span> {{ codeLabel(f.code) }}
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        <section class="ds-bs__card" aria-labelledby="ds-sc-codes-h">
+          <h3 class="ds-bs__h3" id="ds-sc-codes-h">{{ 'bidSetup.scale.codesHeading' | transloco }}</h3>
+          @if (shows(s.access, 'moneyRulePerCode')) {
+            <p class="ds-bs__muted">{{ (edits(s.access, 'moneyRulePerCode') ? 'bidSetup.scale.codesHintYou' : 'bidSetup.scale.codesHint') | transloco }}</p>
+          }
+          <div class="ds-bs__table-wrap">
+            <table class="ds-bs__table ds-sc__codes" data-testid="DS-BID-03__codes">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'bidSetup.scale.code' | transloco }}</th>
+                  <th scope="col">{{ 'bidSetup.scale.meaning' | transloco }}</th>
+                  @if (shows(s.access, 'scorePerCode')) {
+                    <th scope="col" class="is-num">{{ 'bidSetup.scale.score' | transloco }}</th>
+                  }
+                  @if (shows(s.access, 'moneyRulePerCode')) {
+                    <th scope="col">{{ 'bidSetup.scale.moneyRule' | transloco }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of s.codes; track c.code) {
+                  <tr>
+                    <th scope="row"><span class="ds-bs__tag">{{ c.code }}</span></th>
+                    <td><span class="ds-sc__label">{{ c.label }}</span>@if (c.note) {<br /><span class="ds-bs__muted">{{ c.note }}</span>}</td>
+                    @if (shows(s.access, 'scorePerCode')) {
+                      <td class="is-num ds-sc__score" [attr.data-label]="'bidSetup.scale.score' | transloco">{{ c.score }}</td>
+                    }
+                    @if (shows(s.access, 'moneyRulePerCode')) {
+                      <td class="ds-sc__rule">
+                        @if (edits(s.access, 'moneyRulePerCode')) {
+                          <wc-select [options]="ruleOptions()" [value]="rules()[c.code] ?? null" (valueChange)="setRule(c.code, $event)" [attr.aria-label]="label('moneyRulePerCode') + ' ' + c.code" [attr.data-testid]="'DS-BID-03__rule-' + c.code" />
+                        } @else {
+                          <wc-status-chip [label]="'bidSetup.scale.rule.' + (c.moneyRule ?? 'none') | transloco" [tone]="ruleTone(c.moneyRule)" />
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      @if (saveError()) {
+        <wc-banner tone="error" [title]="saveError()" data-testid="DS-BID-03__error" />
+      }
+      @if (canEdit()) {
+        <div class="ds-bs__nav ds-sc__bar">
+          <span class="ds-bs__nav-gap" aria-live="polite">{{ saveBlock() || (dirty() ? ('bidSetup.scale.unsaved' | transloco) : (idleHint() | transloco)) }}</span>
+          @if (dirty()) {
+            <button wcButton variant="ghost" (click)="reset()">{{ 'bidSetup.cancel' | transloco }}</button>
+          }
+          <button wcButton variant="primary" [loading]="busy()" [loadingLabel]="'bidSetup.scale.saving' | transloco" [disabledReason]="saveBlock() || (!dirty() ? (idleHint() | transloco) : '')" (click)="save()" data-testid="DS-BID-03__save">{{ 'bidSetup.scale.save' | transloco }}</button>
+        </div>
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
-import { Bid, BidLine, BidLineReturn, BidLineUpdate, BidList, BidScale, BidSummary } from './bid.models';
+import { Bid, BidLine, BidLineReopen, BidLineReturn, BidLineUpdate, BidList, BidScale, BidSummary, BulkApproveRequest, BulkApproveResult } from './bid.models';
 
 /** The line's version as the API takes it: `If-Match: "3"` (its ETag). */
 const ifMatch = (version: number) => new HttpHeaders({ 'If-Match': `"${version}"` });
@@ -56,6 +56,16 @@ export class BidApi {
   /** operationId returnLine - POST /bids/{bidRef}/lines/{lineRef}/actions/return */
   returnLine(bidRef: string, lineRef: string, version: number, body: BidLineReturn): Observable<BidLine> {
     return this.http.post<BidLine>(this.lineUrl(bidRef, lineRef, 'actions/return'), body, { headers: ifMatch(version) });
+  }
+
+  /** operationId bulkApproveLines - POST /bids/{bidRef}/lines/actions/bulk-approve: the same rule per line, a result per line. */
+  bulkApprove(bidRef: string, body: BulkApproveRequest): Observable<BulkApproveResult> {
+    return this.http.post<BulkApproveResult>(this.url(`${encodeURIComponent(bidRef)}/lines/actions/bulk-approve`), body);
+  }
+
+  /** operationId reopenLine - POST /bids/{bidRef}/lines/{lineRef}/actions/reopen (If-Match: the line's version) */
+  reopenLine(bidRef: string, lineRef: string, version: number, body: BidLineReopen = {}): Observable<BidLine> {
+    return this.http.post<BidLine>(this.lineUrl(bidRef, lineRef, 'actions/reopen'), body, { headers: ifMatch(version) });
   }
 
   private lineUrl(bidRef: string, lineRef: string, tail = ''): string {

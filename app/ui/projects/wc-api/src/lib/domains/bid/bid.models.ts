@@ -88,6 +88,16 @@ export interface LineAction {
   readonly outcome?: 'approved' | 'signoff';
   /** Why not, when not ok: shown as written. */
   readonly reason?: string;
+  /**
+   * Approve only. True when segregation of duties (D1) moved the sign-off away from this person: it is their own
+   * line and someone else signs it.
+   */
+  readonly fourEyes?: boolean;
+  /**
+   * Approve only. The name of the person the step concerns: who the line goes to on "Send for sign-off", who it waits
+   * on, or the reviewer signing it. Absent when no reviewer is involved.
+   */
+  readonly signer?: string;
 }
 
 export interface BidLine {
@@ -112,6 +122,8 @@ export interface BidLine {
   readonly promise?: { readonly release: string; readonly date?: string };
   readonly partnerCost?: Money & { readonly per?: string; readonly note?: string };
   readonly flags?: readonly LineFlag[];
+  /** The other client's name the check found, with the `name` flag (follows the access of `flags`). */
+  readonly nameFound?: string;
   readonly claim?: { readonly says: string; readonly source?: string; readonly fix?: string };
   readonly returnNote?: { readonly text: string; readonly by?: Person };
   /** Who the line waits on: the reviewer while it is with one, else its owner. */
@@ -119,7 +131,8 @@ export interface BidLine {
   readonly since?: string;
   readonly owner?: Person;
   readonly approvedBy?: Person & { readonly on?: string };
-  readonly actions: { readonly approve: LineAction; readonly return: LineAction };
+  /** `reopen`: the person who approved the line may take the approval back while the bid is open. */
+  readonly actions: { readonly approve: LineAction; readonly return: LineAction; readonly reopen?: LineAction };
   readonly access: WcFieldAccessMap;
 }
 
@@ -140,6 +153,34 @@ export interface BidLineUpdate {
 
 export interface BidLineReturn {
   readonly note: string;
+}
+
+/** bulkApproveLines body: each line with the version the person saw. */
+export interface BulkApproveRequest {
+  readonly lines: readonly { readonly ref: string; readonly version: number }[];
+}
+
+/** One line's result in a bulk approve: the line as it now is, or why it was refused. */
+export interface BulkApproveItem {
+  readonly ref: string;
+  readonly ok: boolean;
+  readonly status?: LineStatus;
+  readonly line?: BidLine;
+  /** The refusal's code (LINE-STATE, LINE-FOUR-EYES, VERSION-STALE, NOT-FOUND ...) and its text, as written. */
+  readonly code?: string;
+  readonly reason?: string;
+}
+
+export interface BulkApproveResult {
+  readonly items: readonly BulkApproveItem[];
+  readonly total: number;
+  readonly approved: number;
+  readonly refused: number;
+}
+
+/** reopenLine body: an optional note for the audit trail. */
+export interface BidLineReopen {
+  readonly note?: string;
 }
 
 /** A list response (`{ items, total }`; not paged). */

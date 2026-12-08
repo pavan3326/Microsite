@@ -1,0 +1,31 @@
+// DS-BID-03. Fits and codes side by side from 1024 px; stacked below.
+@use './bid-setup-shared' as *;
+
+:host { display: grid; gap: var(--wc-space-4); min-width: 0; }
+
+.ds-sc__name { display: flex; flex-wrap: wrap; gap: var(--wc-space-3); align-items: center; }
+.ds-sc { display: grid; gap: var(--wc-space-4); align-items: start; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ds-sc__fit { font: var(--wc-type-body-m-bold); color: var(--color-heading); text-align: start; white-space: nowrap; }
+.ds-sc__label { font: var(--wc-type-body-m-bold); color: var(--color-body); }
+.ds-sc__rule { min-width: 180px; }
+.ds-bs__table th[scope='row'] { font: inherit; border-bottom: 1px solid var(--color-divider); padding: var(--wc-space-2) var(--wc-space-3); }
+.ds-sc__bar {
+  position: sticky; bottom: 0; z-index: 2; padding: var(--wc-space-3) var(--wc-space-4);
+  background: var(--color-container); box-shadow: 0 -1px 0 var(--color-divider);
+}
+
+@media (max-width: 1023.98px) {
+  .ds-sc { grid-template-columns: minmax(0, 1fr); }
+}
+// Phones: each code becomes a small block (tag, meaning, score), with the money rule full width below it.
+@media (max-width: 719.98px) {
+  .ds-sc__codes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ds-sc__codes tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--wc-space-2) var(--wc-space-3);
+    align-items: start; padding: var(--wc-space-3) 0; border-bottom: 1px solid var(--color-divider);
+  }
+  .ds-sc__codes tbody tr:last-child { border-bottom: 0; }
+  .ds-sc__codes th[scope='row'], .ds-sc__codes td { border: 0; padding: 0; }
+  .ds-sc__score::before { content: attr(data-label) ' '; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+  .ds-sc__rule { grid-column: 1 / -1; min-width: 0; }
+}

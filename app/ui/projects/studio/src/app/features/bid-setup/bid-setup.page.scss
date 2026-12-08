@@ -1,0 +1,41 @@
+// DS-BID-01. Shared set-up shapes live in _bid-setup-shared.scss; this file only adds the plan and wizard layout.
+@use './bid-setup-shared' as *;
+
+:host { display: grid; gap: var(--wc-space-4); min-width: 0; }
+
+.ds-bs__wizard { display: grid; gap: var(--wc-space-4); max-width: 920px; min-width: 0; }
+
+.ds-bs__sections { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); }
+.ds-bs__section {
+  display: grid; gap: var(--wc-space-3); align-items: end; padding: var(--wc-space-3);
+  grid-template-columns: minmax(72px, 110px) minmax(0, 1fr) minmax(0, 260px) auto;
+  border-radius: var(--wc-radius-card); background: var(--color-surface, var(--color-container)); box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+.ds-bs__remove { margin-bottom: 4px; }
+
+.ds-bs__review { display: grid; gap: var(--wc-space-3) var(--wc-space-5); margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.ds-bs__review > div { display: grid; gap: 2px; min-width: 0; align-content: start; }
+.ds-bs__review dt { font: var(--wc-type-body-s-bold); color: var(--wc-color-text-secondary); }
+.ds-bs__review dd { margin: 0; font: var(--wc-type-body-m); color: var(--color-body); overflow-wrap: anywhere; }
+.ds-bs__review-wide { grid-column: 1 / -1; }
+.ds-bs__plain { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-1); }
+
+.ds-bs__head-actions { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); }
+.ds-bs__links { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); align-items: center; }
+.ds-bs__links-gap { flex: 1 1 auto; }
+
+.ds-bs__plan { display: grid; gap: var(--wc-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.ds-bs__plan-wide { grid-column: 1 / -1; }
+.ds-bs__big { margin: 0; font: var(--wc-type-sh1); color: var(--color-heading); }
+
+.ds-bs__sticky {
+  position: sticky; bottom: 0; z-index: 2; padding: var(--wc-space-3) var(--wc-space-4);
+  background: var(--color-container); box-shadow: 0 -1px 0 var(--color-divider);
+}
+
+@media (max-width: 719.98px) {
+  .ds-bs__section { grid-template-columns: minmax(0, 1fr) auto; }
+  .ds-bs__section .ds-bs__name, .ds-bs__section .ds-bs__owner { grid-column: 1 / -1; }
+  .ds-bs__section .ds-bs__code { grid-column: 1; }
+  .ds-bs__section .ds-bs__remove { grid-column: 2; grid-row: 1; }
+}

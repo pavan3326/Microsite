@@ -1,0 +1,799 @@
+# Deal Studio bid set-up, RFP import and scale mapping (slice 1). Kept in step with app/api BidSetupController by hand;
+# the stand-in is projects/wc-api/src/lib/domains/bid-setup/bid-setup.mock.ts.
+openapi: 3.1.0
+info:
+  title: Deal Studio, bid set-up and RFP import
+  version: 0.1.0
+  description: 'Deal Studio slice 1 (DS-BID-01 to 03): bid set-up from a tracker template, RFP import with column mapping,
+    count check and merge or split, and the bid''s scale mapping, as app/api BidSetupController serves them. Field policy
+    as for bids: hidden fields are left out, `access` says edit or read, a write to a read-only or hidden field is 403 FIELD-READ-ONLY
+    or FIELD-HIDDEN. Versions travel as ETag and come back as If-Match (412 VERSION-STALE). Errors are RFC 9457 problems with
+    `errors[]` of `{ code, field? }`.'
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /bid-setup/options:
+    get:
+      operationId: getBidSetupOptions
+      summary: Opportunities the person may set up a bid for, the tracker templates and the library scales (DS-BID-01).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Options'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /bid-setup/opportunities/{oppRef}/people:
+    parameters:
+    - name: oppRef
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getOpportunityPeople
+      summary: 'Who each set-up role can go to on this opportunity: holders of the role at its scope.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/People'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /bids:
+    post:
+      operationId: createBid
+      summary: Create a bid from an open opportunity and a tracker template (DS-BID-01). 409 BID-EXISTS when the opportunity
+        has one.
+      parameters:
+      - &id003
+        $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBid'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BidSetup'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/setup:
+    parameters:
+    - &id001
+      $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: getBidSetup
+      summary: 'The bid''s set-up: due date in the bank''s time zone, template, scale, sections and owners, sign-off people.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BidSetup'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    put:
+      operationId: updateBidSetup
+      summary: Change the due date, section owners or sign-off people. Open lines move with their section.
+      parameters:
+      - &id002
+        $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BidSetupChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BidSetup'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/scale-mapping:
+    parameters:
+    - *id001
+    get:
+      operationId: getScaleMapping
+      summary: 'The bid''s own scale: our six fits to the bank''s codes, score and money rule per code (DS-BID-03).'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScaleMapping'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    put:
+      operationId: updateScaleMapping
+      summary: Map our fits and set money rules. A library scale is copied for the bid first.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScaleMappingChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScaleMapping'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports:
+    parameters:
+    - *id001
+    post:
+      operationId: uploadRfp
+      summary: Upload the bank's spreadsheet (xlsx, xls or csv, up to 10 MB) as the form field "file" (DS-BID-02).
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '413':
+          $ref: '#/components/responses/Refused'
+        '415':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/current:
+    parameters:
+    - *id001
+    get:
+      operationId: getCurrentImport
+      summary: The bid's current import. 404 before any upload.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/{importId}/mapping:
+    parameters:
+    - *id001
+    - &id004
+      $ref: '#/components/parameters/ImportId'
+    put:
+      operationId: mapImportColumns
+      summary: Map the columns (reference, section, requirement, priority) and build the rows.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ColumnMapping'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/{importId}/counts:
+    parameters:
+    - *id001
+    - *id004
+    put:
+      operationId: setImportCounts
+      summary: The RFP's own line count per section, to check the import against.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Counts'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/{importId}/rows/actions/merge:
+    parameters:
+    - *id001
+    - *id004
+    post:
+      operationId: mergeImportRows
+      summary: Join lines read as two that are one requirement (next to each other).
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Merge'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/{importId}/rows/{rowId}/actions/split:
+    parameters:
+    - *id001
+    - *id004
+    - name: rowId
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      operationId: splitImportRow
+      summary: Split a line holding two or more requirements. The parts keep the bank's words.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Split'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+  /bids/{bidRef}/imports/{importId}/actions/commit:
+    parameters:
+    - *id001
+    - *id004
+    post:
+      operationId: commitImport
+      summary: Create the requirement lines, owned by each section owner. 422 IMPORT-ROWS-UNFIXED or IMPORT-COUNTS.
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                acceptCountDifferences:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RfpImport'
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: '#/components/responses/Refused'
+        '412':
+          $ref: '#/components/responses/Refused'
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ./_common.yaml#/components/securitySchemes/bearerAuth
+  parameters:
+    BidRef:
+      name: bidRef
+      in: path
+      required: true
+      schema:
+        type: string
+    ImportId:
+      name: importId
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    Refused:
+      description: Refused, as an RFC 9457 problem.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ./_common.yaml#/components/schemas/Problem
+  schemas:
+    Person:
+      type: object
+      properties:
+        login:
+          type: string
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+    Options:
+      type: object
+      required:
+      - opportunities
+      - templates
+      - scales
+      properties:
+        opportunities:
+          type: array
+          items: &id005
+            type: object
+            additionalProperties: true
+        templates:
+          type: array
+          items: *id005
+        scales:
+          type: array
+          items: *id005
+    People:
+      type: object
+      properties:
+        sectionOwners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        productReviewers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        commercialReviewers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+        finalApprovers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+    NewBid:
+      type: object
+      required:
+      - opportunity
+      - dueDate
+      - dueTime
+      - timeZone
+      - template
+      - scale
+      - sections
+      - productReviewer
+      - commercialReviewer
+      - finalApprover
+      properties:
+        opportunity:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        dueTime:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+        timeZone:
+          type: string
+        template:
+          type: string
+        scale:
+          type: string
+        sections:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required:
+            - code
+            - owner
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+              owner:
+                type: string
+        productReviewer:
+          type: string
+        commercialReviewer:
+          type: string
+        finalApprover:
+          type: string
+    BidSetupChange:
+      type: object
+      properties:
+        dueDate:
+          type: string
+        dueTime:
+          type: string
+        timeZone:
+          type: string
+        sections:
+          type: array
+          items: *id005
+        productReviewer:
+          type: string
+        commercialReviewer:
+          type: string
+        finalApprover:
+          type: string
+    BidSetup:
+      type: object
+      description: Fields the person may not see are left out; access names edit or read per policy field.
+      required:
+      - ref
+      - status
+      - sections
+      - signOff
+      - lineCount
+      - importStatus
+      - version
+      - access
+      additionalProperties: true
+      properties:
+        ref:
+          type: string
+        status:
+          type: string
+        version:
+          type: integer
+        lineCount:
+          type: integer
+        importStatus:
+          type: string
+          enum:
+          - none
+          - uploaded
+          - mapped
+          - committed
+          - replaced
+        sections:
+          type: array
+          items: *id005
+        signOff: *id005
+        access: *id005
+    ScaleMapping:
+      type: object
+      required:
+      - bidRef
+      - name
+      - own
+      - codes
+      - access
+      - version
+      additionalProperties: true
+      properties:
+        bidRef:
+          type: string
+        name:
+          type: string
+        own:
+          type: boolean
+        codes:
+          type: array
+          items: *id005
+        fits:
+          type: array
+          items: *id005
+        access: *id005
+        version:
+          type: integer
+    ScaleMappingChange:
+      type: object
+      properties:
+        fits:
+          type: object
+          additionalProperties:
+            type: string
+        moneyRules:
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+            - priced
+            - dated
+            - free
+            - none
+    RfpImport:
+      type: object
+      required:
+      - id
+      - bidRef
+      - status
+      - version
+      - access
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        bidRef:
+          type: string
+        status:
+          type: string
+          enum:
+          - uploaded
+          - mapped
+          - committed
+          - replaced
+        version:
+          type: integer
+        rows:
+          type: array
+          items: *id005
+        counts:
+          type: array
+          items: *id005
+        access: *id005
+    ColumnMapping:
+      type: object
+      required:
+      - reference
+      - requirement
+      properties:
+        headerRow:
+          type: integer
+          minimum: 0
+        reference:
+          type: integer
+          minimum: 0
+        section:
+          type: integer
+          minimum: 0
+        requirement:
+          type: integer
+          minimum: 0
+        priority:
+          type: integer
+          minimum: 0
+    Counts:
+      type: object
+      required:
+      - counts
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type:
+            - integer
+            - 'null'
+            minimum: 0
+            maximum: 5000
+    Merge:
+      type: object
+      required:
+      - rows
+      properties:
+        rows:
+          type: array
+          minItems: 2
+          items:
+            type: integer
+    Split:
+      type: object
+      required:
+      - parts
+      properties:
+        parts:
+          type: array
+          minItems: 2
+          maxItems: 10
+          items:
+            type: object
+            required:
+            - text
+            properties:
+              ref:
+                type: string
+              text:
+                type: string

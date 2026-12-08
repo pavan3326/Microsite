@@ -56,7 +56,10 @@ public class ProblemHandler {
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<ProblemDetail> media(HttpMediaTypeNotSupportedException e) {
+    public ResponseEntity<ProblemDetail> media(HttpMediaTypeNotSupportedException e, jakarta.servlet.http.HttpServletRequest req) {
+        if (isRfpImport(req)) {
+            return problem(ErrorCode.MEDIA_TYPE, "Upload the RFP as multipart/form-data with the field \"file\".", "file");
+        }
         return problem(ErrorCode.MEDIA_TYPE, "Send the body as application/json.", null);
     }
 
@@ -76,14 +79,26 @@ public class ProblemHandler {
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    public ResponseEntity<ProblemDetail> tooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+    public ResponseEntity<ProblemDetail> tooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e,
+                                                  jakarta.servlet.http.HttpServletRequest req) {
+        if (isRfpImport(req)) {
+            return problem(ErrorCode.IMPORT_TOO_LARGE, "RFP files can be up to 10 MB.", "file");
+        }
         return problem(ErrorCode.VAL_RANGE, "Minutes files can be up to 10 MB.", "document");
     }
 
     @ExceptionHandler({org.springframework.web.multipart.support.MissingServletRequestPartException.class,
             org.springframework.web.multipart.MultipartException.class})
-    public ResponseEntity<ProblemDetail> noFile(Exception e) {
+    public ResponseEntity<ProblemDetail> noFile(Exception e, jakarta.servlet.http.HttpServletRequest req) {
+        if (isRfpImport(req)) {
+            return problem(ErrorCode.VAL_REQ, "Attach the RFP spreadsheet as the form field \"file\".", "file");
+        }
         return problem(ErrorCode.VAL_REQ, "Attach the minutes file as the form field \"document\".", "document");
+    }
+
+    /** RFP import uploads (DS-BID-02) name their own file field and limit. */
+    private static boolean isRfpImport(jakarta.servlet.http.HttpServletRequest req) {
+        return req != null && req.getRequestURI() != null && req.getRequestURI().endsWith("/imports");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

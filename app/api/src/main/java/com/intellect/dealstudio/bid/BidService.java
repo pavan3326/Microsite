@@ -632,7 +632,8 @@ public class BidService {
     private Opened openForChange(Caller c, String bidRef) {
         Opened o = open(c, bidRef, List.of(SCREEN_WORKBENCH));
         if (!"OPEN".equals(o.bid().status())) {
-            throw new ApiException(ErrorCode.LINE_STATE,
+            // DS-BID-11: once the final approver signs off, the response is locked and every write is refused.
+            throw new ApiException(ErrorCode.BID_LOCKED,
                     "This bid is " + o.bid().status().toLowerCase() + ". Its lines can no longer change.");
         }
         return o;
@@ -684,14 +685,17 @@ public class BidService {
         ReturnVerdict rv = ApprovalRule.returnOf(facts(l), asker(ctx));
         boolean canReturn = rv.ok() && fa.get("returnNote") == FieldAccess.EDIT;
         full.put("actions", LineView.map(
-                "approve", LineView.map("ok", v.ok(), "label", v.label(), "outcome",
-                        v.outcome() == null ? null : v.outcome().name().toLowerCase(), "reason", v.reason()),
+                "approve", LineView.approveAction(v),
                 "return", LineView.map("ok", canReturn, "reason", canReturn ? null
-                        : rv.ok() ? "Lines are returned by the reviewer they wait on." : rv.reason())));
+                        : rv.ok() ? "Lines are returned by the reviewer they wait on." : rv.reason()),
+                "reopen", LineView.reopenAction(l, ctx.caller().userId(), "OPEN".equals(ctx.o().bid().status()),
+                        LineView.reviewer(ctx.o().bid(), ctx.caller().userId(), ctx.o().approver()))));
         Map<String, String> accessOut = new LinkedHashMap<>();
         fa.forEach((k, a) -> accessOut.put(k, a.name().toLowerCase()));
         full.put("access", accessOut);
-        return FieldPolicyService.visible(full, fa, LineView.STRUCTURAL);
+        Map<String, Object> out = FieldPolicyService.visible(full, fa, LineView.STRUCTURAL);
+        LineView.addDerived(out, l);
+        return out;
     }
 
     private Verdict verdict(Ctx ctx, LineRow l) {

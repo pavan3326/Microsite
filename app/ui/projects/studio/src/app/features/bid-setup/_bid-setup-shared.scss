@@ -1,0 +1,43 @@
+// Shapes the three set-up screens share (DS-BID-01, 02, 03). House tokens only; no colours of our own.
+
+.ds-bs__card {
+  display: grid; gap: var(--wc-space-4); align-content: start; min-width: 0; padding: var(--wc-space-5);
+  border-radius: var(--wc-radius-card); background: var(--color-container); box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+.ds-bs__h2 { margin: 0; font: var(--wc-type-sh1); color: var(--color-heading); text-wrap: balance; outline: none; }
+.ds-bs__h3 { margin: 0; font: var(--wc-type-sh2); color: var(--color-heading); }
+.ds-bs__muted { margin: 0; font: var(--wc-type-body-m); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-bs__note { margin: 0; font: var(--wc-type-body-m); color: var(--color-body); }
+.ds-bs__note.is-warn { color: var(--color-status-error); font: var(--wc-type-body-m-bold); }
+
+.ds-bs__grid { display: grid; gap: var(--wc-space-3) var(--wc-space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ds-bs__span { grid-column: 1 / -1; }
+
+.ds-bs__nav { display: flex; flex-wrap: wrap; gap: var(--wc-space-3); align-items: center; }
+.ds-bs__nav-gap { flex: 1 1 160px; min-width: 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); text-align: end; }
+
+.ds-bs__tag {
+  display: inline-block; min-width: 24px; padding: 1px 6px; border-radius: var(--wc-radius-pill); text-align: center;
+  background: var(--color-slate-100); color: var(--color-body-l); font: var(--wc-type-body-s-bold); white-space: nowrap;
+}
+
+.ds-bs__facts { display: grid; gap: var(--wc-space-3); margin: 0; }
+.ds-bs__facts > div { display: grid; grid-template-columns: minmax(120px, 40%) minmax(0, 1fr); gap: var(--wc-space-3); align-items: baseline; }
+.ds-bs__facts dt { font: var(--wc-type-body-s-bold); color: var(--wc-color-text-secondary); }
+.ds-bs__facts dd { margin: 0; font: var(--wc-type-body-m); color: var(--color-body); overflow-wrap: anywhere; min-width: 0; }
+
+.ds-bs__table-wrap { overflow-x: auto; min-width: 0; }
+.ds-bs__table { width: 100%; border-collapse: collapse; font: var(--wc-type-body-m); color: var(--color-body); }
+.ds-bs__table th {
+  text-align: start; font: var(--wc-type-body-s-bold); color: var(--wc-color-text-secondary); padding: var(--wc-space-2) var(--wc-space-3);
+  border-bottom: 1px solid var(--color-divider); white-space: nowrap;
+}
+.ds-bs__table td { padding: var(--wc-space-2) var(--wc-space-3); border-bottom: 1px solid var(--color-divider); vertical-align: middle; overflow-wrap: break-word; }
+.ds-bs__table tr:last-child td, .ds-bs__table tr:last-child th { border-bottom: 0; }
+.ds-bs__table .is-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 719.98px) {
+  .ds-bs__grid { grid-template-columns: minmax(0, 1fr); }
+  .ds-bs__card { padding: var(--wc-space-4); }
+  .ds-bs__facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

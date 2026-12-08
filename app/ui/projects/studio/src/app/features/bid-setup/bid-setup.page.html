@@ -1,0 +1,295 @@
+@if (isNew()) {
+  <wc-page-header [title]="'bidSetup.new.title' | transloco" [description]="'bidSetup.new.description' | transloco" />
+
+  @switch (optState()) {
+    @case ('loading') {
+      <div class="ds-bs__card"><wc-skeleton preset="form" [rows]="5" /></div>
+    }
+    @case ('denied') {
+      <wc-state variant="permission" size="page" [heading]="'bidSetup.new.noPermissionHeading' | transloco" [body]="'bidSetup.new.noPermissionBody' | transloco" />
+    }
+    @case ('error') {
+      <wc-state variant="error" size="page" [heading]="'bidSetup.loadError' | transloco" [body]="createError()">
+        <button wcButton variant="tertiary" (click)="loadOptions()">{{ 'bidSetup.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (!options()?.opportunities?.length) {
+        <wc-state variant="first-use" size="page" [heading]="'bidSetup.new.noOpportunitiesHeading' | transloco" [body]="'bidSetup.new.noOpportunitiesBody' | transloco" />
+      } @else {
+        <div class="ds-bs__wizard">
+          <wc-stepper class="ds-bs__stepper" orientation="horizontal" [steps]="steps()" [label]="'bidSetup.new.stepsLabel' | transloco" (stepSelect)="goTo($event)" />
+
+          <section class="ds-bs__card" [attr.aria-labelledby]="'ds-bs-step-h'" data-testid="DS-BID-01__step">
+            <h2 class="ds-bs__h2" id="ds-bs-step-h" tabindex="-1" data-testid="DS-BID-01__step-heading">{{ 'bidSetup.new.step.' + step() | transloco }}</h2>
+
+            @switch (step()) {
+              @case ('opportunity') {
+                <div class="ds-bs__grid">
+                  <wc-field class="ds-bs__span" [label]="label('account')" [hint]="'bidSetup.new.opportunityHint' | transloco" [required]="true">
+                    <wc-select [options]="oppOptions()" [value]="opportunity()" (valueChange)="pickOpportunity($event)" [placeholder]="'bidSetup.new.pickOpportunity' | transloco" data-testid="DS-BID-01__opportunity" />
+                  </wc-field>
+                  @if (opp()?.bidRef; as ref) {
+                    <wc-banner class="ds-bs__span" tone="info" [title]="'bidSetup.new.existingHeading' | transloco: { account: opp()!.account }" [body]="'bidSetup.new.existingBody' | transloco: { ref }">
+                      <a wcButton wcBannerAction variant="tertiary" size="small" [routerLink]="linkTo('DS-BID-01')" [queryParams]="{ bid: ref }">{{ 'bidSetup.new.openExisting' | transloco: { ref } }}</a>
+                    </wc-banner>
+                  }
+                  <wc-field [label]="'bidSetup.new.dueDate' | transloco" [required]="true">
+                    <wc-date-input [ngModel]="dueDate()" (ngModelChange)="dueDate.set($event)" [futureOnly]="true" data-testid="DS-BID-01__due-date" />
+                  </wc-field>
+                  <wc-field [label]="'bidSetup.new.dueTime' | transloco" [hint]="'bidSetup.new.dueTimeHint' | transloco" [required]="true">
+                    <wc-time-input [ngModel]="dueTime()" (ngModelChange)="dueTime.set($event)" data-testid="DS-BID-01__due-time" />
+                  </wc-field>
+                  <wc-field class="ds-bs__span" [label]="'bidSetup.new.timeZone' | transloco" [required]="true">
+                    <wc-select [options]="zoneOptions()" [value]="timeZone()" (valueChange)="timeZone.set($event)" data-testid="DS-BID-01__time-zone" />
+                  </wc-field>
+                  @if (dueInstant()) {
+                    <p class="ds-bs__span ds-bs__note" [class.is-warn]="duePast()" role="status" data-testid="DS-BID-01__due-yours">
+                      {{ duePast() ? ('bidSetup.new.duePast' | transloco) : ('bidSetup.new.dueYours' | transloco: { yours: dueYours() }) }}
+                    </p>
+                  }
+                  <wc-field [label]="label('trackerTemplate')" [hint]="'bidSetup.new.templateHint' | transloco" [required]="true">
+                    <wc-select [options]="templateOptions()" [value]="template()" (valueChange)="pickTemplate($event)" data-testid="DS-BID-01__template" />
+                  </wc-field>
+                  <wc-field [label]="'bidSetup.new.scale' | transloco" [hint]="'bidSetup.new.scaleHint' | transloco" [required]="true">
+                    <wc-select [options]="scaleOptions()" [value]="scale()" (valueChange)="scale.set($event)" data-testid="DS-BID-01__scale" />
+                  </wc-field>
+                </div>
+              }
+
+              @case ('sections') {
+                <p class="ds-bs__muted">{{ 'bidSetup.new.sectionsHint' | transloco }}</p>
+                @if (people() && !people()!.sectionOwners.length) {
+                  <wc-banner tone="warning" [title]="'bidSetup.new.noOne' | transloco" />
+                }
+                <ol class="ds-bs__sections" data-testid="DS-BID-01__sections">
+                  @for (s of sections(); track s.key; let i = $index; let last = $last) {
+                    <li class="ds-bs__section">
+                      <wc-field class="ds-bs__code" [label]="'bidSetup.new.code' | transloco" [required]="true">
+                        <input wcInput maxlength="20" [ngModel]="s.code" (ngModelChange)="patchSection(s.key, { code: $event })" [attr.data-testid]="'DS-BID-01__section-code-' + i" />
+                      </wc-field>
+                      <wc-field class="ds-bs__name" [label]="'bidSetup.new.name' | transloco" [required]="true">
+                        <input wcInput maxlength="300" [ngModel]="s.name" (ngModelChange)="patchSection(s.key, { name: $event })" [attr.data-testid]="last ? 'DS-BID-01__section-name-last' : 'DS-BID-01__section-name-' + i" />
+                      </wc-field>
+                      <wc-field class="ds-bs__owner" [label]="label('sectionOwner')" [required]="true">
+                        <wc-select [options]="ownerOptions()" [value]="s.owner" (valueChange)="patchSection(s.key, { owner: $event })" [placeholder]="'bidSetup.new.pickOwner' | transloco" [attr.data-testid]="'DS-BID-01__section-owner-' + i" />
+                      </wc-field>
+                      <button wcIconButton type="button" class="ds-bs__remove" [icon]="icons.remove" [label]="'bidSetup.new.removeSection' | transloco: { code: s.code || i + 1 }" (click)="removeSection(s.key)"></button>
+                    </li>
+                  }
+                </ol>
+                <div>
+                  <button wcButton variant="ghost" [icon]="icons.add" (click)="addSection()" data-testid="DS-BID-01__add-section">{{ 'bidSetup.new.addSection' | transloco }}</button>
+                </div>
+              }
+
+              @case ('signoff') {
+                <div class="ds-bs__grid">
+                  @for (f of PEOPLE; track f) {
+                    <wc-field class="ds-bs__span" [label]="label(f)" [hint]="'bidSetup.new.' + f + 'Hint' | transloco" [required]="true">
+                      <wc-select [options]="signerOptions(f)" [value]="signers()[f]" (valueChange)="setSigner(f, $event)" [placeholder]="'bidSetup.new.pickPerson' | transloco" [attr.data-testid]="'DS-BID-01__' + f" />
+                    </wc-field>
+                    @if (people() && !signerOptions(f).length) {
+                      <wc-banner class="ds-bs__span" tone="warning" [title]="'bidSetup.new.noOne' | transloco" />
+                    }
+                  }
+                </div>
+              }
+
+              @case ('review') {
+                <dl class="ds-bs__review" data-testid="DS-BID-01__review">
+                  <div><dt>{{ label('account') }}</dt><dd>{{ opp()?.account }}: {{ opp()?.title }}</dd></div>
+                  <div><dt>{{ label('dueAt') }}</dt><dd>{{ 'bidSetup.new.reviewDue' | transloco: { when: dueBank() } }} <span class="ds-bs__muted">({{ zoneLabel(timeZone()) }})</span><br /><span class="ds-bs__muted">{{ 'bidSetup.new.dueYours' | transloco: { yours: dueYours() } }}</span></dd></div>
+                  <div><dt>{{ label('trackerTemplate') }}</dt><dd>{{ selectedTemplate()?.name }}</dd></div>
+                  <div><dt>{{ label('scale') }}</dt><dd>{{ selectedScale()?.name }}</dd></div>
+                  <div class="ds-bs__review-wide">
+                    <dt>{{ 'bidSetup.new.sectionsCount' | transloco: { count: sections().length } }}</dt>
+                    <dd>
+                      <ul class="ds-bs__plain">
+                        @for (s of sections(); track s.key) {
+                          <li><span class="ds-bs__tag">{{ s.code }}</span> {{ s.name }} <span class="ds-bs__muted">· {{ ownerName(s.owner) }}</span></li>
+                        }
+                      </ul>
+                    </dd>
+                  </div>
+                  @for (f of PEOPLE; track f) {
+                    <div><dt>{{ label(f) }}</dt><dd>{{ signerName(f) }}</dd></div>
+                  }
+                </dl>
+              }
+            }
+
+            @if (createError()) {
+              <wc-banner tone="error" [title]="createError()" data-testid="DS-BID-01__error" />
+            }
+
+            <div class="ds-bs__nav">
+              @if (step() !== 'opportunity') {
+                <button wcButton variant="ghost" [icon]="icons.back" (click)="back()" data-testid="DS-BID-01__back">{{ 'bidSetup.back' | transloco }}</button>
+              }
+              <span class="ds-bs__nav-gap" aria-live="polite">{{ firstGap() }}</span>
+              @if (step() === 'review') {
+                <button wcButton variant="primary" [loading]="busy()" [loadingLabel]="'bidSetup.new.creating' | transloco" (click)="create()" data-testid="DS-BID-01__create">{{ 'bidSetup.new.create' | transloco }}</button>
+              } @else {
+                <button wcButton variant="primary" [icon]="icons.next" iconPosition="trailing" [disabledReason]="firstGap() || (duePast() ? ('bidSetup.new.duePast' | transloco) : '')" (click)="next()" data-testid="DS-BID-01__next">{{ 'bidSetup.next' | transloco }}</button>
+              }
+            </div>
+          </section>
+        </div>
+      }
+    }
+  }
+} @else {
+  @switch (planState()) {
+    @case ('loading') {
+      <wc-page-header [title]="screen?.title ?? ''" [loading]="true" />
+      <div class="ds-bs__card"><wc-skeleton preset="form" [rows]="5" /></div>
+    }
+    @case ('gone') {
+      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
+    }
+    @case ('error') {
+      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-state variant="error" size="page" [heading]="'bidSetup.loadError' | transloco" [body]="planError()">
+        <button wcButton variant="tertiary" (click)="loadPlan(ctx.bid())">{{ 'bidSetup.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (plan(); as p) {
+        <wc-page-header [title]="p.title ? p.title + ' · ' + p.ref : p.ref" [description]="p.account ? ('bidSetup.dealLine' | transloco: { account: p.account, opportunity: p.opportunity }) : ('bidSetup.plan.description' | transloco)">
+          <div wcPageActions class="ds-bs__head-actions">
+            @if (canEditPlan() && !editing()) {
+              <button wcButton variant="tertiary" [icon]="icons.edit" (click)="startEdit()" data-testid="DS-BID-01__edit">{{ 'bidSetup.plan.edit' | transloco }}</button>
+            }
+          </div>
+        </wc-page-header>
+
+        <nav class="ds-bs__links" [attr.aria-label]="p.ref">
+          <wc-status-chip [label]="'bidSetup.plan.status.' + p.status | transloco" [tone]="statusTone(p.status)" />
+          <wc-status-chip [label]="'bidSetup.plan.importStatus.' + p.importStatus | transloco" [tone]="importTone(p.importStatus)" />
+          <span class="ds-bs__links-gap"></span>
+          @if (opens('DS-BID-02')) {
+            <a wcButton variant="ghost" size="small" [icon]="icons.import" [routerLink]="linkTo('DS-BID-02')" [queryParams]="{ bid: p.ref }" data-testid="DS-BID-01__to-import">{{ (p.importStatus === 'committed' ? 'bidSetup.links.viewImport' : 'bidSetup.links.import') | transloco }}</a>
+          }
+          @if (opens('DS-BID-03')) {
+            <a wcButton variant="ghost" size="small" [icon]="icons.scale" [routerLink]="linkTo('DS-BID-03')" [queryParams]="{ bid: p.ref }" data-testid="DS-BID-01__to-scale">{{ 'bidSetup.links.scale' | transloco }}</a>
+          }
+          @if (opens('DS-BID-04') && p.lineCount) {
+            <a wcButton variant="ghost" size="small" [icon]="icons.workbench" [routerLink]="linkTo('DS-BID-04')" [queryParams]="{ bid: p.ref }" data-testid="DS-BID-01__to-workbench">{{ 'bidSetup.links.workbench' | transloco }}</a>
+          }
+        </nav>
+
+        @if (staleNote()) {
+          <wc-banner tone="warning" [title]="'bidSetup.plan.stale' | transloco" [dismissible]="true" (dismissed)="staleNote.set(false)" />
+        }
+        @if (!canEditPlan() && p.status === 'open') {
+          <p class="ds-bs__muted">{{ 'bidSetup.plan.readOnly' | transloco }}</p>
+        }
+
+        <div class="ds-bs__plan">
+          <section class="ds-bs__card" aria-labelledby="ds-bs-due-h">
+            <h2 class="ds-bs__h2" id="ds-bs-due-h">{{ label('dueAt') }}</h2>
+            @if (editing() && edits(p.access, 'dueAt')) {
+              <div class="ds-bs__grid">
+                <wc-field [label]="'bidSetup.new.dueDate' | transloco" [required]="true">
+                  <wc-date-input [ngModel]="dueDate()" (ngModelChange)="dueDate.set($event)" [futureOnly]="true" data-testid="DS-BID-01__plan-due-date" />
+                </wc-field>
+                <wc-field [label]="'bidSetup.new.dueTime' | transloco" [required]="true">
+                  <wc-time-input [ngModel]="dueTime()" (ngModelChange)="dueTime.set($event)" data-testid="DS-BID-01__plan-due-time" />
+                </wc-field>
+                <wc-field class="ds-bs__span" [label]="'bidSetup.new.timeZone' | transloco" [required]="true">
+                  <wc-select [options]="zoneOptions()" [value]="timeZone()" (valueChange)="timeZone.set($event)" />
+                </wc-field>
+                @if (dueInstant()) {
+                  <p class="ds-bs__span ds-bs__note" [class.is-warn]="duePast()" role="status">{{ duePast() ? ('bidSetup.new.duePast' | transloco) : ('bidSetup.new.dueYours' | transloco: { yours: dueYours() }) }}</p>
+                }
+              </div>
+            } @else if (shows(p.access, 'dueAt')) {
+              <p class="ds-bs__big" data-testid="DS-BID-01__due">{{ planDueBank() }}</p>
+              <p class="ds-bs__muted">{{ zoneLabel(p.timeZone) }} · {{ 'bidSetup.plan.yourTime' | transloco: { when: planDueYours() } }}</p>
+            }
+            <dl class="ds-bs__facts">
+              @if (p.trackerTemplate) {
+                <div><dt>{{ label('trackerTemplate') }}</dt><dd>{{ p.trackerTemplate.name }}</dd></div>
+              }
+              @if (p.scale) {
+                <div><dt>{{ label('scale') }}</dt><dd>{{ p.scale.name }} <span class="ds-bs__muted">· {{ (p.scale.own ? 'bidSetup.plan.scaleOwn' : 'bidSetup.plan.scaleLibrary') | transloco }}</span></dd></div>
+              }
+              <div><dt>{{ 'bidSetup.plan.linesFact' | transloco }}</dt><dd>{{ p.lineCount ? ('bidSetup.plan.lines' | transloco: { count: p.lineCount }) : ('bidSetup.plan.noLines' | transloco) }}</dd></div>
+            </dl>
+          </section>
+
+          @if (shows(p.access, 'productReviewer') || shows(p.access, 'commercialReviewer') || shows(p.access, 'finalApprover')) {
+            <section class="ds-bs__card" aria-labelledby="ds-bs-sign-h">
+              <h2 class="ds-bs__h2" id="ds-bs-sign-h">{{ 'bidSetup.plan.signOffHeading' | transloco }}</h2>
+              <dl class="ds-bs__facts">
+                @for (f of PEOPLE; track f) {
+                  @if (shows(p.access, f)) {
+                    <div>
+                      <dt>{{ label(f) }}</dt>
+                      <dd>
+                        @if (editing() && edits(p.access, f)) {
+                          <wc-select [options]="planSignerOptions(f)" [value]="signers()[f]" (valueChange)="setSigner(f, $event)" [attr.aria-label]="label(f)" [attr.data-testid]="'DS-BID-01__plan-' + f" />
+                        } @else {
+                          {{ p.signOff[f]?.name ?? ('bidSetup.notSet' | transloco) }}
+                        }
+                      </dd>
+                    </div>
+                  }
+                }
+              </dl>
+            </section>
+          }
+
+          <section class="ds-bs__card ds-bs__plan-wide" aria-labelledby="ds-bs-sec-h">
+            <h2 class="ds-bs__h2" id="ds-bs-sec-h">{{ 'bidSetup.plan.sectionsHeading' | transloco }}</h2>
+            <div class="ds-bs__table-wrap">
+              <table class="ds-bs__table" data-testid="DS-BID-01__plan-sections">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'bidSetup.new.code' | transloco }}</th>
+                    <th scope="col">{{ 'bidSetup.new.name' | transloco }}</th>
+                    @if (shows(p.access, 'sectionOwner')) {
+                      <th scope="col">{{ label('sectionOwner') }}</th>
+                    }
+                    <th scope="col" class="is-num">{{ 'bidSetup.plan.linesIn' | transloco }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (s of p.sections; track s.code) {
+                    <tr>
+                      <td><span class="ds-bs__tag">{{ s.code }}</span></td>
+                      <td>{{ s.name }}</td>
+                      @if (shows(p.access, 'sectionOwner')) {
+                        <td>
+                          @if (editing() && edits(p.access, 'sectionOwner')) {
+                            <wc-select [options]="planOwnerOptions(s.sectionOwner)" [value]="ownerEdits()[s.code] || null" (valueChange)="setOwner(s.code, $event)" [attr.aria-label]="label('sectionOwner') + ' ' + s.code" [attr.data-testid]="'DS-BID-01__plan-owner-' + s.code" />
+                          } @else {
+                            {{ s.sectionOwner?.name ?? ('bidSetup.notSet' | transloco) }}
+                          }
+                        </td>
+                      }
+                      <td class="is-num">{{ s.totalLines ? ('bidSetup.plan.linesOf' | transloco: { imported: s.importedLines, total: s.totalLines }) : ('bidSetup.plan.noLines' | transloco) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        @if (editing()) {
+          @if (saveError()) {
+            <wc-banner tone="error" [title]="saveError()" data-testid="DS-BID-01__save-error" />
+          }
+          <div class="ds-bs__nav ds-bs__sticky">
+            <button wcButton variant="ghost" (click)="editing.set(false)">{{ 'bidSetup.cancel' | transloco }}</button>
+            <span class="ds-bs__nav-gap"></span>
+            <button wcButton variant="primary" [loading]="busy()" [loadingLabel]="'bidSetup.plan.saving' | transloco" [disabledReason]="duePast() ? ('bidSetup.new.duePast' | transloco) : ''" (click)="save()" data-testid="DS-BID-01__save">{{ 'bidSetup.plan.save' | transloco }}</button>
+          </div>
+        }
+      }
+    }
+  }
+}

@@ -9,10 +9,12 @@ import type { MockDomain } from '@wc/api/lib/mock/mock-engine';
 export const DS_MOCK_DOMAINS: readonly MockDomain[] = [
   { name: 'session', prefixes: ['/session'] },
   { name: 'reference-data', prefixes: ['/reference-data', '/ui-text'] },
-  { name: 'bids', prefixes: ['/bids'] },
+  // Bid set-up's options and people (`bid-setup.yaml`) follow the bids switch, as its bid calls do.
+  { name: 'bids', prefixes: ['/bids', '/bid-setup'] },
   // Meetings, minutes and actions (slice 1a). A deal's meetings, actions and decisions sit under /bids/{ref}/, so they
   // follow the bids switch; these two prefixes carry the rest.
-  { name: 'meetings', prefixes: ['/meetings', '/actions'] },
+  // Configuration lists (`GET /lists/{code}`) follow the meetings switch: the stand-in serves the meeting lists only.
+  { name: 'meetings', prefixes: ['/meetings', '/actions', '/lists'] },
 ];
 
 /** No aliases yet; one name may later switch on several area domains together. */
