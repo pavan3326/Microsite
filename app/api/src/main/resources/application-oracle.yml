@@ -1,0 +1,19 @@
+# The connection (URL, user, password) is read at start-up from environment variables or the secrets file.
+# See README. Nothing secret is kept in this file.
+spring:
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 5
+      connection-init-sql: ALTER SESSION SET CURRENT_SCHEMA = MICROSITE
+  flyway:
+    schemas: MICROSITE
+    default-schema: MICROSITE
+    create-schemas: false
+    locations: classpath:db/migration/common,classpath:db/migration/oracle,classpath:db/migration/demo
+
+dealstudio:
+  auth:
+    # Demo sign-in, stated on purpose for this pilot schema, which holds only demo people.
+    # Set to oidc before any real person or real bid is loaded here.
+    mode: demo

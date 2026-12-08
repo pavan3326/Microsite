@@ -1,0 +1,99 @@
+package com.intellect.dealstudio.common;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.intellect.dealstudio.audit.AuditService;
+
+/**
+ * One place that turns errors into RFC 9457 problem bodies, with errors[].code as the shared UI contract expects.
+ * Unexpected errors are logged with their stack and answered with a plain message: no internals reach the caller.
+ */
+@RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class ProblemHandler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ProblemHandler.class);
+
+    private final AuditService audit;
+
+    public ProblemHandler(AuditService audit) {
+        this.audit = audit;
+    }
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ProblemDetail> api(ApiException e) {
+        if (e.audit() != null) {
+            try {
+                audit.recordRefusal(e.audit());
+            } catch (RuntimeException ex) {
+                LOG.error("A refusal could not be audited: {}", e.audit().action(), ex);
+            }
+        }
+        return problem(e.code(), e.getMessage(), e.field());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> method(HttpRequestMethodNotSupportedException e) {
+        return problem(ErrorCode.METHOD_NOT_ALLOWED, "This address does not take a " + e.getMethod() + " request.", null);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> media(HttpMediaTypeNotSupportedException e) {
+        return problem(ErrorCode.MEDIA_TYPE, "Send the body as application/json.", null);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> mismatch(MethodArgumentTypeMismatchException e) {
+        return problem(ErrorCode.VAL_FMT, e.getName() + " is not in the expected form.", e.getName());
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ProblemDetail> header(MissingRequestHeaderException e) {
+        return problem(ErrorCode.VAL_REQ, "The " + e.getHeaderName() + " header is missing.", e.getHeaderName());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> unreadable(HttpMessageNotReadableException e) {
+        return problem(ErrorCode.VAL_FMT, "The request body could not be read as JSON.", null);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> noRoute(NoResourceFoundException e) {
+        return problem(ErrorCode.NOT_FOUND, "There is nothing at this address.", null);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> unexpected(Exception e) {
+        LOG.error("Unexpected error", e);
+        return problem(ErrorCode.UNEXPECTED, "Something went wrong on our side. Try again.", null);
+    }
+
+    public static ResponseEntity<ProblemDetail> problem(ErrorCode code, String detail, String field) {
+        HttpStatus status = code.status();
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(status, detail);
+        p.setType(URI.create("urn:dealstudio:problem:" + code.code().toLowerCase()));
+        p.setTitle(status.getReasonPhrase());
+        p.setProperty("errors", List.of(field == null
+                ? Map.of("code", code.code())
+                : Map.of("code", code.code(), "field", field)));
+        return ResponseEntity.status(status).body(p);
+    }
+}

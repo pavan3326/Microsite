@@ -1,0 +1,29 @@
+# Deal Studio API. Profiles: local (H2 in memory, the default) and oracle (the MICROSITE schema).
+server:
+  port: 8420
+  error:
+    include-stacktrace: never
+
+spring:
+  application:
+    name: deal-studio-api
+  profiles:
+    default: local
+  jackson:
+    default-property-inclusion: non_absent
+  flyway:
+    # Shared scripts, then the vendor's own (the audit trigger differs). Each profile adds the demo bid
+    # (db/migration/demo) to its own list; drop it in any environment that holds real bids.
+    locations: classpath:db/migration/common,classpath:db/migration/{vendor}
+
+dealstudio:
+  auth:
+    # demo: signed demo tokens for named demo people. oidc: single sign-on (not connected yet; refuses).
+    mode: demo
+    # Leave empty to make a fresh key at each start (tokens then end with the process).
+    demo-secret: ""
+    token-hours: 8
+
+logging:
+  level:
+    root: INFO
