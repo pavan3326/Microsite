@@ -2,7 +2,8 @@
 
 1. Own your area. Work only in the folders your brief names. Shared files you may touch: the BUILT_SCREENS map in app/ui/projects/studio/src/app/app.routes.ts (or the deal-room equivalent), adding one line per screen. Re-read the file right before each edit and change only your line. Never reformat a shared file.
 2. Text lives in your own bundle: app/ui/projects/<app>/public/i18n/_root/<your-area>.json. Do not add keys to another area's bundle.
-3. Database: use only the migration numbers your brief gives you. Never change an applied migration. Field and screen policy stay generated from scope/data/screen_policy.py; never edit scope/ files; list needed changes instead.
+3. Database: use only the migration numbers your brief gives you. Never change an applied migration. Test on H2 only: the coordinator applies Oracle migrations in number order once areas land, so nobody's numbers arrive out of order.
+   Field and screen policy stay generated from scope/data/screen_policy.py. You may add FIELDS rows for your own screen codes only, inside one block that starts with the comment "# ---- <your area> fields" (re-read the file right before each edit, never touch another block, never change SCREENS). Every persona you give a field must already be on that screen in SCREENS; if a screen entry itself needs changing, list it in your report instead. After an edit run `npm run policy:gen` and `python app/db/tools/generate_seed.py`. Never edit any other scope/ file.
 4. Heavy commands take turns. Before any build, test run, dev server, service start or Playwright run, take the lock and release it after:
    Two slots (memory allows two heavy steps at once). Take whichever is free:
    L=""; until [ -n "$L" ]; do for s in .heavy.lock .heavy.lock2; do mkdir D:/Microsite/Deal_Studio/app/$s 2>/dev/null && L=$s && break; done; [ -z "$L" ] && sleep 20; done
