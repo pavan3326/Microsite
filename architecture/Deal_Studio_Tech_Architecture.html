@@ -1,0 +1,298 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Studio · Technical architecture</title>
+<link rel="stylesheet" href="../design/options_workbench/shared/symphony.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--body);font:400 14px/21px var(--font)}
+*{box-sizing:border-box}
+.sym-brand{font-size:16px;color:#fff}.sym-brand b{font-weight:900;margin-right:6px}
+.sym-header .sp{flex:1}
+.theme{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:var(--r);font:700 12px/1 var(--font);padding:8px 10px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 64px}
+.k{font:700 14px/20px var(--font);color:var(--link)}
+.sub{color:var(--body-soft);max-width:72ch;margin:8px 0 0;font-size:16px;line-height:24px}
+.tabs{margin-top:22px;position:sticky;top:56px;background:var(--bg);z-index:20}
+.tabs [role=tab]:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.panel{padding-top:22px}.panel[hidden]{display:none}
+h2.s{font:700 20px/28px var(--font);margin:32px 0 4px;color:var(--heading)}
+h2.s:first-child{margin-top:0}
+.lead{color:var(--body-soft);margin:0 0 16px;max-width:74ch}
+/* layered diagram */
+.dg{display:flex;flex-direction:column;gap:10px}
+.band{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:stretch}
+.bl{font:700 12px/16px var(--font);color:var(--subheading);text-transform:uppercase;letter-spacing:.04em;padding-top:12px}
+.boxes{display:grid;gap:10px}
+.b{background:var(--container);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+.b b{display:block;color:var(--heading);line-height:19px}
+.b span{display:block;color:var(--body-soft);font-size:12px;line-height:17px;margin-top:2px}
+.b.ext{background:var(--raised);border-style:dashed}
+.b.new{border-left:4px solid var(--btn)}
+.b.ours{border-left:4px solid var(--brand)}
+.b.risk{border-left:4px solid var(--err)}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mods i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-weight:700}
+.down{height:14px;display:grid;grid-template-columns:150px 1fr;gap:12px}
+.down i{display:block;width:2px;height:100%;margin:0 auto;background:var(--border)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--body-soft);font-size:12px;margin:14px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;border:1px solid var(--border);display:inline-block}
+/* steps */
+.steps{display:grid;gap:10px;counter-reset:s}
+.st{padding:14px;position:relative}
+.st::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font:700 12px/1 var(--font);margin-bottom:8px}
+.st b{display:block;color:var(--heading)}
+.st p{margin:4px 0 0;color:var(--body-soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:16px 18px}
+.card h3{font:700 16px/22px var(--font);margin:0 0 6px;color:var(--heading)}
+.card p{margin:0;color:var(--body-soft)}
+.card ul{margin:8px 0 0;padding-left:18px;color:var(--body)}
+.card li{margin:2px 0}
+table.t{width:100%;border-collapse:collapse;background:var(--container);border:1px solid var(--divider);border-radius:10px;overflow:hidden}
+.t th{font:700 12px/18px var(--font);color:var(--subheading);text-align:left;padding:10px 12px;background:var(--raised);border-bottom:1px solid var(--divider)}
+.t td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.t td b{color:var(--heading)}
+.tw{overflow-x:auto}
+.check{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+.check .card{border-top:4px solid var(--brand)}
+.check .card .q{font:700 12px/18px var(--font);color:var(--link);text-transform:uppercase;letter-spacing:.04em}
+.alert{padding:14px 16px;border-left:4px solid var(--err);margin-bottom:18px}
+.alert b{color:var(--heading)}
+.dec{display:flex;flex-direction:column;gap:10px}
+details.d{background:var(--container);border:1px solid var(--divider);border-radius:10px}
+details.d summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:baseline}
+details.d summary::-webkit-details-marker{display:none}
+details.d summary .id{font:700 12px/1 var(--font);color:var(--body-soft)}
+details.d summary b{color:var(--heading)}
+details.d summary span.c{display:block;color:var(--body-soft);font-size:12px;font-weight:400}
+details.d .in{padding:0 16px 14px 70px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+details.d dt{font:700 12px/18px var(--font);color:var(--subheading)}
+details.d dd{margin:0}
+.pill{vertical-align:1px}
+@media (max-width:900px){.two,.three,.check{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:520px){.steps{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:760px){
+ .wrap{padding:20px 14px 48px}
+ .band,.down{grid-template-columns:minmax(0,1fr)}.down{display:none}
+ .bl{padding-top:6px}
+ .boxes{grid-template-columns:minmax(0,1fr)!important}
+ details.d .in{padding:0 16px 14px;grid-template-columns:minmax(0,1fr)}
+ .t thead{display:none}.t,.t tbody,.t tr,.t td{display:block;width:100%}
+ .t tr{border-bottom:1px solid var(--divider);padding:8px 0}.t td{border:0;padding:4px 12px}
+ .t td[data-l]::before{content:attr(data-l);display:block;font:700 12px/18px var(--font);color:var(--subheading)}
+}
+</style></head><body>
+<header class="sym-header"><div class="sym-brand"><b>eMACH.ai</b>Deal Studio</div><span class="sp"></span><button class="theme" id="theme" type="button" aria-label="Switch light or dark">Dark</button></header>
+<div class="wrap">
+<span class="k">Technical architecture · draft for engineering review</span>
+<h1 class="h1" style="margin:6px 0 0">How we build Deal Studio for all of Intellect</h1>
+<p class="sub">One Oracle schema, two web apps, an internal API and a separate one for prospects. Intellect staff sign in with company identity. Prospects never join our directory.</p>
+
+<div class="tabs" role="tablist" aria-label="Architecture views">
+ <button role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Overview</button>
+ <button role="tab" id="t-id" aria-controls="p-id" aria-selected="false" tabindex="-1">People and access</button>
+ <button role="tab" id="t-pr" aria-controls="p-pr" aria-selected="false" tabindex="-1">Prospects and partners</button>
+ <button role="tab" id="t-db" aria-controls="p-db" aria-selected="false" tabindex="-1">Data on Oracle</button>
+ <button role="tab" id="t-re" aria-controls="p-re" aria-selected="false" tabindex="-1">What we reuse</button>
+ <button role="tab" id="t-dc" aria-controls="p-dc" aria-selected="false" tabindex="-1">Decisions and open items</button>
+</div>
+
+<!-- ================================================================ OVERVIEW -->
+<section class="panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
+<h2 class="s">The whole system on one page</h2>
+<p class="lead">Read top to bottom. The prospect side and the Intellect side share nothing above the database, so a fault or an attack on a public room link can't reach the studio.</p>
+<div class="dg">
+ <div class="band"><div class="bl">Who</div><div class="boxes" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="b"><b>Intellect staff</b><span>Sellers, presales, deal desk, operations, admins, leadership</span></div>
+  <div class="b"><b>Prospects and clients</b><span>Buying-team members invited to one room</span></div>
+  <div class="b"><b>Partners</b><span>Partner and SI staff, co-selling</span></div></div></div>
+ <div class="down"><span></span><i></i></div>
+ <div class="band"><div class="bl">Sign-in</div><div class="boxes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="b ext"><b>Intellect identity provider</b><span>Company single sign-on and MFA. Who you are, your business unit and region</span></div>
+  <div class="b new"><b>Deal Studio guest sign-in</b><span>Link or code, password, optional MFA, link expiry. For prospects and partners</span></div></div></div>
+ <div class="down"><span></span><i></i></div>
+ <div class="band"><div class="bl">Apps</div><div class="boxes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="b new"><b>Studio app</b><span>All internal consoles: seller workspace, studio, presales workbench, deal desk, sandbox, knowledge, admin, leadership</span></div>
+  <div class="b new"><b>Deal room app</b><span>What prospects and partners see, in the prospect's brand, on its own address</span></div></div></div>
+ <div class="down"><span></span><i></i></div>
+ <div class="band"><div class="bl">Services</div><div class="boxes" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
+  <div class="b new"><b>Studio API</b><span>One service, split into modules with clear boundaries</span>
+   <div class="mods"><i>Configuration</i><i>People and access</i><i>Knowledge</i><i>Pipeline</i><i>Studio</i><i>Bids and fit</i><i>Proposals</i><i>Sandbox</i><i>Engagement</i><i>Audit</i></div></div>
+  <div class="b new"><b>Room API</b><span>Serves published rooms only. Records views and questions. Nothing else</span></div>
+  <div class="b new"><b>Worker</b><span>Slow jobs: drafting, matching, document builds, sandbox provisioning, reminders</span></div></div></div>
+ <div class="down"><span></span><i></i></div>
+ <div class="band"><div class="bl">Data</div><div class="boxes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="b ours"><b>Oracle, Deal Studio schema</b><span>All records, settings, audit and the job queue. Each room fenced off by a database policy</span></div>
+  <div class="b ours"><b>Document store</b><span>Uploaded RFPs, generated documents, media, room snapshots</span></div></div></div>
+ <div class="down"><span></span><i></i></div>
+ <div class="band"><div class="bl">Connected</div><div class="boxes" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  <div class="b ext"><b>AI gateway</b><span>Purple Fabric models, behind one interface</span></div>
+  <div class="b ext"><b>Product knowledge</b><span>Each line's MSOCK, read only</span></div>
+  <div class="b ext"><b>Product sandboxes</b><span>One workspace per room on each line's shared sandbox</span></div>
+  <div class="b ext"><b>Company systems</b><span>CRM, e-signature, email and SMS, calendar, learning</span></div></div></div>
+</div>
+<div class="legend"><span><i style="border-left:4px solid var(--btn)"></i>New for Deal Studio</span><span><i style="border-left:4px solid var(--brand)"></i>Our data</span><span><i style="background:var(--raised);border-style:dashed"></i>Outside Deal Studio, connected</span></div>
+
+<h2 class="s">The stack</h2>
+<div class="tw"><table class="t"><thead><tr><th style="width:18%">Layer</th><th style="width:34%">Choice</th><th>Why</th></tr></thead><tbody>
+<tr><td data-l="Layer"><b>Web apps</b></td><td data-l="Choice">Angular 22, two apps in one workspace, on our shared component libraries</td><td data-l="Why">The same base as the PMS desk, WealthConnect and eMACH Insights. Its colours are already Symphony.</td></tr>
+<tr><td data-l="Layer"><b>Charts</b></td><td data-l="Choice">The eMACH Insights chart components and themes</td><td data-l="Why">Already checked for contrast, colour blindness, light and dark. Leadership and engagement views use them as they are.</td></tr>
+<tr><td data-l="Layer"><b>Services</b></td><td data-l="Choice">Spring Boot 3, Java 21, three deployables</td><td data-l="Why">The company's service standard. Three, not fifteen: the room API and the worker are split out because their security and load differ.</td></tr>
+<tr><td data-l="Layer"><b>Database</b></td><td data-l="Choice">Oracle 19c, the Deal Studio schema, changes through Flyway</td><td data-l="Why">Given. Oracle covers room fencing (row-level policies), text search, JSON documents and a job queue, so the first release needs nothing else.</td></tr>
+<tr><td data-l="Layer"><b>Contracts</b></td><td data-l="Choice">API contract first, with a stand-in API in the browser</td><td data-l="Why">Screens are built and reviewed before the service exists, the way Insights was.</td></tr>
+<tr><td data-l="Layer"><b>Deploy</b></td><td data-l="Choice">Containers, one per deployable, in the same cloud region as the database</td><td data-l="Why">The database is in AWS. Kubernetes when we go company-wide; a single host is enough for the pilot.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ================================================================ PEOPLE AND ACCESS -->
+<section class="panel" role="tabpanel" id="p-id" aria-labelledby="t-id" hidden>
+<h2 class="s">Who you are comes from the company. What you can do comes from Deal Studio.</h2>
+<p class="lead">We never keep Intellect passwords. The company identity provider says who someone is and gives their business unit, region and team. Deal Studio holds their roles, because only Deal Studio knows what "functional lead for Wealth in the Middle East" means.</p>
+<div class="steps" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+ <div class="card st"><b>Joins</b><p>HR adds them to the company directory. A nightly sync, or provisioning from the directory, creates their Deal Studio user with business unit and region.</p></div>
+ <div class="card st"><b>Gets roles</b><p>A product line admin or platform admin grants roles at a scope. Some roles come by default from directory groups.</p></div>
+ <div class="card st"><b>Signs in</b><p>Company single sign-on and MFA. The token carries who they are; Deal Studio adds their roles and scopes.</p></div>
+ <div class="card st"><b>Moves or leaves</b><p>Disabled in the directory means no sign-in the same day. A move flags their roles for review. Open lines pass to a named person.</p></div>
+</div>
+
+<h2 class="s">A role is always granted at a scope</h2>
+<p class="lead">The same seven scopes as configuration. A regional owner for the Middle East can't change content for India.</p>
+<div class="tw"><table class="t"><thead><tr><th>Person (illustrative)</th><th>Role</th><th>Scope</th><th>What it lets them do</th></tr></thead><tbody>
+<tr><td data-l="Person"><b>A seller</b></td><td data-l="Role">Seller</td><td data-l="Scope">Business unit: Consumer Banking</td><td data-l="What it lets them do">Create rooms and work their own deals</td></tr>
+<tr><td data-l="Person"><b>A presales lead</b></td><td data-l="Role">Functional lead</td><td data-l="Scope">Product line: Wealth</td><td data-l="What it lets them do">Answer and approve bid lines for Wealth bids they are assigned to</td></tr>
+<tr><td data-l="Person"><b>A product manager</b></td><td data-l="Role">Product reviewer, Content approver</td><td data-l="Scope">Product line: Wealth</td><td data-l="What it lets them do">Sign off dated promises and downgrades; publish Wealth content</td></tr>
+<tr><td data-l="Person"><b>A regional lead</b></td><td data-l="Role">Regional owner</td><td data-l="Scope">Product line Wealth, region Middle East</td><td data-l="What it lets them do">Team shown in Middle East rooms, region-only content</td></tr>
+<tr><td data-l="Person"><b>A deal desk analyst</b></td><td data-l="Role">Commercial</td><td data-l="Scope">Global</td><td data-l="What it lets them do">Price and approve discounts within their limit</td></tr>
+<tr><td data-l="Person"><b>A BU head</b></td><td data-l="Role">Leadership</td><td data-l="Scope">Business unit: Consumer Banking</td><td data-l="What it lets them do">See every deal and room in the business unit, read only</td></tr>
+</tbody></table></div>
+
+<h2 class="s">Every request passes three checks</h2>
+<div class="check">
+ <div class="card"><span class="q">Role</span><h3>Can this role do this?</h3><p>Each role is a set of permissions, such as approve a line or publish a room. Kept as data, changed by admins.</p></div>
+ <div class="card"><span class="q">Scope</span><h3>Is the record inside their scope?</h3><p>The record's business unit, line, region or type must fall inside where the role was granted.</p></div>
+ <div class="card"><span class="q">Deal team</span><h3>Are they on this deal?</h3><p>Pursuit records also need the person on the deal team, unless their role reads the whole business unit.</p></div>
+</div>
+<div class="three" style="margin-top:14px">
+ <div class="card"><h3>Owner groups</h3><p>Each product line names its admin, editors, approver, commercial owner, sandbox owner and regional owners. That is a set of role grants, shown together.</p></div>
+ <div class="card"><h3>Cover and delegation</h3><p>A reviewer going on leave hands sign-offs to a named person for a set period. Logged.</p></div>
+ <div class="card"><h3>Access reviews</h3><p>Each quarter, owners confirm their grants. Unconfirmed grants lapse.</p></div>
+</div>
+</section>
+
+<!-- ================================================================ PROSPECTS -->
+<section class="panel" role="tabpanel" id="p-pr" aria-labelledby="t-pr" hidden>
+<h2 class="s">Prospects are guests of one room, never members of Intellect</h2>
+<p class="lead">They have no account in our directory and can't see anything outside the room they were invited to. Their identity lives with the room.</p>
+<div class="steps" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+ <div class="card st"><b>Invited</b><p>The seller adds them with a buying-team role. They get an email with the link and a separate SMS code.</p></div>
+ <div class="card st"><b>First visit</b><p>Link plus code, then they set a password. MFA if the room's policy asks for it.</p></div>
+ <div class="card st"><b>In the room</b><p>Their pass works for that room only. Their role decides which pages and documents open.</p></div>
+ <div class="card st"><b>Brings a colleague</b><p>The sponsor can request access for a colleague. The seller approves it.</p></div>
+ <div class="card st"><b>Expires</b><p>Links lapse by policy (14 days in the concept). After close, personal data is deleted under the retention rule.</p></div>
+</div>
+<h2 class="s">What each buying-team role sees</h2>
+<div class="tw"><table class="t"><thead><tr><th>Role</th><th>Opens</th><th>Kept from them</th></tr></thead><tbody>
+<tr><td data-l="Role"><b>Business evaluator</b></td><td data-l="Opens">Journeys, fit, features, sandbox, questions</td><td data-l="Kept from them">Commercials until the seller shares them</td></tr>
+<tr><td data-l="Role"><b>IT and security</b></td><td data-l="Opens">Infrastructure, architecture, security pack after the NDA</td><td data-l="Kept from them">Commercials until shared</td></tr>
+<tr><td data-l="Role"><b>Procurement</b></td><td data-l="Opens">Proposal, terms, submission documents</td><td data-l="Kept from them">Nothing extra</td></tr>
+<tr><td data-l="Role"><b>Sponsor</b></td><td data-l="Opens">Everything published, the plan, the proposal, accept and sign</td><td data-l="Kept from them">Nothing</td></tr>
+</tbody></table></div>
+<p class="lead" style="margin-top:10px">These are starting defaults. Each is a setting the room owner can change.</p>
+<h2 class="s">How a room stays sealed</h2>
+<div class="three">
+ <div class="card"><h3>The pass</h3><p>A guest's sign-in names one room. The room API refuses anything else.</p></div>
+ <div class="card"><h3>The service</h3><p>The room API only reads published snapshots and writes views and questions. It has no route to studio data.</p></div>
+ <div class="card"><h3>The database</h3><p>A row-level policy on every room table: a guest session sees only its own room's rows, even if the code is wrong.</p></div>
+</div>
+<h2 class="s">Partners and existing clients</h2>
+<div class="two">
+ <div class="card"><h3>Partners</h3><p>Same guest sign-in, with a partner organisation behind them. They see their registered deals and co-branded rooms, and only the analytics their agreement allows.</p></div>
+ <div class="card"><h3>After the win</h3><p>The same people keep the same sign-in. The room switches to onboarding, and their roles carry over.</p></div>
+</div>
+</section>
+
+<!-- ================================================================ DATA -->
+<section class="panel" role="tabpanel" id="p-db" aria-labelledby="t-db" hidden>
+<div class="card alert"><b>Fix before the first table: the login we were given has full administrator rights on the whole server.</b> It can read and change all 15 schemas there, including the eMACH sandbox data. We use it only to create our own tables. The running application needs a separate login that can only read and write Deal Studio's tables. Database administrators to create it.</div>
+<h2 class="s">One schema, grouped by module</h2>
+<p class="lead">Each module owns its tables and their name prefix. No module writes another module's tables; it calls that module.</p>
+<div class="tw"><table class="t"><thead><tr><th style="width:24%">Module</th><th style="width:12%">Prefix</th><th>Main records</th></tr></thead><tbody>
+<tr><td data-l="Module"><b>Configuration</b></td><td data-l="Prefix">DS_CFG</td><td data-l="Main records">Scopes, settings, lists of values, workflows, response scales, configuration versions</td></tr>
+<tr><td data-l="Module"><b>People and access</b></td><td data-l="Prefix">DS_IAM</td><td data-l="Main records">Users, roles, permissions, role grants at scope, owner groups, delegations, guests, guest sessions</td></tr>
+<tr><td data-l="Module"><b>Knowledge</b></td><td data-l="Prefix">DS_KNW</td><td data-l="Main records">Product lines, imported capabilities, journeys, features, answers, proof, templates, release diffs</td></tr>
+<tr><td data-l="Module"><b>Pipeline and rooms</b></td><td data-l="Prefix">DS_PUR</td><td data-l="Main records">Accounts, contacts, opportunities, rooms, room versions, buying teams, selections</td></tr>
+<tr><td data-l="Module"><b>Bids and fit</b></td><td data-l="Prefix">DS_BID</td><td data-l="Main records">Bids, sections, requirement lines, fit, flags, sign-offs</td></tr>
+<tr><td data-l="Module"><b>Proposals</b></td><td data-l="Prefix">DS_COM</td><td data-l="Main records">Proposals, price lines, approvals, documents, signatures</td></tr>
+<tr><td data-l="Module"><b>Sandbox</b></td><td data-l="Prefix">DS_ENV</td><td data-l="Main records">Requests, workspaces, flag sets, data packs, Day 0 packages</td></tr>
+<tr><td data-l="Module"><b>Engagement</b></td><td data-l="Prefix">DS_ENG</td><td data-l="Main records">Events, scores, signals, outcomes, threads, action plans</td></tr>
+<tr><td data-l="Module"><b>Audit and jobs</b></td><td data-l="Prefix">DS_AUD, DS_JOB</td><td data-l="Main records">Audit events (insert only), the outbox of business events, the job queue</td></tr>
+</tbody></table></div>
+<h2 class="s">Oracle features we use, and the one it lacks</h2>
+<div class="three">
+ <div class="card"><h3>Row-level policies</h3><p>Seal each room at the database, for guest sessions and for scoped staff reads.</p></div>
+ <div class="card"><h3>Oracle Text</h3><p>Search over answers and content, and the first pass of matching RFP lines to the library.</p></div>
+ <div class="card"><h3>JSON columns</h3><p>Page blocks, templates and settings that vary by line, checked as valid JSON.</p></div>
+ <div class="card"><h3>Outbox and job queue</h3><p>Business events are written in the same transaction as the change, then delivered by the worker. No message broker in the first release.</p></div>
+ <div class="card"><h3>Every record carries</h3><p>Its business unit, scope, version, who changed it and when. Saves with a stale version are refused.</p></div>
+ <div class="card" style="border-left:4px solid var(--warn)"><h3>No vector search in 19c</h3><p>Meaning-based matching runs in the AI gateway's retrieval, not in the database. Oracle 23ai would bring it in-house later.</p></div>
+</div>
+</section>
+
+<!-- ================================================================ REUSE -->
+<section class="panel" role="tabpanel" id="p-re" aria-labelledby="t-re" hidden>
+<h2 class="s">What we take, and from where</h2>
+<p class="lead">Components and patterns, copied in and owned by Deal Studio. We don't depend on the other products at run time.</p>
+<div class="tw"><table class="t"><thead><tr><th style="width:22%">From</th><th style="width:36%">What we take</th><th>Where it lands in Deal Studio</th></tr></thead><tbody>
+<tr><td data-l="From"><b>eMACH Insights</b></td><td data-l="What we take">Chart card, chart themes and colour presets, KPI tiles, the motion rules for charts</td><td data-l="Where it lands">Leadership command centre, engagement scores, pipeline, sandbox cost, content performance</td></tr>
+<tr><td data-l="From"><b>Shared component libraries</b> (PMS, WealthConnect, Insights)</td><td data-l="What we take">App shell, data table with saved views and bulk actions, decision panel, side panels, stepper, forms, audit history, toasts, the sign-in and permission seams</td><td data-l="Where it lands">Every studio console. The requirements workbench maps onto the table, decision panel and side panel</td></tr>
+<tr><td data-l="From"><b>PMS build rules</b></td><td data-l="What we take">The house rulebook and its automatic checker</td><td data-l="Where it lands">Every builder follows the same layering, errors and naming</td></tr>
+<tr><td data-l="From"><b>WealthConnect UK</b></td><td data-l="What we take">The partner portal as a second app in one workspace</td><td data-l="Where it lands">The deal room app and the partner views</td></tr>
+<tr><td data-l="From"><b>DIB demo data generator</b></td><td data-l="What we take">Synthetic data loaded through eMACH's own processing</td><td data-l="Where it lands">Wealth sandbox data packs by region and segment</td></tr>
+<tr><td data-l="From"><b>Requirements workbench prototype</b></td><td data-l="What we take">Interaction design, rules and test data, already reviewed</td><td data-l="Where it lands">The first real screen</td></tr>
+</tbody></table></div>
+<h2 class="s">What nobody has built yet</h2>
+<div class="three">
+ <div class="card"><h3>Room generation</h3><p>Template choice, filling from product knowledge, every claim cited.</p></div>
+ <div class="card"><h3>Claim and name checks</h3><p>Over-claims, other clients' names and internal terms caught before anything is published.</p></div>
+ <div class="card"><h3>Sandbox provisioning</h3><p>A workspace per room with the chosen features, data and brand.</p></div>
+ <div class="card"><h3>Guest sign-in</h3><p>Passwordless invite, room-bound passes, expiry.</p></div>
+ <div class="card"><h3>Brand at run time</h3><p>The prospect's colours applied to the room without a rebuild.</p></div>
+ <div class="card"><h3>Right to left</h3><p>Arabic layouts. Not yet in the shared libraries.</p></div>
+</div>
+</section>
+
+<!-- ================================================================ DECISIONS -->
+<section class="panel" role="tabpanel" id="p-dc" aria-labelledby="t-dc" hidden>
+<h2 class="s">Decisions</h2>
+<div class="dec">
+<details class="d" open><summary><span class="id">D1</span><span><b>Oracle 19c, one Deal Studio schema</b><span class="c">Given by the platform team</span></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Postgres. Oracle gives us room fencing, text search and a queue, so the first release needs no other store.</dd></div><div><dt>Watch</dt><dd>The schema sits on the shared sandbox server. Production needs its own database.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D2</span><span><b>Three deployables: Studio API, Room API, Worker</b><span class="c">Modules inside the Studio API, with strict boundaries</span></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Fifteen services from day one: too much to run for a first release. One single service: puts the public room link next to studio data.</dd></div><div><dt>Why</dt><dd>The split follows real differences: the public face, the slow jobs, and everything else. A module can become its own service later without changing its tables.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D3</span><span><b>Company identity for staff, our own guest sign-in for prospects and partners</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Prospects as guest accounts in the company directory: it gives outsiders a corporate identity and needs IT for every invite.</dd></div><div><dt>Why</dt><dd>Prospect access is short-lived and tied to one room. It belongs with the room.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D4</span><span><b>Roles granted at a scope, checked with the deal team</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Roles from directory groups alone: the directory has no notion of product line or region ownership.</dd></div><div><dt>Why</dt><dd>It matches the seven configuration scopes, so one model governs both settings and access.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D5</span><span><b>Front end on the shared Angular libraries, charts from eMACH Insights</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>React: a second stack with none of our components.</dd></div><div><dt>Why</dt><dd>Symphony colours are already in the libraries, and the workbench prototype uses the same values.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D6</span><span><b>Each room sealed three times: pass, service, database</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Checks in code only: one missed filter leaks another prospect's room.</dd></div><div><dt>Why</dt><dd>Room isolation is the promise we can least afford to break.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D7</span><span><b>AI behind one interface; stand-ins during development</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Calling a model directly from each feature.</dd></div><div><dt>Why</dt><dd>Policy, logging and redaction in one place, and no model spend while we build.</dd></div></dl></details>
+<details class="d"><summary><span class="id">D8</span><span><b>Business events through an outbox table</b></span></summary><dl class="in"><div><dt>Instead of</dt><dd>Kafka in the first release.</dd></div><div><dt>Why</dt><dd>The volumes in the targets fit easily. The event names stay the same if we move to Kafka later.</dd></div></dl></details>
+</div>
+
+<h2 class="s">Open items</h2>
+<div class="tw"><table class="t"><thead><tr><th style="width:30%">Item</th><th>What we need</th><th style="width:20%">From</th><th style="width:22%">Until then</th></tr></thead><tbody>
+<tr><td data-l="Item"><b>Least-privilege runtime login</b> <span class="pill pill--err">first</span></td><td data-l="What we need">A login that can only read and write Deal Studio's tables</td><td data-l="From">Database administrators</td><td data-l="Until then">We create tables only. The app is not run against this database</td></tr>
+<tr><td data-l="Item"><b>Company identity provider</b></td><td data-l="What we need">Which provider, an app registration, the group and attribute names for business unit and region</td><td data-l="From">Corporate IT</td><td data-l="Until then">Demo sign-in with named test people, behind the same seam</td></tr>
+<tr><td data-l="Item"><b>Source of region and business unit</b></td><td data-l="What we need">Whether the directory holds them reliably, or HR must feed them</td><td data-l="From">HR systems owner</td><td data-l="Until then">Admins set them on the user</td></tr>
+<tr><td data-l="Item"><b>Production hosting</b></td><td data-l="What we need">Account, region and the production database for company-wide use</td><td data-l="From">Platform operations</td><td data-l="Until then">Pilot in the database's own region</td></tr>
+<tr><td data-l="Item"><b>Email and SMS sending</b></td><td data-l="What we need">The company service for invites and codes</td><td data-l="From">Corporate IT</td><td data-l="Until then">Messages written to a test mailbox</td></tr>
+<tr><td data-l="Item"><b>AI gateway access</b></td><td data-l="What we need">Purple Fabric endpoint, policy and budget</td><td data-l="From">AI platform team</td><td data-l="Until then">Stand-ins that return sourced answers from the library</td></tr>
+</tbody></table></div>
+</section>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t,f){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(f)t.focus();history.replaceState(null,'','#'+t.id.slice(2))}
+tabs.forEach((t,k)=>{t.onclick=()=>show(t);t.onkeydown=e=>{const m={ArrowRight:(k+1)%tabs.length,ArrowLeft:(k-1+tabs.length)%tabs.length,Home:0,End:tabs.length-1};if(e.key in m){e.preventDefault();show(tabs[m[e.key]],true)}}});
+const h=location.hash.slice(1);if(h&&document.getElementById('t-'+h))show(document.getElementById('t-'+h));
+const th=document.getElementById('theme'),R=document.documentElement;
+const dark=()=>R.dataset.theme==='dark'||(!R.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+const sync=()=>th.textContent=dark()?'Light':'Dark';sync();th.onclick=()=>{R.dataset.theme=dark()?'light':'dark';sync()};
+</script></body></html>
