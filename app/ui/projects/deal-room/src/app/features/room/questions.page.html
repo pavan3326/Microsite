@@ -1,0 +1,73 @@
+<wc-page-header [title]="'room.questions.title' | transloco" [description]="'room.questions.intro' | transloco" />
+<div class="dr-page dr-qa" data-testid="DR-ROOM-09">
+  <dr-section-tabs [current]="ROOM.questions" />
+
+  @if (canAsk()) {
+    <form class="dr-card dr-qa__ask" (ngSubmit)="ask()" novalidate data-testid="DR-ROOM-09__ask">
+      <h2 class="dr-h3">{{ 'room.questions.askHeading' | transloco }}</h2>
+      <wc-segmented
+        [label]="'room.questions.topic' | transloco"
+        [options]="topicOptions()"
+        [value]="topic()"
+        (valueChange)="topic.set($event)"
+        data-testid="DR-ROOM-09__topic"
+      />
+      <wc-field [label]="'room.questions.text' | transloco" [hint]="'room.questions.textHint' | transloco" [maxLength]="2000">
+        <textarea wcInput rows="3" name="text" [ngModel]="text()" (ngModelChange)="text.set($event)" maxlength="2000" data-testid="DR-ROOM-09__text"></textarea>
+      </wc-field>
+      @if (formError()) {
+        <wc-banner tone="error" scope="form" [title]="formError()" [announce]="true" data-testid="DR-ROOM-09__error" />
+      }
+      <div>
+        <button wcButton variant="primary" type="submit" [loading]="sending()" data-testid="DR-ROOM-09__send">{{ 'room.questions.send' | transloco }}</button>
+      </div>
+    </form>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <div aria-busy="true" data-testid="DR-ROOM-09__loading"><wc-skeleton preset="list" [rows]="3" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco" data-testid="DR-ROOM-09__loadError">
+        <button wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @default {
+      @if (!items().length) {
+        <wc-state variant="first-use" [heading]="'room.questions.emptyTitle' | transloco" [body]="'room.questions.emptyBody' | transloco" />
+      } @else {
+        <wc-segmented
+          [ariaLabel]="'room.questions.show' | transloco"
+          [options]="showOptions()"
+          [value]="show()"
+          (valueChange)="show.set($event ?? 'all')"
+          data-testid="DR-ROOM-09__show"
+        />
+        @if (!shown().length) {
+          <wc-state variant="filtered-empty" [heading]="'room.questions.noneTitle' | transloco" [body]="'room.questions.noneBody' | transloco" />
+        } @else {
+          <ul class="dr-qa__list" data-testid="DR-ROOM-09__list">
+            @for (q of shown(); track q.id) {
+              <li class="dr-card dr-qa__item" [attr.data-testid]="'DR-ROOM-09__q-' + q.id" [attr.data-status]="q.status">
+                <div class="dr-qa__head">
+                  <span class="dr-planned">{{ topicLabel(q.topic) }}</span>
+                  <span class="dr-small">{{ 'room.questions.askedBy' | transloco: { name: q.askedBy.name, role: q.askedBy.role, date: (q.askedAt | wcDate) } }}</span>
+                </div>
+                <p class="dr-qa__text">{{ q.text }}</p>
+                @if (q.answer; as a) {
+                  <div class="dr-qa__answer">
+                    <p class="dr-eyebrow">{{ 'room.questions.answeredBy' | transloco: { name: a.by.name, role: a.by.role } }}</p>
+                    <p class="dr-body">{{ a.text }}</p>
+                  </div>
+                } @else {
+                  <p class="dr-qa__waiting"><span class="dr-qa__dot" aria-hidden="true"></span>{{ 'room.questions.waitingNote' | transloco }}</p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</div>

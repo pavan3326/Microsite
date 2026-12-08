@@ -1,0 +1,89 @@
+<wc-page-header [title]="'room.features.title' | transloco" [description]="'room.features.intro' | transloco" />
+<div class="dr-page" data-testid="DR-ROOM-05">
+  <dr-section-tabs [current]="ROOM.features" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-ft__loading" aria-busy="true" data-testid="DR-ROOM-05__loading">
+        <wc-skeleton shape="block" height="120px" />
+        <wc-skeleton preset="list" [rows]="5" />
+      </div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco" data-testid="DR-ROOM-05__error">
+        <button wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @default {
+      @if (board(); as b) {
+        @if (!canEdit()) {
+          <wc-banner tone="info" [title]="(b.selection.updatedBy ? 'room.features.readOnly' : 'room.features.readOnlyNobody') | transloco: { name: b.selection.updatedBy }" data-testid="DR-ROOM-05__readonly" />
+        }
+
+        <section class="dr-card dr-ft__scope" [attr.aria-label]="'room.features.scopeLabel' | transloco" data-testid="DR-ROOM-05__scope">
+          <div class="dr-ft__tile" data-testid="DR-ROOM-05__scope-features">
+            <span class="dr-ft__num">{{ b.scope.features }}</span>
+            <span class="dr-ft__tile-label">{{ 'room.features.inScope' | transloco }}</span>
+            @if (delta('features')) { <span class="dr-ft__delta">{{ 'room.features.delta' | transloco: { delta: signed(delta('features')) } }}</span> }
+          </div>
+          <div class="dr-ft__tile dr-ft__tile--wide" data-testid="DR-ROOM-05__scope-covered">
+            <span class="dr-ft__num">{{ 'room.features.coveredOf' | transloco: { covered: b.scope.covered, shared: b.scope.shared } }}</span>
+            <span class="dr-ft__tile-label">{{ 'room.features.covered' | transloco }}</span>
+            <div class="dr-meter" role="img" [attr.aria-label]="coveredPct() + '%'"><div class="dr-meter__fill" [style.width.%]="coveredPct()"></div></div>
+          </div>
+          <div class="dr-ft__tile" data-testid="DR-ROOM-05__scope-weeks">
+            <span class="dr-ft__num">{{ b.scope.weeks }}</span>
+            <span class="dr-ft__tile-label">{{ 'room.features.weeks' | transloco }} <span class="dr-small">({{ 'room.features.weeksHint' | transloco | lowercase }})</span></span>
+            @if (delta('weeks')) { <span class="dr-ft__delta">{{ 'room.features.delta' | transloco: { delta: signed(delta('weeks')) } }}</span> }
+          </div>
+          <p class="dr-sr" role="status" aria-live="polite" data-testid="DR-ROOM-05__status">{{ status() }}</p>
+        </section>
+
+        @if (b.selection.updatedBy && b.selection.updatedAt) {
+          <p class="dr-small">{{ 'room.features.lastBy' | transloco: { name: b.selection.updatedBy, date: (b.selection.updatedAt | wcDateTime) } }}</p>
+        }
+
+        @for (g of groups(); track g.id) {
+          <section class="dr-ft__group" [attr.aria-labelledby]="'dr-g-' + g.id" [attr.data-testid]="'DR-ROOM-05__group-' + g.id">
+            <h2 class="dr-h3" [id]="'dr-g-' + g.id">{{ g.name }}</h2>
+            <ul class="dr-ft__list">
+              @for (f of g.items; track f.id) {
+                <li>
+                  @if (f.kind === 'platform') {
+                    <div class="dr-ft__item is-on is-platform" [attr.data-testid]="'DR-ROOM-05__feature-' + f.id">
+                      <span class="dr-ft__box is-on" aria-hidden="true"><wc-icon [icon]="check" size="xs" /></span>
+                      <span class="dr-ft__text"><b>{{ f.name }}</b><span>{{ f.summary }}</span></span>
+                      <span class="dr-ft__tag">{{ 'room.features.included' | transloco }}</span>
+                    </div>
+                  } @else {
+                    <label class="dr-ft__item" [class.is-on]="inScope(f)" [class.is-locked]="!canEdit()" [attr.data-testid]="'DR-ROOM-05__feature-' + f.id">
+                      <input
+                        type="checkbox"
+                        class="dr-sr"
+                        [checked]="inScope(f)"
+                        [disabled]="!canEdit()"
+                        (change)="toggle(f)"
+                        [attr.data-testid]="'DR-ROOM-05__pick-' + f.id"
+                      />
+                      <span class="dr-ft__box" [class.is-on]="inScope(f)" aria-hidden="true">@if (inScope(f)) { <wc-icon [icon]="check" size="xs" /> }</span>
+                      <span class="dr-ft__text">
+                        <b>{{ f.name }}</b>
+                        <span>{{ f.summary }}</span>
+                        @if (optionalNeeds(f).length || f.planned) {
+                          <span class="dr-ft__meta">
+                            @if (f.planned) { <span class="dr-planned">{{ 'room.common.planned' | transloco: { month: f.planned.month } }}</span> }
+                            @if (optionalNeeds(f).length) { <span class="dr-small">{{ 'room.features.needs' | transloco: { names: needsNames(f) } }}</span> }
+                          </span>
+                        }
+                      </span>
+                    </label>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  }
+</div>

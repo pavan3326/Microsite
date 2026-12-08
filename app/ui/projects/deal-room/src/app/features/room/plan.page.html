@@ -1,0 +1,66 @@
+<wc-page-header [title]="'room.plan.title' | transloco" [description]="'room.plan.intro' | transloco" />
+<div class="dr-page dr-pl" data-testid="DR-ROOM-10">
+  <dr-section-tabs [current]="ROOM.plan" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div aria-busy="true" data-testid="DR-ROOM-10__loading"><wc-skeleton shape="block" height="72px" /><wc-skeleton preset="list" [rows]="6" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco" data-testid="DR-ROOM-10__error">
+        <button wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @default {
+      <section class="dr-card dr-pl__progress" [attr.aria-label]="'room.plan.progressLabel' | transloco" data-testid="DR-ROOM-10__progress">
+        <p class="dr-pl__count">{{ 'room.plan.progress' | transloco: { done: done(), total: steps().length } }}</p>
+        <div class="dr-meter" role="progressbar" [attr.aria-valuenow]="done()" aria-valuemin="0" [attr.aria-valuemax]="steps().length" [attr.aria-label]="'room.plan.progressLabel' | transloco">
+          <div class="dr-meter__fill" [style.width.%]="pct()"></div>
+        </div>
+        <p class="dr-small">{{ (works() ? 'room.plan.tickHint' : 'room.plan.readHint') | transloco }}</p>
+      </section>
+
+      <ol class="dr-pl__list" data-testid="DR-ROOM-10__list">
+        @for (s of steps(); track s.id) {
+          <li class="dr-pl__step" [class.is-done]="s.done" [class.is-late]="overdue(s)" [attr.data-testid]="'DR-ROOM-10__step-' + s.id">
+            @if (s.canTick) {
+              <label class="dr-pl__tick">
+                <input
+                  type="checkbox"
+                  class="dr-sr"
+                  [checked]="s.done"
+                  [disabled]="busy() === s.id"
+                  (change)="tick(s)"
+                  [attr.aria-label]="'room.plan.markDone' | transloco: { title: s.title }"
+                  [attr.data-testid]="'DR-ROOM-10__tick-' + s.id"
+                />
+                <span class="dr-pl__box" [class.is-on]="s.done" aria-hidden="true">@if (s.done) { <wc-icon [icon]="check" size="xs" /> }</span>
+              </label>
+            } @else {
+              <span class="dr-pl__mark" [class.is-on]="s.done" aria-hidden="true">@if (s.done) { <wc-icon [icon]="check" size="xs" /> }</span>
+            }
+            <div class="dr-pl__body">
+              <p class="dr-pl__title">{{ s.title }}</p>
+              <p class="dr-small">
+                <span class="dr-pl__side" [class.is-bank]="s.side === 'bank'">{{ (s.side === 'bank' ? 'room.common.you' : 'room.common.intellect') | transloco }}</span>
+                {{ s.owner }} · {{ 'room.plan.due' | transloco: { date: (s.due | wcDate) } }}
+              </p>
+              @if (s.done && s.doneBy) {
+                <p class="dr-small">{{ 'room.plan.doneBy' | transloco: { name: s.doneBy } }}</p>
+              } @else if (!s.canTick && s.side === 'intellect' && works()) {
+                <p class="dr-small">{{ 'room.plan.ourStep' | transloco }}</p>
+              }
+            </div>
+            <div class="dr-pl__state">
+              @if (s.done) {
+                <wc-status-chip [label]="'room.plan.done' | transloco" tone="success" />
+              } @else if (overdue(s)) {
+                <wc-status-chip [label]="'room.plan.overdue' | transloco" tone="warning" />
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  }
+</div>

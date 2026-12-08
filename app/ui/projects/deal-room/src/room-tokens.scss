@@ -1,0 +1,42 @@
+// Deal room tokens (9 Dec 2026): the fit summary's ordinal ramp, one Forest hue from the highest-scoring code to the
+// lowest, plus a Slate step for "not available". Validated with the dataviz ordinal checks (monotone lightness,
+// visible step gaps, the light end at 2.2:1 on white and 2.5:1 on the dark card). In dark, the ramp turns round so the
+// best score stays the most prominent. Identity never rests on colour: every code carries its letter and label.
+:root {
+  --dr-fit-1: var(--color-forest-900);
+  --dr-fit-2: var(--color-forest-600);
+  --dr-fit-3: var(--color-forest-500);
+  --dr-fit-4: var(--color-forest-300);
+  --dr-fit-none: var(--color-slate-300);
+  --dr-meter-track: var(--color-forest-100);
+  --dr-meter-fill: var(--color-forest-600);
+  // Tints for icons, badges and the lead's note.
+  --dr-tint: var(--color-forest-50);
+  --dr-tint-ink: var(--color-forest-700);
+  --dr-badge: var(--color-forest-900);
+  --dr-note-from: var(--color-forest-50);
+}
+
+@mixin dr-dark {
+  --dr-fit-1: #c4d9cb; // Forest 200
+  --dr-fit-2: #8cb89a; // Forest 300
+  --dr-fit-3: #4d8c62; // Forest 500
+  --dr-fit-4: #2a6e3f; // Forest 600
+  --dr-fit-none: #6a787f; // Slate 600
+  --dr-meter-track: #1a4228; // Forest 800
+  --dr-meter-fill: #72a880; // Forest 400
+  --dr-tint: #1f353e; // Slate 900
+  --dr-tint-ink: #8cb89a; // Forest 300
+  --dr-badge: #2a6e3f; // Forest 600
+  --dr-note-from: #16301f; // between Forest 950 and 900
+}
+
+:root[data-theme='dark'] {
+  @include dr-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    @include dr-dark;
+  }
+}

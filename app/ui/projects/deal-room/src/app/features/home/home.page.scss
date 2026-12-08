@@ -1,0 +1,65 @@
+.dr-home__grid {
+  display: grid; gap: var(--wc-space-4); align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: 'heard next' 'heard team' 'pages team' 'pages .';
+  grid-template-rows: auto auto auto 1fr;
+}
+.dr-home__heard { grid-area: heard; }
+.dr-home__next { grid-area: next; }
+.dr-home__teamcard { grid-area: team; }
+.dr-home__pagesec { grid-area: pages; min-width: 0; }
+
+.dr-home__note { display: flex; gap: var(--wc-space-4); align-items: flex-start; background: linear-gradient(180deg, var(--dr-note-from), var(--color-container)); }
+.dr-home__note-text { display: grid; gap: var(--wc-space-1); min-width: 0; }
+.dr-home__quote { margin: 0; font: var(--wc-type-body-l); color: var(--color-heading); text-wrap: pretty; overflow-wrap: anywhere; }
+
+.dr-home__heard { display: grid; gap: var(--wc-space-3); }
+.dr-home__priorities { list-style: none; margin: var(--wc-space-1) 0 0; padding: 0; display: grid; gap: var(--wc-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.dr-home__priority { display: flex; gap: var(--wc-space-3); align-items: flex-start; min-width: 0; padding: var(--wc-space-3); border-radius: var(--wc-radius-inner); background: var(--color-slate-25); }
+.dr-home__num {
+  flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--dr-badge); color: var(--color-slate-0); font: var(--wc-type-body-s-bold);
+}
+.dr-home__ptext { display: grid; gap: 2px; min-width: 0; font: var(--wc-type-body-s); color: var(--color-body-m); overflow-wrap: anywhere; }
+.dr-home__ptext b { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+
+.dr-home__next { display: grid; gap: var(--wc-space-2); justify-items: start; box-shadow: inset 0 0 0 1px var(--color-divider), inset 4px 0 0 var(--color-aurum-600); }
+.dr-home__next-title { margin: 0; font: var(--wc-type-sh1); color: var(--color-heading); text-wrap: balance; overflow-wrap: anywhere; }
+.dr-home__chips { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); }
+
+.dr-home__link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--wc-target-min);
+  font: var(--wc-type-body-m-bold); color: var(--color-hyperlink); text-decoration: none;
+}
+.dr-home__link:hover { text-decoration: underline; }
+
+.dr-home__team { list-style: none; margin: var(--wc-space-3) 0 var(--wc-space-1); padding: 0; display: grid; gap: var(--wc-space-3); }
+.dr-home__team li { display: flex; gap: var(--wc-space-3); align-items: center; min-width: 0; }
+.dr-home__team li > span { display: grid; min-width: 0; font: var(--wc-type-body-m); color: var(--color-heading); overflow-wrap: anywhere; }
+
+.dr-home__pages-h { margin-bottom: var(--wc-space-3); }
+.dr-home__pages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dr-home__page {
+  position: relative; display: flex; gap: var(--wc-space-3); align-items: flex-start; height: 100%; box-sizing: border-box;
+  padding: var(--wc-space-4); border-radius: var(--wc-radius-card); background: var(--color-container);
+  box-shadow: inset 0 0 0 1px var(--color-divider); color: inherit; text-decoration: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.dr-home__page:hover { box-shadow: inset 0 0 0 1px var(--color-forest-500); }
+.dr-home__icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--wc-radius-inner); background: var(--dr-tint); color: var(--dr-tint-ink); }
+.dr-home__page-text { display: grid; gap: 2px; min-width: 0; flex: 1; font: var(--wc-type-body-s); color: var(--color-body-m); overflow-wrap: anywhere; }
+.dr-home__page-text b { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.dr-home__todo {
+  flex: none; align-self: flex-start; padding: 2px 8px; border-radius: var(--wc-radius-pill);
+  font: var(--wc-type-body-xs); font-weight: 700; color: var(--color-aurum-900); background: var(--color-aurum-100);
+}
+
+@media (max-width: 899px) {
+  // One column: the next step first, then what we heard, the pages, the team.
+  .dr-home__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'next' 'heard' 'pages' 'team'; grid-template-rows: none; }
+}
+
+@media (max-width: 599px) {
+  .dr-home__priorities { gap: var(--wc-space-2); }
+  .dr-home__priority { padding: 0; background: none; }
+}

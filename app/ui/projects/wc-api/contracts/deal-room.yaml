@@ -1,0 +1,513 @@
+# Deal Studio prospect deal room (slice 1c, 9 Dec 2026). Written before the Room API exists: the screens are built
+# against this contract and the in-browser stand-in (projects/wc-api/src/lib/domains/room/room.mock.ts); the Room API,
+# a separate deployable from the Studio service, implements it later.
+openapi: 3.1.0
+info:
+  title: Deal Studio, prospect deal room
+  version: 0.1.0
+  description: |
+    What a buying team reads and does in its deal room (DR-ROOM-01, 02, 04, 05, 09, 10). Guests only: a guest's grant is
+    one role in one room, so every path names the room and any other room answers 404 NOT-FOUND (existence not disclosed).
+
+    **Published snapshot.** The room the guest reads is a snapshot our side published, frozen per version. Reads of the
+    snapshot (room, requirements, journeys, the feature catalogue) carry `snapshot { version, publishedAt }` and never
+    change under the guest; a new version replaces the whole snapshot at once. Only the buying team's own writes are
+    live: the feature selection, questions and plan steps.
+
+    **What never reaches a room.** A requirement appears only when its answer was approved (or submitted) in the bid;
+    a line in draft, edit, sign-off, returned or changed is left out entirely, not shown blank. The bank's code, label
+    and score are the only fit a guest sees: our internal fit, cost, days, owners, sources, review state and flags are
+    never in a payload. Internal meeting minutes, decisions and actions never reach a room (decision D7).
+
+    **Who sees what** follows the screen policy (`scope/data/screen_policy.py`, DR-ROOM-*). A role without the screen
+    answers 403 ACCESS-SCREEN; a role that only reads it answers 403 ROOM-READ-ONLY on a write. The technical evaluator
+    (PIT) reads technical requirements only; the list and its summary are cut to them on the server.
+
+    **Conventions** as `_common.yaml`: base `/api/ds/v1`; state changes are `POST …/actions/<verb>`; versions travel as
+    ETag and writes take If-Match (412 VERSION-STALE); a create takes Idempotency-Key. Errors are RFC 9457 problems
+    with `errors[]` of `{ code, field?, message }`; `detail` is the text to show, written to the guest as "you".
+    Dates are ISO 8601; months shown to a guest are sent ready to read (`Jun 2027`), never as release codes.
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /rooms/{roomId}:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoom
+      summary: The room home (DR-ROOM-01) - our understanding, the next step and the team. Every guest role.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Room' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/requirements:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: listRoomRequirements
+      summary: |
+        Your requirements and our fit (DR-ROOM-04). Approved answers only, in the bank's codes and scores. PBE and PSP
+        read every shared line; PIT reads technical lines only; PPR has no access (403). Filters narrow `items`; the
+        `summary` always counts every line this person may read.
+      parameters:
+      - name: area
+        in: query
+        schema: { type: string, enum: [business, technical] }
+      - name: code
+        in: query
+        description: One of the bank's codes, e.g. `A`.
+        schema: { type: string }
+      - $ref: ./_common.yaml#/components/parameters/Q
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequirementList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/journeys:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: listRoomJourneys
+      summary: How it works for a business like yours (DR-ROOM-02). Curated journeys for the room's opportunity type. PBE, PSP.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JourneyList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/features:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomFeatures
+      summary: Choose features (DR-ROOM-05) - the catalogue from the snapshot, the team's live selection and the scope it makes. PBE works, PSP reads.
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeatureBoard' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/features/selection:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    put:
+      operationId: updateRoomSelection
+      summary: |
+        Replace the selection with the optional features listed (platform features are always in). Every feature a
+        picked one needs must be in the list (422 ROOM-REQUIRES names the first missing one). Returns the board with
+        the new scope. PBE only (PSP 403 ROOM-READ-ONLY).
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [featureIds]
+              additionalProperties: false
+              properties:
+                featureIds: { type: array, maxItems: 100, items: { type: string } }
+                version: { $ref: ./_common.yaml#/components/schemas/Version }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeatureBoard' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/questions:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: listRoomQuestions
+      summary: The room's questions, newest first, with our answers (DR-ROOM-09). Every guest role reads the whole room's questions.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QuestionList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+    post:
+      operationId: askRoomQuestion
+      summary: Ask a question. It waits for our answer, given from the Studio (DS screen, a later slice). Every guest role.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, topic]
+              additionalProperties: false
+              properties:
+                text: { type: string, minLength: 1, maxLength: 2000 }
+                topic: { $ref: '#/components/schemas/QuestionTopic' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Question' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/plan:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomPlan
+      summary: The mutual action plan (DR-ROOM-10) - agreed steps, who and when. PSP works, PBE reads.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/plan/steps/{stepId}/actions/complete:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/StepId'
+    post:
+      operationId: completePlanStep
+      summary: |
+        Tick a step done. The sponsor ticks the bank's steps; our steps are ticked by our side (403 ROOM-STEP-OWNER).
+        A step already done is 409 ROOM-STEP-STATE. Returns the plan.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/plan/steps/{stepId}/actions/reopen:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/StepId'
+    post:
+      operationId: reopenPlanStep
+      summary: Untick a step the sponsor ticked by mistake. Same rules as complete; a step not done is 409 ROOM-STEP-STATE.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema: { type: string, examples: [ROOM-1001] }
+    StepId:
+      name: stepId
+      in: path
+      required: true
+      schema: { type: string, examples: [S3] }
+  responses:
+    Refused:
+      description: |
+        A refusal, as an RFC 9457 problem. Codes: AUTH-REQUIRED 401; ACCESS-SCREEN 403 (the role has no such page);
+        ROOM-READ-ONLY 403 (the role reads the page only); ROOM-STEP-OWNER 403 (our side ticks our steps); NOT-FOUND
+        404 (another room, an unknown step); VERSION-STALE 412; VAL-REQ, VAL-LEN, VAL-RANGE, VAL-UNKNOWN 422;
+        ROOM-REQUIRES 422 (a picked feature needs one not picked; `params.feature` and `params.needs` name both).
+      content:
+        application/problem+json:
+          schema: { $ref: ./_common.yaml#/components/schemas/Problem }
+  schemas:
+    Snapshot:
+      type: object
+      required: [version, publishedAt]
+      properties:
+        version: { type: integer, minimum: 1, description: The published version the guest is reading. }
+        publishedAt: { type: string, format: date-time }
+    RoomPerson:
+      type: object
+      required: [name, role]
+      properties:
+        name: { type: string }
+        role: { type: string, description: 'Written for the guest, e.g. "Your deal lead".' }
+        region: { type: string }
+    Room:
+      type: object
+      required: [id, title, bank, snapshot, lead, understanding, team]
+      properties:
+        id: { type: string }
+        title: { type: string, examples: [Wealth platform replacement] }
+        bank: { type: string, examples: [Ashcombe & Hale Private Bank] }
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        lead:
+          allOf:
+          - $ref: '#/components/schemas/RoomPerson'
+          - type: object
+            required: [note]
+            properties:
+              note: { type: string, description: A short note from the deal lead, at most two sentences. }
+        understanding:
+          type: object
+          required: [summary, priorities]
+          properties:
+            summary: { type: string, description: One or two sentences on what we understood. }
+            priorities:
+              type: array
+              maxItems: 4
+              items:
+                type: object
+                required: [title, line]
+                properties:
+                  title: { type: string }
+                  line: { type: string }
+        nextStep:
+          description: The first open step of the plan, live (absent when every step is done).
+          type: object
+          required: [id, title, due, side]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            due: { type: string, format: date }
+            side: { type: string, enum: [bank, intellect] }
+            owner: { type: string }
+        team:
+          type: array
+          items: { $ref: '#/components/schemas/RoomPerson' }
+    BankCode:
+      type: object
+      required: [code, label, score]
+      properties:
+        code: { type: string }
+        label: { type: string }
+        score: { type: integer }
+    Requirement:
+      type: object
+      description: One shared line. No internal fit, cost, owner, source, state or flag is ever sent.
+      required: [ref, section, area, requirement, answer, code, label, score]
+      additionalProperties: false
+      properties:
+        ref: { type: string, description: The bank's own reference. }
+        section:
+          type: object
+          required: [code, name]
+          properties:
+            code: { type: string }
+            name: { type: string }
+        area: { type: string, enum: [business, technical] }
+        priority: { type: string, description: 'As the bank wrote it: Must, Should, Could.' }
+        requirement: { type: string }
+        answer: { type: string, description: The approved answer, as signed off. }
+        code: { type: string }
+        label: { type: string }
+        score: { type: integer }
+        planned:
+          type: object
+          description: Only for a dated answer - the month it is planned for.
+          required: [month]
+          properties:
+            month: { type: string, examples: [Jun 2027] }
+    RequirementList:
+      type: object
+      required: [snapshot, scale, summary, items, total]
+      properties:
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        scale:
+          type: array
+          description: The bank's codes, in the bank's order.
+          items: { $ref: '#/components/schemas/BankCode' }
+        summary:
+          type: object
+          required: [total, byCode]
+          properties:
+            total: { type: integer }
+            byCode:
+              type: array
+              items:
+                allOf:
+                - $ref: '#/components/schemas/BankCode'
+                - type: object
+                  required: [count]
+                  properties:
+                    count: { type: integer }
+        areas:
+          type: array
+          description: The areas this person may filter by (PIT gets technical only).
+          items: { type: string, enum: [business, technical] }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Requirement' }
+        total: { type: integer, description: Items after the filters. }
+    Journey:
+      type: object
+      required: [id, title, outcome, steps]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        outcome: { type: string, description: One line. }
+        who: { type: string, description: 'Who does it, e.g. "Relationship manager".' }
+        steps: { type: array, maxItems: 6, items: { type: string } }
+        requirements:
+          type: array
+          description: Refs of shared requirements this journey shows. Never an unshared line.
+          items: { type: string }
+    JourneyList:
+      type: object
+      required: [snapshot, opportunity, items]
+      properties:
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        opportunity: { type: string, examples: [Private banking] }
+        items: { type: array, items: { $ref: '#/components/schemas/Journey' } }
+    Feature:
+      type: object
+      required: [id, name, summary, group, kind, requires, covers, weeks]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        summary: { type: string, description: One line. }
+        group: { type: string }
+        kind: { type: string, enum: [platform, optional], description: Platform features are always in scope. }
+        requires: { type: array, items: { type: string }, description: Features this one needs. }
+        covers: { type: array, items: { type: string }, description: Shared requirement refs it answers. }
+        weeks: { type: integer, minimum: 0, description: Indicative weeks it adds to the plan. }
+        planned:
+          type: object
+          required: [month]
+          properties:
+            month: { type: string }
+    FeatureBoard:
+      type: object
+      required: [snapshot, groups, items, selection, scope, access]
+      properties:
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        groups:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string }
+              name: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/Feature' } }
+        selection:
+          type: object
+          required: [featureIds, version]
+          properties:
+            featureIds: { type: array, items: { type: string }, description: Optional features picked. }
+            version: { $ref: ./_common.yaml#/components/schemas/Version }
+            updatedBy: { type: string }
+            updatedAt: { type: string, format: date-time }
+        scope:
+          type: object
+          required: [features, picked, weeks, covered, shared]
+          properties:
+            features: { type: integer, description: Platform plus picked. }
+            picked: { type: integer }
+            weeks: { type: integer, description: 'Indicative weeks to go live: the base plan plus picked features.' }
+            covered: { type: integer, description: Shared requirements answered by the features in scope. }
+            shared: { type: integer, description: Shared requirements in the room. }
+        access:
+          type: object
+          required: [selection]
+          properties:
+            selection: { type: string, enum: [edit, read] }
+    QuestionTopic:
+      type: string
+      enum: [product, technical, commercial, plan]
+    Question:
+      type: object
+      required: [id, topic, text, askedBy, askedAt, status]
+      properties:
+        id: { type: integer }
+        topic: { $ref: '#/components/schemas/QuestionTopic' }
+        text: { type: string }
+        askedBy: { $ref: '#/components/schemas/RoomPerson' }
+        askedAt: { type: string, format: date-time }
+        status: { type: string, enum: [waiting, answered] }
+        answer:
+          type: object
+          required: [text, by, at]
+          properties:
+            text: { type: string }
+            by: { $ref: '#/components/schemas/RoomPerson' }
+            at: { type: string, format: date-time }
+    QuestionList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Question' } }
+        total: { type: integer }
+    PlanStep:
+      type: object
+      required: [id, title, side, owner, due, done, canTick]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        side: { type: string, enum: [bank, intellect] }
+        owner: { type: string }
+        due: { type: string, format: date }
+        done: { type: boolean }
+        doneBy: { type: string }
+        doneAt: { type: string, format: date-time }
+        canTick: { type: boolean, description: True when this person may tick or untick the step. }
+    Plan:
+      type: object
+      required: [version, businessDate, steps]
+      properties:
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+        businessDate: { type: string, format: date, description: Today in the room, for overdue. }
+        steps: { type: array, items: { $ref: '#/components/schemas/PlanStep' } }

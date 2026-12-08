@@ -12,5 +12,5 @@ export const environment: WcEnvironment = {
   useMockApi: true,
   apiBaseUrl: '',
   mockLatencyMs: [150, 400],
-  mockDomains: ['session', 'reference-data'],
+  mockDomains: ['session', 'reference-data', 'room'],
 };

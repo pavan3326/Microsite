@@ -4,6 +4,8 @@
 // The dark token set (beta), chosen in the user menu; light stays the default. Symphony publishes no dark theme: this
 // one is derived from the Slate and Forest ramps (house decision, 30-Nov-2026).
 @use './theme-dark';
+// The room's own tokens (fit ramp, meters), light and dark.
+@use './room-tokens';
 
 // With "reduce motion" set, nothing slides or fades: one rule for the whole app.
 @media (prefers-reduced-motion: reduce) {

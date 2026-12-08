@@ -1,0 +1,12 @@
+.dr-qa { max-width: 860px; }
+.dr-qa__ask { display: grid; gap: var(--wc-space-4); }
+.dr-qa__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); }
+.dr-qa__item { display: grid; gap: var(--wc-space-2); }
+.dr-qa__head { display: flex; flex-wrap: wrap; gap: var(--wc-space-2) var(--wc-space-3); align-items: center; }
+.dr-qa__text { margin: 0; font: var(--wc-type-body-l); font-weight: 700; color: var(--color-heading); overflow-wrap: anywhere; text-wrap: pretty; }
+.dr-qa__answer {
+  display: grid; gap: 4px; padding: var(--wc-space-3) var(--wc-space-4); border-radius: var(--wc-radius-inner);
+  background: var(--color-slate-25); box-shadow: inset 3px 0 0 var(--dr-meter-fill);
+}
+.dr-qa__waiting { margin: 0; display: inline-flex; align-items: center; gap: var(--wc-space-2); font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.dr-qa__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-aurum-500); }

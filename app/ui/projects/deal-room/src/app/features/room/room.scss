@@ -1,0 +1,52 @@
+// Shared by every room page (each page lists this file in styleUrl, so the rules are scoped per page).
+// Symphony tokens only; the fit ramp and meters come from room-tokens.scss.
+
+:host { display: block; }
+
+.dr-page { display: grid; gap: var(--wc-space-5); max-width: 1120px; min-width: 0; }
+
+.dr-card {
+  min-width: 0;
+  padding: var(--wc-space-5);
+  border-radius: var(--wc-radius-card);
+  background: var(--color-container);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+
+.dr-card--quiet { background: transparent; box-shadow: inset 0 0 0 1px var(--color-divider); }
+
+.dr-h2 { margin: 0; font: var(--wc-type-sh1); color: var(--color-heading); text-wrap: balance; overflow-wrap: anywhere; }
+.dr-h3 { margin: 0; font: var(--wc-type-sh2); color: var(--color-heading); text-wrap: balance; overflow-wrap: anywhere; }
+.dr-eyebrow { margin: 0; font: var(--wc-type-label); color: var(--wc-color-text-secondary); letter-spacing: 0.02em; }
+.dr-body { margin: 0; font: var(--wc-type-body-m); color: var(--color-body-m); overflow-wrap: anywhere; text-wrap: pretty; }
+.dr-small { margin: 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+
+.dr-planned {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: var(--wc-type-body-xs); color: var(--wc-color-text-secondary);
+  padding: 1px 8px; border-radius: var(--wc-radius-pill); box-shadow: inset 0 0 0 1px var(--color-divider);
+  white-space: nowrap;
+}
+
+// The section's own tabs: the pages in this section the guest can open (Read pages stay off the menu, by the scope
+// pack's menu rule, so this is how a guest moves between a section's pages).
+.dr-tabs { display: flex; gap: var(--wc-space-1); overflow-x: auto; margin: 0 0 calc(-1 * var(--wc-space-2)); padding: 0 0 2px; scrollbar-width: thin; }
+.dr-tabs a {
+  flex: none; padding: var(--wc-space-2) var(--wc-space-3); border-radius: var(--wc-radius-control);
+  font: var(--wc-type-body-m-bold); color: var(--wc-color-text-secondary); text-decoration: none;
+  min-height: var(--wc-target-min); display: inline-flex; align-items: center;
+}
+.dr-tabs a:hover { background: var(--color-slate-50); color: var(--color-heading); }
+.dr-tabs a[aria-current='page'] { color: var(--color-heading); background: var(--color-slate-50); box-shadow: inset 0 -2px 0 var(--color-aurum-600); }
+.dr-tabs a:focus-visible, .dr-focus:focus-visible { outline: var(--wc-focus-ring-width, 2px) solid var(--wc-color-focus-ring); outline-offset: var(--wc-focus-ring-offset, 2px); }
+
+// A meter: a ratio against its whole. The unfilled track is a lighter step of the same ramp.
+.dr-meter { height: 8px; border-radius: var(--wc-radius-pill); background: var(--dr-meter-track); overflow: hidden; }
+.dr-meter__fill { height: 100%; border-radius: inherit; background: var(--dr-meter-fill); transition: width 0.3s ease; }
+
+.dr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 599px) {
+  .dr-page { gap: var(--wc-space-4); }
+  .dr-card { padding: var(--wc-space-4); }
+}

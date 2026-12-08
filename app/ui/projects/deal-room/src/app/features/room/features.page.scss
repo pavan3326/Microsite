@@ -1,0 +1,45 @@
+.dr-ft__loading { display: grid; gap: var(--wc-space-4); }
+
+// The scope band stays in view while the guest picks (it is what moves).
+.dr-ft__scope {
+  position: sticky; top: var(--wc-space-2); z-index: 2;
+  display: grid; gap: var(--wc-space-4); grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  box-shadow: inset 0 0 0 1px var(--color-divider), 0 6px 16px -12px rgb(6 30 41 / 35%);
+}
+.dr-ft__tile { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.dr-ft__num { font: var(--wc-type-kpi); color: var(--color-heading); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dr-ft__tile-label { font: var(--wc-type-body-s); color: var(--color-body-m); overflow-wrap: anywhere; }
+.dr-ft__tile .dr-meter { margin-top: 4px; }
+.dr-ft__delta { font: var(--wc-type-body-xs); font-weight: 700; color: var(--wc-color-accent-text, var(--color-aurum-800)); }
+
+.dr-ft__group { display: grid; gap: var(--wc-space-3); }
+.dr-ft__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.dr-ft__item {
+  display: flex; gap: var(--wc-space-3); align-items: flex-start; height: 100%; box-sizing: border-box;
+  padding: var(--wc-space-3) var(--wc-space-4); border-radius: var(--wc-radius-card); cursor: pointer;
+  background: var(--color-container); box-shadow: inset 0 0 0 1px var(--color-divider);
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+}
+.dr-ft__item:hover:not(.is-locked):not(.is-platform) { box-shadow: inset 0 0 0 1px var(--color-forest-500); }
+.dr-ft__item.is-on { box-shadow: inset 0 0 0 2px var(--dr-meter-fill); }
+.dr-ft__item.is-platform { cursor: default; box-shadow: inset 0 0 0 1px var(--color-divider); background: var(--color-slate-25); }
+.dr-ft__item.is-locked { cursor: default; }
+.dr-ft__item:has(input:focus-visible) { outline: var(--wc-focus-ring-width, 2px) solid var(--wc-color-focus-ring); outline-offset: 2px; }
+.dr-ft__box {
+  flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 5px;
+  box-shadow: inset 0 0 0 2px var(--color-slate-500); color: var(--color-slate-0);
+}
+.dr-ft__box.is-on { background: var(--dr-meter-fill); box-shadow: none; }
+.dr-ft__item.is-platform .dr-ft__box { background: var(--color-slate-500); }
+.dr-ft__text { display: grid; gap: 2px; flex: 1; min-width: 0; font: var(--wc-type-body-s); color: var(--color-body-m); overflow-wrap: anywhere; }
+.dr-ft__text b { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.dr-ft__meta { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); align-items: center; margin-top: 4px; }
+.dr-ft__tag { flex: none; font: var(--wc-type-body-xs); color: var(--wc-color-text-secondary); }
+
+@media (max-width: 599px) {
+  // On a phone the band stays in view but compact: three figures in one row, no meter or deltas.
+  .dr-ft__scope { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wc-space-2); top: 0; padding: var(--wc-space-3); }
+  .dr-ft__num { font-size: 20px; }
+  .dr-ft__tile-label { font: var(--wc-type-body-xs); }
+  .dr-ft__tile-label .dr-small, .dr-ft__delta, .dr-ft__tile .dr-meter { display: none; }
+}

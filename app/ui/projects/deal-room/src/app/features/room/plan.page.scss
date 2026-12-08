@@ -1,0 +1,30 @@
+.dr-pl { max-width: 860px; }
+.dr-pl__progress { display: grid; gap: var(--wc-space-2); }
+.dr-pl__count { margin: 0; font: var(--wc-type-sh1); color: var(--color-heading); }
+
+.dr-pl__list { list-style: none; margin: 0; padding: 0; display: grid; border-radius: var(--wc-radius-card); background: var(--color-container); box-shadow: inset 0 0 0 1px var(--color-divider); }
+.dr-pl__step { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--wc-space-3); align-items: start; padding: var(--wc-space-3) var(--wc-space-4); border-top: 1px solid var(--color-divider); }
+.dr-pl__step:first-child { border-top: 0; }
+.dr-pl__step.is-done .dr-pl__title { color: var(--wc-color-text-secondary); }
+
+.dr-pl__tick { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 0 -10px; border-radius: var(--wc-radius-control); cursor: pointer; }
+.dr-pl__tick:hover { background: var(--color-slate-50); }
+.dr-pl__tick:has(input:focus-visible) { outline: var(--wc-focus-ring-width, 2px) solid var(--wc-color-focus-ring); outline-offset: 0; }
+.dr-pl__box, .dr-pl__mark {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: var(--color-slate-0);
+  box-shadow: inset 0 0 0 2px var(--color-slate-500);
+}
+.dr-pl__mark { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--color-slate-300); }
+.dr-pl__box.is-on, .dr-pl__mark.is-on { background: var(--dr-meter-fill); box-shadow: none; }
+
+.dr-pl__body { display: grid; gap: 2px; min-width: 0; }
+.dr-pl__title { margin: 0; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.dr-pl__side { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: var(--wc-radius-pill); font: var(--wc-type-body-xs); font-weight: 700; background: var(--color-slate-50); color: var(--color-body-m); }
+.dr-pl__side.is-bank { background: var(--color-aurum-100); color: var(--color-aurum-900); }
+.dr-pl__state { padding-top: 2px; }
+
+@media (max-width: 599px) {
+  .dr-pl__step { grid-template-columns: 36px minmax(0, 1fr); }
+  .dr-pl__state { grid-column: 2; padding-top: 0; }
+  .dr-pl__state:empty { display: none; }
+}

@@ -12,6 +12,18 @@ function personas(): string[] {
 
 export const landingGuard = (): UrlTree => inject(Router).parseUrl('/home');
 
+/**
+ * Room pages built so far (one line per screen; a screen not listed is still a placeholder). The room home
+ * (DR-ROOM-01) is Home itself, so its own address forwards there.
+ */
+const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
+  'DR-ROOM-02': () => import('./features/room/journeys.page').then((m) => m.JourneysPage),
+  'DR-ROOM-04': () => import('./features/room/fit.page').then((m) => m.FitPage),
+  'DR-ROOM-05': () => import('./features/room/features.page').then((m) => m.FeaturesPage),
+  'DR-ROOM-09': () => import('./features/room/questions.page').then((m) => m.QuestionsPage),
+  'DR-ROOM-10': () => import('./features/room/plan.page').then((m) => m.PlanPage),
+};
+
 /** A section matches when the guest may open any of its pages (Read pages included: they open from Home). */
 const matchArea = (area: DrArea): CanMatchFn => () => tasksIn(area, personas()).length > 0;
 const matchScreen = (screenId: string): CanMatchFn => () => {
@@ -27,7 +39,7 @@ function areaRoute(area: DrArea): Route {
     data: { breadcrumb: `nav.area.${area.id}` },
     children: [
       area.id === 'home'
-        ? { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage), title: 'nav.area.home', data: { screenId: 'DR-HOM-01' } }
+        ? { path: '', pathMatch: 'full', loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage), title: 'nav.area.home', data: { screenId: 'DR-ROOM-01' } }
         : {
             path: '',
             pathMatch: 'full',
@@ -38,13 +50,17 @@ function areaRoute(area: DrArea): Route {
             }],
             children: [],
           },
-      ...area.screens.map((id) => ({
-        path: id.toLowerCase(),
-        canMatch: [matchScreen(id)],
-        loadComponent: () => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage),
-        title: screenById(id)?.title ?? id,
-        data: { screenId: id, breadcrumb: screenById(id)?.title ?? id },
-      })),
+      ...area.screens.map((id): Route =>
+        id === 'DR-ROOM-01'
+          ? { path: id.toLowerCase(), pathMatch: 'full', redirectTo: '/home' }
+          : {
+              path: id.toLowerCase(),
+              canMatch: [matchScreen(id)],
+              loadComponent: BUILT_SCREENS[id] ?? (() => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage)),
+              title: screenById(id)?.title ?? id,
+              data: { screenId: id, breadcrumb: screenById(id)?.title ?? id },
+            },
+      ),
     ],
   };
 }

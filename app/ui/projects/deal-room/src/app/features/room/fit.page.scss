@@ -1,0 +1,54 @@
+.dr-fit__loading { display: grid; gap: var(--wc-space-4); }
+
+.dr-fit__summary { display: grid; gap: var(--wc-space-4); }
+.dr-fit__hero { display: flex; align-items: baseline; gap: var(--wc-space-3); flex-wrap: wrap; }
+.dr-fit__big { font: var(--wc-type-kpi); font-size: 48px; line-height: 1; color: var(--color-heading); font-variant-numeric: tabular-nums; }
+.dr-fit__big-label { font: var(--wc-type-sh2); color: var(--color-body-m); }
+
+// Thin segmented bar: 8px, fully rounded ends, a 2px surface gap between parts, no text (the list carries it).
+.dr-fit__bar { display: flex; gap: 2px; height: 8px; border-radius: var(--wc-radius-pill); overflow: hidden; }
+.dr-fit__seg { display: block; height: 100%; min-width: 4px; }
+
+.dr-fit__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-1) var(--wc-space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.dr-fit__legend-row { display: grid; grid-template-columns: 10px 28px minmax(0, 1fr) auto; gap: var(--wc-space-2); align-items: center; min-height: 32px; border-bottom: 1px solid var(--color-divider); }
+.dr-fit__legend-row.is-zero { color: var(--wc-color-text-secondary); }
+.dr-fit__legend-row.is-zero .dr-fit__count, .dr-fit__legend-row.is-zero .dr-fit__code { color: var(--wc-color-text-secondary); }
+.dr-fit__swatch { width: 10px; height: 10px; border-radius: 3px; }
+.dr-fit__code { font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.dr-fit__label { min-width: 0; font: var(--wc-type-body-m); color: var(--color-body-m); overflow-wrap: anywhere; }
+.dr-fit__count { font: var(--wc-type-body-m-bold); color: var(--color-heading); font-variant-numeric: tabular-nums; text-align: right; min-width: 2ch; }
+
+.dr-fit__filters { display: flex; flex-wrap: wrap; gap: var(--wc-space-3) var(--wc-space-5); align-items: flex-end; }
+// The house segmented control is a size container (its frame takes no width from its options), so in a
+// wrapping row it must be given a definite basis or it collapses to its stacked phone layout. Each control
+// gets a basis wide enough for its labels on one line; when the row runs out of room a whole control
+// wraps to the next line (and on a phone each takes the full width), never a squeezed label.
+.dr-fit__filters > * { min-width: 0; max-width: 100%; }
+.dr-fit__area { flex: 0 1 320px; }
+.dr-fit__codefilter { flex: 1 1 420px; }
+.dr-fit__search { flex: 1 1 260px; max-width: 360px; }
+.dr-fit__showing { margin-top: calc(-1 * var(--wc-space-2)); }
+
+.dr-fit__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); }
+.dr-fit__item { display: grid; gap: var(--wc-space-2); justify-items: start; }
+.dr-fit__item-head { display: flex; flex-wrap: wrap; gap: var(--wc-space-2) var(--wc-space-3); justify-content: space-between; align-items: center; width: 100%; }
+.dr-fit__badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--wc-radius-pill);
+  font: var(--wc-type-body-s); color: var(--color-heading); background: var(--color-slate-25); box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+.dr-fit__badge-score { color: var(--wc-color-text-secondary); }
+.dr-fit__req { margin: 0; font: var(--wc-type-body-l); color: var(--color-heading); text-wrap: pretty; overflow-wrap: anywhere; }
+.dr-fit__toggle {
+  display: inline-flex; align-items: center; gap: var(--wc-space-2); min-height: var(--wc-target-min); padding: 0;
+  border: 0; background: none; cursor: pointer; font: var(--wc-type-body-m-bold); color: var(--color-hyperlink);
+}
+.dr-fit__chev { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; line-height: 1; }
+.dr-fit__answer {
+  margin: 0; padding: var(--wc-space-3) var(--wc-space-4); border-radius: var(--wc-radius-inner); background: var(--color-slate-25);
+  font: var(--wc-type-body-m); color: var(--color-body-m); text-wrap: pretty; overflow-wrap: anywhere; width: 100%; box-sizing: border-box;
+}
+.dr-fit__answer[hidden] { display: none; }
+
+@media (max-width: 599px) {
+  .dr-fit__area, .dr-fit__codefilter, .dr-fit__search { max-width: none; flex-basis: 100%; }
+}
