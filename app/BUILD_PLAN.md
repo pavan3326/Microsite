@@ -31,6 +31,8 @@ The reviewed prototype, on real data.
 | Claim, name and downgrade checks; sign-off routing and returns | SC-D09, SC-D10, SC-D12, SC-D13 |
 | Who holds what, submission check, read as the bank | SC-D17, SC-D21 |
 | Export into the bank's own template and lock | SC-D23 |
+| Meeting notes on the deal, upload and check, my actions, decision log | SC-K01 to SC-K04 |
+| Minutes reader (rules-based first, AI when the gateway is ready), action reminders and escalation | SC-K05, SC-K06 |
 
 The fit matcher (SC-D06) starts as a library lookup with Oracle Text. AI drafting comes when the AI gateway is available.
 

@@ -259,7 +259,7 @@ function renderWH(){
  $('#p-wh').innerHTML=`<p class="lead">One screen per task. Each person sees only the screens and fields their job needs, and the server applies the same rules.</p>
  <div class="wh-rules"><div class="card"><b>Menu holds the jobs</b><p>A screen is in your menu only if you work or review there.</p></div><div class="card"><b>The rest opens in context</b><p>Read-only screens open from the deal, bid or room.</p></div><div class="card"><b>Hidden means not sent</b><p>A field you can't see never leaves the server.</p></div></div>
  <div class="wh-top"><label>Show screens for${sel}</label></div>
- <div class="wh-stats"><div class="card stat"><b>${menu.length}</b><span>screens in their menu</span></div><div class="card stat"><b>${rec.length}</b><span>open from a deal, bid or room</span></div><div class="card stat"><b>${fE}</b><span>bid fields they can change</span></div></div>
+ <div class="wh-stats"><div class="card stat"><b>${menu.length}</b><span>screens in their menu</span></div><div class="card stat"><b>${rec.length}</b><span>open from a deal, bid or room</span></div><div class="card stat"><b>${fE}</b><span>fields they can change</span></div></div>
  <h2 class="s">In their menu</h2>${menu.length?group(menu):'<div class="card empty">Nothing in the menu. This person only reads, from links they are sent.</div>'}
  <h2 class="s">Opens from the record</h2>${rec.length?group(rec):'<div class="card empty">Nothing read-only. Every screen they open is one they work on.</div>'}`;
  const s=$('#whp');s.onchange=()=>{WP=s.value;renderWH();$('#whp').focus()};

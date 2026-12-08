@@ -1,6 +1,6 @@
 # Deal Studio scope: items to journeys and events
 
-148 scope items, 83 journeys, 76 events. Built from the scope data; do not edit by hand.
+156 scope items, 86 journeys, 84 events. Built from the scope data; do not edit by hand.
 
 ## Platform foundation
 
@@ -101,7 +101,7 @@
 | SC-D05 | Scale mapping for the bid | UJ-D04 Map the bank's scale | scale.published |
 | SC-D06 | Fit matcher: match to library, draft from MSOCK, band | UJ-D05 First pass: match, draft and band | line.drafted, line.flagged |
 | SC-D07 | First-pass assignment by section | UJ-D05 First pass: match, draft and band | line.assigned |
-| SC-D08 | Requirements workbench: lanes, focus line, source panel | UJ-D06 Work the lines | line.fit.changed, line.approved |
+| SC-D08 | Requirements workbench: lanes, focus line, source panel | UJ-D06 Work the lines | line.fit.changed, line.approved, line.updated |
 | SC-D09 | Claim check against source, with the source's wording | UJ-D06 Work the lines | line.flagged |
 | SC-D10 | Client-name and internal-term check on lines | UJ-D06 Work the lines | line.flagged |
 | SC-D11 | One approval rule and its reasons | UJ-D06 Work the lines, UJ-D07 Sign off what binds us | line.approved |
@@ -200,6 +200,19 @@
 | SC-J12 | Automated quality and NFR gates in the release pipeline | - | - |
 | SC-J13 | Secrets vault, Kubernetes, Terraform, GitOps | - | - |
 
+## Deal team collaboration
+
+| Item | What | Journeys | Events |
+|---|---|---|---|
+| SC-K01 | Meeting notes on the deal: type, attendees, notes, decisions, actions | UJ-E07 Record an internal meeting | meeting.recorded, minutes.confirmed |
+| SC-K02 | Upload minutes or a transcript and check the drafted result | UJ-E07 Record an internal meeting | meeting.recorded, minutes.drafted, minutes.confirmed |
+| SC-K03 | My actions and the deal's action list | UJ-E08 Work and close my actions, UJ-E09 Review decisions and open actions on a deal | action.assigned, action.overdue, action.closed |
+| SC-K04 | Decision log on the deal | UJ-E09 Review decisions and open actions on a deal | decision.recorded |
+| SC-K05 | Minutes transposer: summary, decisions, actions, owners and dates from a document | UJ-E07 Record an internal meeting | minutes.drafted |
+| SC-K06 | Action engine: reminders, overdue escalation, links to who holds what | UJ-E08 Work and close my actions | action.assigned, action.overdue, action.closed |
+| SC-K07 | Meeting types, default agendas and visibility rules | UJ-E07 Record an internal meeting | - |
+| SC-K08 | Calendar and meeting transcript import | UJ-E07 Record an internal meeting | meeting.recorded |
+
 ## Journeys and the items that carry them
 
 | Journey | Items |
@@ -270,6 +283,9 @@
 | UJ-E04 Generate the BRDs and contract papers | SC-B16, SC-E04, SC-E05, SC-E06 |
 | UJ-E05 Accept and sign | SC-E08 |
 | UJ-E06 Close won or lost | SC-E09, SC-E10 |
+| UJ-E07 Record an internal meeting | SC-K01, SC-K02, SC-K05, SC-K07, SC-K08 |
+| UJ-E08 Work and close my actions | SC-K03, SC-K06 |
+| UJ-E09 Review decisions and open actions on a deal | SC-K03, SC-K04 |
 | UJ-F01 Request a sandbox | SC-A08, SC-F01 |
 | UJ-F02 Fulfil a sandbox request | SC-B18, SC-F02, SC-F03, SC-F05 |
 | UJ-F03 Extend, expire and reclaim | SC-F04 |

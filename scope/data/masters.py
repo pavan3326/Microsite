@@ -369,6 +369,18 @@ UJ = [
      "Outcome and reason are recorded; won scope becomes Day 0, lost lessons go back to templates",
      "Record the outcome and reason; trigger handover or the lessons loop; expire or keep the room",
      "CP (P5 gate; Lost at P5; Won to Day 0)", "Concept"),
+    ("UJ-E07", "E", "Record an internal meeting", "SEL, BID, FNL, COM, BUH", "A deal team meeting ends: kick-off, strategy call, stand-up, solution, pricing or deal review",
+     "Confirmed minutes on the deal, with decisions in the decision log and actions assigned to named people",
+     "Pick the deal and meeting type; type the notes or upload the minutes or transcript; check the drafted summary, decisions and actions against the source; fix owners and dates; confirm",
+     "TR (meeting minutes and action items, typed or uploaded)", "Not started"),
+    ("UJ-E08", "E", "Work and close my actions", "SEL, BID, FNL, TEC, COM, SIZ, LEG, PRV", "An action is assigned to me from a meeting",
+     "The action is done, with a note or a link to what was produced; overdue actions reach the meeting owner",
+     "See my open actions across deals; update, hand over or close with a note; reminders before due; overdue goes to the owner and the deal's lead",
+     "TR (action items follow-up)", "Not started"),
+    ("UJ-E09", "E", "Review decisions and open actions on a deal", "BUH, SEL, BID", "Before a gate, a deal review or a hand-over",
+     "One view of what was decided, by whom, when and in which meeting, and what is still open",
+     "Open the deal's decision log and action list; filter by meeting and owner; chase or re-assign",
+     "TR (decision log from meetings)", "Not started"),
 
     # ---- F. Environments
     ("UJ-F01", "F", "Request a sandbox", "SEL", "A prospect's selection is ready to try",
@@ -505,6 +517,7 @@ EV = [
     ("EV-BID-14", "Requirements", "line.stale", "A line waits past the age threshold", "Scheduler", "Bid manager", "WB: who holds what, oldest line. NEW threshold setting, default 3 days"),
     ("EV-BID-15", "Requirements", "bid.submission_checked", "The submission check is run", "Presales workbench", "Bid manager, final approver", "WB: submission check"),
     ("EV-BID-16", "Requirements", "bid.submitted", "The response is exported and lines are locked", "Presales workbench", "Audit, room, CRM", "ST: line state Locked"),
+    ("EV-BID-17", "Requirements", "line.updated", "A line owner changes the answer, fit, days, promise date or partner cost", "Presales workbench", "Audit, who holds what", "Our rule: a change to money or dates on an approved line sends it back for sign-off"),
     # Commercial
     ("EV-COM-01", "Commercial", "proposal.drafted", "A proposal is priced from a selection or a bid", "Pricing engine", "Deal desk", "CP: price books and pricing models"),
     ("EV-COM-02", "Commercial", "discount.requested", "A discount exceeds the requester's limit", "Deal desk console", "Workflow (approval matrix)", "CP: discount approval matrix (deal desk setting)"),
@@ -535,6 +548,13 @@ EV = [
     # Audit
     ("EV-AUD-01", "Audit", "audit.recorded", "Any view, change, approval or acceptance", "Every service", "Immutable audit store", "CP: audit, kept 7 years by default"),
     ("EV-AUD-02", "Audit", "evidence.exported", "An evidence pack is exported", "Admin and configuration", "Requester", "CP: everything is evidenced"),
+    ("EV-MTG-01", "Meetings", "meeting.recorded", "Notes are typed or minutes are uploaded for a deal team meeting", "Seller workspace", "Minutes transposer, Audit", "Team request: internal meetings and their minutes are kept on the deal"),
+    ("EV-MTG-02", "Meetings", "minutes.drafted", "The transposer turns an uploaded document into draft minutes", "Minutes transposer", "Meeting owner", "Our rule: a draft is never shared until a person confirms it"),
+    ("EV-MTG-03", "Meetings", "minutes.confirmed", "The meeting owner confirms the minutes", "Seller workspace", "Decision log, Action engine, Notifications", "Our rule: confirmation publishes to the deal team only; never to the deal room"),
+    ("EV-MTG-04", "Meetings", "decision.recorded", "A confirmed decision is added to the deal's decision log", "Decision log", "Audit, Leadership command centre", "No outside rule; kept as evidence for gates and hand-over"),
+    ("EV-MTG-05", "Meetings", "action.assigned", "An action gets an owner and a due date", "Action engine", "Notifications, Seller workspace", "No outside rule"),
+    ("EV-MTG-06", "Meetings", "action.overdue", "An action passes its due date while still open", "Action engine", "Meeting owner, Deal lead", "Setting: reminder and escalation days per business unit"),
+    ("EV-MTG-07", "Meetings", "action.closed", "The owner closes an action with a note", "Seller workspace", "Meeting owner, Audit", "No outside rule"),
     ("EV-AUD-03", "Audit", "data.deleted", "Personal data is deleted after close under the retention policy", "Privacy service", "Audit", "CP: privacy, data deleted after close; consent per GDPR, UK GDPR, PDPA, DPDP, PDPL"),
 ]
 
@@ -585,6 +605,10 @@ ENTITIES = [
     ("Collaboration", "Message", "A message in a thread", "CP", "New"),
     ("Collaboration", "Meeting", "A meeting with recording", "CP", "Integrated (calendar)"),
     ("Collaboration", "Notification", "An email, SMS or in-app notice", "CP", "New"),
+    ("Collaboration", "Internal meeting", "A deal team meeting: type, date, attendees, the deal it belongs to, who may see it", "TR", "New, from the meetings request"),
+    ("Collaboration", "Minutes", "Typed notes or an uploaded document with its draft and confirmed versions", "TR", "New, from the meetings request"),
+    ("Collaboration", "Decision", "A decision with who made it, when, the reason and the meeting it came from", "TR", "New, from the meetings request"),
+    ("Collaboration", "Action item", "An action with owner, due date, status, closing note and source line", "TR", "New, from the meetings request"),
     ("Environment", "Sandbox request", "A request with features, brand, data pack", "CP", "New"),
     ("Environment", "Sandbox workspace", "An entity on the shared sandbox", "CP", "New"),
     ("Environment", "Feature flag set", "Flags derived from the selection", "CP", "New"),
@@ -600,6 +624,10 @@ ENTITIES = [
 # ---------------------------------------------------------------- lists of values and metadata
 # list, example values, owner, scope at which it is usually set, source
 LOVS = [
+    ("Internal meeting types", "Bid kick-off, Strategy call, Bid stand-up, Solution review, Pricing review, Deal review, Win and loss review, Hand-over", "Sales operations", "Business unit", "TR"),
+    ("Minutes source", "Typed, Uploaded document, Meeting transcript", "Platform admin", "Global (fixed)", "TR"),
+    ("Action status", "Open, In progress, Waiting on someone, Done, Dropped", "Platform admin", "Global (fixed)", "TR"),
+    ("Meeting visibility", "Deal team, Named attendees only, Commercial in confidence", "Sales operations", "Business unit", "TR"),
     ("Configuration scopes", "Global, Business unit, Product line, Region and country, Opportunity type, Template, Deal room", "Platform admin", "Global (fixed)", "CP"),
     ("Business units", "Consumer Banking, Capital Markets", "Platform admin", "Global", "CP"),
     ("Product lines", "Wealth, Custody, Fund Accounting, Transfer Agency, Brokerage, Core Banking, Lending, Cards, Payments, Transaction Banking, Treasury, Central Banking, Insurance, Purple Fabric AI", "Platform admin", "Global", "CP (14 product lines)"),

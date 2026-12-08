@@ -33,7 +33,7 @@ CSS = ROOT.parent / "design" / "options_workbench" / "shared" / "symphony.css"
 # ------------------------------------------------------------------ plain words for source codes
 SOURCE_WORDS = {
     "CP": "Concept", "ST": "Strategy note", "AR": "Architecture note", "PJ": "Persona journeys note",
-    "WB": "Workbench prototype", "RB": "Briefing call", "DR": "Sample deal room",
+    "WB": "Workbench prototype", "RB": "Briefing call", "DR": "Sample deal room", "TR": "Team request, 8 Dec 2026",
 }
 _src_re = re.compile(r"\b(" + "|".join(SOURCE_WORDS) + r")\b")
 

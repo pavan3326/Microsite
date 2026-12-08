@@ -235,11 +235,36 @@ SCREENS = [
                               "SEL": ("Read", "See onboarding progress")}),
     ("SC-G03", "DR-ROOM-15", {"EXC": ("Read", "Release notes, usage and what to add next"),
                               "SEL": ("Work", "Open an upsell room, prepare renewal")}),
+    # ---------------------------------------------------------------- Internal meetings, decisions and actions (C02)
+    ("SC-K01", "DS-MTG-01", {"SEL": ("Work", "Record the deal's meetings and confirm the minutes"),
+                             "BID": ("Work", "Record bid kick-offs and stand-ups"),
+                             "FNL": ("Work", "Record solution reviews they run"),
+                             "COM": ("Work", "Record pricing reviews, kept commercial in confidence"),
+                             "BUH": ("Read", "Read the minutes of deals in their unit"),
+                             "TEC": ("Read", "Read minutes of meetings they attended"),
+                             "PRV": ("Read", "Read minutes of meetings they attended")}),
+    ("SC-K02", "DS-MTG-02", {"SEL": ("Work", "Upload minutes or a transcript, check the draft, confirm"),
+                             "BID": ("Work", "Upload stand-up notes and confirm the actions"),
+                             "FNL": ("Work", "Upload solution review notes"),
+                             "COM": ("Work", "Upload pricing review notes")}),
+    ("SC-K03", "DS-MTG-03", {"SEL": ("Work", "Work their actions and chase the deal's open ones"),
+                             "BID": ("Work", "Chase the bid's open actions"),
+                             "FNL": ("Work", "Work and close their actions"),
+                             "TEC": ("Work", "Work and close their actions"),
+                             "COM": ("Work", "Work and close their actions"),
+                             "SIZ": ("Work", "Work and close their actions"),
+                             "LEG": ("Work", "Work and close their actions"),
+                             "PRV": ("Work", "Work and close their actions"),
+                             "BUH": ("Read", "See overdue actions on deals in their unit")}),
+    ("SC-K04", "DS-MTG-04", {"BUH": ("Read", "See what was decided before a gate"),
+                             "SEL": ("Read", "See the deal's decisions in one place"),
+                             "BID": ("Read", "See bid decisions and who made them")}),
     # ---------------------------------------------------------------- Partner portal (C10)
     ("SC-I01", "DS-PTR-01", {"PAR": ("Work", "Register a deal and work co-branded rooms"),
                              "SEL": ("Review", "Approve a partner's deal registration")}),
 ]
 
+MTGW = ("SEL", "BID", "FNL", "COM")  # can record a meeting; "E owner" here means the person who recorded it
 # ---------------------------------------------------------------- field policy, formal bid slice
 BIDP = ("FNL", "TEC", "SIZ", "LEG")  # line owners; each owns the lines in their own sections
 FIELDS = [
@@ -312,4 +337,34 @@ FIELDS = [
      {"BID": "R", "FAP": "R", "SEL": "R"}),
     ("DS-BID-11", "Check", "Final sign-off", "The final approver's decision and note", "Action and text", "Decision", "Approve, Return", "Yes",
      {"FAP": "E", "BID": "R", "SEL": "R"}),
+    # DS-MTG-01 meeting notes. Pricing reviews are commercial in confidence: only attendees, commercial and the BU head see them.
+    ("DS-MTG-01", "Meeting", "Deal", "The deal or bid the meeting belongs to", "Pick from list", "Reference", "Deals the person is on", "Yes",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Meeting", "Meeting type", "Kick-off, strategy call, stand-up and so on", "Pick one", "Code", "Internal meeting types", "Yes",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Meeting", "Date and attendees", "When it happened and who was there", "Date, pick people", "Timestamp, Reference", "People on the deal team", "Yes",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Meeting", "Visibility", "Deal team, named attendees only, or commercial in confidence", "Pick one", "Code", "Meeting visibility", "Yes",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R"}),
+    ("DS-MTG-01", "Minutes", "Summary and notes", "What was discussed, in plain words", "Text area", "Text", "", "Yes to confirm",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Minutes", "Decisions", "Each decision, who made it and why", "Rows", "Text, Reference", "", "",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Minutes", "Actions", "Each action with one owner and a due date", "Rows", "Text, Reference, Date", "People on the deal team", "Owner and date per action",
+     {**{p: "E owner" for p in MTGW}, "BUH": "R", "TEC": "R", "PRV": "R"}),
+    ("DS-MTG-01", "Minutes", "Price and margin points", "Commercial figures discussed in a pricing review", "Text area", "Text", "", "",
+     {"COM": "E owner", "BUH": "R", "SEL": "R"}),
+    # DS-MTG-02 upload and check
+    ("DS-MTG-02", "Upload", "Document", "Minutes in Word or PDF, or a call transcript", "File upload", "File", "docx, pdf, txt, vtt", "Yes", {p: "E" for p in MTGW}),
+    ("DS-MTG-02", "Draft", "Drafted summary, decisions and actions", "What the transposer read, each tied to its source line", "Shown, editable before confirm", "Text", "", "",
+     {p: "E" for p in MTGW}),
+    ("DS-MTG-02", "Draft", "Unmatched names and dates", "Owners or dates the reader could not place, left blank", "Pick a person, date", "Reference, Date", "People on the deal team", "Yes to confirm",
+     {p: "E" for p in MTGW}),
+    # DS-MTG-03 actions
+    ("DS-MTG-03", "Action", "Action, owner and due date", "What, who and by when", "Text, pick a person, date", "Text, Reference, Date", "People on the deal team", "Yes",
+     {"SEL": "E", "BID": "E", **{p: "R" for p in ("FNL", "TEC", "COM", "SIZ", "LEG", "PRV", "BUH")}}),
+    ("DS-MTG-03", "Action", "Status and closing note", "Where it stands and what was done", "Pick one, text", "Code, Text", "Action status", "Note when closing",
+     {**{p: "E owner" for p in ("FNL", "TEC", "COM", "SIZ", "LEG", "PRV")}, "SEL": "E", "BID": "E", "BUH": "R"}),
+    ("DS-MTG-03", "Action", "Source meeting", "The meeting and line the action came from", "Shown", "Reference", "", "",
+     {p: "R" for p in ("SEL", "BID", "FNL", "TEC", "COM", "SIZ", "LEG", "PRV", "BUH")}),
 ]
