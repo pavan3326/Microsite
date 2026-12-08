@@ -1,0 +1,139 @@
+{
+  "submission": {
+    "title": "Submission check",
+    "loading": "Loading the submission check",
+    "loadError": "We could not load the submission check just now",
+    "retry": "Try again",
+    "pickBid": "Bid",
+    "due": "Due {{date}}",
+    "export": "Export the response",
+    "tabs": {
+      "label": "Submission check views",
+      "check": "Check",
+      "bank": "Read as the bank"
+    },
+    "ready": {
+      "yes": "Ready for the final sign-off",
+      "submitted": "Submitted. The response is locked.",
+      "block": "{{n}} lines still block the response",
+      "blockOne": "1 line still blocks the response",
+      "load": "{{n}} lines of the RFP are not loaded yet",
+      "loadOne": "1 line of the RFP is not loaded yet",
+      "progress": "{{approved}} of {{total}} lines approved."
+    },
+    "score": {
+      "now": "Bank score now",
+      "outOf": "of {{max}}",
+      "over": "over {{n}} approved lines",
+      "none": "Not scored yet",
+      "projected": "If every line goes as drafted",
+      "ifAll": "over {{n}} lines with a fit"
+    },
+    "exposure": {
+      "title": "Priced work",
+      "days": "{{days}} days on {{n}} priced lines",
+      "noDays": "Days not set yet",
+      "none": "No priced lines"
+    },
+    "bar": {
+      "aria": "{{approved}} approved, {{signoff}} in sign-off, {{returned}} returned, {{inWork}} in work and {{notLoaded}} not loaded, of {{total}} lines.",
+      "legend": "Line states",
+      "approved": "Approved",
+      "signoff": "In sign-off",
+      "returned": "Returned",
+      "inWork": "In work",
+      "notLoaded": "Not loaded"
+    },
+    "checks": {
+      "title": "Checks before submission",
+      "allLoaded": "Every line of the RFP is loaded",
+      "answeredApproved": "Every line is answered and approved",
+      "noNameOrClaim": "No other client's name and no claim beyond the source",
+      "datedHaveRelease": "Every dated line names a release",
+      "pricedHaveDays": "Every priced line has its days",
+      "partnerHaveCost": "Every partner line has the partner's cost",
+      "ok": "Passed",
+      "fail": "{{n}} lines: {{refs}}",
+      "failOne": "1 line: {{refs}}",
+      "toLoad": "{{n}} lines to load",
+      "toLoadOne": "1 line to load"
+    },
+    "blockers": {
+      "title": "What still blocks the response",
+      "lead": "Grouped by who holds each line, oldest first. Open a line to clear it on the workbench.",
+      "none": "Nothing blocks the response.",
+      "nobody": "Not picked up yet",
+      "count": "{{n}} lines",
+      "countOne": "1 line",
+      "oldest": "oldest {{age}}",
+      "line": "Line",
+      "section": "Section",
+      "why": "What it needs",
+      "waiting": "Waiting",
+      "open": "Open {{ref}} on the workbench"
+    },
+    "why": {
+      "no_answer": "An answer",
+      "name": "Another client's name taken out",
+      "claim": "A claim cut back to its source",
+      "no_fit": "Our fit",
+      "no_days": "Its days",
+      "no_release": "A release",
+      "signoff": "A sign-off",
+      "returned": "A fix after it was returned",
+      "changed": "Approval again after a change",
+      "to_approve": "Approval"
+    },
+    "age": {
+      "today": "today",
+      "day": "1 day",
+      "days": "{{n}} days"
+    },
+    "signoff": {
+      "title": "Final sign-off",
+      "verb": "sign off",
+      "approve": "Approve and lock",
+      "return": "Return with a note",
+      "releases": "We lock all {{n}} lines and mark the bid submitted. Nobody can change a line after that, and we can export the response.",
+      "attest": "I read the response as the bank will receive it, and I approve it for submission.",
+      "notYours": "The final approver signs off the response.",
+      "doneTitle": "Signed off",
+      "doneBy": "{{name}} approved the response on {{when}}.",
+      "locked": "{{n}} lines are locked.",
+      "history": "Decisions",
+      "histBy": "{{name}}, {{when}}",
+      "decision": {
+        "approve": "Approved",
+        "return": "Returned"
+      }
+    },
+    "bank": {
+      "loadError": "We could not load the bank's view just now",
+      "title": "What {{bank}} receives",
+      "lead": "{{n}} lines, scored on the bank's own scale. {{approved}} approved so far. A line not approved yet is marked and would not go.",
+      "codes": "The bank's codes",
+      "scores": "scores {{score}}",
+      "sectionCount": "{{n}} of {{total}} lines",
+      "noLines": "No lines are loaded in this section yet.",
+      "ref": "Reference",
+      "requirement": "Requirement",
+      "code": "Response code",
+      "score": "Score",
+      "answer": "Our answer",
+      "noCode": "No code yet",
+      "noAnswer": "No answer yet",
+      "notApproved": "Not approved yet",
+      "warn": {
+        "name": "Another client's name",
+        "claim": "Beyond the source"
+      }
+    },
+    "toast": {
+      "approved": "Signed off. The response is locked and ready to export.",
+      "returned": "Returned to the bid manager with your note.",
+      "exported": "Exported {{file}}.",
+      "exportedBank": "Exported {{file}} in the bank's own layout.",
+      "failed": "That did not go through."
+    }
+  }
+}

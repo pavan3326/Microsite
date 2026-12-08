@@ -81,6 +81,59 @@ final class LineView {
         return m;
     }
 
+    /**
+     * The approve action as the workbench reads it. {@code fourEyes} is true when segregation of duties (D1) moved the
+     * sign-off away from this person; {@code signer} is the name of the person the step concerns: who a line is sent
+     * to before "Send for sign-off", who it waits on, or the reviewer signing it. The screen no longer reads either
+     * from the reason text.
+     */
+    static Map<String, Object> approveAction(ApprovalRule.Verdict v) {
+        return map("ok", v.ok(), "label", v.label(), "outcome", v.outcome() == null ? null : v.outcome().name().toLowerCase(),
+                "reason", v.reason(), "fourEyes", v.fourEyes(), "signer", v.signer() == null ? null : v.signer().name());
+    }
+
+    /**
+     * Reopen (un-approve): the person who approved a line may take the approval back while the bid is open, as long
+     * as they are still a reviewer on the bid ({@code reviewer}: they hold the approve permission or are one of the
+     * bid's named signers). Audited; the line goes back to its owner in edit.
+     */
+    static Map<String, Object> reopenAction(LineRow l, long callerId, boolean bidOpen, boolean reviewer) {
+        String reason;
+        if (!bidOpen) {
+            reason = "The response was submitted. Its lines can no longer change.";
+        } else if (!"APPROVED".equals(l.status())) {
+            reason = "Only an approved line can be reopened.";
+        } else if (l.approvedBy() == null || l.approvedBy().userId() != callerId) {
+            reason = l.approvedBy() == null ? "Only the person who approved this line can reopen it."
+                    : "Only " + l.approvedBy().name() + ", who approved this line, can reopen it.";
+        } else if (!reviewer) {
+            reason = "Only a reviewer on this bid can reopen a line.";
+        } else {
+            reason = null;
+        }
+        return map("ok", reason == null, "reason", reason);
+    }
+
+    /** Still a reviewer on this bid: holds the approve permission, or is one of the bid's named signers. */
+    static boolean reviewer(BidDao.BidRow b, long userId, boolean approver) {
+        return approver || isUser(b.commercialSigner(), userId) || isUser(b.productSigner(), userId)
+                || isUser(b.finalApprover(), userId);
+    }
+
+    private static boolean isUser(BidDao.Person p, long userId) {
+        return p != null && p.userId() == userId;
+    }
+
+    /**
+     * Facts derived from fields the person may see. {@code nameFound}, the other client's name the check found, goes
+     * with the name flag, so it follows the access of {@code flags}.
+     */
+    static void addDerived(Map<String, Object> visible, LineRow l) {
+        if (visible.containsKey("flags") && l.flags().contains("NAME") && l.nameFound() != null) {
+            visible.put("nameFound", l.nameFound());
+        }
+    }
+
     static Map<String, Object> person(Person p) {
         return p == null ? null : map("login", p.login(), "name", p.name());
     }

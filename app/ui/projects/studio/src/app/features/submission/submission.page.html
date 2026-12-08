@@ -1,0 +1,276 @@
+<wc-page-header [title]="submission()?.title ?? ('submission.title' | transloco)" [loading]="state() === 'loading'" [description]="description()">
+  <div wcPageActions class="sb-head">
+    @if (bidList().length > 1) {
+      <label class="sb-pick">
+        <span class="sb-sr">{{ 'submission.pickBid' | transloco }}</span>
+        <select class="sb-select" [value]="bidRef()" (change)="pickBid($any($event.target).value)" data-testid="DS-BID-11__bid">
+          @for (b of bidList(); track b.ref) {
+            <option [value]="b.ref" [selected]="b.ref === bidRef()">{{ b.ref }} · {{ b.title }}</option>
+          }
+        </select>
+      </label>
+    }
+    @if (submission(); as s) {
+      @if (submitted()) {
+        <button wcButton variant="primary" type="button" [icon]="I.download" [loading]="exporting()" [disabledReason]="s.actions.export.ok ? '' : (s.actions.export.reason ?? '')" (click)="export()" data-testid="DS-BID-11__export">
+          {{ 'submission.export' | transloco }}
+        </button>
+      }
+    }
+  </div>
+</wc-page-header>
+
+@if (state() === 'error') {
+  <wc-banner tone="error" scope="section" [title]="'submission.loadError' | transloco" [body]="error()" data-testid="DS-BID-11__error">
+    <button wcBannerAction type="button" class="sb-link" (click)="load(bidRef())">{{ 'submission.retry' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (state() === 'loading') {
+  <div class="sb-loading" aria-busy="true" [attr.aria-label]="'submission.loading' | transloco">
+    <wc-skeleton shape="block" height="160px" />
+    <wc-skeleton preset="list" [rows]="6" />
+  </div>
+}
+
+@if (state() === 'ready' && submission(); as s) {
+  <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="setTab($event)" [label]="'submission.tabs.label' | transloco" data-testid="DS-BID-11__tabs">
+    @if (tab() === 'check') {
+      <div class="sb-layout">
+        <div class="sb-main">
+          <!-- ============================================================ readiness -->
+          <section class="sb-card sb-ready" [class.is-ready]="s.ready || submitted()" aria-labelledby="sb-ready-h" data-testid="DS-BID-11__ready">
+            <div class="sb-ready__top">
+              <div class="sb-ready__say">
+                <h2 id="sb-ready-h" class="sb-h2">
+                  <wc-icon [icon]="submitted() ? I.lock : s.ready ? I.pass : I.alert" size="sm" />
+                  {{ headline() }}
+                </h2>
+                <p class="sb-muted">
+                  {{ 'submission.ready.progress' | transloco: { approved: s.progress.approved, total: s.progress.total } }}
+                </p>
+              </div>
+              <dl class="sb-figs">
+                @if (s.score; as sc) {
+                <div class="sb-fig" data-testid="DS-BID-11__score">
+                  <dt>{{ 'submission.score.now' | transloco }}</dt>
+                  @if (sc.current) {
+                    <dd class="sb-fig__v">{{ sc.current }} @if (sc.outOf) { <small>{{ 'submission.score.outOf' | transloco: { max: sc.outOf } }}</small> }</dd>
+                    <dd class="sb-fig__s">{{ 'submission.score.over' | transloco: { n: sc.scored } }}</dd>
+                  } @else {
+                    <dd class="sb-fig__v sb-fig__v--none">{{ 'submission.score.none' | transloco }}</dd>
+                  }
+                </div>
+                @if (sc.projected && !submitted()) {
+                  <div class="sb-fig">
+                    <dt>{{ 'submission.score.projected' | transloco }}</dt>
+                    <dd class="sb-fig__v">{{ sc.projected }} @if (sc.outOf) { <small>{{ 'submission.score.outOf' | transloco: { max: sc.outOf } }}</small> }</dd>
+                    <dd class="sb-fig__s">{{ 'submission.score.ifAll' | transloco: { n: sc.withFit } }}</dd>
+                  </div>
+                }
+                }
+                @if (s.exposure; as x) {
+                  <div class="sb-fig" data-testid="DS-BID-11__exposure">
+                    <dt>{{ 'submission.exposure.title' | transloco }}</dt>
+                    @if (x.cost) {
+                      <dd class="sb-fig__v">{{ money(x.cost) }}</dd>
+                      <dd class="sb-fig__s">{{ 'submission.exposure.days' | transloco: { days: x.days, n: x.pricedLines } }}</dd>
+                    } @else if (x.pricedLines) {
+                      <dd class="sb-fig__v sb-fig__v--none">{{ 'submission.exposure.noDays' | transloco }}</dd>
+                    } @else {
+                      <dd class="sb-fig__v sb-fig__v--none">{{ 'submission.exposure.none' | transloco }}</dd>
+                    }
+                  </div>
+                }
+              </dl>
+            </div>
+
+            @if (segs().length) {
+              <div class="sb-bar" role="img" [attr.aria-label]="'submission.bar.aria' | transloco: { approved: s.progress.approved, signoff: s.progress.signoff, returned: s.progress.returned, inWork: s.progress.inWork, notLoaded: s.progress.notLoaded, total: s.progress.total }">
+                @for (g of segs(); track g.id) {
+                  <i class="sb-bar__seg sb-seg--{{ g.id }}" [style.flex-grow]="g.count" [title]="('submission.bar.' + g.id | transloco) + ': ' + g.count"></i>
+                }
+              </div>
+              <ul class="sb-legend" [attr.aria-label]="'submission.bar.legend' | transloco">
+                @for (g of segs(); track g.id) {
+                  <li><i class="sb-swatch sb-seg--{{ g.id }}" aria-hidden="true"></i>{{ 'submission.bar.' + g.id | transloco }} <b>{{ g.count }}</b></li>
+                }
+              </ul>
+            }
+          </section>
+
+          <!-- ============================================================ the six checks -->
+          <section class="sb-card" aria-labelledby="sb-checks-h" data-testid="DS-BID-11__checks">
+            <h2 id="sb-checks-h" class="sb-h3">{{ 'submission.checks.title' | transloco }}</h2>
+            <ul class="sb-checks">
+              @for (c of s.checks; track c.code) {
+                <li class="sb-check" [class.is-ok]="c.ok" [attr.data-testid]="'DS-BID-11__check-' + c.code">
+                  <wc-icon [icon]="c.ok ? I.pass : I.fail" size="sm" />
+                  <span class="sb-check__l">{{ 'submission.checks.' + c.code | transloco }}</span>
+                  <span class="sb-check__s">{{ c.ok ? ('submission.checks.ok' | transloco) : checkDetail(c) }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- ============================================================ blockers by holder -->
+          @if (s.blockingLinesByHolder; as groups) {
+            <section class="sb-card" aria-labelledby="sb-block-h" data-testid="DS-BID-11__blockers">
+              <h2 id="sb-block-h" class="sb-h3">{{ 'submission.blockers.title' | transloco }}</h2>
+              @if (!groups.length) {
+                <p class="sb-empty">{{ 'submission.blockers.none' | transloco }}</p>
+              } @else {
+                <p class="sb-muted">{{ 'submission.blockers.lead' | transloco }}</p>
+                @for (g of groups; track g.holder?.login ?? '') {
+                  <div class="sb-group" data-testid="DS-BID-11__holder">
+                    <h3 class="sb-group__h">
+                      <span>{{ holderName(g) }}</span>
+                      <span class="sb-muted">{{ (g.count === 1 ? 'submission.blockers.countOne' : 'submission.blockers.count') | transloco: { n: g.count } }}
+                        @if (waited(g.oldestSince)) { · {{ 'submission.blockers.oldest' | transloco: { age: waited(g.oldestSince) } }} }</span>
+                    </h3>
+                    <table class="sb-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{{ 'submission.blockers.line' | transloco }}</th>
+                          <th scope="col">{{ 'submission.blockers.section' | transloco }}</th>
+                          <th scope="col">{{ 'submission.blockers.why' | transloco }}</th>
+                          <th scope="col" class="sb-num">{{ 'submission.blockers.waiting' | transloco }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (l of g.lines; track l.ref) {
+                          <tr>
+                            <td data-label=""><a class="sb-ref" routerLink="../ds-bid-04" [queryParams]="lineLink(l.ref)" [attr.aria-label]="'submission.blockers.open' | transloco: { ref: l.ref }">{{ l.ref }}</a></td>
+                            <td [attr.data-label]="'submission.blockers.section' | transloco">{{ l.sectionName ?? l.section }}</td>
+                            <td [attr.data-label]="'submission.blockers.why' | transloco">{{ 'submission.why.' + l.why | transloco }}</td>
+                            <td class="sb-num" [class.is-old]="old(l.since)" [attr.data-label]="'submission.blockers.waiting' | transloco">{{ waited(l.since) || '-' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              }
+            </section>
+          }
+        </div>
+
+        <!-- ============================================================ final sign-off -->
+        @if (s.finalSignOff; as f) {
+          <aside class="sb-side" [attr.aria-label]="'submission.signoff.title' | transloco" data-testid="DS-BID-11__signoff">
+            @if (submitted() && f.latest; as d) {
+              <section class="sb-card sb-done">
+                <h2 class="sb-h3"><wc-icon [icon]="I.lock" size="sm" /> {{ 'submission.signoff.doneTitle' | transloco }}</h2>
+                <p>{{ 'submission.signoff.doneBy' | transloco: { name: d.by.name, when: when(d.at) } }}</p>
+                @if (d.linesLocked != null) { <p class="sb-muted">{{ 'submission.signoff.locked' | transloco: { n: d.linesLocked } }}</p> }
+                @if (d.note) { <p class="sb-note">{{ d.note }}</p> }
+                @if (!s.actions.export.ok && s.actions.export.reason) { <p class="sb-muted">{{ s.actions.export.reason }}</p> }
+              </section>
+            } @else {
+              <wc-decision-panel
+                [title]="'submission.signoff.title'"
+                placement="side"
+                [releases]="releases()"
+                [releasesVerb]="'submission.signoff.verb' | transloco"
+                [checks]="decisionChecks()"
+                [attestation]="attestation()"
+                [approveLabel]="'submission.signoff.approve'"
+                [returnLabel]="'submission.signoff.return'"
+                [allowNote]="true"
+                [returnInPanel]="true"
+                [busy]="busy()"
+                [readOnlyReason]="readOnlyReason()"
+                [blockedReason]="blockedReason()"
+                (approve)="approve($event)"
+                (returnedWithReason)="returnIt($event)"
+              />
+            }
+            @if (f.history.length) {
+              <section class="sb-card sb-history" aria-labelledby="sb-hist-h">
+                <h2 id="sb-hist-h" class="sb-h3">{{ 'submission.signoff.history' | transloco }}</h2>
+                <ol class="sb-hist">
+                  @for (d of f.history; track d.at) {
+                    <li>
+                      <wc-status-chip [label]="'submission.signoff.decision.' + d.decision | transloco" [tone]="d.decision === 'approve' ? 'success' : 'warning'" />
+                      <span>{{ 'submission.signoff.histBy' | transloco: { name: d.by.name, when: when(d.at) } }}</span>
+                      @if (d.note) { <q class="sb-note">{{ d.note }}</q> }
+                    </li>
+                  }
+                </ol>
+              </section>
+            }
+          </aside>
+        }
+      </div>
+    } @else {
+      <!-- ============================================================ read as the bank -->
+      @if (bankState() === 'loading') {
+        <div class="sb-loading" aria-busy="true"><wc-skeleton preset="list" [rows]="8" /></div>
+      } @else if (bankState() === 'error') {
+        <wc-banner tone="error" scope="section" [title]="'submission.bank.loadError' | transloco" [body]="error()">
+          <button wcBannerAction type="button" class="sb-link" (click)="loadBank()">{{ 'submission.retry' | transloco }}</button>
+        </wc-banner>
+      } @else if (bank(); as b) {
+        <div class="sb-bank" data-testid="DS-BID-11__bank">
+          <section class="sb-card sb-bank__intro">
+            <h2 class="sb-h3">{{ 'submission.bank.title' | transloco: { bank: b.bank } }}</h2>
+            <p class="sb-muted">{{ 'submission.bank.lead' | transloco: { n: b.loaded, approved: b.approved, scale: b.scale } }}</p>
+            <ul class="sb-codes" [attr.aria-label]="'submission.bank.codes' | transloco">
+              @for (c of b.codes; track c.code) {
+                <li><b class="sb-code">{{ c.code }}</b> {{ c.label }} <span class="sb-muted">{{ 'submission.bank.scores' | transloco: { score: c.score } }}</span></li>
+              }
+            </ul>
+          </section>
+          @for (sec of b.sections; track sec.code) {
+            <section class="sb-card" [attr.aria-labelledby]="'sb-sec-' + sec.code">
+              <h3 class="sb-group__h" [id]="'sb-sec-' + sec.code">
+                <span>{{ sec.name }}</span>
+                <span class="sb-muted">{{ 'submission.bank.sectionCount' | transloco: { n: sec.lines.length, total: sec.totalLines ?? sec.lines.length } }}</span>
+              </h3>
+              @if (!sec.lines.length) {
+                <p class="sb-empty">{{ 'submission.bank.noLines' | transloco }}</p>
+              } @else {
+                <table class="sb-table sb-table--bank">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'submission.bank.ref' | transloco }}</th>
+                      <th scope="col">{{ 'submission.bank.requirement' | transloco }}</th>
+                      <th scope="col">{{ 'submission.bank.code' | transloco }}</th>
+                      <th scope="col" class="sb-num">{{ 'submission.bank.score' | transloco }}</th>
+                      <th scope="col">{{ 'submission.bank.answer' | transloco }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (l of sec.lines; track l.ref) {
+                      <tr [class.is-draft]="!l.approved">
+                        <td data-label="">
+                          <span class="sb-ref">{{ l.ref }}</span>
+                          @if (l.priority) { <span class="sb-muted sb-prio">{{ l.priority }}</span> }
+                        </td>
+                        <td [attr.data-label]="'submission.bank.requirement' | transloco">{{ l.requirement }}</td>
+                        <td [attr.data-label]="'submission.bank.code' | transloco">
+                          @if (l.bankCode) { <b class="sb-code">{{ l.bankCode }}</b> {{ l.codeLabel }} } @else { <span class="sb-muted">{{ 'submission.bank.noCode' | transloco }}</span> }
+                        </td>
+                        <td class="sb-num" [attr.data-label]="'submission.bank.score' | transloco">{{ l.score ?? '-' }}</td>
+                        <td [attr.data-label]="'submission.bank.answer' | transloco">
+                          @if (!l.approved) { <wc-status-chip [label]="'submission.bank.notApproved' | transloco" tone="pending" /> }
+                          @if (l.warning) {
+                            <span class="sb-warn"><wc-icon [icon]="I.shield" size="sm" />{{ 'submission.bank.warn.' + l.warning | transloco }}</span>
+                          }
+                          <p class="sb-answer">
+                            @for (r of runs(l); track $index) { @if (r.mark) { <mark>{{ r.text }}</mark> } @else { {{ r.text }} } }
+                            @if (!l.answer) { <span class="sb-muted">{{ 'submission.bank.noAnswer' | transloco }}</span> }
+                          </p>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+          }
+        </div>
+      }
+    }
+  </wc-tabs>
+}

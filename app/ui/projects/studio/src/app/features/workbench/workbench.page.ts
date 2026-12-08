@@ -386,7 +386,8 @@ export class WorkbenchPage {
     const a = l.actions.approve;
     if (this.fourEyes()) return this.t('workbench.focus.fourEyesTitle', { name: this.fourEyes()!.signer });
     if (!a.ok) return a.reason ?? '';
-    if (a.outcome === 'signoff') return a.reason ?? this.t('workbench.verdict.signoffGoes');
+    // The signer's name, from the line, before the person sends it (actions.approve.signer).
+    if (a.outcome === 'signoff') return a.reason ?? (a.signer ? this.t('workbench.verdict.signoffGoesTo', { name: a.signer }) : this.t('workbench.verdict.signoffGoes'));
     return '';
   }
 
@@ -622,23 +623,44 @@ export class WorkbenchPage {
     });
   }
 
-  /** Sends the held approvals, one line at a time with each line's version, and reports any that did not go. */
+  /**
+   * Sends the held approvals in one call (bulk approve): each line goes with its version and comes back approved or
+   * refused on its own, so one refusal never holds the others back. Refused lines are reloaded and reported.
+   */
   private async commitBulk(lines: readonly BidLine[]): Promise<void> {
-    let ok = 0;
-    let reason = '';
-    for (const l of lines) {
-      try {
-        this.replace(await firstValueFrom(this.api.approveLine(this.bidRef(), l.ref, l.version)));
-        ok++;
-      } catch (e) {
-        reason ||= `${l.ref}: ${problemText(e, this.t('workbench.toast.failed'))}`;
-        await this.reloadLine(l.ref);
+    try {
+      const r = await firstValueFrom(this.api.bulkApprove(this.bidRef(), { lines: lines.map((l) => ({ ref: l.ref, version: l.version })) }));
+      for (const it of r.items) if (it.ok && it.line) this.replace(it.line);
+      const refused = r.items.filter((it) => !it.ok);
+      for (const it of refused) await this.reloadLine(it.ref);
+      void this.refreshBid();
+      if (refused.length) {
+        const reason = `${refused[0].ref}: ${refused[0].reason ?? this.t('workbench.toast.failed')}`;
+        this.toast.show({ tone: 'error', message: this.t('workbench.bulk.partial', { ok: r.approved, n: r.total, failed: r.refused, reason }) });
       }
+    } catch (e) {
+      // The whole call was refused (the bid was locked, or the list was not valid): nothing was approved.
+      await this.load(this.bidRef());
+      this.toast.show({ tone: 'error', message: this.t('workbench.bulk.partial', { ok: 0, n: lines.length, failed: lines.length, reason: problemText(e, this.t('workbench.toast.failed')) }) });
     }
-    void this.refreshBid();
-    if (ok < lines.length) {
-      this.toast.show({ tone: 'error', message: this.t('workbench.bulk.partial', { ok, n: lines.length, failed: lines.length - ok, reason }) });
+  }
+
+  // ------------------------------------------------------------------ reopen an approved line
+  /** The approver takes their approval back while the bid is open. The server checks who and when (actions.reopen). */
+  protected async reopen(): Promise<void> {
+    const l = this.current();
+    const a = l?.actions.reopen;
+    if (!l || !a) return;
+    if (!a.ok) {
+      if (a.reason) this.toast.show({ tone: 'info', message: a.reason });
+      return;
     }
+    await this.run(l, async () => {
+      const next = await firstValueFrom(this.api.reopenLine(this.bidRef(), l.ref, l.version));
+      this.replace(next);
+      void this.refreshBid();
+      this.toast.show({ message: this.t('workbench.toast.reopened', { ref: l.ref }) });
+    });
   }
 
   // ------------------------------------------------------------------ display helpers

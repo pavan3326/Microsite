@@ -197,6 +197,7 @@
     "flag": {
       "nameTitle": "Another client's name is in this answer.",
       "nameBody": "It came in with the library text. It must not reach the bank.",
+      "nameFoundBody": "It names {{name}}. It came in with the library text and must not reach the bank.",
       "claimTitle": "The answer says more than its source.",
       "claimBody": "It says “{{says}}”. The source says “{{source}}”.",
       "useSource": "Use the source's wording",
@@ -240,6 +241,8 @@
       "next": "Next line (J)",
       "pick": "Pick a line.",
       "signoffGoes": "A second person signs it off before it goes to the bank.",
+      "signoffGoesTo": "{{name}} signs it off before it goes to the bank.",
+      "reopen": "Reopen",
       "editReadOnly": "You read this line. {{name}} answers it.",
       "editApproved": "Approved. Editing reopens it for sign-off.",
       "returnLabel": "Return {{ref}} to {{name}}. What needs to change?",
@@ -265,7 +268,8 @@
       "claim": "{{ref}} now says only what its source supports.",
       "failed": "That did not go through.",
       "stale": "Someone changed {{ref}} since you opened it. We loaded the latest version.",
-      "nothingToUndo": "Nothing to undo."
+      "nothingToUndo": "Nothing to undo.",
+      "reopened": "Reopened {{ref}}. It needs approval again."
     },
     "source": {
       "label": "Source",

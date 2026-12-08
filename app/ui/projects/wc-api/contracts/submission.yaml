@@ -1,0 +1,375 @@
+# Deal Studio formal bid: the submission check, read as the bank, final sign-off and export (DS-BID-11; SC-D21, SC-D23),
+# plus the two line actions the requirements workbench asked for (bulk approve, reopen). Served by app/api
+# SubmissionController and LineActionsController; the in-browser stand-in is
+# projects/wc-api/src/lib/domains/submission/submission.mock.ts (and bid.mock.ts for the line actions).
+openapi: 3.1.0
+info:
+  title: Deal Studio, submission check and final sign-off
+  version: 0.1.0
+  description: |
+    **The check.** Six checks decide whether the response can go: every line of the RFP loaded, every line answered and
+    approved, no other client's name or claim beyond the source left, dated lines name a release, priced lines have
+    days, partner lines have the partner's cost. Lines that block are grouped by who holds them, oldest first.
+
+    **Final sign-off.** Only the bid's final approver (role FAP, permission BID_FINAL_SIGNOFF) decides. Approve needs
+    every check to pass (409 SUBMISSION-NOT-READY otherwise); it locks every line (status Locked), marks the bid
+    submitted and raises `bid.submission_checked` and `bid.submitted` in one transaction. Return needs a note (422
+    VAL-REQ) and leaves the bid open. Another final approver answers 403 SUBMISSION-APPROVER.
+
+    **Locked.** From the final approval on, every write to the bid's lines answers 409 BID-LOCKED.
+
+    **Who sees what** follows the screen policy for DS-BID-11: the bid manager works it, the final approver reviews and
+    decides, the seller reads what blocks. A field this person may not see is left out, not sent as null. A missing
+    number is missing, never zero.
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /bids/{bidRef}/submission:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: getSubmission
+      summary: The submission check (DS-BID-11) - readiness, the six checks, blockers by holder, score, exposure and the final sign-off.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Submission' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /bids/{bidRef}/submission/bank-view:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: getBankView
+      summary: Read as the bank - our answers in the bank's own codes and scores, section by section. Roles that read the workbench only.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BankView' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /bids/{bidRef}/submission/actions/approve:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    post:
+      operationId: approveSubmission
+      summary: Final approval. Locks every line and submits the bid. The bid's final approver only.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionBody' }
+      responses:
+        '200':
+          description: The check after the decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Submission' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /bids/{bidRef}/submission/actions/return:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    post:
+      operationId: returnSubmission
+      summary: Return to the bid manager with a note. The bid stays open. The bid's final approver only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionBody' }
+      responses:
+        '200':
+          description: The check after the decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Submission' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '422': { $ref: '#/components/responses/Refused' }
+  /bids/{bidRef}/submission/export:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    get:
+      operationId: exportSubmission
+      summary: |
+        The response as a spreadsheet, once the final approver has signed it off. When the RFP was imported from a
+        workbook, it is the bank's own file with three columns added (Response code, Score, Our response); otherwise a
+        plain layout. `X-Response-Layout` says which. Bid manager and final approver.
+      responses:
+        '200':
+          description: The file.
+          headers:
+            Content-Disposition: { schema: { type: string } }
+            X-Response-Layout: { schema: { type: string, enum: [bank, plain] } }
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+  /bids/{bidRef}/lines/actions/bulk-approve:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    post:
+      operationId: bulkApproveLines
+      summary: |
+        Approve several lines at once. Each line is approved or refused on its own (the same rules as approving one);
+        the answer lists every line with its result. 1 to 500 lines, each named once with its version.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    required: [ref, version]
+                    properties:
+                      ref: { type: string }
+                      version: { type: integer }
+      responses:
+        '200':
+          description: Per-line results.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ref: { type: string }
+                        ok: { type: boolean }
+                        status: { type: string }
+                        line: { type: object }
+                        code: { type: string }
+                        reason: { type: string }
+                  total: { type: integer }
+                  approved: { type: integer }
+                  refused: { type: integer }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '422': { $ref: '#/components/responses/Refused' }
+  /bids/{bidRef}/lines/{lineRef}/actions/reopen:
+    parameters:
+    - $ref: '#/components/parameters/BidRef'
+    - name: lineRef
+      in: path
+      required: true
+      schema: { type: string }
+    post:
+      operationId: reopenLine
+      summary: Reopen an approved line for change. Only the person who approved it, while the bid is open. Audited.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionBody' }
+      responses:
+        '200':
+          description: The line, back in edit.
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { type: object }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+components:
+  parameters:
+    BidRef:
+      name: bidRef
+      in: path
+      required: true
+      schema: { type: string, example: BID-2027-002 }
+  responses:
+    Refused:
+      description: A refusal as an RFC 9457 problem; `errors[].code` names it.
+      content:
+        application/problem+json:
+          schema: { $ref: ./_common.yaml#/components/schemas/Problem }
+  schemas:
+    Person:
+      type: object
+      properties:
+        login: { type: string }
+        name: { type: string }
+    Action:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        reason: { type: string, description: Why not, as written. }
+    DecisionBody:
+      type: object
+      properties:
+        note: { type: string, maxLength: 2000 }
+    Submission:
+      type: object
+      required: [ref, title, status, version, ready, progress, score, checks, actions, access]
+      properties:
+        ref: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [open, submitted, locked, withdrawn] }
+        version: { type: integer }
+        dueAt: { type: string, format: date-time }
+        ready: { type: boolean }
+        progress:
+          type: object
+          properties:
+            total: { type: integer }
+            loaded: { type: integer }
+            notLoaded: { type: integer }
+            approved: { type: integer }
+            signoff: { type: integer }
+            returned: { type: integer }
+            inWork: { type: integer }
+        score:
+          type: object
+          properties:
+            current: { type: string, description: 'Average over approved lines, two decimals. Absent when none scores.' }
+            scored: { type: integer }
+            projected: { type: string }
+            withFit: { type: integer }
+            outOf: { type: string }
+        checks:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string, enum: [allLoaded, answeredApproved, noNameOrClaim, datedHaveRelease, pricedHaveDays, partnerHaveCost] }
+              ok: { type: boolean }
+              count: { type: integer }
+              lines: { type: array, items: { type: string } }
+        blockingLinesByHolder:
+          type: array
+          items:
+            type: object
+            properties:
+              holder: { $ref: '#/components/schemas/Person' }
+              count: { type: integer }
+              oldestSince: { type: string, format: date-time }
+              lines:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ref: { type: string }
+                    section: { type: string }
+                    sectionName: { type: string }
+                    status: { type: string }
+                    since: { type: string, format: date-time }
+                    why: { type: string, enum: [no_answer, name, claim, no_fit, no_days, no_release, signoff, returned, changed, to_approve] }
+        exposure:
+          type: object
+          properties:
+            pricedLines: { type: integer }
+            pricedWithoutDays: { type: integer }
+            days: { type: string }
+            cost: { $ref: ./_common.yaml#/components/schemas/Money }
+            datedLines: { type: integer }
+            partnerLines: { type: integer }
+            partnerWithoutCost: { type: integer }
+            partnerCost: { $ref: ./_common.yaml#/components/schemas/Money }
+        finalSignOff:
+          type: object
+          properties:
+            finalApprover: { $ref: '#/components/schemas/Person' }
+            latest: { $ref: '#/components/schemas/Decision' }
+            history: { type: array, items: { $ref: '#/components/schemas/Decision' } }
+        actions:
+          type: object
+          properties:
+            approve: { $ref: '#/components/schemas/Action' }
+            return: { $ref: '#/components/schemas/Action' }
+            export: { $ref: '#/components/schemas/Action' }
+            bankView: { $ref: '#/components/schemas/Action' }
+        access:
+          type: object
+          additionalProperties: { type: string, enum: [edit, read] }
+    Decision:
+      type: object
+      properties:
+        decision: { type: string, enum: [approve, return] }
+        note: { type: string }
+        by: { $ref: '#/components/schemas/Person' }
+        at: { type: string, format: date-time }
+        linesLocked: { type: integer }
+    BankView:
+      type: object
+      properties:
+        ref: { type: string }
+        bank: { type: string }
+        scale: { type: string }
+        status: { type: string }
+        loaded: { type: integer }
+        approved: { type: integer }
+        totalLines: { type: integer }
+        codes:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              label: { type: string }
+              score: { type: number }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              name: { type: string }
+              totalLines: { type: integer }
+              lines:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ref: { type: string }
+                    priority: { type: string }
+                    requirement: { type: string }
+                    bankCode: { type: string }
+                    codeLabel: { type: string }
+                    score: { type: number }
+                    answer: { type: string }
+                    approved: { type: boolean }
+                    warning: { type: string, enum: [name, claim] }
+                    mark: { type: string }

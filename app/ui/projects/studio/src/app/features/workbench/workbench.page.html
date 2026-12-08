@@ -173,7 +173,7 @@
               @if (hasFlag(l, 'name')) {
                 <div class="wb-flag wb-flag--warn" data-testid="DS-BID-04__flag-name">
                   <wc-icon [icon]="I.shield" size="sm" />
-                  <div><b>{{ 'workbench.flag.nameTitle' | transloco }}</b> {{ 'workbench.flag.nameBody' | transloco }}</div>
+                  <div><b>{{ 'workbench.flag.nameTitle' | transloco }}</b> {{ l.nameFound ? ('workbench.flag.nameFoundBody' | transloco: { name: l.nameFound }) : ('workbench.flag.nameBody' | transloco) }}</div>
                   @if (edits(l, 'answer')) {
                     <div class="wb-flag__act"><button wcButton variant="ghost" size="small" type="button" (click)="startEdit()">{{ 'workbench.flag.editMyself' | transloco }}</button></div>
                   }
@@ -376,6 +376,11 @@
           <button wcButton variant="tertiary" size="small" type="button" [icon]="I.pencil" [disabledReason]="editing() ? ('workbench.verdict.saveFirst' | transloco) : editReason(current())" (click)="startEdit()" data-testid="DS-BID-04__edit">
             <span class="wb-lbl">{{ 'workbench.verdict.edit' | transloco }}</span> <kbd class="wb-kh">E</kbd>
           </button>
+          @if (current()?.actions?.reopen?.ok) {
+            <button wcButton variant="tertiary" size="small" type="button" [icon]="I.undo" [loading]="busy()" (click)="reopen()" data-testid="DS-BID-04__reopen">
+              <span class="wb-lbl">{{ 'workbench.verdict.reopen' | transloco }}</span>
+            </button>
+          }
           <span class="wb-reason" id="wb-reason" data-testid="DS-BID-04__reason">
             @if (verdictNote(current()); as note) {
               <wc-icon [icon]="current()?.actions?.approve?.ok ? I.hand : I.lock" size="sm" />{{ note }}

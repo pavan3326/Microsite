@@ -290,11 +290,17 @@ const FOUR_EYES_LEAD = 'You own or wrote this line, so you cannot sign it off.';
 
 /**
  * When a line is the person's own and its sign-off went to someone else (D1), who it went to. Null otherwise.
- * The service does not yet say this as a field (open item: `fourEyes` and `signer` on `actions.approve`), so it reads
- * the reason the service writes, and the holder once the line is waiting.
+ * The service says it as fields on the line (`actions.approve.fourEyes` and `signer`, 8 Dec 2026); the holder wins
+ * once the line is waiting. A line from an older service without the fields falls back to the reason's wording.
  */
 export function fourEyesOf(l: BidLine, myLogin: string | null): { signer: string } | null {
-  const reason = l.actions.approve.reason ?? '';
+  const a = l.actions.approve;
+  if (a.fourEyes !== undefined) {
+    if (!a.fourEyes || !myLogin) return null;
+    if (l.status === 'signoff' && l.holder && l.holder.login !== myLogin) return { signer: l.holder.name };
+    return a.signer ? { signer: a.signer } : null;
+  }
+  const reason = a.reason ?? '';
   if (!myLogin || l.owner?.login !== myLogin || !reason.startsWith(FOUR_EYES_LEAD)) return null;
   if (l.status === 'signoff' && l.holder && l.holder.login !== myLogin) return { signer: l.holder.name };
   const routed = /([^.]+) signs it off instead\.\s*$/.exec(reason) ?? /Waiting for ([^.]+) to sign off\.\s*$/.exec(reason);
