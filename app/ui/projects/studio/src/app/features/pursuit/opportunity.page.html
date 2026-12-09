@@ -204,6 +204,12 @@
                   <option [value]="10">10</option><option [value]="20">20</option><option [value]="30">30</option><option [value]="40">40</option>
                 </select>
               </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.dwpEdge' | transloco }}</span>
+                <select class="ps-select" [disabled]="!d.access.edit" [ngModel]="d.dwpFactors?.competitiveEdge ?? 20" (ngModelChange)="patchDwp('competitiveEdge', +$event)">
+                  <option [value]="10">10</option><option [value]="20">20</option><option [value]="30">30</option><option [value]="40">40</option>
+                </select>
+              </label>
             </div>
 
             <h3 class="ps-h3">{{ 'pursuit.opp.p4Heading' | transloco }}</h3>

@@ -101,7 +101,9 @@ export class OpportunityPage {
     this.draft.update((cur) => (cur ? { ...cur, ...patch } : null));
   }
 
-  protected patchDwp(key: keyof NonNullable<OpportunityRecord['dwpFactors']>, val: 10 | 20 | 30 | 40): void {
+  protected patchDwp(key: keyof NonNullable<OpportunityRecord['dwpFactors']>, value: number): void {
+    if (value !== 10 && value !== 20 && value !== 30 && value !== 40) return;
+    const val = value;
     this.draft.update((cur) => {
       if (!cur) return null;
       const base = cur.dwpFactors ?? { sponsorAccess: 20, solutionFit: 20, commercialAlignment: 20, competitiveEdge: 20 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { HttpHeaders } from '@angular/common/http';
 import { MockStore } from '@wc/api/lib/mock/mock-store';
-import { MockRequest, matchRoute } from '@wc/api/lib/mock/mock-types';
+import { HttpMethod, MockRequest, MockResponse } from '@wc/api/lib/mock/mock-types';
 import { calculateDwpScore, deterministicBrandExtract, pursuitMockHandlersFor } from '@wc/api/lib/domains/pursuit/pursuit.mock';
 import type { MicrositeRecord, OpportunityRecord } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { DS_SCREENS } from '../../policy/policy.generated';
@@ -8,6 +9,7 @@ import { DS_SCREENS } from '../../policy/policy.generated';
 const API = '/api/ds/v1';
 
 function makeServer() {
+  sessionStorage.clear();
   const store = new MockStore();
   let activeRoles: readonly string[] = ['SEL'];
   let activeName = 'Priya Menon';
@@ -20,24 +22,27 @@ function makeServer() {
     () => new Date('2027-01-11T10:00:00Z'),
   );
 
-  return (roles: readonly string[], method: string, path: string, body?: unknown, headers: Record<string, string> = {}, name = 'Priya Menon') => {
+  return (roles: readonly string[], method: HttpMethod, path: string, body?: unknown, headers: Record<string, string> = {}, name = 'Priya Menon') => {
     activeRoles = roles;
     activeName = name;
     const fullPath = `${API}${path}`;
-    const h = new Map(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
     for (const handler of handlers) {
       if (handler.method !== method) continue;
-      const params = matchRoute(handler.path, fullPath);
-      if (!params) continue;
+      const names: string[] = [];
+      const pattern = new RegExp(`^${handler.path.replace(/:(\w+)/g, (_, n) => (names.push(n), '([^/]+)'))}$`);
+      const match = fullPath.match(pattern);
+      if (!match) continue;
+      const params = Object.fromEntries(names.map((name, index) => [name, match[index + 1]]));
       const req: MockRequest = {
         method,
         path: fullPath,
         params,
         query: new URLSearchParams(),
         body,
-        headers: { get: (k: string) => h.get(k.toLowerCase()) ?? null },
+        headers: new HttpHeaders(headers),
       };
-      return handler.handle(req, store);
+      const result = handler.handle(req, { store, session: () => { throw new Error('No session required'); }, now: () => new Date('2027-01-11T10:00:00Z') });
+      return result instanceof MockResponse ? result : new MockResponse(200, result);
     }
     throw new Error(`No handler for ${method} ${fullPath}`);
   };
@@ -68,7 +73,11 @@ describe('Pursuit & Quick Microsite stand-in API', () => {
   it('enforces guardrails before approval, lets FAP publish with expiry, and supports versions (DS-STU-02, DS-STU-03)', () => {
     const call = makeServer();
     const list = call(['SEL'], 'GET', '/pursuit/rooms').body as { items: MicrositeRecord[] };
-    const draft = list.items.find((r) => r.id === 'RM-MW-2027')!;
+    const pending = list.items.find((r) => r.id === 'RM-MW-2027')!;
+    const returned = call(['FAP'], 'POST', `/pursuit/rooms/${pending.id}/actions/return`,
+      { note: 'Please resolve the wording guard.' }, { 'If-Match': `"${pending.version}"` });
+    expect(returned.status).toBe(200);
+    const draft = returned.body as MicrositeRecord;
 
     // Guard G-COPY is still in attention -> 409
     expect(call(['SEL'], 'POST', `/pursuit/rooms/${draft.id}/actions/submit-approval`, {}, { 'If-Match': `"${draft.version}"` }).status).toBe(409);
@@ -117,6 +126,48 @@ describe('Pursuit & Quick Microsite stand-in API', () => {
     const revoked = call(['SEL'], 'POST', `/pursuit/rooms/RM-AH-2027/guests/${guest.id}/actions/expire`);
     expect(revoked.status).toBe(200);
     expect((revoked.body as MicrositeRecord).guests.find((g) => g.id === guest.id)?.status).toBe('expired');
+    const extended = call(['SEL'], 'POST', `/pursuit/rooms/RM-AH-2027/guests/${guest.id}/actions/extend`);
+    expect(extended.status).toBe(200);
+    expect((extended.body as MicrositeRecord).guests.find((g) => g.id === guest.id)?.status).toBe('active');
+    const reissued = call(['SEL'], 'POST', `/pursuit/rooms/RM-AH-2027/guests/${guest.id}/actions/reissue`);
+    expect(reissued.status).toBe(200);
+    expect((reissued.body as MicrositeRecord).guests.find((g) => g.id === guest.id)?.status).toBe('active');
+    expect((reissued.body as MicrositeRecord).guests.find((g) => g.id === guest.id)?.inviteUrl).not.toBe(guest.inviteUrl);
+    expect(call(['SEL'], 'POST', `/pursuit/rooms/RM-AH-2027/guests/${guest.id}/actions/unknown`).status).toBe(422);
+  });
+
+  it('rejects opportunity field tampering and edits after closure', () => {
+    const call = makeServer();
+    const items = (call(['SEL'], 'GET', '/pursuit/opportunities').body as { items: OpportunityRecord[] }).items;
+    const open = items.find((o) => o.outcome === 'open')!;
+    for (const patch of [
+      { bidDecision: { verdict: 'bid', agreed: true } },
+      { stage: 'P5' },
+      { outcome: 'won' },
+      { access: { edit: true, close: true } },
+    ]) {
+      expect(call(['SEL'], 'PUT', `/pursuit/opportunities/${open.ref}`, patch, { 'If-Match': `"${open.version}"` }).status).toBe(403);
+    }
+    expect(call(['SEL'], 'PUT', `/pursuit/opportunities/${open.ref}`, { fitmentPct: 101 }, { 'If-Match': `"${open.version}"` }).status).toBe(422);
+    expect(call(['SEL'], 'PUT', `/pursuit/opportunities/${open.ref}`, { estRevenue: -1 }, { 'If-Match': `"${open.version}"` }).status).toBe(422);
+    const closed = items.find((o) => o.outcome !== 'open')!;
+    for (const [method, suffix, body] of [
+      ['PUT', '', { painPoints: 'Changed after closure' }],
+      ['POST', '/actions/advance', {}],
+      ['POST', '/actions/bid-decision', { mode: 'recommend', verdict: 'bid' }],
+    ] as const) {
+      expect(call(['SEL'], method, `/pursuit/opportunities/${closed.ref}${suffix}`, body, { 'If-Match': `"${closed.version}"` }).status).toBe(409);
+    }
+  });
+
+  it('rejects approval out of sequence, duplicate updates and stale edits', () => {
+    const call = makeServer();
+    const rooms = (call(['SEL'], 'GET', '/pursuit/rooms').body as { items: MicrositeRecord[] }).items;
+    const live = rooms.find((r) => r.status === 'published')!;
+    expect(call(['FAP'], 'POST', `/pursuit/rooms/${live.id}/actions/approve`, {}, { 'If-Match': `"${live.version}"` }).status).toBe(409);
+    expect(call(['SEL'], 'POST', `/pursuit/rooms/${live.id}/versions`, { summary: 'An update' }, { 'If-Match': '"0"' }).status).toBe(412);
+    const updated = call(['SEL'], 'POST', `/pursuit/rooms/${live.id}/versions`, { summary: 'An update' }, { 'If-Match': `"${live.version}"` }).body as MicrositeRecord;
+    expect(call(['SEL'], 'POST', `/pursuit/rooms/${live.id}/versions`, { summary: 'Another update' }, { 'If-Match': `"${updated.version}"` }).status).toBe(409);
   });
 
   it('enforces P0-P5 mandatory stage gates, Bid/No-Bid leadership sign-off, and P5 closure (DS-SEL-04, 05, 06)', () => {

@@ -3,7 +3,7 @@
  * (`contracts/pursuit.yaml`, 15 operations).
  */
 import type { MockStore } from '../../mock/mock-store';
-import { MockHandler, MockRequest, MockResponse } from '../../mock/mock-types';
+import { MockContext, MockHandler, MockRequest, MockResponse } from '../../mock/mock-types';
 import type {
   BidDecisionUpdate, BrandExtraction, ClientRoleCode, CloseOpportunityRequest, InviteGuestRequest,
   LostReason, MicrositeRecord, NewMicrositeRequest, NewOpportunityRequest, OpportunityRecord, SalesStage,
@@ -144,7 +144,7 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
   const BASE = `${apiBasePath}/pursuit`;
 
   const db = (store: MockStore): PursuitDb =>
-    store.getDoc<PursuitDb>(DB) ?? { rooms: INITIAL_MICROSITES, opportunities: INITIAL_OPPORTUNITIES, seq: 100 };
+    store.getDoc<PursuitDb>(DB, () => ({ rooms: INITIAL_MICROSITES, opportunities: INITIAL_OPPORTUNITIES, seq: 100 }));
 
   const caller = (req: MockRequest, screens: readonly string[]): PursuitCaller => {
     const me = access.caller(req);
@@ -171,9 +171,9 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
     },
   });
 
-  const wrap = (fn: (req: MockRequest, store: MockStore) => MockResponse | unknown) => (req: MockRequest, store: MockStore): MockResponse => {
+  const wrap = (fn: (req: MockRequest, store: MockStore) => unknown) => (req: MockRequest, ctx: MockContext): MockResponse => {
     try {
-      const res = fn(req, store);
+      const res = fn(req, ctx.store);
       return res instanceof MockResponse ? res : new MockResponse(200, res);
     } catch (e) {
       if (e instanceof Refusal) return problem(req, e);
@@ -294,6 +294,9 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         const room = d.rooms.find((r) => r.id === req.params['roomId']);
         if (!room) throw new Refusal(404, 'NOT-FOUND', 'Microsite not found.');
         checkVersion(req, room.version);
+        if (room.status !== 'draft' && room.status !== 'returned') {
+          throw new Refusal(409, 'ROOM-STATE', 'Only a draft or returned microsite can be submitted for approval.');
+        }
         if (room.guards.some((g) => g.status !== 'pass')) {
           throw new Refusal(409, 'GUARD-OPEN', 'Resolve every guard item before submitting for approval.');
         }
@@ -319,6 +322,9 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         const room = d.rooms.find((r) => r.id === req.params['roomId']);
         if (!room) throw new Refusal(404, 'NOT-FOUND', 'Microsite not found.');
         checkVersion(req, room.version);
+        if (room.status !== 'in_review') {
+          throw new Refusal(409, 'ROOM-STATE', 'Submit this microsite for approval before publishing.');
+        }
         if (room.guards.some((g) => g.status !== 'pass')) {
           throw new Refusal(409, 'GUARD-OPEN', 'All guard checks must pass before publishing.');
         }
@@ -351,6 +357,7 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         if (!room) throw new Refusal(404, 'NOT-FOUND', 'Microsite not found.');
         checkVersion(req, room.version);
         const note = ((req.body as { note?: string } | null)?.note ?? '').trim();
+        if (room.status !== 'in_review') throw new Refusal(409, 'ROOM-STATE', 'Only a microsite awaiting approval can be returned.');
         if (note.length < 4) throw new Refusal(422, 'VAL-REQUIRED', 'Add a short note explaining what needs to change.', 'note');
         const updated: MicrositeRecord = {
           ...room,
@@ -375,6 +382,8 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         if (!room) throw new Refusal(404, 'NOT-FOUND', 'Microsite not found.');
         checkVersion(req, room.version);
         const summary = ((req.body as { summary?: string } | null)?.summary ?? '').trim();
+        if (room.status !== 'published') throw new Refusal(409, 'ROOM-STATE', 'Publish the initial microsite before creating an update.');
+        if (room.versions.some((v) => v.status === 'draft')) throw new Refusal(409, 'VERSION-OPEN', 'Finish the current update before creating another.');
         if (summary.length < 4) throw new Refusal(422, 'VAL-REQUIRED', 'Describe what changed in this version.', 'summary');
         const nextNum = Math.max(0, ...room.versions.map((v) => v.versionNumber)) + 1;
         const updated: MicrositeRecord = {
@@ -403,6 +412,10 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         checkVersion(req, room.version);
         const target = Number(req.params['versionNumber']);
         if (!room.versions.some((v) => v.versionNumber === target)) throw new Refusal(404, 'NOT-FOUND', 'Version not found.');
+        if (room.status !== 'published' || !room.versions.some((v) => v.versionNumber === target && v.status === 'draft')) {
+          throw new Refusal(409, 'VERSION-STATE', 'Only a pending update to a published microsite can be promoted.');
+        }
+        if (room.guards.some((g) => g.status !== 'pass')) throw new Refusal(409, 'GUARD-OPEN', 'Resolve the guard checks before promoting this update.');
         const updated: MicrositeRecord = {
           ...room,
           version: room.version + 1,
@@ -465,6 +478,9 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         const guest = room.guests.find((g) => g.id === req.params['guestId']);
         if (!guest) throw new Refusal(404, 'NOT-FOUND', 'Guest not found.');
         const action = req.params['action'];
+        if (action !== 'expire' && action !== 'extend' && action !== 'reissue') {
+          throw new Refusal(422, 'VAL-RANGE', 'Choose extend, reissue or revoke.', 'action');
+        }
         const updatedGuests = room.guests.map((g) => {
           if (g.id !== guest.id) return g;
           if (action === 'expire') return { ...g, status: 'expired' as const, expiresAt: now().toISOString() };
@@ -535,6 +551,23 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         if (!opp) throw new Refusal(404, 'NOT-FOUND', 'Opportunity not found.');
         checkVersion(req, opp.version);
         const patch = (req.body ?? {}) as Partial<OpportunityRecord>;
+        if (opp.outcome !== 'open') throw new Refusal(409, 'OPP-CLOSED', 'Closed opportunities cannot be edited.');
+        const editable = new Set([
+          'productPillar', 'demoType', 'demoDate', 'painPoints', 'ddrSubmitted', 'dealType', 'estRevenue',
+          'estCloseDate', 'competitor', 'fitmentPct', 'dwpFactors', 'sowStatus', 'legalStatus',
+        ]);
+        for (const field of Object.keys(patch)) {
+          if (!editable.has(field)) throw new Refusal(403, 'FIELD-READ-ONLY', 'Use the dedicated action to change this field.', field);
+        }
+        if (patch.fitmentPct !== undefined && (!Number.isFinite(patch.fitmentPct) || patch.fitmentPct < 0 || patch.fitmentPct > 100)) {
+          throw new Refusal(422, 'VAL-RANGE', 'Fitment must be between 0 and 100.', 'fitmentPct');
+        }
+        if (patch.estRevenue !== undefined && (!Number.isFinite(patch.estRevenue) || patch.estRevenue < 0)) {
+          throw new Refusal(422, 'VAL-RANGE', 'Enter a non-negative revenue.', 'estRevenue');
+        }
+        if (patch.dwpFactors && !['sponsorAccess', 'solutionFit', 'commercialAlignment', 'competitiveEdge'].every(
+          (key) => [10, 20, 30, 40].includes(patch.dwpFactors![key as keyof NonNullable<OpportunityRecord['dwpFactors']>]),
+        )) throw new Refusal(422, 'VAL-RANGE', 'Choose 10, 20, 30 or 40 for every probability factor.', 'dwpFactors');
         const nextFactors = patch.dwpFactors ?? opp.dwpFactors;
         const dwpScore = nextFactors ? calculateDwpScore(nextFactors) : opp.dwpScore;
         const updated: OpportunityRecord = {
@@ -563,6 +596,7 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         const opp = d.opportunities.find((o) => o.ref === req.params['oppRef']);
         if (!opp) throw new Refusal(404, 'NOT-FOUND', 'Opportunity not found.');
         checkVersion(req, opp.version);
+        if (opp.outcome !== 'open') throw new Refusal(409, 'OPP-CLOSED', 'Closed opportunities cannot advance.');
         const idx = STAGES.indexOf(opp.stage);
         if (idx >= STAGES.length - 1) throw new Refusal(409, 'STAGE-FINAL', 'Opportunity is already at P5 closure.');
         const missing = missingStageFields(opp);
@@ -590,8 +624,15 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         if (!opp) throw new Refusal(404, 'NOT-FOUND', 'Opportunity not found.');
         checkVersion(req, opp.version);
         const b = (req.body ?? {}) as Partial<BidDecisionUpdate>;
+        if (opp.outcome !== 'open') throw new Refusal(409, 'OPP-CLOSED', 'Closed opportunities cannot change their bid decision.');
         if (b.mode === 'agree') {
           if (!me.roles.includes('BUH')) throw new Refusal(403, 'ROOM-READ-ONLY', 'Only a BU or Regional Head can confirm the bid decision.');
+          if (opp.bidDecision.verdict === 'pending' || !opp.bidDecision.recommendedBy) {
+            throw new Refusal(409, 'BID-NOT-RECOMMENDED', 'Record the strategy call recommendation before confirming it.');
+          }
+          if (b.verdict && b.verdict !== opp.bidDecision.verdict) {
+            throw new Refusal(409, 'BID-DECISION-CHANGED', 'Review and confirm the recorded recommendation.');
+          }
           const updated: OpportunityRecord = {
             ...opp,
             version: opp.version + 1,
@@ -646,6 +687,9 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         const b = (req.body ?? {}) as Partial<CloseOpportunityRequest>;
         if (b.outcome !== 'won' && b.outcome !== 'lost') throw new Refusal(422, 'VAL-RANGE', 'Choose Won or Lost.', 'outcome');
         if (!b.actualCloseDate?.trim()) throw new Refusal(422, 'VAL-REQUIRED', 'Enter the actual close date.', 'actualCloseDate');
+        if (!Number.isFinite(b.actualRevenue) || Number(b.actualRevenue) < 0 || (b.outcome === 'won' && Number(b.actualRevenue) <= 0)) {
+          throw new Refusal(422, 'VAL-RANGE', 'Enter actual revenue; won opportunities require a positive amount.', 'actualRevenue');
+        }
         if (b.outcome === 'lost' && (!b.lostReason || !LOST_REASONS.includes(b.lostReason))) {
           throw new Refusal(422, 'VAL-REQUIRED', 'Select a closure reason when closing as Lost.', 'lostReason');
         }
