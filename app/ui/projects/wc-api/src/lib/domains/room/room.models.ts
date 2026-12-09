@@ -231,6 +231,7 @@ export interface InfrastructureEstimate {
 export interface InfrastructurePlan {
   readonly version: number;
   readonly choices: InfrastructureChoices;
+  readonly pickedFeatureIds: readonly string[];
   readonly updatedBy?: string;
   readonly updatedAt?: string;
   readonly estimate: InfrastructureEstimate;

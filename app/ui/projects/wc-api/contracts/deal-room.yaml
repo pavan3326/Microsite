@@ -868,10 +868,13 @@ components:
         environments: { type: string, enum: [prod-uat, prod-uat-sit, prod-uat-sit-dr] }
     InfrastructurePlan:
       type: object
-      required: [version, choices, estimate, access]
+      required: [version, choices, pickedFeatureIds, estimate, access]
       properties:
         version: { $ref: ./_common.yaml#/components/schemas/Version }
         choices: { $ref: '#/components/schemas/InfrastructureChoices' }
+        pickedFeatureIds:
+          type: array
+          items: { type: string }
         updatedBy: { type: string }
         updatedAt: { type: string, format: date-time }
         estimate:

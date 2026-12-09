@@ -212,23 +212,30 @@ describe('room stand-in: who sees and does what', () => {
     expect(call('PIT', 'GET', `/rooms/${ROOM_ID}/capabilities`).status).toBe(403);
   });
 
-  it('lets the business evaluator update brand colours and reflects them in the sandbox', () => {
+  it('lets the business evaluator update brand colours, upload and remove a logo, and reflects them in the sandbox', () => {
     const call = server();
     const cur = call('PBE', 'GET', `/rooms/${ROOM_ID}/brand`).body as BrandProfile;
     expect(cur.access.brand).toBe('edit');
     const bad = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: 'green', accentColor: '#BF9659', paletteId: 'custom', logoText: 'Ashcombe' }, { 'If-Match': `"${cur.version}"` });
     expect(bad.status).toBe(422);
-    const saved = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: '#1B365D', accentColor: '#B87333', paletteId: 'navy-copper', logoText: 'Ashcombe Private' }, { 'If-Match': `"${cur.version}"` });
+    const logo = 'data:image/png;base64,iVBORw0KGgo=';
+    const saved = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: '#1B365D', accentColor: '#B87333', paletteId: 'navy-copper', logoText: 'Ashcombe Private', logoDataUrl: logo }, { 'If-Match': `"${cur.version}"` });
     expect(saved.status).toBe(200);
+    expect((saved.body as BrandProfile).logoDataUrl).toBe(logo);
+    const cleared = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: '#1B365D', accentColor: '#B87333', paletteId: 'navy-copper', logoText: 'Ashcombe Private' }, { 'If-Match': `"${(saved.body as BrandProfile).version}"` });
+    expect(cleared.status).toBe(200);
+    expect((cleared.body as BrandProfile).logoDataUrl).toBeUndefined();
     const sbx = call('PBE', 'GET', `/rooms/${ROOM_ID}/sandbox`).body as RoomSandbox;
     expect(sbx.brandApplied).toMatchObject({ primaryColor: '#1B365D', accentColor: '#B87333', bankName: 'Ashcombe Private' });
     expect(call('PSP', 'GET', `/rooms/${ROOM_ID}/brand`).status).toBe(403);
   });
 
-  it('lets IT update hosting and flows the new estimate into the proposal', () => {
+  it('lets IT update hosting and flows the exact live estimate into the proposal', () => {
     const call = server();
     const before = call('PIT', 'GET', `/rooms/${ROOM_ID}/infrastructure`).body as InfrastructurePlan;
     expect(before.access.infrastructure).toBe('edit');
+    expect(before.pickedFeatureIds.length).toBeGreaterThan(0);
+    expect((call('PSP', 'GET', `/rooms/${ROOM_ID}/proposal`).body as RoomProposal).current.yearOneTotal).toBe(before.estimate.yearOneTotal);
     expect((call('PSP', 'GET', `/rooms/${ROOM_ID}/infrastructure`).body as InfrastructurePlan).access.infrastructure).toBe('read');
     const ro = call('PSP', 'PUT', `/rooms/${ROOM_ID}/infrastructure`, before.choices, { 'If-Match': `"${before.version}"` });
     expect([ro.status, codeOf(ro)]).toEqual([403, 'ROOM-READ-ONLY']);

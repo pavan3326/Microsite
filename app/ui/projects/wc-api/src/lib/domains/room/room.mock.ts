@@ -1,5 +1,5 @@
 /**
- * The deal room stand-in (`contracts/deal-room.yaml`, 10 operations), for building the room before the Room API exists.
+ * The deal room stand-in (`contracts/deal-room.yaml`, 23 operations), for building the room before the Room API exists.
  * The Room API implements the contract later; when the two disagree, the contract is right and this file changes.
  *
  * Checks, in order: a usable sign-in (401), the guest's own room (404 otherwise, existence not disclosed), the screen
@@ -449,8 +449,8 @@ export function roomMockHandlersFor(apiBasePath: string, access: RoomMockAccess,
     const next: Db = {
       ...d,
       brand: {
-        ...d.brand,
         version: d.brand.version + 1,
+        bankName: d.brand.bankName,
         primaryColor,
         accentColor,
         paletteId,
@@ -468,6 +468,7 @@ export function roomMockHandlersFor(apiBasePath: string, access: RoomMockAccess,
   const infraView = (d: Db, me: RoomCaller): InfrastructurePlan => ({
     version: d.infra.version,
     choices: { ...d.infra.choices },
+    pickedFeatureIds: [...d.selection.featureIds],
     updatedBy: d.infra.updatedBy,
     updatedAt: d.infra.updatedAt,
     estimate: estimateInfrastructure(d.infra.choices, d.selection.featureIds),

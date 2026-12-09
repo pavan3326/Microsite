@@ -138,7 +138,7 @@
                     (ngModelChange)="changeNote.set($event)"
                   ></textarea>
                 </label>
-                <button type="button" wcButton variant="secondary" [disabled]="busy() || !changeNote().trim()" (click)="requestChange()">
+                <button type="button" wcButton variant="ghost" [disabled]="busy() || !changeNote().trim()" (click)="requestChange()">
                   {{ 'room.proposal.requestChange' | transloco }}
                 </button>
               } @else if (p.status !== 'accepted') {

@@ -89,6 +89,7 @@ export class InfrastructurePage {
     try {
       const data = await firstValueFrom(this.api.getInfrastructure(this.ctx.roomId()));
       this.plan.set(data);
+      this.pickedFeatures.set(data.pickedFeatureIds);
       this.choices.set({ ...data.choices });
       this.state.set('ready');
     } catch {
@@ -108,6 +109,7 @@ export class InfrastructurePage {
     try {
       const saved = await firstValueFrom(this.api.updateInfrastructure(this.ctx.roomId(), current.version, this.choices()));
       this.plan.set(saved);
+      this.pickedFeatures.set(saved.pickedFeatureIds);
       this.choices.set({ ...saved.choices });
       this.toast.show({ tone: 'success', message: this.i18n.translate('room.infrastructure.saved') });
     } catch (e) {

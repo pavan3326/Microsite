@@ -1,8 +1,8 @@
 # Deal Studio
 
-Deal Studio is Intellect's sales playbook and deal room platform, containing:
+Deal Studio is Intellect's platform for **sales, presales, product, admin, and leadership teams**, paired with client-facing **Deal Room microsites** for **prospects and existing customers**, containing:
 
-- `app/ui/`: Angular 22 workspace with two apps (`studio` for internal teams, `deal-room` for prospect buying teams) plus shared libraries (`wc-core`, `wc-ui`, `wc-api`).
+- `app/ui/`: Angular 22 workspace with two apps (`studio` for Intellect sales, presales, product, admin, and leadership teams; `deal-room` microsites for prospects and existing customers) plus shared libraries (`wc-core`, `wc-ui`, `wc-api`).
 - `app/api/`: Spring Boot 3.3 / Java 21 / Maven backend service (default `local` profile uses H2 in-memory Oracle mode; `oracle` profile connects to Oracle 19c).
 - `app/db/`: Flyway database migrations, seed generators, and demo files.
 - `scope/`, `design/`, `architecture/`, `options/`, `received/`: Scope register, UX/architecture specs, and standalone HTML prototypes.

@@ -85,7 +85,13 @@ export class DocumentsPage {
     try {
       const file = await firstValueFrom(this.api.downloadDocument(this.ctx.roomId(), doc.id));
       this.triggerBrowserDownload(file.fileName, file.contentSummary);
-      await this.load();
+      const current = this.room();
+      if (current) {
+        this.room.set({
+          ...current,
+          items: current.items.map((item) => (item.id === doc.id ? { ...item, downloads: item.downloads + 1 } : item)),
+        });
+      }
       this.toast.show({ tone: 'success', message: this.i18n.translate('room.documents.downloaded', { name: file.fileName }) });
     } catch (e) {
       this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('room.documents.failed')) });
