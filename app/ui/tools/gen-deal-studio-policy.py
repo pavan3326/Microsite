@@ -129,7 +129,9 @@ def main():
 
     studio_screens = [s for s in screens if s["screenId"].startswith("DS-")]
     room_screens = [s for s in screens if s["screenId"].startswith("DR-")]
-    internal = [p for p in personas if p["side"] == "Studio"]
+    # Staff, and partners (9 Dec 2026): a partner works in the Studio's partner portal (C10, DS-PTR-01), so the
+    # Studio signs them in too. Buying-team guests sign in to the deal room only.
+    internal = [p for p in personas if p["side"] in ("Studio", "Partner")]
     guests = [p for p in personas if p["group"] == "Buying team"]
 
     types = (

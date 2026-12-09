@@ -43,7 +43,9 @@ public class SandboxService {
     public Map<String, Object> list(Caller caller) {
         ensurePursuit();
         Set<String> roles = requireAny(caller, "DS-SEL-07", "DS-SBX-02", "DS-SBX-03");
-        if (roles.stream().noneMatch(Set.of("SEL", "OPS")::contains)) {
+        // 9 Dec 2026: the sandbox owner reads the queue for their line (screen policy DS-SBX-02, SBO Read); the
+        // resource check below keeps them to their own product line. Before, they were refused outright.
+        if (roles.stream().noneMatch(Set.of("SEL", "OPS", "SBO")::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot access this sandbox queue.");
         }
         return Map.of("items", requests().stream().filter(r -> visible(caller, r)).map(r -> withAccess(r, caller)).toList(),

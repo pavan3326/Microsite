@@ -138,7 +138,7 @@ function consoleRoute(area: DsConsoleArea): Route {
 }
 
 /**
- * Foundation-owned. Home, then the nine consoles on the rail (C02-C09, C11), each behind its persona's screens.
+ * Foundation-owned. Home, then the ten consoles on the rail (C02-C11), each behind its persona's screens.
  * The rail shows a console only where the person works or reviews there (`area.*`); the routes also admit Read
  * screens, reached from their record.
  */
@@ -172,13 +172,6 @@ export const routes: Routes = [
         data: { screenId: 'DS-HOM-01', breadcrumb: 'nav.area.home' },
       },
       ...DS_CONSOLE_AREAS.map(consoleRoute),
-      {
-        path: 'ds-ptr-01',
-        canMatch: [matchScreen('DS-PTR-01')],
-        loadComponent: BUILT_SCREENS['DS-PTR-01'],
-        title: 'Partner portal',
-        data: { screenId: 'DS-PTR-01', console: 'C10', breadcrumb: 'Partner portal' },
-      },
       {
         path: 'no-access',
         loadComponent: () => import('./shell/error-pages').then((m) => m.NotAvailablePage),

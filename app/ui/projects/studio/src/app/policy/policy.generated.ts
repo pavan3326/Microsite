@@ -170,6 +170,13 @@ export const DS_PERSONAS: readonly DsPersona[] = [
     "side": "Studio",
     "group": "Platform owners",
     "does": "Campaign rooms, communication templates and digests"
+  },
+  {
+    "code": "PAR",
+    "title": "Partner or SI",
+    "side": "Partner",
+    "group": "Co-sell",
+    "does": "Registers deals and co-sells in co-branded rooms"
   }
 ];
 

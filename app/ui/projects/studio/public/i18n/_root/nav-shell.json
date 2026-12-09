@@ -47,7 +47,8 @@
           "pursuit": "Pursuit team",
           "leadership": "Leadership",
           "productLine": "Product line owner group",
-          "platform": "Platform owners"
+          "platform": "Platform owners",
+          "partner": "Partners"
         },
         "formHeading": "Or sign in with a login",
         "username": "Login",
@@ -57,7 +58,7 @@
         "failedBody": "Check the login and try again. Each card shows one you can use.",
         "unavailableTitle": "The Studio service did not answer",
         "unavailableBody": "Start the service, or switch back to the in-browser data, and try again.",
-        "liveNote": "Connected to the Studio service. Ten of these people exist there; the others sign in only with the in-browser data."
+        "liveNote": "Connected to the Studio service. Every person here exists there and signs in live."
       }
     }
   }

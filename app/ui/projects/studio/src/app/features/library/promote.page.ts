@@ -18,7 +18,10 @@ import { WcInput } from '@wc/ui/lib/forms/input.directive';
 import { WcSelect } from '@wc/ui/lib/forms/select.component';
 import { formatDate } from '@wc/ui/lib/format/format';
 import { WcPageHeader } from '@wc/ui/lib/shell';
+import { WcEntitlementService, personasFromCapabilities } from '@wc/core';
 import { firstValueFrom } from 'rxjs';
+import { taskOn } from '../../core/consoles';
+import { DS_SCREENS } from '../../policy/policy.generated';
 import { ANSWER_TONE, answerState, canEdit, problemStatus, problemText } from './library.shared';
 
 type Tab = 'ready' | 'promoted';
@@ -90,6 +93,16 @@ export class PromotePage {
   protected readonly candidates = signal<CandidateList | null>(null);
   /** False when the person may not promote (a functional lead): only their promoted answers show. */
   protected readonly editor = signal(false);
+  /**
+   * 9 Dec 2026: whether this person works this screen, from the screen policy. Read-only people (a functional lead)
+   * no longer ask for the candidate list just to be refused; the refusal showed as a console error on every visit.
+   * A 403 is still handled below, in case the service and the policy disagree.
+   */
+  private readonly works = (() => {
+    const screen = DS_SCREENS.find((s) => s.screenId === 'DS-KNW-13');
+    const mine = personasFromCapabilities(inject(WcEntitlementService).granted());
+    return !!screen && taskOn(screen, mine)?.mode === 'work';
+  })();
   protected readonly promoted = signal<PromotionList | null>(null);
   protected readonly busy = signal(false);
 
@@ -112,7 +125,7 @@ export class PromotePage {
     this.error.set('');
     try {
       const [cands, done] = await Promise.all([
-        firstValueFrom(this.api.candidates()).then((c) => ({ c, ok: true }), (e) => {
+        !this.works ? Promise.resolve({ c: null, ok: false }) : firstValueFrom(this.api.candidates()).then((c) => ({ c, ok: true }), (e) => {
           if (problemStatus(e) === 403) return { c: null, ok: false };
           throw e;
         }),

@@ -10,6 +10,7 @@
       "sandbox": "Sandboxes",
       "knowledge": "Knowledge and content",
       "enablement": "Enablement",
+      "partner": "Partner deals",
       "admin": "Admin and configuration"
     },
     "areaShort": {
@@ -22,6 +23,7 @@
       "sandbox": "Sandbox",
       "knowledge": "Content",
       "enablement": "Enable",
+      "partner": "Partners",
       "admin": "Admin"
     }
   }

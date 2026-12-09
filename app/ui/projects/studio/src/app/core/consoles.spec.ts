@@ -13,8 +13,8 @@ describe('persona menus and console access', () => {
     expect(menu('FNL').length).toBe(9);
   });
 
-  it('puts the seller on 16 studio screens (20 with the 3 room screens and 1 partner screen they work)', () => {
-    expect(menu('SEL').length).toBe(16);
+  it('puts the seller on 17 studio screens, the partner deals they review included (20 with the 3 room screens they work)', () => {
+    expect(menu('SEL').length).toBe(17);
   });
 
   it('keeps Read screens out of the menu but open by link', () => {

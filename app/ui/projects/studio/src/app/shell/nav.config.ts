@@ -1,4 +1,5 @@
 import {
+  LucideUsersRound,
   LucideBriefcase,
   LucideClipboardList,
   LucideFlaskConical,
@@ -39,6 +40,7 @@ const ICONS: Record<string, WcNavItem['icon']> = {
   sandbox: LucideFlaskConical,
   knowledge: LucideLibrary,
   enablement: LucideGraduationCap,
+  partner: LucideUsersRound,
   admin: LucideSettings,
 };
 

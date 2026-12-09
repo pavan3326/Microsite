@@ -5,8 +5,8 @@ import { DS_USERS, demoSession } from './session.seed';
 
 /** The demo directory (sign-in side) and the seed users (server side) must describe the same people. */
 describe('demo people: directory and seed agree', () => {
-  it('has one person per internal persona of the scope pack, 22 in all', () => {
-    expect(DEMO_PEOPLE.length).toBe(22);
+  it('has one person per Studio persona of the scope pack (22 staff and the partner), 23 in all', () => {
+    expect(DEMO_PEOPLE.length).toBe(23);
     expect(DEMO_PEOPLE.map((p) => p.persona).sort()).toEqual(DS_PERSONAS.map((p) => p.code).sort());
   });
 
