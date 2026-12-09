@@ -27,6 +27,7 @@
     "seed:bid": "node tools/gen-bid-seed.mjs",
     "seed:meetings": "python tools/gen-meeting-seed.py",
     "parity:live": "node tools/parity/compare-standin-live.mjs",
+    "e2e:sweep": "node tools/e2e/screen-sweep.mjs",
     "contracts:check": "python tools/check_contracts.py"
   },
   "private": true,

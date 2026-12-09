@@ -9,3 +9,6 @@ app/.heavy.lock2/
 
 # Angular build cache
 .angular/
+
+# screen sweep output (app/ui/tools/e2e)
+/build/
