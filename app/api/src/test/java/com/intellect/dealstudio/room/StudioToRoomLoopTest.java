@@ -37,6 +37,8 @@ class StudioToRoomLoopTest {
     @BeforeEach
     void resetState() {
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        // 9 Dec 2026: the pursuit, engagement and visit-log documents are tables now; put them back to the demo too.
+        com.intellect.dealstudio.pursuit.PursuitTestData.reset(jdbc);
     }
 
     @Test

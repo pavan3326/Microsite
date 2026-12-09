@@ -16,7 +16,6 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
@@ -28,6 +27,8 @@ class PursuitScopingTest {
 
     @Test
     void roomsAndOpportunitiesFilterOutOfScopeRecordsInsteadOfFailingList() {
+        // 9 Dec 2026: rooms and opportunities come from PursuitDao now (they left the "pursuit" workflow document).
+        PursuitDao dao = mock(PursuitDao.class);
         WorkflowStore store = mock(WorkflowStore.class);
         WorkflowGate gate = mock(WorkflowGate.class);
 
@@ -42,10 +43,8 @@ class PursuitScopingTest {
         Map<String, Object> outOfScopeOpp = Map.of(
                 "ref", "OPP-OUT-2", "version", 1, "accountName", "Hidden Bank", "stage", "P2", "outcome", "open");
 
-        when(store.read(anyString(), any())).thenReturn(Map.of(
-                "seq", 10,
-                "rooms", List.of(inScopeRoom, outOfScopeRoom),
-                "opportunities", List.of(inScopeOpp, outOfScopeOpp)));
+        when(dao.rooms()).thenReturn(List.of(inScopeRoom, outOfScopeRoom));
+        when(dao.opportunities()).thenReturn(List.of(inScopeOpp, outOfScopeOpp));
         when(gate.require(any(), anyString())).thenReturn(Set.of("SEL"));
         doAnswer(inv -> {
             Map<?, ?> rec = inv.getArgument(1);
@@ -58,7 +57,7 @@ class PursuitScopingTest {
 
         Caller caller = new Caller(1, "sel.uk", "Sam Okafor", "Sales lead", List.of(
                 new Grant("SEL", "REGION", null, "UK", null, null, null, false, Set.of())));
-        PursuitService service = new PursuitService(store, gate, new ObjectMapper(),
+        PursuitService service = new PursuitService(dao, store, gate,
                 Clock.fixed(Instant.parse("2027-01-11T09:00:00Z"), ZoneOffset.UTC));
 
         List<Map<String, Object>> rooms = service.rooms(caller);

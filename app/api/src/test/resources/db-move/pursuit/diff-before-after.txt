@@ -1,0 +1,49 @@
+KEY ORDER  create version
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+KEY ORDER  approve version
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+KEY ORDER  invite guest
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+KEY ORDER  extend guest
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   : ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+KEY ORDER  advance P0
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'productPillar', 'demoType', 'painPoints', 'competitor', 'access']
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'productPillar', 'demoType', 'painPoints', 'currency', 'competitor', 'bidDecision', 'access']
+KEY ORDER  update P1 fields
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'productPillar', 'demoType', 'painPoints', 'competitor', 'demoDate', 'ddrSubmitted', 'estRevenue', 'access']
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'productPillar', 'demoType', 'painPoints', 'currency', 'competitor', 'bidDecision', 'demoDate', 'ddrSubmitted', 'estRevenue', 'access']
+KEY ORDER  advance P1
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'productPillar', 'demoType', 'painPoints', 'competitor', 'demoDate', 'ddrSubmitted', 'estRevenue', 'access']
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'productPillar', 'demoType', 'demoDate', 'painPoints', 'ddrSubmitted', 'estRevenue', 'currency', 'competitor', 'bidDecision', 'access']
+KEY ORDER  bid agree
+   .bidDecision: ['verdict', 'winThemes', 'competitiveEdge', 'commercialNotes', 'agreed', 'callDate', 'rfpDueDate', 'recommendedBy', 'recommendedAt', 'agreedBy', 'agreedAt']
+   .bidDecision: ['verdict', 'callDate', 'rfpDueDate', 'winThemes', 'competitiveEdge', 'commercialNotes', 'recommendedBy', 'recommendedAt', 'agreed', 'agreedBy', 'agreedAt']
+KEY ORDER  close won
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'productPillar', 'demoType', 'painPoints', 'competitor', 'demoDate', 'ddrSubmitted', 'estRevenue', 'closure', 'access']
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'productPillar', 'demoType', 'demoDate', 'painPoints', 'ddrSubmitted', 'estRevenue', 'currency', 'competitor', 'bidDecision', 'closure', 'access']
+KEY ORDER  close lost
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'dealType', 'estRevenue', 'estCloseDate', 'closure', 'access']
+   : ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'dealType', 'estCloseDate', 'estRevenue', 'currency', 'bidDecision', 'closure', 'access']
+KEY ORDER  after GET /pursuit/rooms
+   .items[0]: ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   .items[0]: ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+NUMBER FORM ONLY  after GET /pursuit/opportunities
+KEY ORDER  after GET /pursuit/opportunities
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'dealType', 'estRevenue', 'estCloseDate', 'closure', 'access']
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'dealType', 'estCloseDate', 'estRevenue', 'currency', 'bidDecision', 'closure', 'access']
+KEY ORDER  after GET /pursuit/rooms
+   .items[0]: ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'guards', 'versions', 'guests', 'approvedBy', 'approvedAt', 'expiresAt', 'shareUrl', 'access']
+   .items[0]: ['id', 'version', 'accountName', 'websiteUrl', 'productLine', 'engagementType', 'templateId', 'templateName', 'status', 'primaryColor', 'accentColor', 'monogram', 'expiryDays', 'expiresAt', 'shareUrl', 'rfpFileName', 'notes', 'ownerName', 'updatedAt', 'approvedBy', 'approvedAt', 'guards', 'versions', 'guests', 'access']
+NUMBER FORM ONLY  after GET /pursuit/opportunities
+KEY ORDER  after GET /pursuit/opportunities
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'dealType', 'estRevenue', 'estCloseDate', 'closure', 'access']
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'dealType', 'estCloseDate', 'estRevenue', 'currency', 'bidDecision', 'closure', 'access']
+NUMBER FORM ONLY  after GET /pursuit/opportunities
+KEY ORDER  after GET /pursuit/opportunities
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'currency', 'bidDecision', 'dealType', 'estRevenue', 'estCloseDate', 'closure', 'access']
+   .items[0]: ['ref', 'version', 'accountName', 'contactName', 'topic', 'leadSource', 'businessUnit', 'leadCategory', 'lob', 'stage', 'outcome', 'ownerName', 'updatedAt', 'dealType', 'estCloseDate', 'estRevenue', 'currency', 'bidDecision', 'closure', 'access']
+100 calls compared: 0 value differences, 3 number-form-only, 15 key-order differences

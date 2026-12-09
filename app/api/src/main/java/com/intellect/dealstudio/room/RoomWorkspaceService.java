@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
 /**
@@ -38,6 +39,9 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
  *   <li>{@link #staffScope} and {@link #assistedUpdate} serve the studio's Proposal Builder, Sandbox Request and
  *       Assisted Mode pages.</li>
  * </ul>
+ *
+ * <p>9 Dec 2026: the pursuit room a new deal room is seeded from (its bank, product line and colours) is read from the
+ * pursuit tables through PursuitDao; the "pursuit" JSON document is gone.
  */
 @Service
 public class RoomWorkspaceService {
@@ -53,17 +57,17 @@ public class RoomWorkspaceService {
     private static final Set<String> ENVIRONMENTS = Set.of("prod-uat", "prod-uat-sit", "prod-uat-sit-dr");
     private static final Set<String> TOPICS = Set.of("product", "technical", "commercial", "plan");
 
-    private static final String PURSUIT_DOC = "pursuit";
-
     private final WorkflowStore store;
     private final RoomService rooms;
     private final RoomTelemetry telemetry;
+    private final PursuitDao pursuit;
     private final Clock clock;
 
-    public RoomWorkspaceService(WorkflowStore store, RoomService rooms, RoomTelemetry telemetry, Clock clock) {
+    public RoomWorkspaceService(WorkflowStore store, RoomService rooms, RoomTelemetry telemetry, PursuitDao pursuit, Clock clock) {
         this.store = store;
         this.rooms = rooms;
         this.telemetry = telemetry;
+        this.pursuit = pursuit;
         this.clock = clock;
     }
 
@@ -531,12 +535,10 @@ public class RoomWorkspaceService {
     private Map<String, Object> seedRoomFor(String roomId) {
         Map<String, Object> base = store.fixture("room");
         if (DOC.equals(docKey(roomId))) return base;
-        Map<String, Object> pursuit = store.read(PURSUIT_DOC, () -> store.fixture("pursuit"));
-        Map<String, Object> match = records(pursuit.get("rooms")).stream()
-                .filter(r -> roomId.equals(r.get("id"))).findFirst().orElse(null);
+        PursuitDao.RoomBrand match = pursuit.roomBrand(roomId).orElse(null);
         if (match == null) return base;
-        String bank = text(match.get("accountName"));
-        String productLine = text(match.get("productLine"));
+        String bank = text(match.accountName());
+        String productLine = text(match.productLine());
         base.put("roomId", roomId);
         base.put("pursuitRoomId", roomId);
         Map<String, Object> home = copy(map(base.get("home")));
@@ -547,8 +549,8 @@ public class RoomWorkspaceService {
         Map<String, Object> brand = copy(map(base.get("brand")));
         brand.put("bankName", bank);
         brand.put("logoText", bank);
-        if (match.get("primaryColor") != null) brand.put("primaryColor", match.get("primaryColor"));
-        if (match.get("accentColor") != null) brand.put("accentColor", match.get("accentColor"));
+        if (match.primaryColor() != null) brand.put("primaryColor", match.primaryColor());
+        if (match.accentColor() != null) brand.put("accentColor", match.accentColor());
         base.put("brand", brand);
         base.put("questions", new ArrayList<>());
         return base;

@@ -1,0 +1,28 @@
+KEY ORDER  advance P1 missing
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  stale room
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  stale opportunity
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  stale handover
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  stale campaign
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  stale pilot
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  bad room url
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  bad guest email
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+KEY ORDER  read-only field
+   .errors[0]: ['field', 'code']
+   .errors[0]: ['code', 'field']
+100 calls compared: 0 value differences, 0 number-form-only, 9 key-order differences
