@@ -78,6 +78,11 @@
 
       <div class="ps-grid-2">
         <div class="ps-list">
+          @if (!items().length) {
+            <wc-state variant="empty" size="page" [heading]="'pursuit.opp.noItems' | transloco" />
+          } @else if (!visible().length) {
+            <wc-state variant="empty" size="page" [heading]="'pursuit.opp.noStageItems' | transloco" />
+          }
           @for (o of visible(); track o.ref) {
             <button
               type="button"
@@ -135,6 +140,7 @@
               <wc-banner tone="info" [title]="'pursuit.common.readOnly' | transloco" />
             }
 
+            @if (d.access.fields?.['productPillar']) {
             <h3 class="ps-h3">{{ 'pursuit.opp.p1Heading' | transloco }}</h3>
             <div class="ps-form-grid">
               <label class="ps-field">
@@ -155,6 +161,8 @@
               </label>
             </div>
 
+            }
+            @if (d.access.fields?.['dealType']) {
             <h3 class="ps-h3">{{ 'pursuit.opp.p2Heading' | transloco }}</h3>
             <div class="ps-form-grid">
               <label class="ps-field">
@@ -180,6 +188,8 @@
               </label>
             </div>
 
+            }
+            @if (d.access.fields?.['fitmentPct']) {
             <h3 class="ps-h3">{{ 'pursuit.opp.p3Heading' | transloco }} ({{ d.dwpScore ?? 0 }}%)</h3>
             <div class="ps-form-grid">
               <label class="ps-field">
@@ -212,6 +222,8 @@
               </label>
             </div>
 
+            }
+            @if (d.access.fields?.['sowStatus']) {
             <h3 class="ps-h3">{{ 'pursuit.opp.p4Heading' | transloco }}</h3>
             <div class="ps-form-grid">
               <label class="ps-field">
@@ -224,6 +236,7 @@
               </label>
             </div>
 
+            }
             @if (d.access.edit) {
               @if (missing().length) {
                 <p class="ps-small">{{ 'pursuit.opp.mandatoryHint' | transloco : { stage: d.stage } }}</p>

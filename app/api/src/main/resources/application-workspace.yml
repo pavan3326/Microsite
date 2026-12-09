@@ -1,0 +1,6 @@
+# Durable local development database; the existing local/test in-memory profile is unchanged.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/dealstudio;MODE=Oracle;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""

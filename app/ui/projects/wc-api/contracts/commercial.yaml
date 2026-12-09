@@ -1,0 +1,159 @@
+openapi: 3.1.0
+info:
+  title: Deal Studio Commercial Desk
+  version: 0.1.0
+  description: Proposal composition, discount governance and contract redlines for DS-DSK-02/03/04.
+servers:
+  - url: /api/ds/v1
+security:
+  - bearerAuth: []
+paths:
+  /commercial/proposals:
+    get:
+      operationId: listCommercialProposals
+      summary: List proposal drafts and their commercial state.
+      responses:
+        '200': { description: Proposal list }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+    post:
+      operationId: createCommercialProposal
+      summary: Build a proposal from the room's current feature selection and infrastructure estimate.
+      parameters:
+        - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProposalBuild' }
+      responses:
+        '201': { description: Created }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+  /commercial/proposals/{proposalId}:
+    put:
+      operationId: updateCommercialProposal
+      summary: Update proposal commercial terms and create an immutable version snapshot.
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: string } }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProposalUpdate' }
+      responses:
+        '200': { description: Updated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+  /commercial/proposals/{proposalId}/discount-requests:
+    post:
+      operationId: requestDiscountApproval
+      summary: Submit a discount request for threshold-based approval.
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: string } }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+        - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DiscountRequest' }
+      responses:
+        '201': { description: Submitted }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+  /commercial/proposals/{proposalId}/discount-requests/{requestId}/actions/{decision}:
+    post:
+      operationId: decideDiscountRequest
+      summary: Approve or reject a discount request with an auditable note.
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: string } }
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+        - { name: decision, in: path, required: true, schema: { type: string, enum: [approve, reject] } }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionNote' }
+      responses:
+        '200': { description: Decided }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+  /commercial/proposals/{proposalId}/redlines:
+    post:
+      operationId: addProposalRedline
+      summary: Record a contract clause redline in a new immutable proposal version.
+      parameters:
+        - { name: proposalId, in: path, required: true, schema: { type: string } }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Redline' }
+      responses:
+        '201': { description: Redline recorded }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+components:
+  securitySchemes:
+    bearerAuth: { $ref: ./_common.yaml#/components/securitySchemes/bearerAuth }
+  schemas:
+    ProposalBuild:
+      type: object
+      required: [roomId, roomName, currency, features, infrastructure]
+      properties:
+        roomId: { type: string }
+        roomName: { type: string }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        features: { type: array, items: { $ref: '#/components/schemas/ProposalFeature' } }
+        infrastructure: { $ref: '#/components/schemas/InfrastructureCost' }
+    ProposalFeature:
+      type: object
+      required: [id, name, kind, weeks, price]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [platform, optional] }
+        weeks: { type: integer, minimum: 0 }
+        price: { type: number, minimum: 0 }
+    InfrastructureCost:
+      type: object
+      required: [monthlyHosting, annualPlatform, implementationOnce, region]
+      properties:
+        monthlyHosting: { type: number, minimum: 0 }
+        annualPlatform: { type: number, minimum: 0 }
+        implementationOnce: { type: number, minimum: 0 }
+        region: { type: string }
+    ProposalUpdate:
+      type: object
+      required: [validUntil, discountPct, assumptions]
+      properties:
+        validUntil: { type: string, format: date }
+        discountPct: { type: number, minimum: 0, maximum: 100 }
+        assumptions: { type: array, items: { type: string } }
+    DiscountRequest:
+      type: object
+      required: [discountPct, reason]
+      properties:
+        discountPct: { type: number, minimum: 0, maximum: 100 }
+        reason: { type: string, minLength: 8 }
+    DecisionNote:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 4 }
+    Redline:
+      type: object
+      required: [clause, original, proposed, rationale]
+      properties:
+        clause: { type: string }
+        original: { type: string }
+        proposed: { type: string }
+        rationale: { type: string }

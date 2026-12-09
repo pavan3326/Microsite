@@ -18,6 +18,9 @@
           }
         </select>
       </label>
+      @if (!items().length) {
+        <wc-state variant="empty" size="page" [heading]="'pursuit.bidDecision.noItems' | transloco" />
+      }
 
       @if (current(); as o) {
         <div class="ps-card">

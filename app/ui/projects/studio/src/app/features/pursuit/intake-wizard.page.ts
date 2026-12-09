@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
+import { IdempotentAction } from '@wc/api/lib/common/api-base';
 import type { BrandExtraction, EngagementType } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { PURSUIT_TEMPLATES } from '@wc/api/lib/domains/pursuit/pursuit.seed';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -23,6 +24,7 @@ export class IntakeWizardPage {
   private readonly router = inject(Router);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly createAction = new IdempotentAction();
   protected readonly ctx = pursuitContext();
   protected readonly templates = PURSUIT_TEMPLATES;
 
@@ -77,20 +79,20 @@ export class IntakeWizardPage {
     if (this.busy() || !this.canNextStep1()) return;
     this.busy.set(true);
     try {
-      const created = await firstValueFrom(
-        this.api.createMicrosite({
-          accountName: this.accountName().trim(),
-          websiteUrl: this.websiteUrl().trim(),
-          productLine: this.productLine(),
-          engagementType: this.engagementType(),
-          templateId: this.templateId(),
-          expiryDays: this.expiryDays(),
-          rfpFileName: this.rfpFileName().trim() || undefined,
-          notes: this.notes().trim() || undefined,
-          primaryColor: this.primaryColor(),
-          accentColor: this.accentColor(),
-        }),
-      );
+      const body = {
+        accountName: this.accountName().trim(),
+        websiteUrl: this.websiteUrl().trim(),
+        productLine: this.productLine(),
+        engagementType: this.engagementType(),
+        templateId: this.templateId(),
+        expiryDays: this.expiryDays(),
+        rfpFileName: this.rfpFileName().trim() || undefined,
+        notes: this.notes().trim() || undefined,
+        primaryColor: this.primaryColor(),
+        accentColor: this.accentColor(),
+      };
+      const created = await firstValueFrom(this.api.createMicrosite(body, this.createAction.key(body)));
+      this.createAction.done();
       this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.intake.createdToast', { name: created.accountName }) });
       void this.router.navigate([this.ctx.routeOf(PURSUIT.review)], { queryParams: { room: created.id } });
     } catch (e) {

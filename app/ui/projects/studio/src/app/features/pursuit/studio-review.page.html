@@ -1,5 +1,6 @@
 <wc-page-header [title]="'pursuit.review.title' | transloco" [description]="'pursuit.review.intro' | transloco" />
 <section class="ps-page" data-testid="DS-STU-02">
+  <p class="ps-small">{{ 'pursuit.review.demoNotice' | transloco }}</p>
   @switch (state()) {
     @case ('loading') {
       <div class="ps-card"><wc-skeleton preset="list" [rows]="5" /></div>
@@ -19,6 +20,9 @@
             }
           </select>
         </label>
+        @if (!rooms().length) {
+          <wc-state variant="empty" size="page" [heading]="'pursuit.review.noRooms' | transloco" />
+        }
         <div class="ps-actions">
           @if (ctx.modeOn(PURSUIT.versions)) {
             <a class="ps-link-btn" [routerLink]="ctx.routeOf(PURSUIT.versions)">{{ 'pursuit.review.openVersions' | transloco }}</a>
@@ -75,7 +79,7 @@
                     } @else {
                       <div class="ps-actions">
                         <span class="ps-pill ps-pill--warn">{{ 'pursuit.review.guardAttention' | transloco }}</span>
-                        @if (r.access.edit) {
+                        @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
                           <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="resolveGuard(g.id)">
                             {{ 'pursuit.review.resolveBtn' | transloco }}
                           </button>
@@ -89,19 +93,19 @@
             </div>
 
             <div class="ps-actions">
-              @if (r.access.edit && r.status !== 'published') {
+              @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
                 <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="submitForApproval()">
                   {{ 'pursuit.review.submitBtn' | transloco }}
                 </button>
               }
-              @if (r.access.approve && r.status !== 'published') {
+              @if (r.access.approve && r.status === 'in_review') {
                 <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="approve()">
                   {{ 'pursuit.review.approveBtn' | transloco }}
                 </button>
               }
             </div>
 
-            @if (r.access.approve && r.status !== 'published') {
+            @if (r.access.approve && r.status === 'in_review') {
               <div class="ps-field">
                 <textarea
                   class="ps-textarea"

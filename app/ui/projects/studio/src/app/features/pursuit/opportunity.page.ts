@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
+import { IdempotentAction } from '@wc/api/lib/common/api-base';
 import { calculateDwpScore, missingStageFields } from '@wc/api/lib/domains/pursuit/pursuit.mock';
 import type { EngagementType, OpportunityRecord, SalesStage } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -28,6 +29,7 @@ export class OpportunityPage {
   private readonly api = inject(PursuitApi);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly createAction = new IdempotentAction();
   protected readonly ctx = pursuitContext();
   protected readonly PURSUIT = PURSUIT;
   protected readonly stages = STAGES;
@@ -116,18 +118,18 @@ export class OpportunityPage {
     if (this.busy() || !this.newAccount().trim() || !this.newContact().trim() || !this.newTopic().trim()) return;
     this.busy.set(true);
     try {
-      const created = await firstValueFrom(
-        this.api.createOpportunity({
-          accountName: this.newAccount().trim(),
-          contactName: this.newContact().trim(),
-          topic: this.newTopic().trim(),
-          leadSource: this.newSource(),
-          businessUnit: this.newBu(),
-          leadCategory: this.newCategory(),
-          lob: this.newLob(),
-          initialStage: this.newInitialStage(),
-        }),
-      );
+      const body = {
+        accountName: this.newAccount().trim(),
+        contactName: this.newContact().trim(),
+        topic: this.newTopic().trim(),
+        leadSource: this.newSource(),
+        businessUnit: this.newBu(),
+        leadCategory: this.newCategory(),
+        lob: this.newLob(),
+        initialStage: this.newInitialStage(),
+      };
+      const created = await firstValueFrom(this.api.createOpportunity(body, this.createAction.key(body)));
+      this.createAction.done();
       this.items.update((list) => [created, ...list]);
       this.select(created);
       this.creating.set(false);

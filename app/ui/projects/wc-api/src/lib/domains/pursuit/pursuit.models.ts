@@ -11,6 +11,7 @@ export type SalesStage = 'P0' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
 export type DealOutcome = 'open' | 'won' | 'lost';
 export type LostReason = 'Deferred' | 'Customer No-Go' | 'Deal Lost' | 'Intellect No-Go' | 'Qualified Out';
 export type BidVerdict = 'pending' | 'bid' | 'no_bid';
+export type PursuitFieldMode = 'edit' | 'read';
 
 export interface BrandExtraction {
   readonly accountName: string;
@@ -81,6 +82,7 @@ export interface MicrositeRecord {
     readonly edit: boolean;
     readonly approve: boolean;
     readonly manageGuests: boolean;
+    readonly fields?: Readonly<Record<string, PursuitFieldMode>>;
   };
 }
 
@@ -108,9 +110,9 @@ export interface BidDecisionRecord {
   readonly verdict: BidVerdict;
   readonly callDate?: string;
   readonly rfpDueDate?: string;
-  readonly winThemes: string;
-  readonly competitiveEdge: string;
-  readonly commercialNotes: string;
+  readonly winThemes?: string;
+  readonly competitiveEdge?: string;
+  readonly commercialNotes?: string;
   readonly recommendedBy?: string;
   readonly recommendedAt?: string;
   readonly agreedBy?: string;
@@ -176,6 +178,7 @@ export interface OpportunityRecord {
     readonly edit: boolean;
     readonly reviewBid: boolean;
     readonly close: boolean;
+    readonly fields?: Readonly<Record<string, PursuitFieldMode>>;
   };
 }
 

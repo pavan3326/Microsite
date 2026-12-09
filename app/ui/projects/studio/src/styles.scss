@@ -4,6 +4,8 @@
 // The dark token set (beta), chosen in the user menu; light stays the default. Symphony publishes no dark theme: this
 // one is derived from the Slate and Forest ramps (house decision, 30-Nov-2026).
 @use './theme-dark';
+// Shared styles for the Engagement & Leadership pages (loaded once instead of duplicated into 4 lazy chunks).
+@use './app/features/engagement/engagement-shared';
 
 // With "reduce motion" set, nothing slides or fades: one rule for the whole app.
 @media (prefers-reduced-motion: reduce) {

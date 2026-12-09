@@ -80,8 +80,14 @@ describe('field policy: the same field resolves differently per persona', () => 
     expect(calls).toEqual(['disable answer', 'enable fit']);
   });
 
-  it('generates one policy file per bid screen with field rules, every field resolvable', () => {
-    expect(Object.keys(DS_FIELD_POLICIES).sort()).toEqual(['DS-BID-01', 'DS-BID-02', 'DS-BID-03', 'DS-BID-04', 'DS-BID-07', 'DS-BID-11', 'DS-MTG-01', 'DS-MTG-02', 'DS-MTG-03']);
+  it('generates one policy file per screen with field rules, every field resolvable', () => {
+    expect(Object.keys(DS_FIELD_POLICIES)).toEqual(expect.arrayContaining([
+      'DS-BID-01', 'DS-BID-02', 'DS-BID-03', 'DS-BID-04', 'DS-BID-07', 'DS-BID-11',
+      'DS-MTG-01', 'DS-MTG-02', 'DS-MTG-03',
+      'DS-STU-01', 'DS-STU-02', 'DS-STU-03', 'DS-SEL-01', 'DS-SEL-04', 'DS-SEL-05', 'DS-SEL-06',
+      'DS-SEL-02', 'DS-SEL-09', 'DS-LDR-01', 'DS-LDR-02',
+      'DS-DSK-02', 'DS-DSK-03', 'DS-DSK-04', 'DS-SEL-07', 'DS-SBX-02', 'DS-SBX-03',
+    ]));
     for (const p of Object.values(DS_FIELD_POLICIES)) for (const f of p.fields) expect(f.field).toMatch(/^[a-z][A-Za-z0-9]*$/);
   });
 });

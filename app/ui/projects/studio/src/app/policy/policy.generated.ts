@@ -252,7 +252,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See who holds roles on their product line"
+        "purpose": "See who holds roles on your product line"
       }
     }
   },
@@ -265,7 +265,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PLA": {
         "mode": "work",
-        "purpose": "Name the owner group for their line"
+        "purpose": "Name the owner group for your line"
       },
       "ADM": {
         "mode": "work",
@@ -286,11 +286,11 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SOP": {
         "mode": "work",
-        "purpose": "Maintain sales lists: stages, outcome reasons, lead sources (our call)"
+        "purpose": "Maintain sales lists: stages, outcome reasons, lead sources"
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See the lists their line uses"
+        "purpose": "See the lists your line uses"
       }
     }
   },
@@ -383,7 +383,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLP": {
         "mode": "review",
-        "purpose": "Approve releases that change their line"
+        "purpose": "Approve releases that change your line"
       }
     }
   },
@@ -459,7 +459,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "work",
-        "purpose": "Complete their line's details"
+        "purpose": "Complete your line's details"
       }
     }
   },
@@ -514,7 +514,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "RGO": {
         "mode": "read",
-        "purpose": "See what their region's rooms will show"
+        "purpose": "See what your region's rooms will show"
       }
     }
   },
@@ -535,7 +535,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "CMO": {
         "mode": "work",
-        "purpose": "Set each feature's price effect (our call)"
+        "purpose": "Set each feature's price effect"
       },
       "PLP": {
         "mode": "review",
@@ -623,7 +623,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "BUH": {
         "mode": "review",
-        "purpose": "Approve discount limits for their business unit"
+        "purpose": "Approve discount limits for your business unit"
       }
     }
   },
@@ -674,7 +674,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "personas": {
       "RGO": {
         "mode": "work",
-        "purpose": "Choose who appears in their region's rooms"
+        "purpose": "Choose who appears in your region's rooms"
       },
       "PLA": {
         "mode": "read",
@@ -716,7 +716,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See their line's content health"
+        "purpose": "See your line's content health"
       }
     }
   },
@@ -733,7 +733,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "read",
-        "purpose": "See which of their answers were promoted"
+        "purpose": "See which of your answers were promoted"
       }
     }
   },
@@ -750,7 +750,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See what works for their line"
+        "purpose": "See what works for your line"
       }
     }
   },
@@ -1004,15 +1004,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PRV": {
         "mode": "read",
-        "purpose": "See the due date and that they sign off product lines"
+        "purpose": "See the due date and that you sign off product lines"
       },
       "COM": {
         "mode": "read",
-        "purpose": "See the due date, the scale and that they sign off money lines"
+        "purpose": "See the due date, the scale and that you sign off money lines"
       },
       "BUH": {
         "mode": "read",
-        "purpose": "See the bid plan and due date for their unit"
+        "purpose": "See the bid plan and due date for your unit"
       }
     }
   },
@@ -1067,15 +1067,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for technical and security lines"
+        "purpose": "Answer, fix and approve your technical and security lines"
       },
       "SIZ": {
         "mode": "work",
-        "purpose": "Same, for sizing lines (our call)"
+        "purpose": "Answer and price your sizing lines"
       },
       "LEG": {
         "mode": "work",
-        "purpose": "Same, for legal lines (our call)"
+        "purpose": "Answer your legal lines"
       },
       "PRV": {
         "mode": "review",
@@ -1108,7 +1108,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for their lines"
+        "purpose": "Do the same for your lines"
       }
     }
   },
@@ -1125,7 +1125,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for their lines"
+        "purpose": "Do the same for your lines"
       },
       "CED": {
         "mode": "work",
@@ -1150,7 +1150,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "read",
-        "purpose": "See all their lines in one table"
+        "purpose": "See all your lines in one table"
       },
       "PRV": {
         "mode": "read",
@@ -1301,7 +1301,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SEL": {
         "mode": "read",
-        "purpose": "See the price for their deal, without margin (our call)"
+        "purpose": "See the price for your deal, without margin"
       },
       "BUH": {
         "mode": "read",
@@ -1364,7 +1364,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SBO": {
         "mode": "read",
-        "purpose": "See their line's workspaces"
+        "purpose": "See your line's workspaces"
       }
     }
   },
@@ -1381,7 +1381,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SEL": {
         "mode": "read",
-        "purpose": "See when their prospect's sandbox expires"
+        "purpose": "See when your prospect's sandbox expires"
       }
     }
   },
@@ -1394,7 +1394,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PIT": {
         "mode": "work",
-        "purpose": "Get keys and the API collection for their sandbox"
+        "purpose": "Get keys and the API collection for your sandbox"
       },
       "OPS": {
         "mode": "read",
@@ -1504,7 +1504,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "work",
-        "purpose": "Record solution reviews they run"
+        "purpose": "Record solution reviews you run"
       },
       "COM": {
         "mode": "work",
@@ -1512,15 +1512,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "BUH": {
         "mode": "read",
-        "purpose": "Read the minutes of deals in their unit"
+        "purpose": "Read the minutes of deals in your unit"
       },
       "TEC": {
         "mode": "read",
-        "purpose": "Read minutes of meetings they attended"
+        "purpose": "Read minutes of meetings you attended"
       },
       "PRV": {
         "mode": "read",
-        "purpose": "Read minutes of meetings they attended"
+        "purpose": "Read minutes of meetings you attended"
       }
     }
   },
@@ -1558,7 +1558,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "personas": {
       "SEL": {
         "mode": "work",
-        "purpose": "Work their actions and chase the deal's open ones"
+        "purpose": "Work your actions and chase the deal's open ones"
       },
       "BID": {
         "mode": "work",
@@ -1566,31 +1566,31 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "COM": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "SIZ": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "LEG": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "PRV": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "BUH": {
         "mode": "read",
-        "purpose": "See overdue actions on deals in their unit"
+        "purpose": "See overdue actions on deals in your unit"
       }
     }
   },

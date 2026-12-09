@@ -7,6 +7,9 @@ import { bidSetupMockHandlersFor, withBidSetupSeeds } from '@wc/api/lib/domains/
 import { meetingMockHandlersFor } from '@wc/api/lib/domains/meeting/meeting.mock';
 import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
 import { pursuitMockHandlersFor } from '@wc/api/lib/domains/pursuit/pursuit.mock';
+import { engagementMockHandlersFor } from '@wc/api/lib/domains/engagement/engagement.mock';
+import { commercialMockHandlersFor } from '@wc/api/lib/domains/commercial/commercial.mock';
+import { sandboxMockHandlersFor } from '@wc/api/lib/domains/sandbox/sandbox.mock';
 import { referenceDataMockHandlersFor } from '@wc/api/lib/domains/reference-data/reference-data.mock';
 import { GENERATED_REFERENCE_LISTS } from '@wc/api/lib/domains/reference-data/reference-data.seed.generated';
 import { submissionMockHandlersFor } from '@wc/api/lib/domains/submission/submission.mock';
@@ -102,6 +105,18 @@ function setupPeople() {
  * the screen policy and the field policy the way the service does, and answers with the service's shapes and codes.
  */
 export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
+  ...engagementMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
+  ...commercialMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
+  ...sandboxMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
   {
     method: 'GET',
     path: `${API}/session`,

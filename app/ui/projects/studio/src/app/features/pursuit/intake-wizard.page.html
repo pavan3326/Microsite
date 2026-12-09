@@ -1,5 +1,6 @@
 <wc-page-header [title]="'pursuit.intake.title' | transloco" [description]="'pursuit.intake.intro' | transloco" />
 <section class="ps-page" data-testid="DS-STU-01">
+  <p class="ps-small">{{ 'pursuit.intake.demoNotice' | transloco }}</p>
   <div class="ps-chips">
     <button type="button" class="ps-chip" [class.ps-chip--active]="step() === 1" (click)="step.set(1)">
       {{ 'pursuit.intake.step1' | transloco }}

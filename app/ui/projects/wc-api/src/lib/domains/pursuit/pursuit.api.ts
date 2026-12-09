@@ -7,7 +7,7 @@ import type {
   MicrositeRecord, NewMicrositeRequest, NewOpportunityRequest, OpportunityList, OpportunityRecord,
 } from './pursuit.models';
 
-const ifMatch = (version: number) => new HttpHeaders({ 'If-Match': `"${version}"` });
+const ifMatch = (version?: number) => version === undefined ? new HttpHeaders() : new HttpHeaders({ 'If-Match': `"${version}"` });
 
 /** Client for Deal Studio Quick Room Intake, Review, Versions, Buying-Team Access & P0-P5 Lifecycle (`contracts/pursuit.yaml`). */
 @Injectable({ providedIn: 'root' })
@@ -16,70 +16,74 @@ export class PursuitApi {
   private readonly url = injectApiUrl('pursuit');
 
   extractBrand(accountName: string, websiteUrl: string): Observable<BrandExtraction> {
-    return this.http.post<BrandExtraction>(`${this.url}/brand-extract`, { accountName, websiteUrl });
+    return this.http.post<BrandExtraction>(this.url('brand-extract'), { accountName, websiteUrl });
   }
 
   listMicrosites(): Observable<MicrositeList> {
-    return this.http.get<MicrositeList>(`${this.url}/rooms`);
+    return this.http.get<MicrositeList>(this.url('rooms'));
   }
 
   createMicrosite(body: NewMicrositeRequest, key = newIdempotencyKey()): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms`, body, { headers: idempotencyKey(key) });
+    return this.http.post<MicrositeRecord>(this.url('rooms'), body, { headers: idempotencyKey(key) });
   }
 
   resolveGuard(roomId: string, guardId: string, version: number): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/guards/${encodeURIComponent(guardId)}/actions/resolve`, {}, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/guards/${encodeURIComponent(guardId)}/actions/resolve`), {}, { headers: ifMatch(version) });
   }
 
   submitMicrositeForApproval(roomId: string, version: number): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/actions/submit-approval`, {}, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/actions/submit-approval`), {}, { headers: ifMatch(version) });
   }
 
   approveMicrosite(roomId: string, version: number): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/actions/approve`, {}, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/actions/approve`), {}, { headers: ifMatch(version) });
   }
 
   returnMicrosite(roomId: string, version: number, note: string): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/actions/return`, { note }, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/actions/return`), { note }, { headers: ifMatch(version) });
   }
 
   createRoomVersion(roomId: string, version: number, summary: string): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/versions`, { summary }, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/versions`), { summary }, { headers: ifMatch(version) });
   }
 
   approveRoomVersion(roomId: string, versionNumber: number, version: number): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/versions/${versionNumber}/actions/approve`, {}, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/versions/${versionNumber}/actions/approve`), {}, { headers: ifMatch(version) });
   }
 
   inviteGuest(roomId: string, body: InviteGuestRequest, key = newIdempotencyKey()): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/guests`, body, { headers: idempotencyKey(key) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/guests`), body, { headers: idempotencyKey(key) });
   }
 
-  updateGuestAccess(roomId: string, guestId: string, action: 'extend' | 'reissue' | 'expire'): Observable<MicrositeRecord> {
-    return this.http.post<MicrositeRecord>(`${this.url}/rooms/${encodeURIComponent(roomId)}/guests/${encodeURIComponent(guestId)}/actions/${action}`, {});
+  updateGuestAccess(roomId: string, guestId: string, action: 'extend' | 'reissue' | 'expire', version?: number): Observable<MicrositeRecord> {
+    return this.http.post<MicrositeRecord>(
+      this.url(`rooms/${encodeURIComponent(roomId)}/guests/${encodeURIComponent(guestId)}/actions/${action}`),
+      {},
+      { headers: ifMatch(version) },
+    );
   }
 
   listOpportunities(): Observable<OpportunityList> {
-    return this.http.get<OpportunityList>(`${this.url}/opportunities`);
+    return this.http.get<OpportunityList>(this.url('opportunities'));
   }
 
   createOpportunity(body: NewOpportunityRequest, key = newIdempotencyKey()): Observable<OpportunityRecord> {
-    return this.http.post<OpportunityRecord>(`${this.url}/opportunities`, body, { headers: idempotencyKey(key) });
+    return this.http.post<OpportunityRecord>(this.url('opportunities'), body, { headers: idempotencyKey(key) });
   }
 
   updateOpportunity(oppRef: string, version: number, patch: Partial<OpportunityRecord>): Observable<OpportunityRecord> {
-    return this.http.put<OpportunityRecord>(`${this.url}/opportunities/${encodeURIComponent(oppRef)}`, patch, { headers: ifMatch(version) });
+    return this.http.put<OpportunityRecord>(this.url(`opportunities/${encodeURIComponent(oppRef)}`), patch, { headers: ifMatch(version) });
   }
 
   advanceStage(oppRef: string, version: number): Observable<OpportunityRecord> {
-    return this.http.post<OpportunityRecord>(`${this.url}/opportunities/${encodeURIComponent(oppRef)}/actions/advance`, {}, { headers: ifMatch(version) });
+    return this.http.post<OpportunityRecord>(this.url(`opportunities/${encodeURIComponent(oppRef)}/actions/advance`), {}, { headers: ifMatch(version) });
   }
 
   recordBidDecision(oppRef: string, version: number, body: BidDecisionUpdate): Observable<OpportunityRecord> {
-    return this.http.post<OpportunityRecord>(`${this.url}/opportunities/${encodeURIComponent(oppRef)}/actions/bid-decision`, body, { headers: ifMatch(version) });
+    return this.http.post<OpportunityRecord>(this.url(`opportunities/${encodeURIComponent(oppRef)}/actions/bid-decision`), body, { headers: ifMatch(version) });
   }
 
   closeOpportunity(oppRef: string, version: number, body: CloseOpportunityRequest): Observable<OpportunityRecord> {
-    return this.http.post<OpportunityRecord>(`${this.url}/opportunities/${encodeURIComponent(oppRef)}/actions/close`, body, { headers: ifMatch(version) });
+    return this.http.post<OpportunityRecord>(this.url(`opportunities/${encodeURIComponent(oppRef)}/actions/close`), body, { headers: ifMatch(version) });
   }
 }

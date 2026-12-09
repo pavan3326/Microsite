@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
+import { IdempotentAction } from '@wc/api/lib/common/api-base';
 import type { ClientRoleCode, MicrositeGuest, MicrositeRecord } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
@@ -23,6 +24,7 @@ export class BuyingTeamPage {
   private readonly api = inject(PursuitApi);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly inviteAction = new IdempotentAction();
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly rooms = signal<readonly MicrositeRecord[]>([]);
@@ -60,14 +62,14 @@ export class BuyingTeamPage {
     if (!r || this.busy() || !this.name().trim() || !this.email().trim()) return;
     this.busy.set(true);
     try {
-      const updated = await firstValueFrom(
-        this.api.inviteGuest(r.id, {
-          name: this.name().trim(),
-          email: this.email().trim(),
-          role: this.role(),
-          expiryDays: this.expiryDays(),
-        }),
-      );
+      const body = {
+        name: this.name().trim(),
+        email: this.email().trim(),
+        role: this.role(),
+        expiryDays: this.expiryDays(),
+      };
+      const updated = await firstValueFrom(this.api.inviteGuest(r.id, body, this.inviteAction.key(body)));
+      this.inviteAction.done();
       this.replace(updated);
       this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.guests.invitedToast', { name: this.name().trim() }) });
       this.name.set('');
@@ -84,7 +86,7 @@ export class BuyingTeamPage {
     if (!r || this.busy()) return;
     this.busy.set(true);
     try {
-      this.replace(await firstValueFrom(this.api.updateGuestAccess(r.id, guest.id, action)));
+      this.replace(await firstValueFrom(this.api.updateGuestAccess(r.id, guest.id, action, r.version)));
       this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.guests.actionToast', { name: guest.name }) });
     } catch (e) {
       this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('pursuit.guests.failed')) });
@@ -93,12 +95,13 @@ export class BuyingTeamPage {
     }
   }
 
-  protected copyLink(url: string): void {
+  protected async copyLink(url: string): Promise<void> {
     try {
-      void navigator.clipboard?.writeText(url);
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(url);
+      this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.common.linkCopied') });
     } catch {
-      // non-browser
+      this.toast.show({ tone: 'error', message: this.i18n.translate('pursuit.common.linkCopyFailed') });
     }
-    this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.common.linkCopied') });
   }
 }

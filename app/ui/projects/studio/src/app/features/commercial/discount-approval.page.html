@@ -1,0 +1,56 @@
+<wc-page-header [title]="'commercial.discount.title' | transloco" [description]="'commercial.discount.intro' | transloco" />
+<section class="cm-page" data-testid="DS-DSK-03">
+  @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button class="cm-button" type="button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
+  @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="4" /></div> }
+    @case ('error') { <wc-state variant="error" [heading]="'commercial.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
+    @case ('ready') {
+      <div class="cm-grid">
+        <div class="cm-card">
+          <div class="cm-head"><div><p class="cm-eyebrow">{{ 'commercial.discount.matrixEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'commercial.discount.matrixTitle' | transloco }}</h2></div></div>
+          <div class="cm-table-wrap"><table class="cm-table">
+            <thead><tr><th>{{ 'commercial.discount.band' | transloco }}</th><th>{{ 'commercial.discount.range' | transloco }}</th><th>{{ 'commercial.discount.owner' | transloco }}</th><th>{{ 'commercial.discount.guard' | transloco }}</th></tr></thead>
+            <tbody>
+              <tr><td>{{ 'commercial.discount.standard' | transloco }}</td><td>0–{{ guidance()?.standardLimitPct }}%</td><td>{{ 'commercial.discount.commercial' | transloco }}</td><td>{{ 'commercial.discount.floor' | transloco : { pct: guidance()?.marginFloorPct } }}</td></tr>
+              <tr><td>{{ 'commercial.discount.business' | transloco }}</td><td>{{ (guidance()?.standardLimitPct ?? 0) + 0.1 }}–{{ guidance()?.businessUnitLimitPct }}%</td><td>{{ 'commercial.discount.buh' | transloco }}</td><td>{{ 'commercial.discount.noteRequired' | transloco }}</td></tr>
+              <tr><td>{{ 'commercial.discount.executive' | transloco }}</td><td>{{ (guidance()?.businessUnitLimitPct ?? 0) + 0.1 }}–{{ guidance()?.executiveLimitPct }}%</td><td>{{ 'commercial.discount.executiveOwner' | transloco }}</td><td>{{ 'commercial.discount.ceiling' | transloco }}</td></tr>
+            </tbody>
+          </table></div>
+          <p class="cm-note">{{ 'commercial.discount.guardNotice' | transloco }}</p>
+          @if (items().length) {
+            <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.choose' | transloco }}</span>
+              <select class="cm-control" [ngModel]="selectedId()" (ngModelChange)="select($event)">@for (p of items(); track p.id) { <option [value]="p.id">{{ p.roomName }} · {{ p.id }} · {{ money(p) }}</option> }</select>
+            </label>
+          } @else { <div class="cm-empty"><h2 class="cm-title">{{ 'commercial.discount.emptyTitle' | transloco }}</h2><p class="cm-copy">{{ 'commercial.discount.emptyBody' | transloco }}</p></div> }
+        </div>
+        <aside class="cm-card">
+          @if (current; as p) {
+            <div><p class="cm-eyebrow">{{ p.id }} · v{{ p.version }}</p><h2 class="cm-title">{{ p.roomName }}</h2><p class="cm-copy">{{ 'commercial.discount.currentTotal' | transloco }} {{ money(p) }}</p></div>
+            @if (canRequest) {
+              <div class="cm-form">
+                <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.discount.requestPct' | transloco }}</span><input class="cm-control" type="number" min="5.1" max="18" step=".5" [ngModel]="discountPct()" (ngModelChange)="discountPct.set(+$event)" /></label>
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.discount.reason' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea></label>
+              </div>
+              <button type="button" wcButton variant="primary" [disabled]="busy() || !reason().trim() || hasPending(p)" (click)="request()">{{ 'commercial.discount.submit' | transloco }}</button>
+            } @else { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
+            <div class="cm-list">
+              @for (request of p.discounts; track request.id) {
+                <article class="cm-item">
+                  <div class="cm-row"><strong>{{ request.discountPct }}% · {{ request.approvalLevel }}</strong><span class="cm-pill" [class.cm-pill--warn]="request.status === 'pending'" [class.cm-pill--good]="request.status === 'approved'" [class.cm-pill--bad]="request.status === 'rejected'">{{ request.status }}</span></div>
+                  <p class="cm-copy">{{ request.reason }}</p>
+                  <p class="cm-muted">{{ request.submittedBy }} · {{ request.submittedAt | date:'mediumDate' }}</p>
+                  @if (request.status === 'pending' && canDecide) {
+                    <textarea class="cm-control" aria-label="Decision note" [placeholder]="'commercial.discount.notePlaceholder' | transloco" [ngModel]="decisionNote()" (ngModelChange)="decisionNote.set($event)"></textarea>
+                    @if (request.approvalLevel === 'executive') { <p class="cm-note">{{ 'commercial.discount.executiveWait' | transloco }}</p> }
+                    <div class="cm-actions"><button type="button" class="cm-button cm-button--primary" [disabled]="busy() || decisionNote().trim().length < 4 || request.approvalLevel === 'executive'" (click)="decide(request.id,'approve')">{{ 'commercial.discount.approve' | transloco }}</button><button type="button" class="cm-button cm-button--danger" [disabled]="busy() || decisionNote().trim().length < 4" (click)="decide(request.id,'reject')">{{ 'commercial.discount.reject' | transloco }}</button></div>
+                  } @else if (request.decisionNote) { <p class="cm-note">{{ request.decisionNote }} — {{ request.decisionBy }}</p> }
+                </article>
+              }
+            </div>
+          } @else { <p class="cm-copy">{{ 'commercial.discount.selectProposal' | transloco }}</p> }
+        </aside>
+      </div>
+    }
+  }
+</section>

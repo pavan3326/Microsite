@@ -55,7 +55,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PBE": {
         "mode": "read",
-        "purpose": "See our understanding of them and the next step"
+        "purpose": "See our understanding of your business and the next step"
       },
       "PSP": {
         "mode": "read",
@@ -80,7 +80,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PBE": {
         "mode": "read",
-        "purpose": "See how it works for their kind of business"
+        "purpose": "See how it works for your kind of business"
       },
       "PSP": {
         "mode": "read",
@@ -110,7 +110,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PBE": {
         "mode": "read",
-        "purpose": "See each requirement with our fit in their codes"
+        "purpose": "See each requirement with our fit in your codes"
       },
       "PIT": {
         "mode": "read",
@@ -266,7 +266,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "personas": {
       "PBE": {
         "mode": "read",
-        "purpose": "See their sandbox being built"
+        "purpose": "See your sandbox being built"
       },
       "PIT": {
         "mode": "read",

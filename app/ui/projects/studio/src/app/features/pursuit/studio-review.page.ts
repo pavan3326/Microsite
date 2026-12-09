@@ -133,12 +133,13 @@ export class StudioReviewPage {
     }
   }
 
-  protected copyLink(url: string): void {
+  protected async copyLink(url: string): Promise<void> {
     try {
-      void navigator.clipboard?.writeText(url);
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(url);
+      this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.common.linkCopied') });
     } catch {
-      // ignore in non-browser tests
+      this.toast.show({ tone: 'error', message: this.i18n.translate('pursuit.common.linkCopyFailed') });
     }
-    this.toast.show({ tone: 'success', message: this.i18n.translate('pursuit.common.linkCopied') });
   }
 }

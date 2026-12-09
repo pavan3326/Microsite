@@ -1,0 +1,64 @@
+<wc-page-header [title]="'sandbox.operations.title' | transloco" [description]="'sandbox.operations.intro' | transloco" />
+<section class="cm-page" data-testid="DS-SBX-02">
+  @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
+  @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="6" /></div> }
+    @case ('error') { <wc-state variant="error" [heading]="'sandbox.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
+    @case ('ready') {
+      @if (items().length) {
+        <div class="cm-grid">
+          <div class="cm-card">
+            <div class="cm-head"><div><p class="cm-eyebrow">{{ 'sandbox.operations.queueEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'sandbox.operations.queueTitle' | transloco }}</h2></div><span class="cm-pill">{{ items().length }} {{ 'sandbox.operations.requests' | transloco }}</span></div>
+            <div class="cm-list">
+              @for (item of items(); track item.id) {
+                <button type="button" class="cm-item" [class.cm-item--selected]="selectedId() === item.id" [attr.aria-pressed]="selectedId() === item.id" (click)="select(item.id)">
+                  <div class="cm-row"><strong>{{ item.roomName }}</strong><span class="cm-pill" [class.cm-pill--warn]="item.status === 'requested' || item.status === 'awaiting-readiness'" [class.cm-pill--good]="item.status === 'ready'" [class.cm-pill--bad]="item.status === 'failed'">{{ item.status }}</span></div>
+                  <span class="cm-muted">{{ item.id }} · {{ item.region }} · {{ item.requestedAt | date:'mediumDate' }}</span>
+                  <span class="cm-muted">{{ item.entities.length }} {{ 'sandbox.request.entities' | transloco }} · {{ item.selectedFeatures.length }} {{ 'sandbox.request.scopeTitle' | transloco }}</span>
+                </button>
+              }
+            </div>
+          </div>
+          @if (current; as item) {
+            <aside class="cm-card">
+              <div class="cm-head"><div><p class="cm-eyebrow">{{ item.id }} · v{{ item.version }}</p><h2 class="cm-title">{{ item.roomName }}</h2></div><span class="cm-pill">{{ item.status }}</span></div>
+              <div class="cm-note">{{ 'sandbox.operations.noCloudClaim' | transloco }}</div>
+              @if (item.sharedMultiEntity) { <p class="cm-copy">{{ 'sandbox.operations.sharedEntity' | transloco : { count: item.entities.length } }}</p> }
+              <p class="cm-muted">{{ item.region }} · {{ item.requestedDays }} {{ 'sandbox.request.days' | transloco }} · {{ item.expiresAt | date:'mediumDate' }}</p>
+              @if (canOperate) {
+                <div class="cm-actions">
+                  @if (item.status === 'requested' || item.status === 'queued') { <button type="button" class="cm-button cm-button--primary" [disabled]="busy()" (click)="action('claim')">{{ 'sandbox.operations.claim' | transloco }}</button> }
+                  @if (item.status === 'failed') { <button type="button" class="cm-button cm-button--primary" [disabled]="busy()" (click)="action('retry')">{{ 'sandbox.operations.retry' | transloco }}</button> }
+                  @if (item.status === 'in-progress') {
+                    <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'sandbox.operations.failureNote' | transloco }}</span><input class="cm-control" [ngModel]="failureNote()" (ngModelChange)="failureNote.set($event)" /></label>
+                    <button type="button" class="cm-button cm-button--danger" [disabled]="busy() || failureNote().trim().length < 4" (click)="action('mark-failed')">{{ 'sandbox.operations.recordFailure' | transloco }}</button>
+                  }
+                </div>
+                @if (item.status === 'in-progress' || item.status === 'awaiting-readiness') {
+                  <div class="cm-card">
+                    <p class="cm-eyebrow">{{ 'sandbox.operations.day0Title' | transloco }}</p>
+                    <p class="cm-muted">{{ 'sandbox.operations.day0Intro' | transloco }}</p>
+                    @for (check of checklist(); track check.key) {
+                      <div class="cm-check">
+                        <span class="cm-pill" [class.cm-pill--good]="checkFor(item, check.key)">{{ checkFor(item, check.key) ? 'OK' : '—' }}</span>
+                        <span>{{ check.label }}</span>
+                        <div class="cm-actions">
+                          <button type="button" class="cm-button" [disabled]="busy()" (click)="action('day0-check',check.key,true)">{{ 'sandbox.operations.pass' | transloco }}</button>
+                          <button type="button" class="cm-button cm-button--danger" [disabled]="busy()" (click)="action('day0-check',check.key,false)">{{ 'sandbox.operations.gap' | transloco }}</button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (item.status === 'ready') { <div class="cm-note">{{ 'sandbox.operations.readyInternal' | transloco }}</div> }
+              } @else { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
+            </aside>
+          }
+        </div>
+      } @else {
+        <div class="cm-card cm-empty"><p class="cm-eyebrow">{{ 'sandbox.operations.queueEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'sandbox.operations.emptyTitle' | transloco }}</h2><p class="cm-copy">{{ 'sandbox.operations.emptyBody' | transloco }}</p></div>
+      }
+    }
+  }
+</section>

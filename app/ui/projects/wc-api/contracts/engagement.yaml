@@ -1,0 +1,328 @@
+openapi: 3.1.0
+info:
+  title: Deal Studio Engagement Intelligence
+  version: 1.0.0
+  description: Seller workspace, prospect engagement and leadership learning views.
+servers:
+  - url: /api/ds/v1
+tags:
+  - name: Engagement
+paths:
+  /engagement/workspace:
+    get:
+      operationId: getSellerWorkspace
+      tags: [Engagement]
+      summary: Read active pursuits, attention items, open questions and next actions
+      x-screen-policy: [DS-SEL-02]
+      responses:
+        '200':
+          description: Seller workspace summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerWorkspace'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /engagement/prospects/{opportunityRef}:
+    get:
+      operationId: getProspectIntelligence
+      tags: [Engagement]
+      summary: Read prospect profile and room engagement signals
+      x-screen-policy: [DS-SEL-09]
+      parameters:
+        - $ref: '#/components/parameters/OpportunityRef'
+      responses:
+        '200':
+          description: Prospect intelligence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProspectIntelligence'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /engagement/leadership/pipeline:
+    get:
+      operationId: getLeadershipPipeline
+      tags: [Engagement]
+      summary: Read pipeline, room engagement and attention alerts
+      x-screen-policy: [DS-LDR-01]
+      responses:
+        '200':
+          description: Leadership command centre metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadershipPipeline'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /engagement/learning:
+    get:
+      operationId: getWinLossLearning
+      tags: [Engagement]
+      summary: Read win and loss themes with evidence
+      x-screen-policy: [DS-LDR-02]
+      responses:
+        '200':
+          description: Outcome learning summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WinLossLearning'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /engagement/learning/{lessonId}/actions/record:
+    post:
+      operationId: recordLearningAction
+      tags: [Engagement]
+      summary: Record how a lesson will be fed back into sales materials
+      x-screen-policy: [DS-LDR-02]
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, minLength: 1 }
+        - name: If-Match
+          in: header
+          required: true
+          description: Current lesson version, quoted as an entity tag.
+          schema: { type: string, pattern: '^"[0-9]+"$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [destination, note]
+              properties:
+                destination:
+                  type: string
+                  enum: [template, answer-library, playbook]
+                note: { type: string, minLength: 4, maxLength: 500 }
+      responses:
+        '200':
+          description: Updated lesson record
+          headers:
+            ETag:
+              description: New lesson version.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningLesson'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    OpportunityRef:
+      name: opportunityRef
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  responses:
+    Problem:
+      description: RFC 9457 problem detail
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              field: { type: string }
+    SalesStage:
+      type: string
+      enum: [P0, P1, P2, P3, P4, P5]
+    SellerWorkspace:
+      type: object
+      required: [items, openQuestions, nextActions, attentionCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/WorkspacePursuit' }
+        openQuestions:
+          type: array
+          items: { $ref: '#/components/schemas/WorkspaceQuestion' }
+        nextActions:
+          type: array
+          items: { $ref: '#/components/schemas/WorkspaceAction' }
+        attentionCount: { type: integer, minimum: 0 }
+    WorkspacePursuit:
+      type: object
+      required: [opportunityRef, accountName, topic, stage, outcome, ownerName, currency, updatedAt, engagementScore, roomStatus, guests, openQuestionCount, nextAction]
+      properties:
+        opportunityRef: { type: string }
+        accountName: { type: string }
+        topic: { type: string }
+        stage: { $ref: '#/components/schemas/SalesStage' }
+        outcome: { type: string, enum: [open, won, lost] }
+        ownerName: { type: string }
+        businessUnit: { type: string }
+        estRevenue: { type: number, minimum: 0 }
+        currency: { type: string }
+        updatedAt: { type: string, format: date-time }
+        engagementScore: { type: integer, minimum: 0, maximum: 100 }
+        roomId: { type: string }
+        roomStatus: { type: string, enum: [none, draft, in_review, returned, published] }
+        roomExpiresAt: { type: string, format: date-time }
+        guests: { type: integer, minimum: 0 }
+        lastEngagedAt: { type: string, format: date-time }
+        openQuestionCount: { type: integer, minimum: 0 }
+        nextAction: { type: string }
+        attention: { type: string }
+    WorkspaceQuestion:
+      type: object
+      required: [id, opportunityRef, accountName, question, askedAt]
+      properties:
+        id: { type: string }
+        opportunityRef: { type: string }
+        accountName: { type: string }
+        question: { type: string }
+        askedBy: { type: string }
+        askedAt: { type: string, format: date-time }
+        status: { type: string, enum: [open, drafted] }
+    WorkspaceAction:
+      type: object
+      required: [id, opportunityRef, accountName, text, dueDate, status]
+      properties:
+        id: { type: string }
+        opportunityRef: { type: string }
+        accountName: { type: string }
+        text: { type: string }
+        dueDate: { type: string, format: date }
+        status: { type: string, enum: [open, overdue, done] }
+    ProspectIntelligence:
+      type: object
+      required: [opportunityRef, accountName, topic, stage, ownerName, score, scoreLabel, lastActivityAt, sections, events, buyingCommittee, triggers, incumbent]
+      properties:
+        opportunityRef: { type: string }
+        accountName: { type: string }
+        topic: { type: string }
+        stage: { $ref: '#/components/schemas/SalesStage' }
+        ownerName: { type: string }
+        businessUnit: { type: string }
+        estRevenue: { type: number, minimum: 0 }
+        currency: { type: string }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        scoreLabel: { type: string, enum: [quiet, warming, active] }
+        lastActivityAt: { type: string, format: date-time }
+        roomId: { type: string }
+        roomExpiresAt: { type: string, format: date-time }
+        triggers: { type: array, items: { type: string } }
+        incumbent: { type: string }
+        buyingCommittee:
+          type: array
+          items:
+            type: object
+            required: [name, role, status]
+            properties:
+              name: { type: string }
+              role: { type: string }
+              status: { type: string, enum: [active, expiring_soon, expired, invited] }
+              lastVisitAt: { type: string, format: date-time }
+        sections:
+          type: array
+          items:
+            type: object
+            required: [name, visits, lastVisitedAt]
+            properties:
+              name: { type: string }
+              visits: { type: integer, minimum: 0 }
+              lastVisitedAt: { type: string, format: date-time }
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, kind, label, occurredAt, person]
+            properties:
+              id: { type: string }
+              kind: { type: string, enum: [section_visit, click, download] }
+              label: { type: string }
+              occurredAt: { type: string, format: date-time }
+              person: { type: string }
+    LeadershipPipeline:
+      type: object
+      required: [stages, engagement, alerts, totalOpenValue, activeRooms]
+      properties:
+        stages:
+          type: array
+          items:
+            type: object
+            required: [stage, count, value]
+            properties:
+              stage: { $ref: '#/components/schemas/SalesStage' }
+              count: { type: integer, minimum: 0 }
+              value: { type: number, minimum: 0 }
+        engagement:
+          type: array
+          items:
+            type: object
+            required: [label, count]
+            properties:
+              label: { type: string, enum: [active, warming, quiet] }
+              count: { type: integer, minimum: 0 }
+        alerts:
+          type: array
+          items:
+            type: object
+            required: [id, opportunityRef, accountName, severity, message, stage]
+            properties:
+              id: { type: string }
+              opportunityRef: { type: string }
+              accountName: { type: string }
+              severity: { type: string, enum: [urgent, watch] }
+              message: { type: string }
+              stage: { $ref: '#/components/schemas/SalesStage' }
+        totalOpenValue: { type: number, minimum: 0 }
+        activeRooms: { type: integer, minimum: 0 }
+    WinLossLearning:
+      type: object
+      required: [summary, lessons]
+      properties:
+        summary:
+          type: object
+          required: [won, lost, winRate]
+          properties:
+            won: { type: integer, minimum: 0 }
+            lost: { type: integer, minimum: 0 }
+            winRate: { type: number, minimum: 0, maximum: 100 }
+        lessons:
+          type: array
+          items: { $ref: '#/components/schemas/LearningLesson' }
+    LearningLesson:
+      type: object
+      required: [id, version, outcome, accountName, reason, lesson, stage, recordedAt, applied]
+      properties:
+        id: { type: string }
+        version: { type: integer, minimum: 1 }
+        outcome: { type: string, enum: [won, lost] }
+        accountName: { type: string }
+        reason: { type: string }
+        lesson: { type: string }
+        stage: { $ref: '#/components/schemas/SalesStage' }
+        competitor: { type: string }
+        recordedAt: { type: string, format: date-time }
+        applied: { type: boolean }
+        destination: { type: string, enum: [template, answer-library, playbook] }
+        note: { type: string }

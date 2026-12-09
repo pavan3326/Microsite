@@ -11,6 +11,7 @@ const API = '/api/ds/v1';
 function makeServer() {
   sessionStorage.clear();
   const store = new MockStore();
+  let createKey = 0;
   let activeRoles: readonly string[] = ['SEL'];
   let activeName = 'Priya Menon';
   const handlers = pursuitMockHandlersFor(
@@ -33,13 +34,17 @@ function makeServer() {
       const match = fullPath.match(pattern);
       if (!match) continue;
       const params = Object.fromEntries(names.map((name, index) => [name, match[index + 1]]));
+      const requestHeaders = { ...headers };
+      if (method === 'POST' && (path === '/pursuit/rooms' || path === '/pursuit/opportunities' || path.endsWith('/guests')) && requestHeaders['Idempotency-Key'] === undefined) {
+        requestHeaders['Idempotency-Key'] = `test-create-key-${++createKey}`;
+      }
       const req: MockRequest = {
         method,
         path: fullPath,
         params,
         query: new URLSearchParams(),
         body,
-        headers: new HttpHeaders(headers),
+        headers: new HttpHeaders(requestHeaders),
       };
       const result = handler.handle(req, { store, session: () => { throw new Error('No session required'); }, now: () => new Date('2027-01-11T10:00:00Z') });
       return result instanceof MockResponse ? result : new MockResponse(200, result);
@@ -68,6 +73,19 @@ describe('Pursuit & Quick Microsite stand-in API', () => {
     const room = created.body as MicrositeRecord;
     expect(room.status).toBe('draft');
     expect(room.guards.some((g) => g.status === 'attention')).toBe(true);
+  });
+
+  it('replays successful create requests idempotently and refuses key reuse with a changed body', () => {
+    const call = makeServer();
+    const body = { accountName: 'Northstar Bank', websiteUrl: 'https://northstar.example', productLine: 'Intellect Wealth', engagementType: 'new-logo', templateId: 'tpl-uk-private-wealth', expiryDays: 45 };
+    const first = call(['SEL'], 'POST', '/pursuit/rooms', body, { 'Idempotency-Key': 'retry-key-001' });
+    const replay = call(['SEL'], 'POST', '/pursuit/rooms', body, { 'Idempotency-Key': 'retry-key-001' });
+    expect(first.status).toBe(201);
+    expect(replay.status).toBe(201);
+    expect((replay.body as MicrositeRecord).id).toBe((first.body as MicrositeRecord).id);
+    expect(replay.headers['Idempotent-Replayed']).toBe('true');
+    expect(call(['SEL'], 'POST', '/pursuit/rooms', { ...body, notes: 'Different request' }, { 'Idempotency-Key': 'retry-key-001' }).status).toBe(422);
+    expect(call(['SEL'], 'POST', '/pursuit/rooms', body, { 'Idempotency-Key': '' }).status).toBe(400);
   });
 
   it('enforces guardrails before approval, lets FAP publish with expiry, and supports versions (DS-STU-02, DS-STU-03)', () => {
@@ -158,6 +176,21 @@ describe('Pursuit & Quick Microsite stand-in API', () => {
     ] as const) {
       expect(call(['SEL'], method, `/pursuit/opportunities/${closed.ref}${suffix}`, body, { 'If-Match': `"${closed.version}"` }).status).toBe(409);
     }
+  });
+
+  it('omits hidden pursuit fields from the bid-team persona response', () => {
+    const call = makeServer();
+    const items = (call(['BID'], 'GET', '/pursuit/opportunities').body as { items: OpportunityRecord[] }).items;
+    const first = items[0] as unknown as Record<string, unknown>;
+    const decision = first['bidDecision'] as Record<string, unknown>;
+    const access = first['access'] as { fields: Record<string, string> };
+    expect(first['accountName']).toBeTruthy();
+    expect(first['contactName']).toBeUndefined();
+    expect(first['estRevenue']).toBeUndefined();
+    expect(decision['rfpDueDate']).toBeTruthy();
+    expect(decision['commercialNotes']).toBeUndefined();
+    expect(access.fields['topic']).toBe('read');
+    expect(access.fields['commercialNotes']).toBeUndefined();
   });
 
   it('rejects approval out of sequence, duplicate updates and stale edits', () => {

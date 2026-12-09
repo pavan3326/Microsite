@@ -19,7 +19,7 @@
  * (`modesFromAccess`); the screen's policy file covers what exists before a record loads (a table's columns, an empty
  * form) and the unit tests.
  */
-export type WcFieldRule = 'E' | 'R' | 'H' | 'E owner' | 'E holder';
+export type WcFieldRule = 'E' | 'R' | 'H' | 'E owner' | 'E holder' | 'E own side';
 export type WcFieldMode = 'edit' | 'read' | 'hidden';
 
 export interface WcFieldPolicyEntry {
@@ -63,6 +63,7 @@ export function ruleToMode(rule: WcFieldRule | undefined, ctx: Pick<WcFieldConte
     case 'R':
       return 'read';
     case 'E owner':
+    case 'E own side':
       return ctx.isOwner ? 'edit' : 'read';
     case 'E holder':
       return ctx.isHolder ? 'edit' : 'read';

@@ -64,9 +64,9 @@ export class BidDecisionPage {
     this.verdict.set(opp.bidDecision.verdict === 'no_bid' ? 'no_bid' : 'bid');
     this.callDate.set(opp.bidDecision.callDate ?? '2027-01-12');
     this.rfpDueDate.set(opp.bidDecision.rfpDueDate ?? '');
-    this.winThemes.set(opp.bidDecision.winThemes);
-    this.competitiveEdge.set(opp.bidDecision.competitiveEdge);
-    this.commercialNotes.set(opp.bidDecision.commercialNotes);
+    this.winThemes.set(opp.bidDecision.winThemes ?? '');
+    this.competitiveEdge.set(opp.bidDecision.competitiveEdge ?? '');
+    this.commercialNotes.set(opp.bidDecision.commercialNotes ?? '');
   }
 
   private replace(updated: OpportunityRecord): void {

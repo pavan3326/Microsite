@@ -22,6 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bidSetupCalls } from './bid-setup-calls.mjs';
 import { submissionCalls } from './submission-calls.mjs';
+import { runWorkflowParity } from './workflow-parity.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
 const UI = path.resolve(HERE, '..', '..');
@@ -30,7 +31,11 @@ const LIVE = (process.env.LIVE ?? 'http://127.0.0.1:8420').replace(/\/$/, '');
 const API = '/api/ds/v1';
 const BID = 'BID-2027-001';
 const SAMPLE = path.join(STUDIO, 'app', 'db', 'demo-files', 'sample_minutes_solution_review.docx');
-const IGNORE = new Set(['createdAt', 'recordedAt', 'closedAt', 'since', 'approvedAt', 'overdue', 'instance', 'correlationId', 'timestamp', 'updatedAt', 'confirmedAt', 'oldestSince', 'at']);
+const IGNORE = new Set([
+  'createdAt', 'recordedAt', 'closedAt', 'since', 'approvedAt', 'overdue', 'instance', 'correlationId', 'timestamp',
+  'updatedAt', 'confirmedAt', 'oldestSince', 'at', 'requestedAt', 'checkedAt', 'submittedAt', 'decisionAt',
+  'lastActivityAt', 'lastVisitedAt', 'lastVisitAt', 'roomExpiresAt', 'expiresAt', 'recommendedAt', 'agreedAt',
+]);
 
 // ------------------------------------------------------------------ the stand-in, bundled for Node
 
@@ -79,16 +84,29 @@ async function live(c) {
 
 // ------------------------------------------------------------------ comparison
 
-function normalise(v) {
-  if (Array.isArray(v)) return v.map(normalise);
+const symbolicIds = { standIn: new Map(), live: new Map() };
+
+function normalise(v, side, extraIgnore = []) {
+  if (Array.isArray(v)) return v.map((item) => normalise(item, side, extraIgnore));
   if (v && typeof v === 'object') {
     const out = {};
-    for (const k of Object.keys(v).sort()) if (!IGNORE.has(k) && v[k] !== null && v[k] !== undefined) out[k] = normalise(v[k]);
+    for (const k of Object.keys(v).sort()) if (!IGNORE.has(k) && !extraIgnore.includes(k) && v[k] !== null && v[k] !== undefined) out[k] = normalise(v[k], side, extraIgnore);
     // Who approved a line is compared; when (`approvedBy.on`) is the clock.
     if (out.approvedBy && typeof out.approvedBy === 'object') delete out.approvedBy.on;
     return out;
   }
+  if (typeof v === 'string') {
+    let value = v;
+    for (const [id, symbol] of [...symbolicIds[side]].sort(([a], [b]) => b.length - a.length)) {
+      if (value.includes(id)) value = value.replaceAll(id, symbol);
+    }
+    return value;
+  }
   return v;
+}
+
+function valueAtPath(value, path) {
+  return path.split('.').reduce((current, key) => current?.[key], value);
 }
 
 function diff(a, b, at = '', out = []) {
@@ -112,15 +130,21 @@ const results = [];
 /** Runs one call on both sides; `make(side)` builds the call from that side's earlier answers. */
 async function step(name, make) {
   const sides = {};
+  const ignored = {};
   for (const side of ['standIn', 'live']) {
     const c = make(side);
     if (c.body instanceof Function) c.body = c.body();
     sides[side] = side === 'standIn' ? await standIn(c) : await live(c);
+    ignored[side] = c.ignoreFields ?? [];
     memo[side][name] = sides[side].body;
+    if (c.symbol) {
+      const id = c.symbolPath ? valueAtPath(sides[side].body, c.symbolPath) : sides[side].body?.id ?? sides[side].body?.ref;
+      if (typeof id === 'string' && id.length) symbolicIds[side].set(id, `<${c.symbol}>`);
+    }
   }
   const d = [];
   if (sides.standIn.status !== sides.live.status) d.push(`status: stand-in ${sides.standIn.status} | live ${sides.live.status}`);
-  diff(normalise(sides.standIn.body), normalise(sides.live.body), '', d);
+  diff(normalise(sides.standIn.body, 'standIn', ignored.standIn), normalise(sides.live.body, 'live', ignored.live), '', d);
   results.push({ name, status: sides.live.status, d });
   const code = sides.live.body?.errors?.[0]?.code ?? '';
   console.log(`${d.length ? 'DIFF' : 'same'}  ${String(sides.live.status).padEnd(3)}  ${name}${code ? `  (${code})` : ''}`);
@@ -259,6 +283,7 @@ await step("li's other session still works", get('li.wei', '/session'));
 
 await bidSetupCalls({ step, get, v, memo, API, STUDIO });
 await submissionCalls({ step, get, memo, API });
+await runWorkflowParity({ step, get, v, memo, API });
 
 // ------------------------------------------------------------------ result
 

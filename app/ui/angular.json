@@ -248,6 +248,18 @@
                 }
               ],
               "outputHashing": "all"
+            },
+            "live": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/deal-room/src/environments/environment.ts",
+                  "with": "projects/deal-room/src/environments/environment.live.ts"
+                }
+              ],
+              "outputPath": "dist/deal-room-live",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -266,6 +278,10 @@
             },
             "demo": {
               "buildTarget": "deal-room:build:demo"
+            },
+            "live": {
+              "buildTarget": "deal-room:build:live",
+              "proxyConfig": "projects/deal-room/proxy.live.json"
             }
           },
           "defaultConfiguration": "development",

@@ -63,6 +63,16 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-SEL-04': () => import('./features/pursuit/opportunity.page').then((m) => m.OpportunityPage),
   'DS-SEL-05': () => import('./features/pursuit/bid-decision.page').then((m) => m.BidDecisionPage),
   'DS-SEL-06': () => import('./features/pursuit/close-deal.page').then((m) => m.CloseDealPage),
+  'DS-SEL-02': () => import('./features/engagement/seller-workspace.page').then((m) => m.SellerWorkspacePage),
+  'DS-SEL-09': () => import('./features/engagement/prospect-intelligence.page').then((m) => m.ProspectIntelligencePage),
+  'DS-LDR-01': () => import('./features/engagement/leadership-pipeline.page').then((m) => m.LeadershipPipelinePage),
+  'DS-LDR-02': () => import('./features/engagement/win-loss-learning.page').then((m) => m.WinLossLearningPage),
+  'DS-DSK-02': () => import('./features/commercial/proposal-builder.page').then((m) => m.ProposalBuilderPage),
+  'DS-DSK-03': () => import('./features/commercial/discount-approval.page').then((m) => m.DiscountApprovalPage),
+  'DS-DSK-04': () => import('./features/commercial/proposal-versions.page').then((m) => m.ProposalVersionsPage),
+  'DS-SEL-07': () => import('./features/commercial/sandbox-request.page').then((m) => m.SandboxRequestPage),
+  'DS-SBX-02': () => import('./features/commercial/sandbox-operations.page').then((m) => m.SandboxOperationsPage),
+  'DS-SBX-03': () => import('./features/commercial/sandbox-lifetime.page').then((m) => m.SandboxLifetimePage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */

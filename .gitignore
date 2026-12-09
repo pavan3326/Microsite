@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
+app/api/data/
+app/api/target/
+/generated-artifacts/
 app/_verify/
 app/.heavy.lock/
 app/.heavy.lock2/

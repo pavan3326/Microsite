@@ -1,0 +1,75 @@
+<wc-page-header [title]="'commercial.proposal.title' | transloco" [description]="'commercial.proposal.intro' | transloco" />
+<section class="cm-page" data-testid="DS-DSK-02">
+  @if (error()) { <div class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></div> }
+  @if (message()) { <p class="cm-note" role="status">{{ message() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'commercial.common.loadError' | transloco" [body]="error()">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <div class="cm-grid">
+        <div class="cm-card">
+          <div class="cm-head">
+            <div><p class="cm-eyebrow">{{ 'commercial.proposal.sourceEyebrow' | transloco }}</p><h2 class="cm-title">{{ room()?.bank ?? ('commercial.proposal.sourceFallback' | transloco) }}</h2></div>
+            <span class="cm-pill">{{ board()?.selection?.featureIds?.length ?? 0 }} {{ 'commercial.proposal.optionalFeatures' | transloco }}</span>
+          </div>
+          <p class="cm-copy">{{ 'commercial.proposal.sourceBody' | transloco }}</p>
+          @if (canEdit) {
+            <div class="cm-row">
+              <span class="cm-muted">{{ 'commercial.proposal.selectedScope' | transloco : { count: board()?.scope?.picked ?? 0, weeks: board()?.scope?.weeks ?? 0 } }}</span>
+              <button type="button" wcButton variant="primary" [disabled]="busy() || !board()?.items?.length" (click)="create()">{{ 'commercial.proposal.build' | transloco }}</button>
+            </div>
+          }
+          @if (proposals().length) {
+            <label class="cm-field">
+              <span class="cm-eyebrow">{{ 'commercial.proposal.choose' | transloco }}</span>
+              <select class="cm-control" [ngModel]="selectedId()" (ngModelChange)="select($event)">
+                @for (item of proposals(); track item.id) { <option [value]="item.id">{{ item.roomName }} · {{ item.id }} · v{{ item.version }}</option> }
+              </select>
+            </label>
+          } @else {
+            <div class="cm-empty"><p class="cm-title">{{ 'commercial.proposal.emptyTitle' | transloco }}</p><p class="cm-copy">{{ 'commercial.proposal.emptyBody' | transloco }}</p></div>
+          }
+          @if (current; as proposal) {
+            <div class="cm-table-wrap">
+              <table class="cm-table">
+                <thead><tr><th>{{ 'commercial.proposal.scopeColumn' | transloco }}</th><th>{{ 'commercial.proposal.typeColumn' | transloco }}</th><th>{{ 'commercial.proposal.effortColumn' | transloco }}</th><th>{{ 'commercial.proposal.priceColumn' | transloco }}</th></tr></thead>
+                <tbody>
+                  @for (feature of proposal.features; track feature.id) {
+                    <tr><td>{{ feature.name }}</td><td>{{ feature.kind }}</td><td>{{ feature.weeks }} {{ 'commercial.proposal.weeks' | transloco }}</td><td>{{ money(feature.price, proposal.currency) }}</td></tr>
+                  }
+                    <tr><td>{{ 'commercial.proposal.infrastructure' | transloco }} · {{ proposal.infrastructure.region }}</td><td>{{ 'commercial.proposal.infrastructureType' | transloco }}</td><td>12 mo</td><td>{{ money(infrastructureBase(proposal), proposal.currency) }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+        <aside class="cm-card">
+          <p class="cm-eyebrow">{{ 'commercial.proposal.commercialSummary' | transloco }}</p>
+          @if (current; as proposal) {
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.listSubtotal' | transloco }}</span><strong>{{ money(proposal.subtotal, proposal.currency) }}</strong></div>
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.discount' | transloco }}</span><strong>{{ proposal.discountPct }}%</strong></div>
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.yearOne' | transloco }}</span><strong>{{ money(proposal.yearOneTotal, proposal.currency) }}</strong></div>
+            @if (proposal.access.viewMargin) { <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.margin' | transloco }}</span><strong>{{ proposal.marginPct }}%</strong></div> }
+            @if (canEdit) {
+              <div class="cm-form">
+                <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.validUntil' | transloco }}</span><input class="cm-control" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event)" /></label>
+                <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.guidanceDiscount' | transloco }}</span><input class="cm-control" type="number" min="0" max="5" step="0.5" [ngModel]="discountPct()" (ngModelChange)="discountPct.set(+$event)" /></label>
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.proposal.assumptions' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="assumptions()" (ngModelChange)="assumptions.set($event)"></textarea></label>
+              </div>
+              <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="saveTerms()">{{ 'commercial.common.saveVersion' | transloco }}</button>
+            } @else { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
+          } @else {
+            <p class="cm-copy">{{ 'commercial.proposal.createPrompt' | transloco }}</p>
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.hostingMonthly' | transloco }}</span><strong>{{ money(infrastructure()?.estimate?.monthlyHosting ?? 0) }}</strong></div>
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.annualPlatform' | transloco }}</span><strong>{{ money(infrastructure()?.estimate?.annualPlatform ?? 0) }}</strong></div>
+            <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.implementation' | transloco }}</span><strong>{{ money(infrastructure()?.estimate?.implementationOnce ?? 0) }}</strong></div>
+          }
+        </aside>
+      </div>
+    }
+  }
+</section>
