@@ -153,7 +153,7 @@ describe('workbench: bulk accept under policy, with one-step undo', () => {
   it('takes only strong, unflagged Standard or Configure lines the person can approve now', async () => {
     const call = standIn();
     const ls = await linesAs(call, 'asha.rao');
-    const el = bulkEligible(ls);
+    const el = bulkEligible(ls, 'asha.rao');
     expect(el.length).toBeGreaterThan(0);
     for (const l of el) {
       expect(l.band).toBe('strong');
@@ -168,7 +168,26 @@ describe('workbench: bulk accept under policy, with one-step undo', () => {
     const held = heldBack(ls, el);
     expect(held.needs + held.costs + held.other).toBe(ls.filter((l) => laneOf(l) !== 'done').length - el.length);
     // The bid manager reads: nothing to accept.
-    expect(bulkEligible(await linesAs(call, 'tom.hale'))).toEqual([]);
+    expect(bulkEligible(await linesAs(call, 'tom.hale'), 'tom.hale')).toEqual([]);
+  });
+
+  it("offers and accepts only the person's own lines; the stand-in refuses a colleague's line in a bulk accept", async () => {
+    const call = standIn();
+    const ls = await linesAs(call, 'asha.rao');
+    expect(bulkEligible(ls, 'asha.rao').every((l) => l.owner?.login === 'asha.rao')).toBe(true);
+    expect(bulkEligible(ls, 'asha.rao').map((l) => l.ref)).not.toContain('E.02');
+    const e02 = line(ls, 'E.02');
+    const a07 = line(ls, 'A.07');
+    const r = await call('asha.rao', 'POST', `/bids/${BID}/lines/actions/bulk-approve`, {
+      lines: [{ ref: 'A.07', version: a07.version }, { ref: 'E.02', version: e02.version }],
+    });
+    expect(r.status).toBe(200);
+    expect(r.body.approved).toBe(1);
+    const refused = r.body.items.find((i: { ref: string }) => i.ref === 'E.02');
+    expect(refused.ok).toBe(false);
+    expect(refused.code).toBe('LINE-ACTION');
+    expect(refused.reason).toContain('Li Wei');
+    expect(line(await linesAs(call, 'asha.rao'), 'E.02').status).not.toBe('approved');
   });
 
   it('holds the approvals for the undo window; undo inside it sends nothing', () => {
@@ -210,13 +229,13 @@ describe('workbench: bulk accept under policy, with one-step undo', () => {
 
   it('the accepted lines approve on the stand-in, one call each', async () => {
     const call = standIn();
-    const el = bulkEligible(await linesAs(call, 'asha.rao'));
+    const el = bulkEligible(await linesAs(call, 'asha.rao'), 'asha.rao');
     for (const l of el) {
       const r = await call('asha.rao', 'POST', `/bids/${BID}/lines/${l.ref}/actions/approve`, null, { 'If-Match': `"${l.version}"` });
       expect(r.status).toBe(200);
       expect(r.body.status).toBe('approved');
     }
-    expect(bulkEligible(await linesAs(call, 'asha.rao'))).toEqual([]);
+    expect(bulkEligible(await linesAs(call, 'asha.rao'), 'asha.rao')).toEqual([]);
   });
 });
 
@@ -269,10 +288,27 @@ describe('workbench: lanes and order', () => {
   it('puts another client\'s name first in Needs you, and a priced line in Costs', async () => {
     const call = standIn();
     const ls = await linesAs(call, 'asha.rao');
-    expect(laneLines(ls, 'needs')[0].ref).toBe('C.18');
+    expect(laneLines(ls, 'needs', { me: 'asha.rao' })[0].ref).toBe('C.18');
     expect(rowTag(line(ls, 'C.18')).key).toBe('tag.name');
     expect(laneOf(line(ls, 'A.38'))).toBe('costs');
     expect(laneLines(ls, 'needs', { mine: 'asha.rao' }).every((l) => l.holder?.login === 'asha.rao')).toBe(true);
+  });
+
+  it('Needs you is only the lines the signed-in person holds; Held by is every open line', async () => {
+    const call = standIn();
+    for (const login of ['asha.rao', 'daniel.mensah', 'sofia.costa', 'kenji.sato', 'clara.novak']) {
+      const ls = await linesAs(call, login);
+      const mine = laneLines(ls, 'needs', { me: login });
+      expect(mine.length).toBeGreaterThan(0);
+      expect(mine.every((l) => l.holder?.login === login && laneOf(l) !== 'done')).toBe(true);
+    }
+    const asha = laneLines(await linesAs(call, 'asha.rao'), 'needs', { me: 'asha.rao' }).map((l) => l.ref);
+    const daniel = laneLines(await linesAs(call, 'daniel.mensah'), 'needs', { me: 'daniel.mensah' }).map((l) => l.ref);
+    expect(asha).not.toEqual(daniel);
+    expect(laneLines(await linesAs(call, 'tom.hale'), 'needs', { me: 'tom.hale' })).toEqual([]);
+    const held = laneLines(await linesAs(call, 'tom.hale'), 'held');
+    expect(held.length).toBeGreaterThan(0);
+    expect(held.every((l) => !!l.holder && laneOf(l) !== 'done')).toBe(true);
   });
 
   it('copes with a 420-line bid', () => {

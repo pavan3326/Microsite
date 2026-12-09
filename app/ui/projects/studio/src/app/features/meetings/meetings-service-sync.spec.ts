@@ -121,7 +121,9 @@ describe('deal names, team and lists', () => {
     expect(team.status).toBe(200);
     const daniel = team.body['items'].find((p: Body) => p['login'] === 'daniel.mensah');
     expect(daniel).toMatchObject({ userId: 3, bidRole: 'Product reviewer', roles: ['FNL', 'PRV'] });
-    expect(team.body['total']).toBe(7);
+    // V160: the sizing engineer and legal joined the first bid's team.
+    expect(team.body['total']).toBe(9);
+    expect(team.body['items'].map((p: Body) => p['login'])).toEqual(expect.arrayContaining(['kenji.sato', 'clara.novak']));
   });
 
   it('serves a meeting list, and 404 for a list it does not know', async () => {

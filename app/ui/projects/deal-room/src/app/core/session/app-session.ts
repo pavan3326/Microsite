@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { WC_ENVIRONMENT, WcAuthProvider } from '@wc/core';
 import { injectApiUrl } from '@wc/api/lib/common/api-base';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
+import type { DrEnvironment } from '../../../environments/dr-environment';
+import { DemoAuthProvider } from '../auth/demo-auth.provider';
+import { GuestSession, fromGuestSession } from './guest-session';
 
 /**
  * The session as this application reads it — `contracts/session.yaml` (wave 8b, 26 Oct 2026: the session joined the
@@ -33,14 +37,27 @@ export interface AppSession {
 export class AppSessionApi {
   private readonly http = inject(HttpClient);
   private readonly url = injectApiUrl('session');
+  private readonly guestUrl = injectApiUrl('guest-session');
+  private readonly live = (inject(WC_ENVIRONMENT) as DrEnvironment).liveService === true;
+  private readonly auth = inject(WcAuthProvider);
 
-  /** operationId getSession — GET /session */
+  /**
+   * operationId getSession — GET /session. Live, the Room API answers the guest session instead
+   * (operationId getGuestSession — GET /guest-session), adapted to this shape.
+   */
   getSession(): Observable<AppSession> {
+    if (this.live) return this.http.get<GuestSession>(this.guestUrl()).pipe(map(fromGuestSession));
     return this.http.get<AppSession>(this.url());
   }
 
-  /** operationId signOut — POST /session/actions/sign-out */
+  /**
+   * operationId signOut — POST /session/actions/sign-out. A guest holding a room token (live, or by link) ends that
+   * room session instead (operationId guestSignOut — POST /guest-session/actions/sign-out).
+   */
   signOut(): Observable<void> {
+    if (this.live || (this.auth instanceof DemoAuthProvider && this.auth.hasRoomToken())) {
+      return this.http.post<void>(this.guestUrl('actions/sign-out'), {});
+    }
     return this.http.post<void>(this.url('actions/sign-out'), {});
   }
 

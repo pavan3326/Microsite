@@ -57,7 +57,7 @@ const CIC = 'COMMERCIAL_IN_CONFIDENCE';
           </div>
         }
         @if (mode('attendees') === 'edit') {
-          <wc-field [label]="label('attendees')" [hint]="'meetings.record.attendeesHint' | transloco">
+          <wc-field [label]="'meetings.record.attendees' | transloco" [hint]="'meetings.record.attendeesHint' | transloco">
             <wc-multi-select formControlName="attendees" [options]="people" [placeholder]="'meetings.record.choosePeople' | transloco" data-testid="DS-MTG-01__rec-attendees" />
           </wc-field>
         }

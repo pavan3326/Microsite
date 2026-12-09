@@ -15,6 +15,8 @@ span.sb-ref { color: var(--color-heading); }
 .sb-prio { display: block; }
 .sb-table--bank td:nth-child(2) { min-width: 180px; }
 .sb-table--bank td:last-child { min-width: 240px; }
+// Slice-1 fix 15: the response code column never breaks inside a word ("Customisatio n"); it wraps only between words.
+.sb-table--bank td:nth-child(3) { min-width: 9.5rem; overflow-wrap: normal; word-break: normal; }
 .sb-table--bank tr.is-draft td:first-child { box-shadow: inset 3px 0 0 var(--color-status-warning); } // a quiet edge; the chip says why
 .sb-code { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: var(--wc-radius-pill); background: var(--color-slate-100); color: var(--color-heading); font-variant-numeric: tabular-nums; }
 // Dark needs no override: the dark theme inverts the slate scale, so Slate 100 is already a dark chip there.
@@ -44,7 +46,7 @@ span.sb-ref { color: var(--color-heading); }
 }
 
 // ------------------------------------------------------------------ sign-off
-.sb-done { border-inline-start: 4px solid var(--sb-approved); }
+.sb-done { /* fix 19: signed off is calm, no side edge */ }
 .sb-done .sb-h3 wc-icon { color: var(--sb-approved); }
 .sb-done p { margin: 0 0 var(--wc-space-2); font: var(--wc-type-body-m); color: var(--color-body-m); }
 .sb-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--wc-space-3); font: var(--wc-type-body-s); color: var(--color-body-m); }

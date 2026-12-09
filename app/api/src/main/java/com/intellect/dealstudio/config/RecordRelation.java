@@ -10,6 +10,8 @@ public record RecordRelation(boolean lineOwner, boolean signoffHolder) {
             case NONE -> true;
             case LINE_OWNER -> lineOwner;
             case SIGNOFF_HOLDER -> signoffHolder;
+            // The room's plan steps are served by the room package, which applies the side itself.
+            case OWN_SIDE -> false;
         };
     }
 }

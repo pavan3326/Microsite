@@ -277,7 +277,8 @@ class BidSetupApiTest {
         assertThat(i.at("/mapping/priority").asInt()).isEqualTo(3);
         assertThat(i.get("preview")).hasSize(5);
         assertThat(i.has("rows")).isFalse();
-        assertThat(count("SELECT COUNT(*) FROM DS_BID_IMPORT WHERE FILE_SHA256 IS NOT NULL AND FILE_SIZE > 0")).isEqualTo(1);
+        // The demo bids' committed imports (V160) are there too; this upload is the one waiting for its columns.
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_IMPORT WHERE FILE_SHA256 IS NOT NULL AND FILE_SIZE > 0 AND STATUS = 'UPLOADED'")).isEqualTo(1);
     }
 
     @Test

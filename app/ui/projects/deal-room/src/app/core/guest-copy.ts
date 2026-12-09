@@ -88,7 +88,9 @@ export const ROOM_SCREENS: readonly DsScreen[] = DR_SCREENS.map((s) => {
       .filter(([code]) => copy?.purposes[code] !== undefined)
       .map(([code, p]) => [code, { mode: p.mode, purpose: copy!.purposes[code] }]),
   );
-  return { ...s, title: copy?.title ?? s.screenId, summary: copy?.title ?? s.screenId, personas };
+  // The menu label from the screen policy (MENU in the scope pack) once policy:gen carries it; the guest copy until then.
+  const menu = (s as DsScreen & { readonly menu?: string }).menu;
+  return { ...s, title: menu ?? copy?.title ?? s.screenId, summary: copy?.title ?? s.screenId, personas };
 });
 
 /** The guest roles with guest wording. */

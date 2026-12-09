@@ -21,19 +21,26 @@ describe('deal room guests', () => {
     }
   });
 
-  it('puts only Work pages in a guest menu: the business evaluator has 4, procurement 1', () => {
-    const menu = (persona: string) => DR_AREAS.flatMap((a) => tasksIn(a, [persona], true)).length;
-    expect(menu('PBE')).toBe(4);
-    expect(menu('PPR')).toBe(1);
+  it('puts only built Work pages in a guest menu: the business evaluator has 2, procurement 1', () => {
+    const menu = (persona: string) => DR_AREAS.flatMap((a) => tasksIn(a, [persona], true)).map((t) => t.screenId);
+    expect(menu('PBE')).toEqual(['DR-ROOM-05', 'DR-ROOM-09']);
+    expect(menu('PPR')).toEqual(['DR-ROOM-09']);
   });
 
-  it('builds the rail per guest: procurement sees Home and Questions only, IT sees technical pages', () => {
+  it('never offers a page that is not built yet: no menu entry, card or tab for any guest', () => {
+    const offered = new Set(DEMO_PEOPLE.flatMap((p) => DR_AREAS.flatMap((a) => tasksIn(a, [p.persona]).map((t) => t.screenId))));
+    for (const id of ['DR-ROOM-03', 'DR-ROOM-06', 'DR-ROOM-07', 'DR-ROOM-08', 'DR-ROOM-11', 'DR-ROOM-12', 'DR-ROOM-13']) {
+      expect(offered.has(id)).toBe(false);
+    }
+  });
+
+  it('builds the rail per guest: procurement sees Home and Questions only, IT no technical section until one is built', () => {
     const rail = (p: string) => {
       const caps = new Set<string>(demoSession(`DR-G-${p}`).capabilities);
       return buildNav((c) => caps.has(c), [p]);
     };
     expect(rail('PPR').map((n) => [n.id, n.label])).toEqual([['home', 'nav.area.home'], ['conversation', 'nav.area.conversation']]);
-    expect(rail('PIT').map((n) => n.id)).toContain('technical');
+    expect(rail('PIT').map((n) => n.id)).not.toContain('technical');
     expect(rail('PIT').every((n) => n.label === `nav.area.${n.id}`)).toBe(true);
   });
 

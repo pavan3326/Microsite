@@ -1,0 +1,35 @@
+// DS-ADM-01 person side panel. Symphony tokens only.
+.ds-pp { display: grid; gap: var(--wc-space-5); min-width: 0; }
+.ds-pp__sec { display: grid; gap: var(--wc-space-3); min-width: 0;
+  &--form { padding: var(--wc-space-4); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-bg); }
+  &--end { padding-top: var(--wc-space-4); border-top: 1px solid var(--color-divider); }
+}
+.ds-pp__h { display: flex; align-items: center; gap: var(--wc-space-2); margin: 0; font: var(--wc-type-sh2); color: var(--color-heading); }
+.ds-pp__count {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--wc-space-2); border-radius: 12px;
+  background: var(--wc-color-status-neutral-tint); font: var(--wc-type-body-s-bold); font-variant-numeric: tabular-nums;
+}
+.ds-pp__muted { margin: 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.ds-pp__link { padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-m-bold); text-decoration: underline; cursor: pointer; }
+.ds-pp__facts {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--wc-space-2) var(--wc-space-4); margin: 0;
+  font: var(--wc-type-body-m);
+  dt { color: var(--wc-color-text-secondary); font: var(--wc-type-body-s); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+}
+.ds-pp__row { display: flex; flex-wrap: wrap; gap: var(--wc-space-3); }
+.ds-pp__row-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--wc-space-3); }
+.ds-pp__list { display: grid; gap: var(--wc-space-2); margin: 0; padding: 0; list-style: none; }
+.ds-pp__item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wc-space-3);
+  padding: var(--wc-space-3) var(--wc-space-4); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+  &.is-ended { background: var(--color-bg); }
+}
+.ds-pp__main { display: grid; gap: 2px; min-width: 0; }
+.ds-pp__title { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-pp__sub { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-pp__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--wc-space-2); }
+@media (max-width: 599.98px) {
+  .ds-pp__item { grid-template-columns: minmax(0, 1fr); }
+  .ds-pp__act { justify-content: flex-start; }
+}

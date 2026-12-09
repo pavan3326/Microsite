@@ -90,7 +90,7 @@ class SessionApiTest {
     @Test
     void theDealTeamListsPeopleWithTheirBidRole() throws Exception {
         JsonNode team = ok(get(BID + "/team"), "tom.hale");
-        assertThat(team.get("total").asInt()).isEqualTo(7);
+        assertThat(team.get("total").asInt()).isEqualTo(9); // V160 (slice-1 fix 1): the sizing engineer and legal join the deal team.
         JsonNode daniel = null;
         for (JsonNode p : team.get("items")) {
             if ("daniel.mensah".equals(p.get("login").asText())) {
@@ -100,8 +100,8 @@ class SessionApiTest {
         assertThat(daniel).isNotNull();
         assertThat(daniel.get("bidRole").asText()).isEqualTo("Product reviewer");
         assertThat(daniel.get("roles").toString()).isEqualTo("[\"FNL\",\"PRV\"]");
-        assertThat(ok(get(BID + "/team"), "li.wei").get("total").asInt()).as("a meeting reader sees it too").isEqualTo(7);
-        assertThat(ok(get(BID + "/team"), "elena.duarte").get("total").asInt()).isEqualTo(7);
+        assertThat(ok(get(BID + "/team"), "li.wei").get("total").asInt()).as("a meeting reader sees it too").isEqualTo(9);
+        assertThat(ok(get(BID + "/team"), "elena.duarte").get("total").asInt()).isEqualTo(9);
         assertThat(code(fail(get(BID + "/team"), "noor.haddad", 403))).isEqualTo("ACCESS-OUT-OF-SCOPE");
         assertThat(code(fail(get(BID + "/team"), "casey.morgan", 403))).isEqualTo("ACCESS-NO-PERMISSION");
         assertThat(code(fail(get("/api/ds/v1/bids/NOPE/team"), "tom.hale", 404))).isEqualTo("NOT-FOUND");

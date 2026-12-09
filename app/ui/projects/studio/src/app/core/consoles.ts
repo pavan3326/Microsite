@@ -50,7 +50,7 @@ export function taskOn(screen: DsScreen, personas: readonly string[]): DsPersona
   const held = personas.map((p) => screen.personas[p]).filter((x) => !!x);
   if (!held.length) return null;
   const best = held.reduce((a, b) => (ORDER[b.mode] < ORDER[a.mode] ? b : a));
-  return { screenId: screen.screenId, title: screen.title, mode: best.mode, purpose: best.purpose };
+  return { screenId: screen.screenId, title: screen.menu, mode: best.mode, purpose: best.purpose };
 }
 
 /** A screen is in the menu only where the persona works or reviews; Read screens open from their record. */

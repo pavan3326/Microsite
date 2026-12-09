@@ -6,8 +6,10 @@ export interface DsScreen {
   readonly scopeId: string;
   readonly screenId: string;
   readonly console: string;
-  /** Menu label: the scope item's title up to its colon. */
+  /** The scope item's title up to its colon (the register's name for the screen). */
   readonly title: string;
+  /** Short label for the menu, page tabs and home cards (screen_policy.py MENU). Never hand-written. */
+  readonly menu: string;
   readonly summary: string;
   /** Who may open it, how, and what they come here to do. A persona not listed has no access. Work and Review put
    * the screen in the persona's menu; Read screens open only from the record they belong to. */
@@ -240,6 +242,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-01",
     "console": "C11",
     "title": "Users, roles and permissions by scope",
+    "menu": "People and access",
     "summary": "Users, roles and permissions by scope",
     "personas": {
       "ADM": {
@@ -252,7 +255,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See who holds roles on their product line"
+        "purpose": "See who holds roles on your product line"
       }
     }
   },
@@ -261,11 +264,12 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-02",
     "console": "C11",
     "title": "Owner group assignment per product line",
+    "menu": "Owner groups",
     "summary": "Owner group assignment per product line",
     "personas": {
       "PLA": {
         "mode": "work",
-        "purpose": "Name the owner group for their line"
+        "purpose": "Name the owner group for your line"
       },
       "ADM": {
         "mode": "work",
@@ -278,6 +282,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-03",
     "console": "C11",
     "title": "Metadata and list-of-values maintenance",
+    "menu": "Lists",
     "summary": "Metadata and list-of-values maintenance",
     "personas": {
       "ADM": {
@@ -286,11 +291,11 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SOP": {
         "mode": "work",
-        "purpose": "Maintain sales lists: stages, outcome reasons, lead sources (our call)"
+        "purpose": "Maintain sales lists: stages, outcome reasons, lead sources"
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See the lists their line uses"
+        "purpose": "See the lists your line uses"
       }
     }
   },
@@ -299,6 +304,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-04",
     "console": "C11",
     "title": "Workflow and approval chain designer",
+    "menu": "Approval chains",
     "summary": "Workflow and approval chain designer",
     "personas": {
       "ADM": {
@@ -320,6 +326,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-05",
     "console": "C11",
     "title": "Languages and terminology register",
+    "menu": "Languages and terms",
     "summary": "Languages and terminology register",
     "personas": {
       "ADM": {
@@ -337,6 +344,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-06",
     "console": "C11",
     "title": "Notification and communication templates",
+    "menu": "Messages",
     "summary": "Notification and communication templates",
     "personas": {
       "MKT": {
@@ -354,6 +362,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-07",
     "console": "C11",
     "title": "Integration hub and health board",
+    "menu": "Connected systems",
     "summary": "Integration hub and health board",
     "personas": {
       "ADM": {
@@ -371,6 +380,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-08",
     "console": "C11",
     "title": "Configuration release",
+    "menu": "Releases",
     "summary": "Configuration release: versions, impact preview, promotion, rollback",
     "personas": {
       "ADM": {
@@ -383,7 +393,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLP": {
         "mode": "review",
-        "purpose": "Approve releases that change their line"
+        "purpose": "Approve releases that change your line"
       }
     }
   },
@@ -392,6 +402,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-09",
     "console": "C11",
     "title": "Bank response-scale library",
+    "menu": "Response scales",
     "summary": "Bank response-scale library",
     "personas": {
       "SOP": {
@@ -417,6 +428,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-10",
     "console": "C11",
     "title": "Audit search and evidence export",
+    "menu": "Audit trail",
     "summary": "Audit search and evidence export",
     "personas": {
       "SEC": {
@@ -434,6 +446,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-01",
     "console": "C08",
     "title": "Shared corporate annexures",
+    "menu": "Company documents",
     "summary": "Shared corporate annexures",
     "personas": {
       "CED": {
@@ -451,6 +464,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ADM-11",
     "console": "C11",
     "title": "Product line registry",
+    "menu": "Product lines",
     "summary": "Product line registry",
     "personas": {
       "ADM": {
@@ -459,7 +473,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "work",
-        "purpose": "Complete their line's details"
+        "purpose": "Complete your line's details"
       }
     }
   },
@@ -468,6 +482,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-02",
     "console": "C08",
     "title": "Standard upload template for lines without an MSOCK",
+    "menu": "Knowledge upload",
     "summary": "Standard upload template for lines without an MSOCK",
     "personas": {
       "PLA": {
@@ -485,6 +500,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-03",
     "console": "C08",
     "title": "Release diff review",
+    "menu": "Release changes",
     "summary": "Release diff review",
     "personas": {
       "CED": {
@@ -502,6 +518,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-04",
     "console": "C08",
     "title": "Journey curation by opportunity type",
+    "menu": "Journeys",
     "summary": "Journey curation by opportunity type",
     "personas": {
       "CED": {
@@ -514,7 +531,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "RGO": {
         "mode": "read",
-        "purpose": "See what their region's rooms will show"
+        "purpose": "See what your region's rooms will show"
       }
     }
   },
@@ -523,6 +540,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-05",
     "console": "C08",
     "title": "Feature catalogue curation",
+    "menu": "Features",
     "summary": "Feature catalogue curation (groups, dependencies, flags, price effect)",
     "personas": {
       "CED": {
@@ -535,7 +553,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "CMO": {
         "mode": "work",
-        "purpose": "Set each feature's price effect (our call)"
+        "purpose": "Set each feature's price effect"
       },
       "PLP": {
         "mode": "review",
@@ -548,6 +566,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-06",
     "console": "C08",
     "title": "Answer and security library",
+    "menu": "Answer library",
     "summary": "Answer and security library",
     "personas": {
       "CED": {
@@ -573,6 +592,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-07",
     "console": "C08",
     "title": "Proof library with consent and expiry",
+    "menu": "Proof",
     "summary": "Proof library with consent and expiry",
     "personas": {
       "CED": {
@@ -594,6 +614,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-08",
     "console": "C08",
     "title": "Collateral and media assets",
+    "menu": "Media",
     "summary": "Collateral and media assets",
     "personas": {
       "CED": {
@@ -611,6 +632,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-DSK-01",
     "console": "C05",
     "title": "Price book, pricing models and discount limits per line",
+    "menu": "Price book",
     "summary": "Price book, pricing models and discount limits per line",
     "personas": {
       "CMO": {
@@ -623,7 +645,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "BUH": {
         "mode": "review",
-        "purpose": "Approve discount limits for their business unit"
+        "purpose": "Approve discount limits for your business unit"
       }
     }
   },
@@ -632,6 +654,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-09",
     "console": "C08",
     "title": "Template and page-block library",
+    "menu": "Templates",
     "summary": "Template and page-block library",
     "personas": {
       "CED": {
@@ -653,6 +676,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SBX-01",
     "console": "C07",
     "title": "Sandbox mapping",
+    "menu": "Sandbox setup",
     "summary": "Sandbox mapping: flags, demo personas, data packs, lifetime, cost caps",
     "personas": {
       "SBO": {
@@ -670,11 +694,12 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-10",
     "console": "C08",
     "title": "Team by region",
+    "menu": "Regional teams",
     "summary": "Team by region",
     "personas": {
       "RGO": {
         "mode": "work",
-        "purpose": "Choose who appears in their region's rooms"
+        "purpose": "Choose who appears in your region's rooms"
       },
       "PLA": {
         "mode": "read",
@@ -687,6 +712,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-11",
     "console": "C08",
     "title": "Readiness check, persona preview and publish of a line version",
+    "menu": "Readiness",
     "summary": "Readiness check, persona preview and publish of a line version",
     "personas": {
       "PLA": {
@@ -708,6 +734,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-12",
     "console": "C08",
     "title": "Library health",
+    "menu": "Content health",
     "summary": "Library health: expiring, conflicting, unowned, unused",
     "personas": {
       "CED": {
@@ -716,7 +743,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See their line's content health"
+        "purpose": "See your line's content health"
       }
     }
   },
@@ -725,6 +752,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-13",
     "console": "C08",
     "title": "Promote bid answers into the library",
+    "menu": "Promote answers",
     "summary": "Promote bid answers into the library",
     "personas": {
       "CED": {
@@ -733,7 +761,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "read",
-        "purpose": "See which of their answers were promoted"
+        "purpose": "See which of your answers were promoted"
       }
     }
   },
@@ -742,6 +770,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-KNW-14",
     "console": "C08",
     "title": "Content performance",
+    "menu": "Content insight",
     "summary": "Content performance",
     "personas": {
       "CED": {
@@ -750,7 +779,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLA": {
         "mode": "read",
-        "purpose": "See what works for their line"
+        "purpose": "See what works for your line"
       }
     }
   },
@@ -759,6 +788,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-STU-01",
     "console": "C03",
     "title": "Intake wizard",
+    "menu": "New room",
     "summary": "Intake wizard",
     "personas": {
       "SEL": {
@@ -772,6 +802,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-STU-02",
     "console": "C03",
     "title": "Studio review, persona preview and approval",
+    "menu": "Check and send",
     "summary": "Studio review, persona preview and approval",
     "personas": {
       "SEL": {
@@ -789,6 +820,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-STU-03",
     "console": "C03",
     "title": "Room versions and update",
+    "menu": "Room changes",
     "summary": "Room versions and update",
     "personas": {
       "SEL": {
@@ -806,6 +838,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-STU-04",
     "console": "C03",
     "title": "Campaign and event rooms",
+    "menu": "Campaigns",
     "summary": "Campaign and event rooms",
     "personas": {
       "MKT": {
@@ -823,6 +856,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-01",
     "console": "C02",
     "title": "Buying-team access",
+    "menu": "Room access",
     "summary": "Buying-team access: invite, extend, expire, reissue",
     "personas": {
       "SEL": {
@@ -836,6 +870,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-02",
     "console": "C02",
     "title": "Seller workspace",
+    "menu": "My day",
     "summary": "Seller workspace: needs attention, feed, deals by stage",
     "personas": {
       "SEL": {
@@ -853,6 +888,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-03",
     "console": "C02",
     "title": "Assisted mode",
+    "menu": "Assisted mode",
     "summary": "Assisted mode: configure on the prospect's behalf",
     "personas": {
       "SEL": {
@@ -866,6 +902,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-04",
     "console": "C02",
     "title": "Lead capture and opportunity record",
+    "menu": "Leads",
     "summary": "Lead capture and opportunity record",
     "personas": {
       "SEL": {
@@ -883,6 +920,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-05",
     "console": "C02",
     "title": "Bid or no-bid decision and strategy call",
+    "menu": "Bid or no bid",
     "summary": "Bid or no-bid decision and strategy call",
     "personas": {
       "SEL": {
@@ -904,6 +942,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-06",
     "console": "C02",
     "title": "Close won or lost with reason",
+    "menu": "Won or lost",
     "summary": "Close won or lost with reason",
     "personas": {
       "SEL": {
@@ -921,6 +960,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-07",
     "console": "C02",
     "title": "Sandbox request from the selection",
+    "menu": "Sandbox request",
     "summary": "Sandbox request from the selection",
     "personas": {
       "SEL": {
@@ -938,6 +978,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-08",
     "console": "C02",
     "title": "Handover",
+    "menu": "Handover",
     "summary": "Handover: baseline the accepted scope",
     "personas": {
       "SEL": {
@@ -955,6 +996,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SEL-09",
     "console": "C02",
     "title": "Prospect intelligence panel",
+    "menu": "Prospect brief",
     "summary": "Prospect intelligence panel (firmographics, triggers, buying committee, incumbent)",
     "personas": {
       "SEL": {
@@ -972,6 +1014,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-01",
     "console": "C04",
     "title": "Bid set-up from the tracker template",
+    "menu": "Set up a bid",
     "summary": "Bid set-up from the tracker template",
     "personas": {
       "BID": {
@@ -1004,15 +1047,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PRV": {
         "mode": "read",
-        "purpose": "See the due date and that they sign off product lines"
+        "purpose": "See the due date and that you sign off product lines"
       },
       "COM": {
         "mode": "read",
-        "purpose": "See the due date, the scale and that they sign off money lines"
+        "purpose": "See the due date, the scale and that you sign off money lines"
       },
       "BUH": {
         "mode": "read",
-        "purpose": "See the bid plan and due date for their unit"
+        "purpose": "See the bid plan and due date for your unit"
       }
     }
   },
@@ -1021,6 +1064,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-02",
     "console": "C04",
     "title": "RFP import and line split",
+    "menu": "Import the RFP",
     "summary": "RFP import and line split",
     "personas": {
       "BID": {
@@ -1038,6 +1082,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-03",
     "console": "C04",
     "title": "Scale mapping for the bid",
+    "menu": "Scale",
     "summary": "Scale mapping for the bid",
     "personas": {
       "FNL": {
@@ -1059,6 +1104,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-04",
     "console": "C04",
     "title": "Requirements workbench",
+    "menu": "Workbench",
     "summary": "Requirements workbench: lanes, focus line, source panel",
     "personas": {
       "FNL": {
@@ -1067,15 +1113,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for technical and security lines"
+        "purpose": "Answer, fix and approve your technical and security lines"
       },
       "SIZ": {
         "mode": "work",
-        "purpose": "Same, for sizing lines (our call)"
+        "purpose": "Answer and price your sizing lines"
       },
       "LEG": {
         "mode": "work",
-        "purpose": "Same, for legal lines (our call)"
+        "purpose": "Answer your legal lines"
       },
       "PRV": {
         "mode": "review",
@@ -1100,6 +1146,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-05",
     "console": "C04",
     "title": "Bulk accept under policy, with one-step undo",
+    "menu": "Bulk accept",
     "summary": "Bulk accept under policy, with one-step undo",
     "personas": {
       "FNL": {
@@ -1108,7 +1155,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for their lines"
+        "purpose": "Do the same for your lines"
       }
     }
   },
@@ -1117,6 +1164,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-06",
     "console": "C04",
     "title": "Ask an expert",
+    "menu": "Ask an expert",
     "summary": "Ask an expert",
     "personas": {
       "FNL": {
@@ -1125,7 +1173,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Same, for their lines"
+        "purpose": "Do the same for your lines"
       },
       "CED": {
         "mode": "work",
@@ -1138,6 +1186,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-07",
     "console": "C04",
     "title": "Grid view with totals in days and money",
+    "menu": "Money check",
     "summary": "Grid view with totals in days and money",
     "personas": {
       "COM": {
@@ -1150,7 +1199,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "read",
-        "purpose": "See all their lines in one table"
+        "purpose": "See all your lines in one table"
       },
       "PRV": {
         "mode": "read",
@@ -1167,6 +1216,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-08",
     "console": "C04",
     "title": "Bid cockpit",
+    "menu": "Bid cockpit",
     "summary": "Bid cockpit: readiness by section",
     "personas": {
       "BID": {
@@ -1188,6 +1238,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-09",
     "console": "C04",
     "title": "Technical proposal, sizing and deviations from outlines",
+    "menu": "Proposal writing",
     "summary": "Technical proposal, sizing and deviations from outlines",
     "personas": {
       "TEC": {
@@ -1213,6 +1264,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-10",
     "console": "C04",
     "title": "Pre-bid questions",
+    "menu": "Pre-bid questions",
     "summary": "Pre-bid questions",
     "personas": {
       "BID": {
@@ -1234,6 +1286,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-11",
     "console": "C04",
     "title": "Submission check and read as the bank",
+    "menu": "Submission",
     "summary": "Submission check and read as the bank",
     "personas": {
       "BID": {
@@ -1255,6 +1308,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-12",
     "console": "C04",
     "title": "Kit assembly",
+    "menu": "Kit",
     "summary": "Kit assembly (eight parts)",
     "personas": {
       "BID": {
@@ -1272,6 +1326,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-BID-13",
     "console": "C04",
     "title": "Clarifications after submission",
+    "menu": "Clarifications",
     "summary": "Clarifications after submission",
     "personas": {
       "BID": {
@@ -1293,6 +1348,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-DSK-02",
     "console": "C05",
     "title": "Proposal queue and price builder",
+    "menu": "Pricing",
     "summary": "Proposal queue and price builder",
     "personas": {
       "COM": {
@@ -1301,7 +1357,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SEL": {
         "mode": "read",
-        "purpose": "See the price for their deal, without margin (our call)"
+        "purpose": "See the price for your deal, without margin"
       },
       "BUH": {
         "mode": "read",
@@ -1314,6 +1370,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-DSK-03",
     "console": "C05",
     "title": "Discount approval matrix in action",
+    "menu": "Discounts",
     "summary": "Discount approval matrix in action",
     "personas": {
       "COM": {
@@ -1335,6 +1392,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-DSK-04",
     "console": "C05",
     "title": "Versions and redlines",
+    "menu": "Contract papers",
     "summary": "Versions and redlines",
     "personas": {
       "LEG": {
@@ -1356,6 +1414,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SBX-02",
     "console": "C07",
     "title": "Sandbox console",
+    "menu": "Sandbox queue",
     "summary": "Sandbox console: queue, provision, health",
     "personas": {
       "OPS": {
@@ -1364,7 +1423,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SBO": {
         "mode": "read",
-        "purpose": "See their line's workspaces"
+        "purpose": "See your line's workspaces"
       }
     }
   },
@@ -1373,6 +1432,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SBX-03",
     "console": "C07",
     "title": "Lifetime, extension, reclaim and cost per deal",
+    "menu": "Sandbox lifetime",
     "summary": "Lifetime, extension, reclaim and cost per deal",
     "personas": {
       "OPS": {
@@ -1381,7 +1441,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "SEL": {
         "mode": "read",
-        "purpose": "See when their prospect's sandbox expires"
+        "purpose": "See when your prospect's sandbox expires"
       }
     }
   },
@@ -1390,11 +1450,12 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-SBX-04",
     "console": "C07",
     "title": "Developer kit",
+    "menu": "Sandbox keys",
     "summary": "Developer kit: keys, API collection, SDKs",
     "personas": {
       "PIT": {
         "mode": "work",
-        "purpose": "Get keys and the API collection for their sandbox"
+        "purpose": "Get keys and the API collection for your sandbox"
       },
       "OPS": {
         "mode": "read",
@@ -1407,6 +1468,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-LDR-01",
     "console": "C06",
     "title": "Leadership command centre",
+    "menu": "Pipeline",
     "summary": "Leadership command centre",
     "personas": {
       "BUH": {
@@ -1424,6 +1486,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-LDR-02",
     "console": "C06",
     "title": "Win and loss learning",
+    "menu": "Win and loss",
     "summary": "Win and loss learning",
     "personas": {
       "SOP": {
@@ -1441,6 +1504,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-LDR-03",
     "console": "C06",
     "title": "Pilot measures and baselines",
+    "menu": "Pilot measures",
     "summary": "Pilot measures and baselines",
     "personas": {
       "SOP": {
@@ -1458,6 +1522,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ENB-01",
     "console": "C09",
     "title": "Enablement hub",
+    "menu": "Playbooks",
     "summary": "Enablement hub: playbooks and battle cards",
     "personas": {
       "ENB": {
@@ -1475,6 +1540,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-ENB-02",
     "console": "C09",
     "title": "Practice rooms and deal coaching",
+    "menu": "Practice rooms",
     "summary": "Practice rooms and deal coaching",
     "personas": {
       "ENB": {
@@ -1492,6 +1558,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-MTG-01",
     "console": "C02",
     "title": "Meeting notes on the deal",
+    "menu": "Meetings",
     "summary": "Meeting notes on the deal: type, attendees, notes, decisions, actions",
     "personas": {
       "SEL": {
@@ -1504,7 +1571,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "work",
-        "purpose": "Record solution reviews they run"
+        "purpose": "Record solution reviews you run"
       },
       "COM": {
         "mode": "work",
@@ -1512,15 +1579,15 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "BUH": {
         "mode": "read",
-        "purpose": "Read the minutes of deals in their unit"
+        "purpose": "Read the minutes of deals in your unit"
       },
       "TEC": {
         "mode": "read",
-        "purpose": "Read minutes of meetings they attended"
+        "purpose": "Read minutes of meetings you attended"
       },
       "PRV": {
         "mode": "read",
-        "purpose": "Read minutes of meetings they attended"
+        "purpose": "Read minutes of meetings you attended"
       }
     }
   },
@@ -1529,6 +1596,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-MTG-02",
     "console": "C02",
     "title": "Upload minutes or a transcript and check the drafted result",
+    "menu": "Upload minutes",
     "summary": "Upload minutes or a transcript and check the drafted result",
     "personas": {
       "SEL": {
@@ -1554,11 +1622,12 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-MTG-03",
     "console": "C02",
     "title": "My actions and the deal's action list",
+    "menu": "Actions",
     "summary": "My actions and the deal's action list",
     "personas": {
       "SEL": {
         "mode": "work",
-        "purpose": "Work their actions and chase the deal's open ones"
+        "purpose": "Work your actions and chase the deal's open ones"
       },
       "BID": {
         "mode": "work",
@@ -1566,31 +1635,31 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "FNL": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "TEC": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "COM": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "SIZ": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "LEG": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "PRV": {
         "mode": "work",
-        "purpose": "Work and close their actions"
+        "purpose": "Work and close your actions"
       },
       "BUH": {
         "mode": "read",
-        "purpose": "See overdue actions on deals in their unit"
+        "purpose": "See overdue actions on deals in your unit"
       }
     }
   },
@@ -1599,6 +1668,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-MTG-04",
     "console": "C02",
     "title": "Decision log on the deal",
+    "menu": "Decisions",
     "summary": "Decision log on the deal",
     "personas": {
       "BUH": {
@@ -1620,6 +1690,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "screenId": "DS-PTR-01",
     "console": "C10",
     "title": "Partner portal",
+    "menu": "Partner deals",
     "summary": "Partner portal: deal registration and co-branded rooms",
     "personas": {
       "PAR": {

@@ -1,4 +1,4 @@
-<wc-page-header [title]="meeting()?.title || (screen?.title ?? '')" [description]="meeting() ? ('meetings.minutes.pageLine' | transloco) : ''">
+<wc-page-header [title]="meeting()?.title || (screen?.menu ?? '')" [description]="meeting() ? ('meetings.minutes.pageLine' | transloco) : ''">
   <div wcPageActions>
     @if (state() === 'check' || state() === 'upload') {
     <a wcButton variant="tertiary" [icon]="icons.back" [routerLink]="backLink().route" [queryParams]="backLink().query" data-testid="DS-MTG-02__back">{{ 'meetings.minutes.back' | transloco }}</a>

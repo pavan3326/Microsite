@@ -11,7 +11,8 @@ import { WcSelect } from '@wc/ui/lib/forms';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption } from '@wc/ui/lib/core/types';
 import { firstValueFrom } from 'rxjs';
-import { screenById } from '../../core/consoles';
+import { screenById, taskOn } from '../../core/consoles';
+import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
 const RULES: readonly MoneyRule[] = ['priced', 'dated', 'free', 'none'];
@@ -24,7 +25,7 @@ const RULES: readonly MoneyRule[] = ['priced', 'dated', 'free', 'none'];
  */
 @Component({
   selector: 'ds-scale-mapping',
-  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcSelect],
+  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcSelect, BidPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scale-mapping.page.html',
   styleUrl: './scale-mapping.page.scss',
@@ -35,6 +36,9 @@ export class ScaleMappingPage {
   private readonly i18n = inject(TranslocoService);
   protected readonly ctx = bidSetupContext();
   protected readonly screen = screenById(BID.scale);
+  /** With no bid on the address: this screen's own route, and what the person comes here to do, for the bid picker. */
+  protected readonly ownRoute = this.ctx.routeOf(BID.scale);
+  protected readonly purpose = (this.screen && taskOn(this.screen, this.ctx.personas())?.purpose) ?? '';
   protected readonly icons = { back: LucideArrowLeft, workbench: LucideTable2 };
   protected readonly label = (field: string) => fieldLabel(BID.scale, field);
   protected readonly shows = shows;

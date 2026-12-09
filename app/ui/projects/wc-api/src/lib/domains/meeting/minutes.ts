@@ -355,7 +355,10 @@ const MONTHS: Record<string, number> = {};
 type Section = 'NONE' | 'SUMMARY' | 'DECISIONS' | 'ACTIONS' | 'ATTENDEES' | 'OTHER';
 
 /** Drafts minutes: summary, decisions and actions, each tied to its source line. Never guesses a name or a date. */
-export function readMinutes(lines: readonly MinutesLine[], team: readonly ReaderMember[], meetingDate: string): ReadDraft {
+export function readMinutes(lines: readonly MinutesLine[], team: readonly ReaderMember[], given: string): ReadDraft {
+  // A date written in the minutes ("Date: 9 December 2026") anchors a day with no year before the meeting record's date
+  // (RulesMinutesReader.writtenDate, slice 1 review).
+  const meetingDate = writtenDate(lines, given);
   const names = new Names(team);
   const decisions: DraftDecisionRow[] = [];
   const actions: DraftActionRow[] = [];
@@ -604,6 +607,22 @@ export function parseDate(raw: string | null | undefined, meeting: string): stri
   m = MONTH_DAY.exec(s);
   if (m && MONTHS[m[1].toLowerCase()]) return withYear(+m[2], MONTHS[m[1].toLowerCase()], m[3], meeting);
   return null;
+}
+
+const DATE_LINE = /^\s*(?:meeting\s+)?date(?:\s+of\s+(?:the\s+)?meeting)?\s*[:\-–]\s*(.+)$/i;
+const HAS_YEAR = /\b\d{4}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/;
+
+/** The first "Date: ..." line that names a full date with its year; else the meeting's own date. */
+export function writtenDate(lines: readonly MinutesLine[], meeting: string): string {
+  for (const l of lines) {
+    if (l.cells || !l.text) continue;
+    const m = DATE_LINE.exec(l.text);
+    if (m && HAS_YEAR.test(m[1])) {
+      const d = parseDate(m[1], meeting);
+      if (d) return d;
+    }
+  }
+  return meeting;
 }
 
 function withYear(day: number, month: number, year: string | undefined, meeting: string): string | null {

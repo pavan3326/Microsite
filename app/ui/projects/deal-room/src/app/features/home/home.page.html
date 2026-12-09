@@ -37,6 +37,7 @@
             </ul>
           </section>
 
+            @if (ctx.canOpen(ROOM.plan)) {
             <section class="dr-card dr-home__next" aria-labelledby="dr-next-h" data-testid="DR-ROOM-01__next">
               <p class="dr-eyebrow" id="dr-next-h">{{ 'room.home.next' | transloco }}</p>
               @if (r.nextStep; as n) {
@@ -45,7 +46,11 @@
                 <div class="dr-home__chips">
                   <wc-status-chip [label]="sideLabel(n.side)" [tone]="n.side === 'bank' ? 'info' : 'neutral'" />
                   @if (overdue()) {
-                    <wc-status-chip [label]="'room.home.overdue' | transloco" tone="warning" data-testid="DR-ROOM-01__overdue" />
+                    @if (n.side === 'bank') {
+                      <wc-status-chip [label]="'room.home.dueOn' | transloco: { date: (n.due | wcDate) }" tone="neutral" data-testid="DR-ROOM-01__due" />
+                    } @else {
+                      <wc-status-chip [label]="'room.home.overdue' | transloco" tone="warning" data-testid="DR-ROOM-01__overdue" />
+                    }
                   }
                 </div>
                 @if (ctx.canOpen(ROOM.plan)) {
@@ -55,6 +60,7 @@
                 <p class="dr-body">{{ 'room.home.nextNone' | transloco }}</p>
               }
             </section>
+            }
 
             <section class="dr-card dr-home__teamcard" aria-labelledby="dr-team-h" data-testid="DR-ROOM-01__team">
               <h2 class="dr-h3" id="dr-team-h">{{ 'room.home.team' | transloco }}</h2>

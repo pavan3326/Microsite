@@ -31,6 +31,9 @@
 // The section's own tabs: the pages in this section the guest can open (Read pages stay off the menu, by the scope
 // pack's menu rule, so this is how a guest moves between a section's pages).
 .dr-tabs { display: flex; gap: var(--wc-space-1); overflow-x: auto; margin: 0 0 calc(-1 * var(--wc-space-2)); padding: 0 0 2px; scrollbar-width: thin; }
+.dr-tabs.has-more-end { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+.dr-tabs.has-more-start { mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
+.dr-tabs.has-more-start.has-more-end { mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 .dr-tabs a {
   flex: none; padding: var(--wc-space-2) var(--wc-space-3); border-radius: var(--wc-radius-control);
   font: var(--wc-type-body-m-bold); color: var(--wc-color-text-secondary); text-decoration: none;
@@ -43,6 +46,7 @@
 // A meter: a ratio against its whole. The unfilled track is a lighter step of the same ramp.
 .dr-meter { height: 8px; border-radius: var(--wc-radius-pill); background: var(--dr-meter-track); overflow: hidden; }
 .dr-meter__fill { height: 100%; border-radius: inherit; background: var(--dr-meter-fill); transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .dr-meter__fill { transition: none; } }
 
 .dr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

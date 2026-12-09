@@ -1,0 +1,100 @@
+<wc-page-header [title]="'admin.group.title' | transloco" [description]="group() ? ('admin.group.description' | transloco: { line: group()!.productLine.name }) : ''">
+  <div wcPageActions class="ds-adm__actions">
+    @if (lines().length > 1) {
+      <wc-field [label]="'admin.group.line' | transloco" class="ds-og__line">
+        <wc-select [options]="lineOptions()" [value]="lineCode()" (valueChange)="pick($event)" data-testid="DS-ADM-02__line" />
+      </wc-field>
+    }
+  </div>
+</wc-page-header>
+
+@if (stale()) {
+  <wc-banner tone="info" scope="section" [title]="'admin.stale' | transloco" [announce]="true" data-testid="DS-ADM-02__stale">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (load() === 'loading') {
+  <p class="ds-adm__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+} @else if (load() === 'error') {
+  <wc-banner tone="error" scope="section" [title]="'admin.loadError' | transloco" [body]="error()" data-testid="DS-ADM-02__error">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="retry()">{{ 'admin.retry' | transloco }}</button>
+  </wc-banner>
+} @else if (load() === 'none') {
+  <section class="ds-adm__empty" data-testid="DS-ADM-02__none">
+    <h2 class="ds-adm__h2">{{ 'admin.group.noneHeading' | transloco }}</h2>
+    <p class="ds-adm__muted">{{ 'admin.group.noneBody' | transloco }}</p>
+  </section>
+} @else if (group(); as g) {
+  <section class="ds-og__head" data-testid="DS-ADM-02__group">
+    <div class="ds-og__name">
+      <h2 class="ds-adm__h2 ds-adm__h2--flush">{{ g.name }}</h2>
+      <p class="ds-adm__muted">{{ 'admin.group.filled' | transloco: { filled: filled(), total: g.slots.length } }}</p>
+    </div>
+    @if (g.actions.includes('rename')) {
+      <button wcButton variant="ghost" type="button" (click)="rename()" data-testid="DS-ADM-02__rename">{{ 'admin.group.rename' | transloco }}</button>
+    }
+  </section>
+  @if (!g.actions.includes('addMember')) {
+    <wc-banner tone="info" scope="section" [title]="'admin.group.readOnly' | transloco" />
+  }
+
+  <ul class="ds-og__slots">
+    @for (s of g.slots; track s.role) {
+      <li class="ds-og__slot" [class.is-empty]="!s.members.length" [attr.data-testid]="'DS-ADM-02__slot-' + s.role">
+        <div class="ds-og__slothead">
+          <h3 class="ds-og__role">{{ s.roleName }}</h3>
+          @if (s.does) { <p class="ds-adm__muted">{{ s.does }}</p> }
+        </div>
+        @if (!s.members.length && !s.waiting.length) {
+          <p class="ds-og__empty">{{ 'admin.group.emptySeat' | transloco }}</p>
+        }
+        @if (s.members.length) {
+          <ul class="ds-og__people">
+            @for (m of s.members; track m.grantId) {
+              <li class="ds-og__person">
+                <span class="ds-og__pmain">
+                  <span class="ds-adm__title">{{ m.person.name }}</span>
+                  <span class="ds-adm__sub">{{ m.scope.name }}</span>
+                </span>
+                @if (m.actions.includes('remove')) {
+                  <button wcButton variant="danger-ghost" type="button" (click)="remove(s, m)" [attr.data-testid]="'DS-ADM-02__remove-' + m.grantId">{{ 'admin.person.revoke.button' | transloco }}</button>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @for (w of s.waiting; track w.id) {
+          <p class="ds-og__waiting" [attr.data-testid]="'DS-ADM-02__waiting-' + w.id">{{ 'admin.group.waiting' | transloco: { name: w.person.name, by: w.requestedBy.name } }}</p>
+        }
+        @if (g.actions.includes('addMember')) {
+          @if (adding() === s.role) {
+            <form class="ds-og__add" (submit)="$event.preventDefault(); add(s)" [attr.aria-label]="'admin.group.addTitle' | transloco: { role: s.roleName }" [attr.data-testid]="'DS-ADM-02__add-form-' + s.role">
+              @if (addError()) {
+                <wc-banner tone="error" scope="form" [title]="'admin.failed' | transloco" [body]="addError()" [announce]="true" />
+              }
+              <wc-field [label]="'admin.group.who' | transloco" [required]="true">
+                <wc-select [options]="candidateOptions()" [value]="who()" (valueChange)="who.set($event)" data-testid="DS-ADM-02__who" />
+              </wc-field>
+              <wc-field [label]="'admin.person.ask.where' | transloco">
+                <wc-select [options]="whereOptions()" [value]="where()" (valueChange)="where.set($event ?? 'line')" data-testid="DS-ADM-02__where" />
+              </wc-field>
+              <wc-field [label]="'admin.person.ask.reason' | transloco" [required]="true" [maxLength]="400">
+                <textarea wcInput rows="2" maxlength="400" name="reason" [ngModel]="reason()" (ngModelChange)="reason.set($event)" data-testid="DS-ADM-02__reason"></textarea>
+              </wc-field>
+              <p class="ds-adm__muted">{{ 'admin.group.addNote' | transloco }}</p>
+              <div class="ds-og__addact">
+                <button wcButton variant="ghost" type="button" (click)="adding.set(null)">{{ 'common.cancel' | transloco }}</button>
+                <button wcButton variant="primary" type="submit" [loading]="busy()" [disabledReason]="addReason()" data-testid="DS-ADM-02__send">{{ 'admin.person.ask.send' | transloco }}</button>
+              </div>
+            </form>
+          } @else {
+            <div>
+              <button wcButton variant="tertiary" type="button" (click)="startAdd(s)" [attr.data-testid]="'DS-ADM-02__add-' + s.role">{{ 'admin.group.add' | transloco }}</button>
+            </div>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

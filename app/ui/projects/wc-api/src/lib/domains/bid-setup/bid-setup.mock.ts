@@ -25,6 +25,7 @@ import { BID_SEEDS, BidSeed, bidLines, bidMeta, saveBidLines, setBidMeta, type L
 import type { BidRecord, PersonRef, ScaleRecord } from '../bid/bid.records';
 import { BID_DEMO } from '../bid/bid.seed';
 import * as R from './import-rules';
+import { BID_SEED_IMPORTS } from '../bid/bid-complete.seed.generated';
 import { FileKind, Grid, MAX_BYTES, MAX_ROWS, SheetError, gridWidth, kindOf, readSheet } from './sheet-reader';
 
 // ------------------------------------------------------------------ the service's constants
@@ -232,7 +233,9 @@ const ORIGINAL_SEEDS: readonly BidSeed[] = [...BID_SEEDS];
 
 const storedBids = (store: MockStore) => store.getDoc<Record<string, SetupBid>>(BIDS, () => ({}));
 const scales = (store: MockStore) => store.getDoc<ScaleRec[]>(SCALES, () => LIBRARY.map((s) => ({ ...s, codes: s.codes.map((c) => ({ ...c })), fits: { ...s.fits } })));
-const imports = (store: MockStore) => store.getDoc<ImportRec[]>(IMPORTS, () => []);
+/** Each demo bid starts with its committed RFP import (demo migration V160), so set-up and the import page say the RFP is in. */
+const imports = (store: MockStore) =>
+  store.getDoc<ImportRec[]>(IMPORTS, () => BID_SEED_IMPORTS.map((i) => JSON.parse(JSON.stringify(i)) as ImportRec));
 
 /** What set-up knows of a demo bid it has not changed: the service's demo migrations V100, V112 and V121. */
 function defaultSetup(seed: BidSeed): SetupBid {
@@ -1004,7 +1007,7 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
       const kind = kindOf(name, bytes);
       return readSheet(kind, bytes).then((g) => {
         const list = imports(store).map((i) => (i.bidRef === o.b.record.ref && (i.status === 'UPLOADED' || i.status === 'MAPPED') ? { ...i, status: 'REPLACED' as const, version: i.version + 1 } : i));
-        const id = (store.getDoc<number>('bidsetup.importSeq', () => 0)) + 1;
+        const id = (store.getDoc<number>('bidsetup.importSeq', () => BID_SEED_IMPORTS.length)) + 1;
         store.setDoc('bidsetup.importSeq', id);
         const rec: ImportRec = {
           id, bidRef: o.b.record.ref, fileName: name, fileKind: kind, fileSize: bytes.length, grid: g, headerRow: R.detectHeader(g),

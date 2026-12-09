@@ -1,4 +1,4 @@
-<wc-page-header [title]="submission()?.title ?? ('submission.title' | transloco)" [loading]="state() === 'loading'" [description]="description()">
+<wc-page-header [title]="headTitle()" [loading]="state() === 'loading'" [description]="description()">
   <div wcPageActions class="sb-head">
     @if (bidList().length > 1) {
       <label class="sb-pick">
@@ -167,13 +167,25 @@
                 @if (!s.actions.export.ok && s.actions.export.reason) { <p class="sb-muted">{{ s.actions.export.reason }}</p> }
               </section>
             } @else {
+              @if (phone()) {
+                <!-- Fix 18: on a phone the sign-off is one bar; Open lifts the panel's own sheet above it, Close drops it. -->
+                <div class="sb-phonebar" role="region" [attr.aria-label]="'submission.signoff.title' | transloco" data-testid="DS-BID-11__signoff-bar">
+                  <span class="sb-phonebar__text">
+                    <strong>{{ 'submission.signoff.title' | transloco }}</strong>
+                    <span class="sb-muted">{{ blockedReason() || readOnlyReason() || ('submission.signoff.checksCount' | transloco: { passed: checkCount().passed, total: checkCount().total }) }}</span>
+                  </span>
+                  <button wcButton [variant]="sheetOpen() ? 'ghost' : 'primary'" size="small" type="button" [attr.aria-expanded]="sheetOpen()" (click)="sheetOpen.set(!sheetOpen())" data-testid="DS-BID-11__signoff-open">{{ (sheetOpen() ? 'submission.signoff.close' : 'submission.signoff.open') | transloco }}</button>
+                </div>
+              }
+              @if (!phone() || sheetOpen()) {
               <wc-decision-panel
+                [class.sb-lifted]="phone()"
                 [title]="'submission.signoff.title'"
                 placement="side"
                 [releases]="releases()"
                 [releasesVerb]="'submission.signoff.verb' | transloco"
-                [checks]="decisionChecks()"
                 [attestation]="attestation()"
+                [showAttestationRef]="false"
                 [approveLabel]="'submission.signoff.approve'"
                 [returnLabel]="'submission.signoff.return'"
                 [allowNote]="true"
@@ -183,7 +195,13 @@
                 [blockedReason]="blockedReason()"
                 (approve)="approve($event)"
                 (returnedWithReason)="returnIt($event)"
-              />
+              >
+                <p wcDecisionFigures class="sb-dp-checks" data-testid="DS-BID-11__signoff-checks">
+                  <span>{{ 'submission.signoff.checksCount' | transloco: { passed: checkCount().passed, total: checkCount().total } }}</span>
+                  <button type="button" class="sb-link" (click)="showChecks()">{{ 'submission.signoff.seeChecks' | transloco }}</button>
+                </p>
+              </wc-decision-panel>
+              }
             }
             @if (f.history.length) {
               <section class="sb-card sb-history" aria-labelledby="sb-hist-h">

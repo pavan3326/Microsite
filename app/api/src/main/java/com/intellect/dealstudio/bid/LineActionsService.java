@@ -108,6 +108,15 @@ public class LineActionsService {
             for (Item i : items) {
                 String ref = i.ref().strip();
                 try {
+                    // Bulk accept covers only the caller's own lines (slice 1 review, 9 Dec 2026): approving a colleague's
+                    // standard line in a batch is how a line gets accepted without its owner reading it. A line someone
+                    // else owns is refused on its own, and can still be approved one by one where the rule allows.
+                    LineRow owned = dao.line(b.bidId(), ref).orElse(null);
+                    if (owned != null && (owned.owner() == null || !c.login().equalsIgnoreCase(owned.owner().login()))) {
+                        throw new ApiException(ErrorCode.ACTION_NOT_ALLOWED, "Line " + ref + " is "
+                                + (owned.owner() == null ? "not owned by anyone" : owned.owner().name() + "'s")
+                                + ". Accepting lines together covers only your own lines.", "lines");
+                    }
                     Map<String, Object> line = bids.approve(c, bidRef, ref, i.version());
                     results.add(LineView.map("ref", ref, "ok", true, "status", line.get("status"), "line", line));
                     approved++;

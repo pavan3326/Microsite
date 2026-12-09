@@ -99,3 +99,13 @@ describe('minutes reader: attendees', () => {
     expect(d.summary).toBe('Talked about the plan.');
   });
 });
+
+describe('minutes reader: a date written in the minutes', () => {
+  // Recorded on 20 Jan 2027, held on 9 December 2026 as the minutes say: "18 Dec" is that December.
+  it('anchors a day with no year to the date written in the minutes (RulesMinutesReader.writtenDate)', () => {
+    const late = (text: string) => readMinutes(plainMinutes(text), TEAM, '2027-01-20');
+    expect(late('Solution review\nDate: 9 December 2026\n\nActions\n- Li Wei to send the diagram, due 18 Dec').actions[0].dueDate).toBe('2026-12-18');
+    expect(late('Actions\n- Li Wei to send the diagram, due 18 Dec').actions[0].dueDate).toBe('2027-12-18');
+    expect(late('Date: 9 December\nActions\n- Li Wei to send the diagram, due 18 Dec').actions[0].dueDate).toBe('2027-12-18');
+  });
+});

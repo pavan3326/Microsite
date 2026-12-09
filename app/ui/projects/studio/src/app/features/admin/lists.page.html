@@ -1,0 +1,115 @@
+<wc-page-header [title]="'admin.lists.title' | transloco" [description]="'admin.lists.description' | transloco" />
+
+@if (stale()) {
+  <wc-banner tone="info" scope="section" [title]="'admin.stale' | transloco" [announce]="true" data-testid="DS-ADM-03__stale">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (load() === 'loading') {
+  <p class="ds-adm__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+} @else if (load() === 'error') {
+  <wc-banner tone="error" scope="section" [title]="'admin.loadError' | transloco" [body]="error()" data-testid="DS-ADM-03__error">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="retry()">{{ 'admin.retry' | transloco }}</button>
+  </wc-banner>
+} @else if (!lists().length) {
+  <section class="ds-adm__empty">
+    <h2 class="ds-adm__h2">{{ 'admin.lists.noneHeading' | transloco }}</h2>
+    <p class="ds-adm__muted">{{ 'admin.lists.noneBody' | transloco }}</p>
+  </section>
+} @else {
+  <div class="ds-lv">
+    <nav class="ds-lv__nav" [attr.aria-label]="'admin.lists.navLabel' | transloco">
+      <ul class="ds-lv__lists">
+        @for (l of lists(); track l.code) {
+          <li>
+            <button type="button" class="ds-lv__list" [class.is-on]="l.code === selected()" [attr.aria-current]="l.code === selected() ? 'true' : null" (click)="pick(l.code)" [attr.data-testid]="'DS-ADM-03__list-' + l.code">
+              <span class="ds-lv__lname">{{ l.name }}</span>
+              <span class="ds-lv__lmeta">
+                {{ 'admin.lists.valuesCount' | transloco: { count: l.counts.active } }}
+                @if (l.fixed) { · {{ 'admin.lists.fixedShort' | transloco }} }
+                @if (!l.canEdit) { · {{ 'admin.lists.readOnlyShort' | transloco }} }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <section class="ds-lv__detail" [attr.aria-label]="summary()?.name ?? ''">
+      @if (summary(); as s) {
+        <div class="ds-lv__head">
+          <h2 class="ds-adm__h2 ds-adm__h2--flush">{{ s.name }}</h2>
+          <p class="ds-adm__muted">{{ 'admin.lists.ownedBy' | transloco: { owner: s.owner.name } }}</p>
+        </div>
+        @if (s.fixed) {
+          <wc-banner tone="info" scope="section" [title]="'admin.lists.fixed' | transloco" data-testid="DS-ADM-03__fixed" />
+        } @else if (detail() && !s.canEdit) {
+          <wc-banner tone="info" scope="section" [title]="'admin.lists.readOnly' | transloco: { owner: s.owner.name }" data-testid="DS-ADM-03__readonly" />
+        }
+
+        @if (canAdd()) {
+          <form class="ds-lv__add" (submit)="$event.preventDefault(); add()" [attr.aria-label]="'admin.lists.addTitle' | transloco" data-testid="DS-ADM-03__add">
+            @if (addError()) {
+              <wc-banner class="ds-lv__wide" tone="error" scope="form" [title]="'admin.failed' | transloco" [body]="addError()" [announce]="true" data-testid="DS-ADM-03__add-error" />
+            }
+            <wc-field [label]="'admin.lists.newValue' | transloco" [required]="true" [maxLength]="200">
+              <input wcInput type="text" maxlength="200" name="label" [ngModel]="label()" (ngModelChange)="label.set($event)" data-testid="DS-ADM-03__add-label" />
+            </wc-field>
+            <wc-field [label]="'admin.lists.appliesTo' | transloco">
+              <wc-select [options]="kindOptions()" [value]="kind()" (valueChange)="setKind($event)" data-testid="DS-ADM-03__add-kind" />
+            </wc-field>
+            @if (kind() !== 'global') {
+              <wc-field [label]="'admin.scopeKind.' + kind() | transloco" [required]="true">
+                <wc-select [options]="codeOptions()" [value]="code()" (valueChange)="code.set($event)" data-testid="DS-ADM-03__add-code" />
+              </wc-field>
+            }
+            <div class="ds-lv__addact">
+              <button wcButton variant="primary" type="submit" [loading]="busy()" [disabledReason]="addReason()" data-testid="DS-ADM-03__add-save">{{ 'admin.lists.add' | transloco }}</button>
+            </div>
+          </form>
+        }
+
+        <div class="ds-adm__tools ds-adm__tools--split">
+          <p class="ds-adm__muted">{{ 'admin.lists.orderNote' | transloco }}</p>
+          @if (retiredCount()) {
+            <label class="ds-lv__toggle">
+              <input type="checkbox" [checked]="showRetired()" (change)="showRetired.set($any($event.target).checked)" data-testid="DS-ADM-03__show-retired" />
+              {{ 'admin.lists.showRetired' | transloco: { count: retiredCount() } }}
+            </label>
+          }
+        </div>
+        <wc-data-table
+          [columns]="columns()"
+          [rows]="rows()"
+          [trackBy]="trackValue"
+          [caption]="s.name"
+          [state]="state()"
+          [paginate]="false"
+          [rowActions]="rowActions"
+          (rowAction)="onRowAction($event)"
+          (retry)="openList()"
+          [noun]="'admin.lists.noun' | transloco"
+          [nounOne]="'admin.lists.nounOne' | transloco"
+          [emptyHeading]="'admin.lists.emptyHeading' | transloco"
+          [emptyBody]="(canAdd() ? 'admin.lists.emptyBodyAdd' : 'admin.lists.emptyBody') | transloco"
+          [errorHeading]="'admin.loadError' | transloco"
+          data-testid="DS-ADM-03__values"
+        />
+      }
+    </section>
+  </div>
+}
+
+<ng-template #valueCell let-v>
+  <span class="ds-adm__title" [class.ds-lv__retired]="!v.active">{{ v.label }}</span>
+  @if (v.protected) { <span class="ds-adm__sub">{{ 'admin.lists.protected' | transloco }}</span> }
+</ng-template>
+
+<ng-template #stateCell let-v>
+  @if (v.active) {
+    <span class="ds-adm__muted">{{ 'admin.lists.inUse' | transloco }}</span>
+  } @else {
+    <wc-status-chip [label]="'admin.lists.retiredChip' | transloco" tone="locked" [plain]="true" />
+  }
+</ng-template>

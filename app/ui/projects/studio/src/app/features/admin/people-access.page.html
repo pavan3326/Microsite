@@ -1,0 +1,241 @@
+<wc-page-header [title]="'admin.people.title' | transloco" [description]="(full() ? 'admin.people.description' : 'admin.people.descriptionLine') | transloco">
+  <div wcPageActions class="ds-adm__actions">
+    @if (tab() === 'people' && page()?.actions?.includes('addPerson')) {
+      <button wcButton variant="primary" type="button" (click)="add()" data-testid="DS-ADM-01__add">{{ 'admin.add.button' | transloco }}</button>
+    }
+  </div>
+  @if (full()) {
+    <div wcPageTabs>
+      <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" [label]="'admin.people.tabsLabel' | transloco" />
+    </div>
+  }
+</wc-page-header>
+
+@if (stale()) {
+  <wc-banner tone="info" scope="section" [title]="'admin.stale' | transloco" [announce]="true" data-testid="DS-ADM-01__stale">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (load() === 'error' && tab() !== 'people') {
+  <wc-banner tone="error" scope="section" [title]="'admin.loadError' | transloco" [body]="error()">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="reload()">{{ 'admin.retry' | transloco }}</button>
+  </wc-banner>
+} @else {
+  @switch (tab()) {
+    @case ('people') {
+      <p class="ds-adm__intro">{{ (full() ? 'admin.people.intro' : 'admin.people.introLine') | transloco }}</p>
+      @if (load() === 'ready' && (page()?.counts?.withoutAccess ?? 0) > 0) {
+        <wc-banner tone="info" scope="section" [title]="'admin.people.withoutAccess' | transloco: { count: page()!.counts!.withoutAccess }" data-testid="DS-ADM-01__without" />
+      }
+      <div class="ds-adm__tools">
+        <wc-search-field [scope]="'admin.people.search' | transloco" [minChars]="1" [debounce]="150" [resultCount]="query() ? rows().length : null"
+          [noun]="'admin.people.noun' | transloco" (searched)="query.set($event)" data-testid="DS-ADM-01__search" />
+      </div>
+      <wc-data-table
+        [columns]="columns()"
+        [rows]="rows()"
+        [trackBy]="trackPerson"
+        [caption]="'admin.people.caption' | transloco"
+        [state]="tableState()"
+        [paginate]="false"
+        (retry)="reload()"
+        (clearFilters)="query.set('')"
+        [noun]="'admin.people.noun' | transloco"
+        [nounOne]="'admin.people.nounOne' | transloco"
+        [emptyHeading]="'admin.people.emptyHeading' | transloco"
+        [emptyBody]="'admin.people.emptyBody' | transloco"
+        [noResultsHeading]="'admin.people.noResults' | transloco"
+        [errorHeading]="'admin.loadError' | transloco"
+        data-testid="DS-ADM-01__people"
+      />
+    }
+
+    @case ('requests') {
+      <p class="ds-adm__intro">{{ 'admin.requests.intro' | transloco }}</p>
+      @if (load() === 'loading') {
+        <p class="ds-adm__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+      } @else {
+        <h2 class="ds-adm__h2">{{ 'admin.requests.waiting' | transloco }} <span class="ds-adm__count">{{ waiting().length }}</span></h2>
+        @if (!waiting().length) {
+          <section class="ds-adm__empty" data-testid="DS-ADM-01__none-waiting">
+            <p class="ds-adm__muted">{{ 'admin.requests.noneWaiting' | transloco }}</p>
+          </section>
+        }
+        <ul class="ds-adm__cards">
+          @for (r of waiting(); track r.id) {
+            <li class="ds-adm__card" [attr.data-testid]="'DS-ADM-01__request-' + r.id">
+              <div class="ds-adm__cardmain">
+                <span class="ds-adm__title">{{ 'admin.requests.what' | transloco: { role: r.roleName, name: r.person.name } }}</span>
+                <span class="ds-adm__sub">{{ r.scope.name }}</span>
+                <p class="ds-adm__reason">{{ r.reason }}</p>
+                <span class="ds-adm__sub">{{ 'admin.requests.askedBy' | transloco: { name: r.requestedBy.name } }}@if (r.createdAt) {, {{ r.createdAt | wcDate }}}</span>
+                @if (r.heldBack) {
+                  <span class="ds-adm__held">{{ 'admin.requests.held.' + r.heldBack | transloco }}</span>
+                }
+              </div>
+              <div class="ds-adm__cardact">
+                @if (r.actions.includes('reject')) {
+                  <button wcButton variant="ghost" type="button" (click)="reject(r)" [attr.data-testid]="'DS-ADM-01__reject-' + r.id">{{ 'admin.requests.reject' | transloco }}</button>
+                }
+                @if (r.actions.includes('approve')) {
+                  <button wcButton variant="primary" type="button" (click)="approve(r)" [attr.data-testid]="'DS-ADM-01__approve-' + r.id">{{ 'admin.requests.approve' | transloco }}</button>
+                }
+                @if (r.actions.includes('withdraw')) {
+                  <button wcButton variant="ghost" type="button" [loading]="busy() === 'w' + r.id" (click)="withdraw(r)" [attr.data-testid]="'DS-ADM-01__withdraw-' + r.id">{{ 'admin.person.requests.withdraw' | transloco }}</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (decided().length) {
+          <h2 class="ds-adm__h2">{{ 'admin.requests.recent' | transloco }}</h2>
+          <ul class="ds-adm__cards">
+            @for (r of decided(); track r.id) {
+              <li class="ds-adm__card ds-adm__card--done" [attr.data-testid]="'DS-ADM-01__request-' + r.id">
+                <div class="ds-adm__cardmain">
+                  <span class="ds-adm__title">{{ 'admin.requests.what' | transloco: { role: r.roleName, name: r.person.name } }}</span>
+                  <span class="ds-adm__sub">{{ r.scope.name }}</span>
+                  @if (r.decidedBy) {
+                    <span class="ds-adm__sub">{{ 'admin.requests.decidedBy.' + r.status | transloco: { name: r.decidedBy.name } }}@if (r.decisionNote) {: {{ r.decisionNote }}}</span>
+                  }
+                </div>
+                <div class="ds-adm__cardact">
+                  <wc-status-chip [label]="'admin.requestStatus.' + r.status | transloco" [tone]="r.status === 'APPROVED' ? 'success' : 'neutral'" [plain]="true" />
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+
+    @case ('review') {
+      <p class="ds-adm__intro">{{ 'admin.review.intro' | transloco }}</p>
+      @if (load() === 'loading') {
+        <p class="ds-adm__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+      } @else if (review(); as s) {
+        @if (!s.review) {
+          <section class="ds-adm__empty" data-testid="DS-ADM-01__review-none">
+            <h2 class="ds-adm__h2">{{ 'admin.review.notStarted' | transloco: { period: quarter(s.period) } }}</h2>
+            <p class="ds-adm__muted">{{ 'admin.review.due' | transloco: { date: (s.dueDate | wcDate) } }}</p>
+            @if (s.last) {
+              <p class="ds-adm__muted">{{ 'admin.review.last' | transloco: { period: quarter(s.last.period), name: s.last.confirmedBy.name } }}</p>
+            }
+            @if (s.actions.includes('start')) {
+              <div><button wcButton variant="primary" type="button" [loading]="busy() === 'start'" (click)="start()" data-testid="DS-ADM-01__start">{{ 'admin.review.start' | transloco }}</button></div>
+            } @else {
+              <p class="ds-adm__muted">{{ 'admin.review.waitStart' | transloco }}</p>
+            }
+          </section>
+        } @else {
+          @let r = s.review;
+          <section class="ds-adm__summary" [attr.aria-label]="'admin.review.summary' | transloco" data-testid="DS-ADM-01__review">
+            <div class="ds-adm__sumhead">
+              <h2 class="ds-adm__h2 ds-adm__h2--flush">{{ 'admin.review.heading' | transloco: { period: quarter(r.period) } }}</h2>
+              <wc-status-chip [label]="'admin.reviewStatus.' + r.status | transloco" [tone]="r.status === 'CONFIRMED' ? 'success' : r.status === 'SUBMITTED' ? 'pending' : 'info'" [plain]="true" />
+            </div>
+            <p class="ds-adm__muted">
+              {{ 'admin.review.preparedBy' | transloco: { name: r.preparedBy.name, date: (r.dueDate | wcDate) } }}
+              @if (r.confirmedBy) { {{ 'admin.review.confirmedBy' | transloco: { name: r.confirmedBy.name } }} }
+            </p>
+            <dl class="ds-adm__tiles">
+              <div class="ds-adm__tile"><dt>{{ 'admin.review.count.total' | transloco }}</dt><dd>{{ r.counts.total }}</dd></div>
+              <div class="ds-adm__tile"><dt>{{ 'admin.review.count.kept' | transloco }}</dt><dd>{{ r.counts.kept }}</dd></div>
+              <div class="ds-adm__tile"><dt>{{ 'admin.review.count.removed' | transloco }}</dt><dd>{{ r.counts.removed }}</dd></div>
+              <div class="ds-adm__tile" [class.is-open]="r.counts.open > 0"><dt>{{ 'admin.review.count.open' | transloco }}</dt><dd>{{ r.counts.open }}</dd></div>
+            </dl>
+          </section>
+          @if (r.returnNote) {
+            <wc-banner tone="warning" scope="section" [title]="'admin.review.returnedNote' | transloco" [body]="r.returnNote" data-testid="DS-ADM-01__returned" />
+          }
+          @if (r.heldBack) {
+            <wc-banner tone="info" scope="section" [title]="'admin.review.heldOwn' | transloco" data-testid="DS-ADM-01__held" />
+          }
+          @if (r.confirmNote) {
+            <wc-banner tone="success" scope="section" [title]="'admin.review.confirmNote' | transloco" [body]="r.confirmNote" />
+          }
+          <div class="ds-adm__tools ds-adm__tools--split">
+            <wc-segmented [ariaLabel]="'admin.review.filter.label' | transloco" [options]="filterOptions()" [value]="itemFilter()" (valueChange)="itemFilter.set($event ?? 'all')" data-testid="DS-ADM-01__filter" />
+            <div class="ds-adm__actions">
+              @if (r.actions.includes('submit')) {
+                <button wcButton variant="primary" type="button" [loading]="busy() === 'submit'" [disabledReason]="mineToDecide() ? ('admin.review.submitWait' | transloco: { count: mineToDecide() }) : ''" (click)="submit()" data-testid="DS-ADM-01__submit">{{ 'admin.review.submit' | transloco }}</button>
+              }
+              @if (r.actions.includes('return')) {
+                <button wcButton variant="ghost" type="button" (click)="sendBack()" data-testid="DS-ADM-01__return">{{ 'admin.review.return' | transloco }}</button>
+              }
+              @if (r.actions.includes('confirm')) {
+                <button wcButton variant="primary" type="button" [disabledReason]="mineToDecide() ? ('admin.review.submitWait' | transloco: { count: mineToDecide() }) : ''" (click)="confirm()" data-testid="DS-ADM-01__confirm">{{ 'admin.review.confirm' | transloco }}</button>
+              }
+            </div>
+          </div>
+          <wc-data-table
+            [columns]="itemColumns()"
+            [rows]="items()"
+            [trackBy]="trackItem"
+            [caption]="'admin.review.caption' | transloco"
+            [state]="itemState()"
+            [paginate]="items().length > 50"
+            (clearFilters)="itemFilter.set('all')"
+            [noun]="'admin.review.noun' | transloco"
+            [nounOne]="'admin.review.nounOne' | transloco"
+            [emptyHeading]="'admin.review.emptyHeading' | transloco"
+            [emptyBody]="'admin.review.emptyBody' | transloco"
+            [noResultsHeading]="'admin.review.noResults' | transloco"
+            data-testid="DS-ADM-01__items"
+          />
+        }
+      }
+    }
+  }
+}
+
+<ng-template #personCell let-p>
+  <button type="button" class="ds-adm__namebtn" (click)="open(p.login)" [attr.data-testid]="'DS-ADM-01__open-' + p.login">{{ p.name }}</button>
+  @if (p.jobTitle) { <span class="ds-adm__sub">{{ p.jobTitle }}</span> }
+</ng-template>
+
+<ng-template #rolesCell let-p>
+  @if (p.roles.length) {
+    <span class="ds-adm__roles">{{ p.roles.map(roleNameOf).join(', ') }}</span>
+  } @else {
+    <span class="ds-adm__muted">{{ 'admin.people.noRoles' | transloco }}</span>
+  }
+</ng-template>
+
+<ng-template #statusCell let-p>
+  <span class="ds-adm__chips">
+    @if (p.status && p.status !== 'ACTIVE') {
+      <wc-status-chip [label]="'admin.personStatus.' + p.status | transloco" [tone]="ptone(p.status)" [plain]="true" />
+    } @else {
+      <span class="ds-adm__muted">{{ 'admin.personStatus.ACTIVE' | transloco }}</span>
+    }
+    @if (p.pending) {
+      <wc-status-chip [label]="'admin.people.waiting' | transloco: { count: p.pending }" tone="pending" [plain]="true" />
+    }
+  </span>
+</ng-template>
+
+<ng-template #whoCell let-i>
+  <span class="ds-adm__title">{{ i.person.name }}</span>
+  <span class="ds-adm__sub">{{ i.roleName }}</span>
+</ng-template>
+
+<ng-template #decisionCell let-i>
+  <span class="ds-adm__decide">
+    @if (i.ended) {
+      <wc-status-chip [label]="'admin.review.ended' | transloco" tone="locked" [plain]="true" />
+    } @else if (i.decision) {
+      <wc-status-chip [label]="'admin.review.decision.' + i.decision | transloco" [tone]="itone(i)" [plain]="true" />
+    } @else if (i.own) {
+      <span class="ds-adm__muted">{{ 'admin.review.own' | transloco }}</span>
+    } @else if (!i.actions.length) {
+      <wc-status-chip [label]="'admin.review.decision.none' | transloco" tone="pending" [plain]="true" />
+    }
+    @if (i.actions.includes('keep')) {
+      <button wcButton variant="ghost" type="button" [loading]="busy() === 'k' + i.id" [attr.aria-pressed]="i.decision === 'KEEP'" (click)="keep(i)" [attr.data-testid]="'DS-ADM-01__keep-' + i.id">{{ 'admin.review.keep' | transloco }}</button>
+      <button wcButton variant="danger-ghost" type="button" [attr.aria-pressed]="i.decision === 'REMOVE'" (click)="remove(i)" [attr.data-testid]="'DS-ADM-01__removeitem-' + i.id">{{ 'admin.review.remove' | transloco }}</button>
+    }
+  </span>
+  @if (i.note) { <span class="ds-adm__sub">{{ i.note }}</span> }
+</ng-template>

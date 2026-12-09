@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+<wc-page-header [title]="screen?.menu ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
   <div wcPageTabs>
     <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" [label]="'meetings.actions.tabsLabel' | transloco" />
   </div>
@@ -10,7 +10,10 @@
   </wc-banner>
 }
 
-<p class="ds-act__intro">{{ (tab() === 'mine' ? 'meetings.actions.introMine' : 'meetings.actions.introDeal') | transloco }}</p>
+<div class="ds-act__bar">
+  <p class="ds-act__intro">{{ (tab() === 'mine' ? 'meetings.actions.introMine' : overdueOnly() ? 'meetings.actions.introOverdue' : 'meetings.actions.introDeal') | transloco }}</p>
+  <wc-segmented [options]="dueOptions()" [value]="overdueOnly() ? 'overdue' : 'all'" (valueChange)="setDue($event)" [ariaLabel]="'meetings.actions.dueLabel' | transloco" data-testid="DS-MTG-03__due" />
+</div>
 
 <wc-data-table
   [columns]="columns()"
@@ -24,7 +27,7 @@
   (retry)="load(ctx.deal())"
   [noun]="'meetings.actions.noun' | transloco"
   [nounOne]="'meetings.actions.nounOne' | transloco"
-  [emptyHeading]="(tab() === 'mine' ? 'meetings.actions.emptyMine' : 'meetings.actions.emptyDeal') | transloco"
+  [emptyHeading]="(overdueOnly() ? 'meetings.actions.emptyOverdue' : tab() === 'mine' ? 'meetings.actions.emptyMine' : 'meetings.actions.emptyDeal') | transloco"
   [emptyBody]="'meetings.actions.emptyBody' | transloco"
   [errorHeading]="'meetings.loadError' | transloco"
   [attr.data-testid]="'DS-MTG-03__table-' + tab()"

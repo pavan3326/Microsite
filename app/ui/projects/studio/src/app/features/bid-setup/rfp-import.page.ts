@@ -16,7 +16,8 @@ import { WcStepper } from '@wc/ui/lib/navigation/stepper.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption, WcTone } from '@wc/ui/lib/core/types';
 import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
-import { screenById } from '../../core/consoles';
+import { screenById, taskOn } from '../../core/consoles';
+import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
 const ACCEPT = [
@@ -46,7 +47,7 @@ interface SplitDraft {
   selector: 'ds-rfp-import',
   imports: [
     FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
-    WcSelect, WcSegmented, WcFileUpload, WcStepper,
+    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rfp-import.page.html',
@@ -58,6 +59,9 @@ export class RfpImportPage {
   private readonly i18n = inject(TranslocoService);
   protected readonly ctx = bidSetupContext();
   protected readonly screen = screenById(BID.import);
+  /** With no bid on the address: this screen's own route, and what the person comes here to do, for the bid picker. */
+  protected readonly ownRoute = this.ctx.routeOf(BID.import);
+  protected readonly purpose = (this.screen && taskOn(this.screen, this.ctx.personas())?.purpose) ?? '';
   protected readonly accept = ACCEPT;
   protected readonly icons = {
     back: LucideArrowLeft, split: LucideScissors, merge: LucideMerge, add: LucidePlus, remove: LucideTrash2, done: LucideCircleCheck,

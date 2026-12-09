@@ -1,8 +1,11 @@
-import { computed, inject } from '@angular/core';
+import { computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ApiError, WcEntitlementService, personasFromCapabilities } from '@wc/core';
 import type { FieldMode } from '@wc/api/lib/domains/bid-setup/bid-setup.models';
+import { BidApi } from '@wc/api/lib/domains/bid/bid.api';
+import type { BidSummary } from '@wc/api/lib/domains/bid/bid.models';
+import { firstValueFrom } from 'rxjs';
 import { screenById, screenRoute, taskOn } from '../../core/consoles';
 import { DS_FIELD_POLICIES } from '../../policy/field-policies.generated';
 
@@ -136,5 +139,16 @@ export function bidSetupContext() {
     const s = screenById(screenId);
     return s ? screenRoute(s) : '/no-access';
   };
-  return { params, bid, personas, modeOn, routeOf };
+  // Slice-1 fix 16: every bid screen has one header pattern - the bank as the title, then the pursuit - and no
+  // reference code. The import and scale pages read both from the bid list (the picker's own call).
+  const api = inject(BidApi);
+  const bids = signal<readonly BidSummary[]>([]);
+  void firstValueFrom(api.listBids()).then((r) => bids.set(r.items), () => bids.set([]));
+  const summary = computed(() => bids().find((b) => b.ref === bid()) ?? null);
+  const head = computed(() => {
+    const b = summary();
+    if (!b) return null;
+    return { title: b.account || b.title, line: b.account ? b.title : '' };
+  });
+  return { params, bid, personas, modeOn, routeOf, head };
 }

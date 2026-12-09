@@ -7,7 +7,6 @@
     "back": "Back",
     "next": "Next",
     "notSet": "Not set",
-    "dealLine": "{{account}} · {{opportunity}}",
     "links": {
       "setup": "Bid plan",
       "import": "Import the RFP",
@@ -114,10 +113,8 @@
         "check": "Check lines",
         "done": "Create lines"
       },
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the import from a bid's plan.",
       "uploadHeading": "Upload the RFP",
-      "uploadHint": "Excel (xlsx or xls) or csv, up to 10 MB. We read the first sheet.",
+      "uploadHint": "We read the first sheet, one requirement to a row.",
       "uploadLabel": "RFP spreadsheet",
       "replaceHint": "Uploading again replaces the file we have. Nothing is created until the last step.",
       "file": "{{name}} · {{size}}",
@@ -206,12 +203,11 @@
         "mb": "{{n}} MB"
       },
       "saveCountsFirst": "Save the counts first.",
-      "maxParts": "Up to 10 parts."
+      "maxParts": "Up to 10 parts.",
+      "uploadRules": "Excel or CSV, one file, up to 10 MB"
     },
     "scale": {
       "description": "How our six fits read in the bank's own scale, and what each code means for price and dates.",
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the scale mapping from a bid's plan.",
       "own": "Mapped for this bid",
       "library": "As in the library. Saving a change makes a copy for this bid.",
       "fitsHeading": "Our fit to the bank's code",
@@ -248,6 +244,15 @@
       "noChangesFits": "Change a code, then save.",
       "noChangesRules": "Change a rule, then save.",
       "codesHintYou": "Set what happens to price and dates for each code."
+    },
+    "picker": {
+      "heading": "Your bids",
+      "orOpen": "Or open a bid you already set up.",
+      "due": "Due {{date}}",
+      "lines": "{{n}} lines",
+      "lineOne": "1 line",
+      "noneHeading": "You are not on a bid yet",
+      "noneBody": "When the bid manager adds you to a deal team, the bid shows here."
     }
   }
 }

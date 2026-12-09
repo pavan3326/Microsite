@@ -4,21 +4,32 @@ import { MockHandler, MockRequest, MockResponse } from '@wc/api/lib/mock/mock-ty
 import { bidMockHandlersFor } from '@wc/api/lib/domains/bid/bid.mock';
 import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
 import { bidSetupMockHandlersFor, withBidSetupSeeds } from '@wc/api/lib/domains/bid-setup/bid-setup.mock';
+import { adminMockHandlersFor } from '@wc/api/lib/domains/admin/admin.mock';
 import { meetingMockHandlersFor } from '@wc/api/lib/domains/meeting/meeting.mock';
 import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
 import { referenceDataMockHandlersFor } from '@wc/api/lib/domains/reference-data/reference-data.mock';
+import { roomSellerMockHandlersFor } from '@wc/api/lib/domains/room/room.mock';
 import { GENERATED_REFERENCE_LISTS } from '@wc/api/lib/domains/reference-data/reference-data.seed.generated';
 import { submissionMockHandlersFor } from '@wc/api/lib/domains/submission/submission.mock';
+import { libraryMockHandlersFor } from '@wc/api/lib/domains/library/library.mock';
 import { DS_BID_01_POLICY } from '../../policy/DS-BID-01.policy';
 import { DS_BID_02_POLICY } from '../../policy/DS-BID-02.policy';
 import { DS_BID_03_POLICY } from '../../policy/DS-BID-03.policy';
 import { DS_BID_04_POLICY } from '../../policy/DS-BID-04.policy';
 import { DS_BID_07_POLICY } from '../../policy/DS-BID-07.policy';
 import { DS_BID_11_POLICY } from '../../policy/DS-BID-11.policy';
+import { DS_ADM_01_POLICY } from '../../policy/DS-ADM-01.policy';
+import { DS_ADM_02_POLICY } from '../../policy/DS-ADM-02.policy';
+import { DS_ADM_03_POLICY } from '../../policy/DS-ADM-03.policy';
+import { DS_ADM_11_POLICY } from '../../policy/DS-ADM-11.policy';
 import { DS_MTG_01_POLICY } from '../../policy/DS-MTG-01.policy';
 import { DS_MTG_02_POLICY } from '../../policy/DS-MTG-02.policy';
 import { DS_MTG_03_POLICY } from '../../policy/DS-MTG-03.policy';
+import { DS_KNW_06_POLICY } from '../../policy/DS-KNW-06.policy';
+import { DS_KNW_07_POLICY } from '../../policy/DS-KNW-07.policy';
+import { DS_KNW_13_POLICY } from '../../policy/DS-KNW-13.policy';
 import { DS_SCREENS } from '../../policy/policy.generated';
+import { DR_SCREENS as ROOM_SELLER_SCREENS } from '../../../../../deal-room/src/app/policy/policy.generated';
 import { demoPersonById } from '../auth/demo-directory';
 import { decodeDemoToken } from '../auth/demo-token';
 import { APP_MARKET } from '../market';
@@ -158,6 +169,12 @@ export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
     gridPolicy: DS_BID_07_POLICY,
     now: () => new Date(BID_DEMO.now),
   })),
+  // The admin area (`admin.yaml`), ahead of the meetings so `GET /lists/{code}` comes from the lists it keeps.
+  ...adminMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (screenId, roles) => DS_SCREENS.some((s) => s.screenId === screenId && roles.some((r) => r in s.personas)),
+    policies: { 'DS-ADM-01': DS_ADM_01_POLICY, 'DS-ADM-02': DS_ADM_02_POLICY, 'DS-ADM-03': DS_ADM_03_POLICY, 'DS-ADM-11': DS_ADM_11_POLICY },
+  }),
   ...meetingMockHandlersFor(
     API,
     MEETING_SEED,
@@ -173,7 +190,23 @@ export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
     },
     () => new Date(BID_DEMO.now),
   ),
+  // The knowledge library (`library.yaml`): answers, promotion of bid answers and proof. It reads the bid stand-in's lines.
+  ...withBidSetupSeeds(libraryMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (screenIds, roles) => DS_SCREENS.some((s) => screenIds.includes(s.screenId) && roles.some((r) => r in s.personas)),
+    policies: { 'DS-KNW-06': DS_KNW_06_POLICY, 'DS-KNW-13': DS_KNW_13_POLICY, 'DS-KNW-07': DS_KNW_07_POLICY },
+    people: setupPeople,
+    today: () => BID_DEMO.businessDate,
+  })),
+  // The seller's side of the deal room (DS-SEL-01, answering DR-ROOM-09, our side of DR-ROOM-10; `deal-room.yaml`).
+  ...roomSellerMockHandlersFor(API, { caller: callerOf, screenModes: (id, roles) => screenModesOf(id, roles) }, () => new Date(BID_DEMO.now)),
 ];
+
+/** The modes the roles have on a screen: studio screens from the studio policy, room screens from the room's own. */
+function screenModesOf(screenId: string, roles: readonly string[]): string[] {
+  const s = DS_SCREENS.find((x) => x.screenId === screenId) ?? ROOM_SELLER_SCREENS.find((x) => x.screenId === screenId);
+  return s ? roles.map((r) => s.personas[r]?.mode).filter((m): m is NonNullable<typeof m> => !!m) : [];
+}
 
 export const APP_MOCK_RUNTIME: MockRuntime = {
   handlers: APP_MOCK_HANDLERS,

@@ -23,6 +23,23 @@ export const DS_MTG_02_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
+      "field": "sourceLines",
+      "resource": "upload",
+      "section": "Upload",
+      "label": "Document",
+      "holds": "Minutes in Word or PDF, or a call transcript",
+      "input": "File upload",
+      "dataType": "File",
+      "values": "docx, pdf, txt, vtt",
+      "mandatory": "Yes",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "E",
+        "COM": "E"
+      }
+    },
+    {
       "field": "summary",
       "resource": "draft",
       "section": "Draft",
@@ -58,6 +75,23 @@ export const DS_MTG_02_POLICY: WcScreenFieldPolicy = {
     },
     {
       "field": "actions",
+      "resource": "draft",
+      "section": "Draft",
+      "label": "Drafted summary, decisions and actions",
+      "holds": "What the transposer read, each tied to its source line",
+      "input": "Shown, editable before confirm",
+      "dataType": "Text",
+      "values": "",
+      "mandatory": "",
+      "rules": {
+        "SEL": "E",
+        "BID": "E",
+        "FNL": "E",
+        "COM": "E"
+      }
+    },
+    {
+      "field": "attendees",
       "resource": "draft",
       "section": "Draft",
       "label": "Drafted summary, decisions and actions",

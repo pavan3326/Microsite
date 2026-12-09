@@ -1,0 +1,34 @@
+// DS-ADM-03 Lists. Symphony tokens only.
+@use './admin.page';
+
+.ds-lv { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); align-items: start; gap: var(--wc-space-5); }
+.ds-lv__nav { position: sticky; top: var(--wc-space-4); min-width: 0; }
+.ds-lv__lists { display: grid; gap: var(--wc-space-1); margin: 0; padding: 0; list-style: none; }
+.ds-lv__list {
+  display: grid; gap: 2px; width: 100%; padding: var(--wc-space-3); border: 1px solid transparent; border-left: 4px solid transparent;
+  border-radius: var(--wc-radius-card); background: none; text-align: start; cursor: pointer; color: inherit;
+  &:hover { background: var(--color-container); }
+  &.is-on { border-color: var(--color-divider); border-left-color: var(--color-forest-600); background: var(--color-container); }
+  &:focus-visible { outline: 2px solid var(--wc-color-focus-ring); outline-offset: 2px; }
+}
+.ds-lv__lname { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-lv__lmeta { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.ds-lv__detail { display: grid; gap: var(--wc-space-3); min-width: 0; }
+.ds-lv__head { display: grid; gap: var(--wc-space-1); }
+.ds-lv__add {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--wc-space-3);
+  padding: var(--wc-space-4); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+}
+.ds-lv__wide { grid-column: 1 / -1; }
+.ds-lv__addact { display: flex; justify-content: flex-end; grid-column: -2 / -1; }
+.ds-lv__toggle { display: inline-flex; align-items: center; gap: var(--wc-space-2); font: var(--wc-type-body-s-bold); cursor: pointer;
+  input { width: 18px; height: 18px; accent-color: var(--color-forest-600); } }
+.ds-lv__retired { color: var(--wc-color-text-secondary); text-decoration: line-through; }
+
+@media (max-width: 899.98px) {
+  .ds-lv { grid-template-columns: minmax(0, 1fr); }
+  .ds-lv__nav { position: static; }
+  .ds-lv__lists { grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); overflow-x: auto; padding-bottom: var(--wc-space-2); }
+  .ds-lv__add { grid-template-columns: minmax(0, 1fr); }
+  .ds-lv__addact { grid-column: auto; justify-content: flex-start; }
+}

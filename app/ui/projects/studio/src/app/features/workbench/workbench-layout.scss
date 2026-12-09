@@ -39,9 +39,9 @@
   .wb-focus__in { padding: var(--wc-space-4); }
   .wb-req { font-size: 1rem; line-height: 1.5625rem; }
   .wb-fits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wb-verdict {
-    position: sticky; bottom: calc(var(--wc-shell-bottom-h, 56px) + env(safe-area-inset-bottom, 0px)); z-index: 2; padding: 8px 12px;
-  }
+  // Slice-1 fix (390 px review): a sticky verdict slid over the fit options while scrolling. On a phone it sits in the
+  // flow after the line, so nothing is ever hidden under it; the bottom navigation keeps its own space.
+  .wb-verdict { position: static; padding: 8px 12px; margin-bottom: calc(var(--wc-shell-bottom-h, 56px) + env(safe-area-inset-bottom, 0px)); }
   .wb-kh, kbd { display: none !important; }
   .wb-pos { margin-left: 0; }
   .wb-grid { padding: var(--wc-space-3); }

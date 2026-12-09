@@ -1,4 +1,8 @@
-@if (isNew()) {
+@if (!ctx.bid() && !canWork()) {
+  <!-- Opened from the menu or a link with no bid, by someone who reads set-up: pick one of their bids. -->
+  <wc-page-header [title]="screen?.menu ?? ''" />
+  <ds-bid-picker [route]="ownRoute" [lead]="purpose" />
+} @else if (isNew()) {
   <wc-page-header [title]="'bidSetup.new.title' | transloco" [description]="'bidSetup.new.description' | transloco" />
 
   @switch (optState()) {
@@ -139,25 +143,26 @@
       }
     }
   }
+  <ds-bid-picker class="ds-bs__picker" [route]="ownRoute" [lead]="'bidSetup.picker.orOpen' | transloco" />
 } @else {
   @switch (planState()) {
     @case ('loading') {
-      <wc-page-header [title]="screen?.title ?? ''" [loading]="true" />
+      <wc-page-header [title]="screen?.menu ?? ''" [loading]="true" />
       <div class="ds-bs__card"><wc-skeleton preset="form" [rows]="5" /></div>
     }
     @case ('gone') {
-      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-page-header [title]="screen?.menu ?? ''" />
       <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
     }
     @case ('error') {
-      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-page-header [title]="screen?.menu ?? ''" />
       <wc-state variant="error" size="page" [heading]="'bidSetup.loadError' | transloco" [body]="planError()">
         <button wcButton variant="tertiary" (click)="loadPlan(ctx.bid())">{{ 'bidSetup.retry' | transloco }}</button>
       </wc-state>
     }
     @case ('ready') {
       @if (plan(); as p) {
-        <wc-page-header [title]="p.title ? p.title + ' · ' + p.ref : p.ref" [description]="p.account ? ('bidSetup.dealLine' | transloco: { account: p.account, opportunity: p.opportunity }) : ('bidSetup.plan.description' | transloco)">
+        <wc-page-header [title]="p.account || p.title || (screen?.menu ?? '')" [description]="p.account && p.title ? p.title : ('bidSetup.plan.description' | transloco)">
           <div wcPageActions class="ds-bs__head-actions">
             @if (canEditPlan() && !editing()) {
               <button wcButton variant="tertiary" [icon]="icons.edit" (click)="startEdit()" data-testid="DS-BID-01__edit">{{ 'bidSetup.plan.edit' | transloco }}</button>

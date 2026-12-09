@@ -146,7 +146,8 @@
       "forYou": "For you in this room",
       "toDo": "For you to do",
       "team": "Your Intellect team",
-      "ask": "Ask us a question"
+      "ask": "Ask us a question",
+      "dueOn": "Due {{date}}"
     },
     "fit": {
       "title": "Your requirements and our fit",
@@ -245,7 +246,38 @@
       "ticked": "Step marked done.",
       "unticked": "Step reopened.",
       "failed": "We could not update the step.",
-      "ourStep": "We tick this step"
+      "ourStep": "We tick this step",
+      "dueOn": "Due {{date}}",
+      "undone": "Step put back as it was."
+    },
+    "invite": {
+      "opening": {
+        "heading": "Opening your room",
+        "body": "This takes a moment."
+      },
+      "expired": {
+        "heading": "You need a new link",
+        "body": "Ask your contact at Intellect for a new link."
+      },
+      "revoked": {
+        "heading": "You need a new link",
+        "body": "Ask your contact at Intellect for a new link."
+      },
+      "unknown": {
+        "heading": "We cannot open the room from this link",
+        "body": "Open the room from the latest email we sent you."
+      },
+      "missing": {
+        "heading": "Open the room from your email",
+        "body": "Your invitation email holds a personal link. Open it on this device to come in."
+      },
+      "unavailable": {
+        "heading": "We could not open your room",
+        "body": "This is on our side, not yours.",
+        "hint": "Check your connection, then try again."
+      },
+      "retry": "Try again",
+      "note": "Your link is personal to you. Please do not forward it."
     }
   },
   "val": {},

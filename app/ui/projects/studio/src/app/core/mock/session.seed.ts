@@ -6,6 +6,7 @@ import { AppSession } from '../session/app-session';
 import { ServiceGrant, ServiceScope, ServiceSession, fromServiceSession } from '../session/service-session';
 import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
 import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
+import { adminSessionGrants } from '@wc/api/lib/domains/admin/admin.mock';
 // The deal room's screens, generated from the same screen policy: staff such as the seller work some of them, and the
 // service's session lists them with the Studio's. Read only to answer the session as the service does.
 import { DR_SCREENS } from '../../../../../deal-room/src/app/policy/policy.generated';
@@ -92,7 +93,10 @@ export const DS_USERS: readonly DsUser[] = DEMO_PEOPLE.map((p) => ({
 export const DEFAULT_DS_USER = 'DS-U-BID';
 
 export function dsUser(userId: string): DsUser {
-  return DS_USERS.find((u) => u.id === userId) ?? DS_USERS.find((u) => u.id === DEFAULT_DS_USER)!;
+  const u = DS_USERS.find((x) => x.id === userId) ?? DS_USERS.find((x) => x.id === DEFAULT_DS_USER)!;
+  // A grant approved or removed in the admin area takes effect on the next request, as the service reads grants each time.
+  const changed = adminSessionGrants(u.login);
+  return changed ? { ...u, grants: changed.map((g) => ({ persona: g.role, scope: g.scope as unknown as DsGrant['scope'] })) } : u;
 }
 
 /** A grant's role name, as the user menu shows it: the persona's title. */

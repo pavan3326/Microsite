@@ -7,6 +7,7 @@ import type { MeetingAction } from '@wc/api/lib/domains/meeting/meeting.models';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
 import { WcBanner, WcToastService } from '@wc/ui/lib/feedback';
 import { WcDatePipe } from '@wc/ui/lib/format/pipes';
+import { WcSegmented } from '@wc/ui/lib/forms';
 import { WcTabs } from '@wc/ui/lib/navigation/tabs.component';
 import { WcDialog, WcSidePanel } from '@wc/ui/lib/overlays';
 import { WcPageHeader } from '@wc/ui/lib/shell';
@@ -43,7 +44,7 @@ export function orderActions(rows: readonly MeetingAction[], todayIso: string): 
  */
 @Component({
   selector: 'ds-actions',
-  imports: [WcPageHeader, WcTabs, WcDataTable, WcStatusChip, WcBanner, RouterLink, TranslocoPipe, WcDatePipe],
+  imports: [WcPageHeader, WcTabs, WcDataTable, WcStatusChip, WcBanner, WcSegmented, RouterLink, TranslocoPipe, WcDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './actions.page.html',
   styleUrl: './actions.page.scss',
@@ -61,7 +62,24 @@ export class ActionsPage {
   protected readonly listLabel = (list: 'ACTION_STATUS', code: string | undefined | null) => this.ctx.refs.label(list, code);
   protected readonly MTG = MTG;
 
-  protected readonly tab = computed<Tab>(() => (this.ctx.params().get('tab') === 'deal' ? 'deal' : 'mine'));
+  /**
+   * Read only here (the BU head): they own no actions, so My actions would always be empty. They open on this deal's
+   * actions, filtered to the overdue ones, which is what they come to see (slice 1 review, 9 Dec 2026).
+   */
+  protected readonly reader = computed(() => this.ctx.modeOn(MTG.actions) === 'read');
+  protected readonly tab = computed<Tab>(() => {
+    const t = this.ctx.params().get('tab');
+    return t === 'deal' || (this.reader() && t !== 'mine') ? 'deal' : 'mine';
+  });
+  /** Overdue only: on by default for a reader, off for everyone else; `?due=all` or `?due=overdue` on the address. */
+  protected readonly overdueOnly = computed(() => {
+    const d = this.ctx.params().get('due');
+    return d === 'overdue' || (d !== 'all' && this.reader());
+  });
+  protected readonly dueOptions = computed(() => [
+    { value: 'overdue' as const, label: this.i18n.translate('meetings.actions.dueOverdue') },
+    { value: 'all' as const, label: this.i18n.translate('meetings.actions.dueAll') },
+  ]);
   protected readonly mine = signal<readonly MeetingAction[]>([]);
   protected readonly dealRows = signal<readonly MeetingAction[]>([]);
   protected readonly state = signal<WcTableState>('loading');
@@ -71,9 +89,12 @@ export class ActionsPage {
   private readonly dueCell = viewChild.required<TemplateRef<{ $implicit: MeetingAction }>>('dueCell');
   private readonly statusCell = viewChild.required<TemplateRef<{ $implicit: MeetingAction }>>('statusCell');
 
-  protected readonly rows = computed(() => orderActions(this.tab() === 'mine' ? this.mine() : this.dealRows(), this.ctx.today()));
+  protected readonly rows = computed(() => {
+    const all = orderActions(this.tab() === 'mine' ? this.mine() : this.dealRows(), this.ctx.today());
+    return this.overdueOnly() ? all.filter((a) => this.overdue(a)) : all;
+  });
   protected readonly tabs = computed(() => [
-    { id: 'mine', label: this.i18n.translate('meetings.actions.tabMine'), count: this.mine().length },
+    ...(this.reader() && !this.mine().length ? [] : [{ id: 'mine', label: this.i18n.translate('meetings.actions.tabMine'), count: this.mine().length }]),
     { id: 'deal', label: this.i18n.translate('meetings.actions.tabDeal'), count: this.dealRows().length },
   ]);
 
@@ -118,6 +139,10 @@ export class ActionsPage {
   protected tableState(): WcTableState {
     const s = this.state();
     return s === 'ready' && !this.rows().length ? 'empty' : s;
+  }
+
+  protected setDue(v: string | null): void {
+    void this.router.navigate([], { queryParams: { due: v === 'overdue' ? 'overdue' : 'all' }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   protected selectTab(id: string): void {

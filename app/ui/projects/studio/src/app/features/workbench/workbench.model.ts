@@ -13,8 +13,12 @@
  */
 import type { Bid, BidLine, BidScale, Fit, LineFlag } from '@wc/api/lib/domains/bid/bid.models';
 
-export type LaneId = 'needs' | 'costs' | 'confident' | 'done' | 'all';
+export type LaneId = 'needs' | 'held' | 'costs' | 'confident' | 'done' | 'all';
+/** The lanes for a person who works or reviews lines: "Needs you" first, the lines they hold. */
 export const LANES: readonly LaneId[] = ['needs', 'costs', 'confident', 'done', 'all'];
+/** The lanes for a person who only reads the bid (bid manager, final approver): they hold nothing, so they open on
+ * "Held by", every open line with who holds it and for how long (slice 1 review, 9 Dec 2026). */
+export const READER_LANES: readonly LaneId[] = ['held', 'costs', 'confident', 'done', 'all'];
 
 /** Fits whose removal changes what we commit (price, date or partner): lowering away from them needs a reason. */
 export const GUARDED_FITS: readonly Fit[] = ['Extend', 'Roadmap', 'Partner'];
@@ -26,8 +30,8 @@ const NEED_ORDER: readonly LineFlag[] = ['name', 'claim', 'changed', 'returned',
 const flagsOf = (l: BidLine): readonly LineFlag[] => l.flags ?? [];
 export const hasFlag = (l: BidLine, f: LineFlag): boolean => flagsOf(l).includes(f);
 
-/** Which lane a line sits in. */
-export function laneOf(l: BidLine): Exclude<LaneId, 'all'> {
+/** Which kind of line it is (the lane it sits in, other than the personal "Needs you" and "Held by" views). */
+export function laneOf(l: BidLine): Exclude<LaneId, 'all' | 'held'> {
   if (l.status === 'approved' || l.status === 'locked') return 'done';
   if (flagsOf(l).some((f) => MONEY_FLAGS.includes(f))) return 'costs';
   if (flagsOf(l).some((f) => NEED_FLAGS.includes(f)) || l.band !== 'strong' || l.status === 'signoff') return 'needs';
@@ -47,6 +51,8 @@ export function compareRef(a: string, b: string): number {
 }
 
 export interface LineFilter {
+  /** The signed-in person: "Needs you" is the open lines they hold, and only those. */
+  readonly me?: string | null;
   /** Only lines that wait on this login. */
   readonly mine?: string | null;
   /** Only lines held by this login. */
@@ -63,9 +69,20 @@ export function inFilter(l: BidLine, f: LineFilter): boolean {
 
 /** A lane's lines, filtered and in the lane's order. */
 export function laneLines(lines: readonly BidLine[], lane: LaneId, filter: LineFilter = {}): BidLine[] {
+  const open = (l: BidLine) => laneOf(l) !== 'done';
+  const inLane = (l: BidLine): boolean => {
+    if (lane === 'all') return true;
+    // Needs you: every open line the person holds, whatever kind it is. Lines that need someone else are theirs.
+    if (lane === 'needs') return open(l) && !!filter.me && l.holder?.login === filter.me;
+    // Held by: every open line that waits on someone.
+    if (lane === 'held') return open(l) && !!l.holder;
+    return laneOf(l) === lane;
+  };
+  const byHolder = (a: BidLine, b: BidLine) =>
+    (a.holder?.name ?? '').localeCompare(b.holder?.name ?? '') || (a.since ?? '').localeCompare(b.since ?? '') || compareRef(a.ref, b.ref);
   return lines
-    .filter((l) => (lane === 'all' || laneOf(l) === lane) && inFilter(l, filter))
-    .sort((a, b) => (lane === 'needs' ? rank(a) - rank(b) || compareRef(a.ref, b.ref) : compareRef(a.ref, b.ref)));
+    .filter((l) => inLane(l) && inFilter(l, filter))
+    .sort((a, b) => (lane === 'needs' ? rank(a) - rank(b) || compareRef(a.ref, b.ref) : lane === 'held' ? byHolder(a, b) : compareRef(a.ref, b.ref)));
 }
 
 /** Everyone the open lines wait on, most lines first, with the oldest wait. */
@@ -110,7 +127,7 @@ export function rowTag(l: BidLine): RowTag {
   if (l.status === 'signoff') return { key: 'tag.with', tone: 'info', params: { name: firstName(l.holder?.name) } };
   if (f('personal')) return { key: 'tag.nosource', tone: 'warning' };
   if (f('costed')) return l.costDays != null ? { key: 'tag.days', tone: 'neutral', params: { n: l.costDays }, icon: 'coins' } : { key: 'tag.daysNeeded', tone: 'neutral', icon: 'coins' };
-  if (f('dated')) return l.promise ? { key: 'tag.release', tone: 'neutral', params: { release: l.promise.release }, icon: 'calendar' } : { key: 'tag.dateNeeded', tone: 'neutral', icon: 'calendar' };
+  if (f('dated')) return l.promise ? { key: 'tag.release', tone: 'neutral', params: { release: releaseWords(l.promise.release, undefined, l.promise.date) }, icon: 'calendar' } : { key: 'tag.dateNeeded', tone: 'neutral', icon: 'calendar' };
   if (f('partner')) return { key: 'tag.partner', tone: 'neutral' };
   if (l.status === 'approved') return { key: 'tag.approved', tone: 'success' };
   if (l.status === 'locked') return { key: 'tag.locked', tone: 'neutral' };
@@ -193,7 +210,7 @@ export function totals(lines: readonly BidLine[], scale: BidScale | null): Total
       days: tally(priced, 'costDays', (l) => l.costDays),
       cost: tally(priced, 'cost', (l) => pence(l.cost?.amount)),
     },
-    dated: { lines: dated.length, withRelease: releases.length, hidden: dated.length - datedSeen.length, earliest: releases[0] ?? null },
+    dated: { lines: dated.length, withRelease: releases.length, hidden: dated.length - datedSeen.length, earliest: releases[0] ? releaseWords(releases[0], scale?.releases) : null },
     partner: tally(partner, 'partnerCost', (l) => pence(l.partnerCost?.amount)),
     currency,
   };
@@ -241,13 +258,16 @@ export function bidFigures(bid: Bid | null, lines: readonly BidLine[], scale: Bi
 
 /**
  * The stated policy for accepting lines together: a strong library match, fit Standard or Configure (the bank sees A),
- * no flag of any kind, not approved yet, and the server says this person may approve it now (not "send for
+ * no flag of any kind, not approved yet, owned by the person accepting, and the server says this person may approve it now (not "send for
  * sign-off"). Lines with a price, a date, a partner, a problem or no source always stay with a person.
  */
-export function bulkEligible(lines: readonly BidLine[]): BidLine[] {
+export function bulkEligible(lines: readonly BidLine[], me: string): BidLine[] {
   return lines
     .filter(
       (l) =>
+        // Only the person's own lines: the service refuses anyone else's in a bulk accept.
+        !!me &&
+        l.owner?.login === me &&
         l.band === 'strong' &&
         (l.fit === 'Standard' || l.fit === 'Configure') &&
         !flagsOf(l).length &&
@@ -376,4 +396,12 @@ export class BulkHold<T> {
     this.sentAt = this.now();
     this.send(items);
   }
+}
+
+/**
+ * Slice-1 fix 16: a release in plain words - its month ("Jun 2027") when we know it, otherwise its number without the
+ * internal prefix ("26.3"). The strings add the word "release", so the reader sees "Jun 2027 release".
+ */
+export function releaseWords(code: string, releases?: Readonly<Record<string, string>> | null, date?: string | null): string {
+  return date || releases?.[code] || code.replace(/^R/i, '');
 }

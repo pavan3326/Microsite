@@ -2,6 +2,7 @@
   "workbench": {
     "loadError": "We could not load the bid just now",
     "retry": "Try again",
+    "refusedTitle": "You do not have access to this bid",
     "loading": "Loading the bid",
     "due": "Due {{date}}",
     "daysLeft": "{{n}} days left",
@@ -30,7 +31,8 @@
       "toClear": "{{n}} to clear",
       "problems": "{{n}} problems block it",
       "problemsOne": "1 problem blocks it",
-      "noProblems": "No problems flagged"
+      "noProblems": "No problems flagged",
+      "scoreSubOne": "On 1 approved line"
     },
     "view": {
       "label": "View",
@@ -40,7 +42,9 @@
     "lanes": {
       "label": "What each line needs",
       "needs": "Needs you",
-      "needsHint": "Problems, missing answers, changes, checks",
+      "needsHint": "Lines waiting on you, the most urgent first",
+      "held": "Held by",
+      "heldHint": "Every open line and who holds it",
       "costs": "Costs or promises",
       "costsHint": "Priced builds, release dates, partners",
       "confident": "Confident",
@@ -50,7 +54,7 @@
       "all": "All lines",
       "allHint": "In the bank's order",
       "count": "{{n}} lines",
-      "loaded": "Counts cover the {{loaded}} lines loaded so far, of {{total}} in the bid."
+      "countOne": "1 line"
     },
     "whose": {
       "label": "Whose lines",
@@ -64,19 +68,19 @@
       "title": "Lines",
       "filtered": "{{lane}}, filtered",
       "label": "Lines in {{lane}}",
-      "loadedNote": "{{loaded}} of {{total}} lines are loaded. The rest arrive with the RFP import.",
       "emptyShort": {
         "needs": "Nothing needs you here.",
         "costs": "No priced, dated or partner lines here.",
         "confident": "No confident lines waiting.",
         "done": "Nothing approved here yet.",
-        "all": "No lines match this filter."
+        "all": "No lines match this filter.",
+        "held": "No line is waiting on anyone."
       }
     },
     "empty": {
       "needs": {
-        "t": "Nothing needs you right now",
-        "p": "Every flagged or weak line is handled. Confident lines are next.",
+        "t": "Nothing waits on you right now",
+        "p": "Lines that need someone else are with them. Every line is in All lines.",
         "go": "confident"
       },
       "costs": {
@@ -100,7 +104,12 @@
         "go": "needs"
       },
       "goTo": "Go to {{lane}}",
-      "clearFilter": "Clear the filter"
+      "clearFilter": "Clear the filter",
+      "held": {
+        "t": "No line is waiting on anyone",
+        "p": "Every line is approved or has nobody holding it.",
+        "go": "all"
+      }
     },
     "age": {
       "today": "today",
@@ -118,7 +127,7 @@
       "with": "With {{name}}",
       "days": "{{n}} days",
       "daysNeeded": "Days needed",
-      "release": "{{release}}",
+      "release": "{{release}} release",
       "dateNeeded": "Date needed",
       "partner": "Partner",
       "approved": "Approved",
@@ -178,6 +187,7 @@
       "bankSees": "The bank sees {{code}}, {{label}}",
       "noFit": "No fit picked yet",
       "noFitBody": "Pick our fit and we show the bank's code, its score and the cost.",
+      "plannedRelease": "Planned release",
       "bankScore": "Bank score",
       "scoreOf": "{{n}} of 5",
       "none": "None",
@@ -220,12 +230,12 @@
       "setDays": "Set days",
       "changeDays": "Change days",
       "daysInvalid": "Enter the days as a number above zero.",
-      "datedTitle": "Dated promise: {{release}}, {{date}}.",
+      "datedTitle": "Dated promise: the {{release}} release.",
       "datedNoRelease": "Dated promise: release not set yet.",
       "datedBody": "The date becomes part of the contract, so the product reviewer signs it off.",
       "releaseLabel": "Release for {{ref}}",
       "setRelease": "Set release",
-      "releaseOption": "{{release}}, {{date}}",
+      "releaseOption": "{{release}} release",
       "partnerTitle": "Partner cost: {{money}} {{per}}.",
       "partnerTitleNoCost": "Partner line: cost not set yet.",
       "partnerBody": "It shows as P to the bank, but the cost is ours to price.",
@@ -264,7 +274,7 @@
       "fit": "{{ref}} is now {{fit}}.",
       "fitCode": "{{ref}} is now {{fit}}. The bank sees {{code}}.",
       "days": "{{ref}} priced at {{days}} days.",
-      "release": "{{ref}} promised for {{release}}.",
+      "release": "{{ref}} promised for the {{release}} release.",
       "claim": "{{ref}} now says only what its source supports.",
       "failed": "That did not go through.",
       "stale": "Someone changed {{ref}} since you opened it. We loaded the latest version.",
@@ -276,7 +286,7 @@
       "pick": "Pick a line to see where its answer comes from.",
       "from": "From the {{line}} product library.",
       "cited": "Cited as [1] in our answer",
-      "release": "Release {{release}}",
+      "release": "In release {{release}}",
       "noneTitle": "No source found",
       "noneBody": "We searched the product library and the {{release}} release notes. Nothing covers this requirement.",
       "hidden": "The source is not shown to you.",
@@ -353,7 +363,7 @@
       "pricedSub": "{{n}} lines, {{days}} days",
       "dated": "Dated promises",
       "datedSub": "{{n}} of {{total}} have a release",
-      "earliest": "Earliest {{release}}",
+      "earliest": "Earliest: {{release}} release",
       "noRelease": "No release set",
       "partner": "Partner cost",
       "partnerSub": "{{n}} partner lines, a year",
@@ -369,11 +379,23 @@
       "marginPriceNone": "Not set yet",
       "marginPriceSub": "Comes from the commercial",
       "marginValue": "Margin",
-      "marginValueNone": "Shows once a price is set",
-      "emptyBody": "Try another lane, or clear the filter."
+      "marginValueNone": "Set a price to see the margin",
+      "emptyBody": "Try another lane, or clear the filter.",
+      "partnerSubOne": "1 partner line, a year",
+      "pricedSubOne": "1 line, {{days}} days",
+      "missingPartnerOne": "1 partner line has no cost yet. It is not in the totals.",
+      "hiddenNoteOne": "1 line carries money you do not see. It is not in the totals."
     },
     "keys": {
       "title": "Keyboard"
+    },
+    "chase": {
+      "button": "Chase {{name}}",
+      "held": "With {{name}} for {{age}}",
+      "done": "Approved. Nobody needs chasing on this line.",
+      "nobody": "Nobody holds this line yet.",
+      "message": "Hi {{first}}, can you finish {{ref}} on the {{bank}} bid? {{due}}.",
+      "copied": "Reminder for {{name}} copied. Paste it into email or chat."
     }
   }
 }

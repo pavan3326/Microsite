@@ -1,0 +1,48 @@
+<wc-page-header [title]="'admin.lines.title' | transloco" [description]="'admin.lines.description' | transloco">
+  <div wcPageActions class="ds-adm__actions">
+    @if (canRegister()) {
+      <button wcButton variant="primary" type="button" (click)="open()" data-testid="DS-ADM-11__register">{{ 'admin.lines.register' | transloco }}</button>
+    }
+  </div>
+</wc-page-header>
+
+@if (stale()) {
+  <wc-banner tone="info" scope="section" [title]="'admin.stale' | transloco" [announce]="true" data-testid="DS-ADM-11__stale">
+    <button wcBannerAction type="button" class="ds-adm__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+  </wc-banner>
+}
+<p class="ds-adm__intro">{{ 'admin.lines.intro' | transloco }}</p>
+@if (load() === 'ready' && toFinish()) {
+  <wc-banner tone="warning" scope="section" [title]="'admin.lines.toFinish' | transloco: { count: toFinish() }" data-testid="DS-ADM-11__to-finish" />
+}
+<wc-data-table
+  [columns]="columns()"
+  [rows]="rows()"
+  [trackBy]="track"
+  [caption]="'admin.lines.caption' | transloco"
+  [state]="state()"
+  [paginate]="false"
+  [rowActions]="rowActions"
+  (rowAction)="onRowAction($event)"
+  (retry)="reload()"
+  [noun]="'admin.lines.noun' | transloco"
+  [nounOne]="'admin.lines.nounOne' | transloco"
+  [emptyHeading]="'admin.lines.emptyHeading' | transloco"
+  [emptyBody]="(canRegister() ? 'admin.lines.emptyBodyAdd' : 'admin.lines.emptyBody') | transloco"
+  [errorHeading]="'admin.loadError' | transloco"
+  data-testid="DS-ADM-11__lines"
+/>
+
+<ng-template #lineCell let-l>
+  <button type="button" class="ds-adm__namebtn" (click)="open(l.code)" [attr.data-testid]="'DS-ADM-11__open-' + l.code">{{ l.name }}</button>
+  <span class="ds-adm__sub">{{ l.businessUnit.name }}@if (l.mine) { · {{ 'admin.lines.yours' | transloco }} }</span>
+</ng-template>
+
+<ng-template #statusCell let-l>
+  @if (l.missing.length) {
+    <wc-status-chip [label]="'admin.lines.status.REGISTERED' | transloco" tone="pending" [plain]="true" />
+    <span class="ds-adm__sub">{{ 'admin.lines.missing' | transloco: { count: l.missing.length } }}</span>
+  } @else {
+    <wc-status-chip [label]="'admin.lines.status.DETAILS_DONE' | transloco" tone="success" [plain]="true" />
+  }
+</ng-template>

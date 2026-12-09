@@ -1,0 +1,25 @@
+// DS-ADM-02 Owner group. Symphony tokens only.
+@use './admin.page';
+
+.ds-og__line { min-width: 240px; }
+.ds-og__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wc-space-3); margin-bottom: var(--wc-space-4); }
+.ds-og__name { display: grid; gap: var(--wc-space-1); min-width: 0; }
+.ds-og__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--wc-space-4); margin: var(--wc-space-4) 0 0; padding: 0; list-style: none; }
+.ds-og__slot {
+  display: grid; align-content: start; gap: var(--wc-space-3); min-width: 0; padding: var(--wc-space-4);
+  border: 1px solid var(--color-divider); border-top: 4px solid var(--color-forest-600); border-radius: var(--wc-radius-card); background: var(--color-container);
+  &.is-empty { border-top-color: var(--color-aurum-500, var(--color-divider)); }
+}
+.ds-og__slothead { display: grid; gap: var(--wc-space-1); }
+.ds-og__role { margin: 0; font: var(--wc-type-sh2); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-og__empty { margin: 0; font: var(--wc-type-body-m-bold); color: var(--color-heading); }
+.ds-og__people { display: grid; gap: var(--wc-space-2); margin: 0; padding: 0; list-style: none; }
+.ds-og__person { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wc-space-2); padding-bottom: var(--wc-space-2); border-bottom: 1px solid var(--color-divider);
+  &:last-child { border-bottom: 0; padding-bottom: 0; } }
+.ds-og__pmain { display: grid; min-width: 0; }
+.ds-og__waiting { margin: 0; padding: var(--wc-space-2) var(--wc-space-3); border-radius: var(--wc-radius-card); background: var(--wc-color-status-warning-tint); font: var(--wc-type-body-s); overflow-wrap: anywhere; }
+.ds-og__add { display: grid; gap: var(--wc-space-3); padding: var(--wc-space-3); border-radius: var(--wc-radius-card); background: var(--color-bg); }
+.ds-og__addact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--wc-space-2); }
+@media (max-width: 599.98px) {
+  .ds-og__line { min-width: 0; width: 100%; }
+}

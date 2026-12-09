@@ -5,7 +5,7 @@
  * - Only lines whose answer was signed off reach the room: APPROVED, or LOCKED once submitted. Drafted, in edit,
  *   waiting for sign-off, returned and changed lines are left out entirely, not shown blank. A CHANGED line was
  *   approved once, but its text moved after the signature, so the signature no longer covers it.
- * - The text shown is the text that was signed (`approvedText`), never the live draft.
+ * - The text shown is the text that was signed (`approvedText`), never the live draft; a line without one is not shared.
  * - A line that still carries another client's name is held back even if approved (belt and braces: the name check
  *   should have stopped the approval).
  * - The bank's code, label and score are derived from our fit through the bid's scale. Our fit itself, cost, days,
@@ -28,7 +28,7 @@ export interface PublishInput {
 }
 
 export function shareable(line: LineRecord): boolean {
-  return SHAREABLE_STATUSES.has(line.status) && !!line.fit && !!(line.approvedText ?? line.answer) && !line.nameFound && !line.flags.includes('NAME');
+  return SHAREABLE_STATUSES.has(line.status) && !!line.fit && !!line.approvedText && !line.nameFound && !line.flags.includes('NAME');
 }
 
 export function bankScale(scale: ScaleRecord): BankCode[] {
@@ -49,7 +49,7 @@ export function publishRequirements(input: PublishInput): RoomRequirement[] {
       area,
       ...(l.priority ? { priority: l.priority } : {}),
       requirement: l.requirement,
-      answer: (l.approvedText ?? l.answer)!,
+      answer: l.approvedText!,
       code: code.code,
       label: code.label,
       score: code.score,

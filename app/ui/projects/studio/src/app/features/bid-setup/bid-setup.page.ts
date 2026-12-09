@@ -18,7 +18,8 @@ import { WcStepper } from '@wc/ui/lib/navigation/stepper.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption } from '@wc/ui/lib/core/types';
 import { firstValueFrom } from 'rxjs';
-import { screenById } from '../../core/consoles';
+import { screenById, taskOn } from '../../core/consoles';
+import { BidPicker } from './bid-picker.component';
 import {
   BID, TIME_ZONES, bidSetupContext, edits, fieldLabel, formatInZone, problemCode, problemText, shows, toDate, toIsoDate, zoneLabel, zonedInstant,
 } from './bid-setup-context';
@@ -50,7 +51,7 @@ const PEOPLE_LIST: Record<PersonField, keyof BidSetupPeople> = {
   selector: 'ds-bid-setup',
   imports: [
     FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
-    WcSelect, WcDateInput, WcTimeInput, WcStepper,
+    WcSelect, WcDateInput, WcTimeInput, WcStepper, BidPicker,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bid-setup.page.html',
@@ -74,7 +75,10 @@ export class BidSetupPage {
   protected readonly PEOPLE = PEOPLE;
 
   protected readonly canWork = computed(() => this.ctx.modeOn(BID.setup) === 'work');
-  protected readonly isNew = computed(() => !this.ctx.bid());
+  /** The new-bid form: only for a person who works set-up. Anyone else with no bid on the address picks one. */
+  protected readonly isNew = computed(() => !this.ctx.bid() && this.canWork());
+  protected readonly ownRoute = this.ctx.routeOf(BID.setup);
+  protected readonly purpose = (this.screen && taskOn(this.screen, this.ctx.personas())?.purpose) ?? '';
 
   // ------------------------------------------------------------------ new bid
 
@@ -195,7 +199,7 @@ export class BidSetupPage {
   constructor() {
     effect(() => {
       const ref = this.ctx.bid();
-      untracked(() => (ref ? void this.loadPlan(ref) : void this.loadOptions()));
+      untracked(() => (ref ? void this.loadPlan(ref) : this.canWork() ? void this.loadOptions() : undefined));
     });
     // The opportunity sets the bank's time zone; a later change of zone is the person's own.
     effect(() => {

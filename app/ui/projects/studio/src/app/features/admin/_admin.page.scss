@@ -1,0 +1,54 @@
+// The admin pages' shared layout. Symphony tokens only.
+.ds-adm__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--wc-space-3); }
+.ds-adm__intro { margin: 0 0 var(--wc-space-3); font: var(--wc-type-body-m); color: var(--color-body-m); max-width: 72ch; }
+.ds-adm__h2 { display: flex; align-items: center; gap: var(--wc-space-2); margin: var(--wc-space-5) 0 var(--wc-space-3); font: var(--wc-type-h3); color: var(--color-heading);
+  &--flush { margin: 0; } }
+.ds-adm__count {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--wc-space-2); border-radius: 12px;
+  background: var(--wc-color-status-neutral-tint); font: var(--wc-type-body-s-bold); font-variant-numeric: tabular-nums;
+}
+.ds-adm__muted { margin: 0; color: var(--wc-color-text-secondary); font: var(--wc-type-body-s); }
+.ds-adm__link { padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-m-bold); text-decoration: underline; cursor: pointer; }
+.ds-adm__empty { display: grid; gap: var(--wc-space-2); padding: var(--wc-space-6); border: 1px dashed var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+  .ds-adm__h2 { margin: 0; } }
+.ds-adm__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-3); margin: 0 0 var(--wc-space-3);
+  wc-search-field { flex: 0 1 360px; min-width: 0; }
+  &--split { justify-content: space-between; margin-top: var(--wc-space-4); } }
+.ds-adm__namebtn {
+  display: block; padding: 0; border: 0; background: none; text-align: start; cursor: pointer;
+  font: var(--wc-type-body-m-bold); color: var(--color-text-link); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+  &:focus-visible { outline: 2px solid var(--wc-color-focus-ring); outline-offset: 2px; border-radius: 2px; }
+}
+.ds-adm__title { display: block; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-adm__sub { display: block; margin-top: 2px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-adm__roles { font: var(--wc-type-body-m); overflow-wrap: anywhere; }
+.ds-adm__chips, .ds-adm__decide { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2); }
+
+.ds-adm__cards { display: grid; gap: var(--wc-space-3); margin: 0; padding: 0; list-style: none; }
+.ds-adm__card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wc-space-3) var(--wc-space-4); min-width: 0;
+  padding: var(--wc-space-4); border: 1px solid var(--color-divider); border-left: 4px solid var(--color-aurum-500, var(--color-divider));
+  border-radius: var(--wc-radius-card); background: var(--color-container);
+  &--done { border-left-color: var(--color-divider); }
+}
+.ds-adm__cardmain { display: grid; gap: 2px; min-width: 0; }
+.ds-adm__cardact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--wc-space-2); }
+.ds-adm__reason { margin: var(--wc-space-2) 0; font: var(--wc-type-body-m); overflow-wrap: anywhere; }
+.ds-adm__held { margin-top: var(--wc-space-2); font: var(--wc-type-body-s-bold); color: var(--color-heading); }
+
+.ds-adm__summary { display: grid; gap: var(--wc-space-3); padding: var(--wc-space-4); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container); margin-bottom: var(--wc-space-3); }
+.ds-adm__sumhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-3); }
+.ds-adm__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--wc-space-3); margin: 0; }
+.ds-adm__tile {
+  padding: var(--wc-space-3); border-radius: var(--wc-radius-card); background: var(--color-bg);
+  dt { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+  dd { margin: var(--wc-space-1) 0 0; font: var(--wc-type-h3); color: var(--color-heading); font-variant-numeric: tabular-nums; }
+  &.is-open dd { color: var(--color-heading); text-decoration: underline; text-decoration-color: var(--color-aurum-500, currentColor); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+}
+
+@media (max-width: 599.98px) {
+  .ds-adm__card { grid-template-columns: minmax(0, 1fr); }
+  .ds-adm__cardact { justify-content: flex-start; }
+  .ds-adm__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-adm__tools wc-search-field { flex: 1 1 100%; }
+}

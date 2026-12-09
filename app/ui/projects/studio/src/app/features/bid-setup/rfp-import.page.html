@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="'bidSetup.import.description' | transloco" [loading]="state() === 'loading'">
+<wc-page-header [title]="ctx.head()?.title || (screen?.menu ?? '')" [description]="ctx.head() ? ((ctx.head()!.line ? ctx.head()!.line + ' · ' : '') + (screen?.menu ?? '')) : ('bidSetup.import.description' | transloco)" [loading]="state() === 'loading'">
   @if (ctx.bid()) {
     <div wcPageActions class="ds-bs__head-actions">
       @if (opens('DS-BID-01')) {
@@ -14,7 +14,7 @@
   }
   @case ('gone') {
     @if (!ctx.bid()) {
-      <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.import.noBidHeading' | transloco" [body]="'bidSetup.import.noBidBody' | transloco" />
+      <ds-bid-picker [route]="ownRoute" [lead]="purpose" />
     } @else {
       <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
     }
@@ -48,7 +48,7 @@
                 <p class="ds-bs__note">{{ 'bidSetup.import.file' | transloco: { name: imp()!.fileName, size: fileSize(imp()!.fileSize) } }}</p>
                 <p class="ds-bs__muted">{{ 'bidSetup.import.replaceHint' | transloco }}</p>
               }
-              <wc-file-upload [accept]="accept" [maxSizeMb]="10" [maxFiles]="1" [label]="'bidSetup.import.uploadLabel' | transloco" [upload]="uploadFile" (uploaded)="uploaded($event.body)" data-testid="DS-BID-02__upload" />
+              <wc-file-upload [accept]="accept" [maxSizeMb]="10" [maxFiles]="1" [label]="'bidSetup.import.uploadLabel' | transloco" [rules]="'bidSetup.import.uploadRules' | transloco" [upload]="uploadFile" (uploaded)="uploaded($event.body)" data-testid="DS-BID-02__upload" />
               @if (uploadError()) {
                 <wc-banner tone="error" [title]="uploadError()" data-testid="DS-BID-02__upload-error" />
               }

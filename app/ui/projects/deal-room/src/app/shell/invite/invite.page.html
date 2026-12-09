@@ -1,0 +1,35 @@
+<div class="dr-invite" data-testid="DR-INVITE__page">
+  <header class="dr-invite__bar">
+    <span class="wc-shell-brand"><span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">{{ product }}</span></span> <!-- i18n-ok: brand mark, as in the shell header -->
+  </header>
+
+  <main class="dr-invite__main" id="main">
+    <section class="dr-invite__card" aria-live="polite" [attr.aria-busy]="state() === 'opening'" data-testid="DR-INVITE__card">
+      @if (state() === 'opening') {
+        <span class="dr-invite__spinner" aria-hidden="true"></span>
+        <h1 class="dr-invite__h1">{{ heading() }}</h1>
+        <p class="dr-invite__body">{{ t('opening.body') }}</p>
+      } @else {
+        <span class="dr-invite__icon" [class.dr-invite__icon--warn]="state() === 'unavailable'" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            @if (state() === 'expired') {
+              <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+            } @else if (state() === 'unavailable') {
+              <path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+            } @else {
+              <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            }
+          </svg>
+        </span>
+        <h1 class="dr-invite__h1" data-testid="DR-INVITE__heading">{{ heading() }}</h1>
+        <p class="dr-invite__body" data-testid="DR-INVITE__detail">{{ detail() ?? t(state() + '.body') }}</p>
+        @if (state() === 'unavailable') {
+          <wc-banner tone="info" scope="page" [title]="t('unavailable.hint')" />
+          <button type="button" class="wc-shell-btn wc-shell-btn--primary" (click)="retry()" data-testid="DR-INVITE__retry">{{ t('retry') }}</button>
+        } @else {
+          <p class="dr-invite__note">{{ t('note') }}</p>
+        }
+      }
+    </section>
+  </main>
+</div>
