@@ -1,0 +1,70 @@
+package com.intellect.dealstudio.commercial;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.intellect.dealstudio.iam.Caller;
+
+@RestController
+@RequestMapping("/api/ds/v1/commercial")
+public class CommercialController {
+    private final CommercialService service;
+    public CommercialController(CommercialService service) { this.service = service; }
+
+    @GetMapping("/proposals")
+    public Map<String, Object> list(Caller caller) { return service.list(caller); }
+
+    @PostMapping("/proposals")
+    public ResponseEntity<Map<String, Object>> create(Caller caller,
+            @RequestHeader(value = "Idempotency-Key", required = false) String key,
+            @RequestBody Map<String, Object> body) {
+        Map<String, Object> result = service.create(caller, key, body);
+        return ResponseEntity.status(201).eTag("\"1\"").body(result);
+    }
+
+    @PutMapping("/proposals/{proposalId}")
+    public ResponseEntity<Map<String, Object>> update(Caller caller, @PathVariable String proposalId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody Map<String, Object> body) {
+        Map<String, Object> result = service.update(caller, proposalId, ifMatch, body);
+        return withEtag(result);
+    }
+
+    @PostMapping("/proposals/{proposalId}/discount-requests")
+    public ResponseEntity<Map<String, Object>> requestDiscount(Caller caller, @PathVariable String proposalId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestHeader(value = "Idempotency-Key", required = false) String key,
+            @RequestBody Map<String, Object> body) {
+        Map<String, Object> result = service.requestDiscount(caller, proposalId, ifMatch, key, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(result.get("version"))).body(result);
+    }
+
+    @PostMapping("/proposals/{proposalId}/discount-requests/{requestId}/actions/{decision}")
+    public ResponseEntity<Map<String, Object>> decide(Caller caller, @PathVariable String proposalId,
+            @PathVariable String requestId, @PathVariable String decision,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody(required = false) Map<String, Object> body) {
+        return withEtag(service.decideDiscount(caller, proposalId, requestId, decision, ifMatch, body == null ? Map.of() : body));
+    }
+
+    @PostMapping("/proposals/{proposalId}/redlines")
+    public ResponseEntity<Map<String, Object>> redline(Caller caller, @PathVariable String proposalId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody Map<String, Object> body) {
+        Map<String, Object> result = service.addRedline(caller, proposalId, ifMatch, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(result.get("version"))).body(result);
+    }
+
+    private static ResponseEntity<Map<String, Object>> withEtag(Map<String, Object> result) {
+        return ResponseEntity.ok().eTag(String.valueOf(result.get("version"))).body(result);
+    }
+}

@@ -1,0 +1,98 @@
+<wc-page-header [title]="'pursuit.bidDecision.title' | transloco" [description]="'pursuit.bidDecision.intro' | transloco" />
+<section class="ps-page" data-testid="DS-SEL-05">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <label class="ps-field" style="max-width: 380px">
+        <span class="ps-eyebrow">{{ 'pursuit.bidDecision.selectOpp' | transloco }}</span>
+        <select class="ps-select" [ngModel]="selectedRef()" (ngModelChange)="select($event)">
+          @for (o of items(); track o.ref) {
+            <option [value]="o.ref">{{ o.accountName }} ({{ o.stage }})</option>
+          }
+        </select>
+      </label>
+      @if (!items().length) {
+        <wc-state variant="empty" size="page" [heading]="'pursuit.bidDecision.noItems' | transloco" />
+      }
+
+      @if (current(); as o) {
+        <div class="ps-card">
+          <div class="ps-row">
+            <div>
+              <p class="ps-eyebrow">{{ o.ref }} · {{ o.stage }}</p>
+              <h2 class="ps-h2">{{ o.accountName }} — {{ o.topic }}</h2>
+            </div>
+            <div class="ps-actions">
+              <span class="ps-pill" [class.ps-pill--pass]="o.bidDecision.verdict === 'bid'" [class.ps-pill--warn]="o.bidDecision.verdict === 'pending'">
+                @switch (o.bidDecision.verdict) {
+                  @case ('bid') { {{ 'pursuit.bidDecision.verdictBid' | transloco }} }
+                  @case ('no_bid') { {{ 'pursuit.bidDecision.verdictNoBid' | transloco }} }
+                  @default { {{ 'pursuit.bidDecision.verdictPending' | transloco }} }
+                }
+              </span>
+              @if (o.bidDecision.agreed && o.bidDecision.agreedBy) {
+                <span class="ps-pill ps-pill--pass">{{ 'pursuit.bidDecision.agreedBadge' | transloco : { name: o.bidDecision.agreedBy } }}</span>
+              } @else if (o.bidDecision.verdict !== 'pending') {
+                <span class="ps-pill ps-pill--warn">{{ 'pursuit.bidDecision.awaitingBadge' | transloco }}</span>
+              }
+            </div>
+          </div>
+
+          @if (!canRecommend() && !canAgree()) {
+            <wc-banner tone="info" [title]="'pursuit.common.readOnly' | transloco" />
+          }
+
+          <div class="ps-form-grid">
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.verdictLabel' | transloco }}</span>
+              <select class="ps-select" [disabled]="!canRecommend()" [ngModel]="verdict()" (ngModelChange)="verdict.set($event)">
+                <option value="bid">{{ 'pursuit.bidDecision.verdictBid' | transloco }}</option>
+                <option value="no_bid">{{ 'pursuit.bidDecision.verdictNoBid' | transloco }}</option>
+              </select>
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.callDate' | transloco }}</span>
+              <input type="date" class="ps-input" [disabled]="!canRecommend()" [ngModel]="callDate()" (ngModelChange)="callDate.set($event)" />
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.rfpDueDate' | transloco }}</span>
+              <input type="date" class="ps-input" [disabled]="!canRecommend()" [ngModel]="rfpDueDate()" (ngModelChange)="rfpDueDate.set($event)" />
+            </label>
+            <label class="ps-field ps-field--full">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.winThemes' | transloco }}</span>
+              <textarea class="ps-textarea" [disabled]="!canRecommend()" [ngModel]="winThemes()" (ngModelChange)="winThemes.set($event)"></textarea>
+            </label>
+            <label class="ps-field ps-field--full">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.competitiveEdge' | transloco }}</span>
+              <textarea class="ps-textarea" [disabled]="!canRecommend()" [ngModel]="competitiveEdge()" (ngModelChange)="competitiveEdge.set($event)"></textarea>
+            </label>
+            <label class="ps-field ps-field--full">
+              <span class="ps-eyebrow">{{ 'pursuit.bidDecision.commercialNotes' | transloco }}</span>
+              <textarea class="ps-textarea" [disabled]="!canRecommend()" [ngModel]="commercialNotes()" (ngModelChange)="commercialNotes.set($event)"></textarea>
+            </label>
+          </div>
+
+          <div class="ps-actions">
+            @if (canRecommend()) {
+              <button type="button" wcButton variant="primary" [disabled]="busy() || !winThemes().trim()" (click)="submit('recommend')">
+                {{ 'pursuit.bidDecision.recordBtn' | transloco }}
+              </button>
+            }
+            @if (canAgree() && o.bidDecision.verdict !== 'pending' && !o.bidDecision.agreed) {
+              <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="submit('agree')">
+                {{ 'pursuit.bidDecision.agreeBtn' | transloco }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

@@ -210,7 +210,7 @@ def gen_access(personas) -> str:
 # ===================================================================== screen and field policy
 MODE = {"Work": "WORK", "Review": "REVIEW", "Read": "READ"}
 LEVEL = {"E": "EDIT", "R": "READ", "H": "HIDDEN"}
-COND = {"owner": "LINE_OWNER", "holder": "SIGNOFF_HOLDER", "own side": "OWN_SIDE"}  # "own side": the room plan (V150)
+COND = {"owner": "LINE_OWNER", "holder": "SIGNOFF_HOLDER", "own side": "OWN_SIDE", "own": "LINE_OWNER"}  # "own side": the room plan (V150)
 
 # The workbench line is the one resource the API serves today, so its fields map to the exact
 # attribute names of the line resource. Other screens get a key derived from the label until built.

@@ -1,0 +1,167 @@
+<wc-page-header [title]="'pursuit.review.title' | transloco" [description]="'pursuit.review.intro' | transloco" />
+<section class="ps-page" data-testid="DS-STU-02">
+  <p class="ps-small">{{ 'pursuit.review.demoNotice' | transloco }}</p>
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <div class="ps-row">
+        <label class="ps-field" style="min-width: 280px">
+          <span class="ps-eyebrow">{{ 'pursuit.review.selectRoom' | transloco }}</span>
+          <select class="ps-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+            @for (r of rooms(); track r.id) {
+              <option [value]="r.id">{{ r.accountName }} ({{ r.status }})</option>
+            }
+          </select>
+        </label>
+        @if (!rooms().length) {
+          <wc-state variant="empty" size="page" [heading]="'pursuit.review.noRooms' | transloco" />
+        }
+        <div class="ps-actions">
+          @if (ctx.modeOn(PURSUIT.versions)) {
+            <a class="ps-link-btn" [routerLink]="ctx.routeOf(PURSUIT.versions)">{{ 'pursuit.review.openVersions' | transloco }}</a>
+          }
+          @if (ctx.modeOn(PURSUIT.guests)) {
+            <a class="ps-link-btn" [routerLink]="ctx.routeOf(PURSUIT.guests)">{{ 'pursuit.review.openGuests' | transloco }}</a>
+          }
+        </div>
+      </div>
+
+      @if (current(); as r) {
+        @if (r.reviewNote) {
+          <wc-banner tone="warning" [title]="r.reviewNote" />
+        }
+
+        @if (r.status === 'published' && r.shareUrl) {
+          <div class="ps-card">
+            <div class="ps-row">
+              <div>
+                <p class="ps-eyebrow">{{ 'pursuit.review.liveLinkLabel' | transloco }}</p>
+                <p class="ps-body"><strong>{{ r.shareUrl }}</strong></p>
+                @if (r.expiresAt) {
+                  <p class="ps-small">{{ 'pursuit.review.expiresLabel' | transloco : { date: (r.expiresAt | wcDate) } }}</p>
+                }
+              </div>
+              <button type="button" wcButton variant="ghost" (click)="copyLink(r.shareUrl!)">
+                {{ 'pursuit.common.copyLink' | transloco }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="ps-grid-2">
+          <div class="ps-card">
+            <div class="ps-row">
+              <h2 class="ps-h2">{{ 'pursuit.review.guardsTitle' | transloco }}</h2>
+              <span class="ps-pill" [class.ps-pill--pass]="r.status === 'published'" [class.ps-pill--warn]="r.status !== 'published'">
+                @switch (r.status) {
+                  @case ('published') { {{ 'pursuit.review.statusPublished' | transloco }} }
+                  @case ('in_review') { {{ 'pursuit.review.statusReview' | transloco }} }
+                  @case ('returned') { {{ 'pursuit.review.statusReturned' | transloco }} }
+                  @default { {{ 'pursuit.review.statusDraft' | transloco }} }
+                }
+              </span>
+            </div>
+
+            <div class="ps-list">
+              @for (g of r.guards; track g.id) {
+                <div class="ps-item">
+                  <div class="ps-row">
+                    <strong class="ps-h3">{{ g.label }}</strong>
+                    @if (g.status === 'pass') {
+                      <span class="ps-pill ps-pill--pass">{{ 'pursuit.review.guardPass' | transloco }}</span>
+                    } @else {
+                      <div class="ps-actions">
+                        <span class="ps-pill ps-pill--warn">{{ 'pursuit.review.guardAttention' | transloco }}</span>
+                        @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
+                          <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="resolveGuard(g.id)">
+                            {{ 'pursuit.review.resolveBtn' | transloco }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <p class="ps-small">{{ g.detail }}</p>
+                </div>
+              }
+            </div>
+
+            <div class="ps-actions">
+              @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
+                <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="submitForApproval()">
+                  {{ 'pursuit.review.submitBtn' | transloco }}
+                </button>
+              }
+              @if (r.access.approve && r.status === 'in_review') {
+                <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="approve()">
+                  {{ 'pursuit.review.approveBtn' | transloco }}
+                </button>
+              }
+            </div>
+
+            @if (r.access.approve && r.status === 'in_review') {
+              <div class="ps-field">
+                <textarea
+                  class="ps-textarea"
+                  [placeholder]="'pursuit.review.returnPlaceholder' | transloco"
+                  [ngModel]="returnNote()"
+                  (ngModelChange)="returnNote.set($event)"
+                ></textarea>
+                <div>
+                  <button type="button" wcButton variant="ghost" [disabled]="busy() || returnNote().trim().length < 4" (click)="returnDraft()">
+                    {{ 'pursuit.review.returnBtn' | transloco }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <aside class="ps-card">
+            <h2 class="ps-h2">{{ 'pursuit.review.previewTitle' | transloco }}</h2>
+            <p class="ps-small">{{ 'pursuit.review.previewIntro' | transloco }}</p>
+
+            <div class="ps-chips">
+              @for (role of roles; track role.code) {
+                <button
+                  type="button"
+                  class="ps-chip"
+                  [class.ps-chip--active]="previewRole() === role.code"
+                  (click)="previewRole.set(role.code)"
+                >
+                  {{ role.key | transloco }}
+                </button>
+              }
+            </div>
+
+            <div class="ps-preview-card">
+              <div class="ps-preview-card__head" [style.background]="r.primaryColor">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span class="ps-monogram" [style.background]="r.accentColor">{{ r.monogram }}</span>
+                  <div>
+                    <strong>{{ r.accountName }}</strong>
+                    <div style="font-size: 0.75rem; opacity: 0.85">{{ r.templateName }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ps-preview-card__body">
+                <div class="ps-list">
+                  @for (pg of previewPages(); track pg) {
+                    <div class="ps-item">
+                      <span class="ps-body">{{ pg }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,47 @@
+<wc-page-header [title]="'sandbox.lifetime.title' | transloco" [description]="'sandbox.lifetime.intro' | transloco" />
+<section class="cm-page" data-testid="DS-SBX-03">
+  @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
+  @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
+    @case ('error') { <wc-state variant="error" [heading]="'sandbox.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
+    @case ('ready') {
+      @if (items().length) {
+        <div class="cm-card">
+          <div class="cm-head"><div><p class="cm-eyebrow">{{ 'sandbox.lifetime.costEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'sandbox.lifetime.costTitle' | transloco }}</h2></div><span class="cm-pill">{{ items().length }} {{ 'sandbox.operations.requests' | transloco }}</span></div>
+          <div class="cm-table-wrap"><table class="cm-table">
+            <thead><tr><th>{{ 'sandbox.lifetime.room' | transloco }}</th><th>{{ 'sandbox.lifetime.entities' | transloco }}</th><th>{{ 'sandbox.lifetime.status' | transloco }}</th><th>{{ 'sandbox.lifetime.expires' | transloco }}</th><th>{{ 'sandbox.lifetime.estimatedCost' | transloco }}</th><th>{{ 'sandbox.lifetime.actions' | transloco }}</th></tr></thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td><strong>{{ item.roomName }}</strong><br /><span class="cm-muted">{{ item.id }}</span></td>
+                  <td>{{ item.entities.join(', ') }} @if (item.sharedMultiEntity) { <span class="cm-pill">{{ 'sandbox.lifetime.shared' | transloco }}</span> }</td>
+                  <td><span class="cm-pill">{{ item.status }}</span></td>
+                  <td>{{ item.expiresAt | date:'mediumDate' }}</td>
+                  <td>@if (item.access.viewCost) { {{ cost(item) }} } @else { <span class="cm-muted">{{ 'sandbox.lifetime.costRestricted' | transloco }}</span> }</td>
+                  <td>
+                    @if (canOperate) {
+                      <div class="cm-actions">
+                        @if (item.status === 'ready' || item.status === 'awaiting-readiness') {
+                          <button type="button" class="cm-button cm-button--primary" [disabled]="busy()" (click)="select(item.id)">{{ 'sandbox.lifetime.extend' | transloco }}</button>
+                          <button type="button" class="cm-button" [disabled]="busy()" (click)="action(item,'expire')">{{ 'sandbox.lifetime.expire' | transloco }}</button>
+                        }
+                        @if (item.status === 'expired' || item.status === 'failed') { <button type="button" class="cm-button cm-button--danger" [disabled]="busy()" (click)="action(item,'reclaim')">{{ 'sandbox.lifetime.reclaim' | transloco }}</button> }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+          @if (current; as item) {
+            @if (canOperate && (item.status === 'ready' || item.status === 'awaiting-readiness')) {
+              <div class="cm-row"><span class="cm-muted">{{ 'sandbox.lifetime.extensionPrompt' | transloco : { id: item.id } }}</span><label class="cm-field"><span class="cm-eyebrow">{{ 'sandbox.lifetime.days' | transloco }}</span><input class="cm-control" type="number" min="1" max="30" [ngModel]="days()" (ngModelChange)="days.set(+$event)" /></label><button type="button" class="cm-button cm-button--primary" [disabled]="busy() || days() < 1 || days() > 30" (click)="action(item,'extend')">{{ 'sandbox.lifetime.confirmExtend' | transloco }}</button></div>
+            }
+          }
+          <div class="cm-note">{{ 'sandbox.lifetime.day0Note' | transloco }}</div>
+        </div>
+      } @else { <div class="cm-card cm-empty"><h2 class="cm-title">{{ 'sandbox.lifetime.emptyTitle' | transloco }}</h2><p class="cm-copy">{{ 'sandbox.lifetime.emptyBody' | transloco }}</p></div> }
+    }
+  }
+</section>

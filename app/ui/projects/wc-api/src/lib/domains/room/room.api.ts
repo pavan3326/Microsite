@@ -3,8 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey, toHttpParams } from '../../common/api-base';
 import {
-  FeatureBoard, GuestList, InviteDraft, InviteIssued, InvitePreview, JourneyList, Plan, QuestionList, QuestionTopic, RequirementList, RequirementQuery,
-  Room, RoomGuest, RoomQuestion, RoomSnapshot, SellerQuestion, SellerQuestionList, SellerRoomList,
+  BrandProfile, BrandUpdate, CapabilityMap, DocumentDownload, DocumentRoom, FeatureBoard, GuestList, InfrastructureChoices, InfrastructurePlan, InviteDraft, InviteIssued, InvitePreview, JourneyList, Plan, QuestionList, QuestionTopic, RequirementList, RequirementQuery, Room, RoomGuest, RoomProposal, RoomQuestion, RoomSandbox, RoomSnapshot, SellerQuestion, SellerQuestionList, SellerRoomList,
 } from './room.models';
 
 const ifMatch = (version: number) => new HttpHeaders({ 'If-Match': `"${version}"` });
@@ -63,6 +62,71 @@ export class RoomApi {
   tickStep(roomId: string, stepId: string, done: boolean, planVersion: number): Observable<Plan> {
     const verb = done ? 'complete' : 'reopen';
     return this.http.post<Plan>(this.room(roomId, `plan/steps/${encodeURIComponent(stepId)}/actions/${verb}`), null, { headers: ifMatch(planVersion) });
+  }
+
+  /** operationId getRoomCapabilities - GET /rooms/{roomId}/capabilities */
+  getCapabilities(roomId: string): Observable<CapabilityMap> {
+    return this.http.get<CapabilityMap>(this.room(roomId, 'capabilities'));
+  }
+
+  /** operationId getRoomBrand - GET /rooms/{roomId}/brand */
+  getBrand(roomId: string): Observable<BrandProfile> {
+    return this.http.get<BrandProfile>(this.room(roomId, 'brand'));
+  }
+
+  /** operationId updateRoomBrand - PUT /rooms/{roomId}/brand */
+  updateBrand(roomId: string, version: number, body: BrandUpdate): Observable<BrandProfile> {
+    return this.http.put<BrandProfile>(this.room(roomId, 'brand'), body, { headers: ifMatch(version) });
+  }
+
+  /** operationId getRoomInfrastructure - GET /rooms/{roomId}/infrastructure */
+  getInfrastructure(roomId: string): Observable<InfrastructurePlan> {
+    return this.http.get<InfrastructurePlan>(this.room(roomId, 'infrastructure'));
+  }
+
+  /** operationId updateRoomInfrastructure - PUT /rooms/{roomId}/infrastructure */
+  updateInfrastructure(roomId: string, version: number, body: InfrastructureChoices): Observable<InfrastructurePlan> {
+    return this.http.put<InfrastructurePlan>(this.room(roomId, 'infrastructure'), body, { headers: ifMatch(version) });
+  }
+
+  /** operationId getRoomDocuments - GET /rooms/{roomId}/documents */
+  getDocuments(roomId: string): Observable<DocumentRoom> {
+    return this.http.get<DocumentRoom>(this.room(roomId, 'documents'));
+  }
+
+  /** operationId acceptRoomNda - POST /rooms/{roomId}/documents/nda/actions/accept */
+  acceptNda(roomId: string, version: number, signerName: string): Observable<DocumentRoom> {
+    return this.http.post<DocumentRoom>(this.room(roomId, 'documents/nda/actions/accept'), { signerName }, { headers: ifMatch(version) });
+  }
+
+  /** operationId downloadRoomDocument - POST /rooms/{roomId}/documents/{docId}/actions/download */
+  downloadDocument(roomId: string, docId: string): Observable<DocumentDownload> {
+    return this.http.post<DocumentDownload>(this.room(roomId, `documents/${encodeURIComponent(docId)}/actions/download`), null);
+  }
+
+  /** operationId getRoomProposal - GET /rooms/{roomId}/proposal */
+  getProposal(roomId: string): Observable<RoomProposal> {
+    return this.http.get<RoomProposal>(this.room(roomId, 'proposal'));
+  }
+
+  /** operationId requestProposalChange - POST /rooms/{roomId}/proposal/actions/request-change */
+  requestProposalChange(roomId: string, version: number, note: string): Observable<RoomProposal> {
+    return this.http.post<RoomProposal>(this.room(roomId, 'proposal/actions/request-change'), { note }, { headers: ifMatch(version) });
+  }
+
+  /** operationId acceptProposal - POST /rooms/{roomId}/proposal/actions/accept */
+  acceptProposal(roomId: string, version: number, note?: string): Observable<RoomProposal> {
+    return this.http.post<RoomProposal>(this.room(roomId, 'proposal/actions/accept'), note ? { note } : {}, { headers: ifMatch(version) });
+  }
+
+  /** operationId getRoomSandbox - GET /rooms/{roomId}/sandbox */
+  getSandbox(roomId: string): Observable<RoomSandbox> {
+    return this.http.get<RoomSandbox>(this.room(roomId, 'sandbox'));
+  }
+
+  /** operationId launchRoomSandbox - POST /rooms/{roomId}/sandbox/actions/launch */
+  launchSandbox(roomId: string, roleId: string): Observable<RoomSandbox> {
+    return this.http.post<RoomSandbox>(this.room(roomId, 'sandbox/actions/launch'), { roleId });
   }
 }
 

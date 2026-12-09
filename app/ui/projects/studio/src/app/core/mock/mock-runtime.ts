@@ -7,6 +7,10 @@ import { bidSetupMockHandlersFor, withBidSetupSeeds } from '@wc/api/lib/domains/
 import { adminMockHandlersFor } from '@wc/api/lib/domains/admin/admin.mock';
 import { meetingMockHandlersFor } from '@wc/api/lib/domains/meeting/meeting.mock';
 import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
+import { pursuitMockHandlersFor } from '@wc/api/lib/domains/pursuit/pursuit.mock';
+import { engagementMockHandlersFor } from '@wc/api/lib/domains/engagement/engagement.mock';
+import { commercialMockHandlersFor } from '@wc/api/lib/domains/commercial/commercial.mock';
+import { sandboxMockHandlersFor } from '@wc/api/lib/domains/sandbox/sandbox.mock';
 import { referenceDataMockHandlersFor } from '@wc/api/lib/domains/reference-data/reference-data.mock';
 import { roomSellerMockHandlersFor } from '@wc/api/lib/domains/room/room.mock';
 import { GENERATED_REFERENCE_LISTS } from '@wc/api/lib/domains/reference-data/reference-data.seed.generated';
@@ -112,6 +116,18 @@ function setupPeople() {
  * the screen policy and the field policy the way the service does, and answers with the service's shapes and codes.
  */
 export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
+  ...engagementMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
+  ...commercialMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
+  ...sandboxMockHandlersFor(API, {
+    caller: callerOf,
+    screenAllowed: (ids, roles) => DS_SCREENS.some((s) => ids.includes(s.screenId) && roles.some((r) => r in s.personas)),
+  }, () => new Date(BID_DEMO.now)),
   {
     method: 'GET',
     path: `${API}/session`,
@@ -200,6 +216,14 @@ export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
   })),
   // The seller's side of the deal room (DS-SEL-01, answering DR-ROOM-09, our side of DR-ROOM-10; `deal-room.yaml`).
   ...roomSellerMockHandlersFor(API, { caller: callerOf, screenModes: (id, roles) => screenModesOf(id, roles) }, () => new Date(BID_DEMO.now)),
+  ...pursuitMockHandlersFor(
+    API,
+    {
+      caller: callerOf,
+      screenAllowed: (screenIds, roles) => DS_SCREENS.some((s) => screenIds.includes(s.screenId) && roles.some((r) => r in s.personas)),
+    },
+    () => new Date(BID_DEMO.now),
+  ),
 ];
 
 /** The modes the roles have on a screen: studio screens from the studio policy, room screens from the room's own. */

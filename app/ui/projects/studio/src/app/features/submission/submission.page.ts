@@ -173,12 +173,12 @@ export class SubmissionPage {
     if (!s) return '';
     const due = s.dueAt ? this.t('submission.due', { date: formatDate(s.dueAt.slice(0, 10)) }) : '';
     // Fix 16: one pattern on every bid screen - the bank as the title, then the pursuit; no reference code in the header.
-    return [this.bank() ? s.title : '', due].filter(Boolean).join(' · ');
+    return [this.bankName() ? s.title : '', due].filter(Boolean).join(' · ');
   });
 
   /** The bank for this bid, from the picker's list (fix 16). Falls back to the pursuit title when the list is not in. */
-  protected readonly bank = computed(() => this.bidList().find((b) => b.ref === this.bidRef())?.account ?? '');
-  protected readonly headTitle = computed(() => this.bank() || this.submission()?.title || this.t('submission.title'));
+  protected readonly bankName = computed(() => this.bidList().find((b) => b.ref === this.bidRef())?.account ?? '');
+  protected readonly headTitle = computed(() => this.bankName() || this.submission()?.title || this.t('submission.title'));
 
   /** Slice-1 fix 14: the sign-off panel shows a one-line count of the checks and a link to the checks card, not a
    *  second, cut-off copy of the list. Approve is still held by the server's reason while any check fails. */

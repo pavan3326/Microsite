@@ -13,3 +13,4 @@
 5. Memory is short. Java runs with -Xmx768m. Stop every process you start before you release the lock. Ports 4240 and 4241 are the user's demo servers: never use or stop them. Use your own port from your brief.
 6. Never git add or commit. The coordinator commits each area by path.
 7. Never print or write the database password. On Oracle, touch only the MICROSITE schema, with a before and after owner check.
+8. The Replit build also pushes to master. Before an area starts, check origin/master and agree that only one side (Replit or this machine) works in that area. Replit's migrations take free numbers below an area range (V125 holds its workflow documents); never reuse a number another area owns. Deal room guests sign in once, through the room's guest session; a new room page gets its guest from RoomService.guestFor, never a second sign-in.

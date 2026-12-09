@@ -26,7 +26,10 @@ export class SessionBootstrap {
       this.session.clear();
       return;
     }
-    this.apply(await firstValueFrom(this.api.getSession()));
+    const guestAuth = this.auth as WcAuthProvider & { getGuestSession?: () => Promise<AppSession> };
+    this.apply(guestAuth.getGuestSession
+      ? await guestAuth.getGuestSession()
+      : await firstValueFrom(this.api.getSession()));
   }
 
   apply(s: AppSession): void {

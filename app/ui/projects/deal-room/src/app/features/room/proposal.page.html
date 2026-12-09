@@ -1,0 +1,174 @@
+<wc-page-header [title]="'room.proposal.title' | transloco" [description]="'room.proposal.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-11">
+  <dr-section-tabs [current]="ROOM.proposal" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="6" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (proposal(); as p) {
+        @if (p.accepted; as acc) {
+          <wc-banner tone="success" [title]="'room.proposal.acceptedBanner' | transloco : { name: acc.by, date: (acc.at | wcDateTime) }" />
+        } @else if (p.changeRequest; as req) {
+          <wc-banner tone="warning" [title]="'room.proposal.changeBanner' | transloco : { name: req.by, date: (req.at | wcDateTime), note: req.note }" />
+        }
+
+        <div class="dr-prop-grid">
+          <article class="dr-card dr-prop-doc">
+            <header class="dr-prop-head">
+              <div>
+                <p class="dr-eyebrow">{{ 'room.proposal.refLabel' | transloco }}: {{ p.ref }}</p>
+                <p class="dr-small">{{ 'room.proposal.validUntil' | transloco : { date: (p.validUntil | wcDate) } }}</p>
+              </div>
+              <span class="dr-planned">
+                @switch (p.status) {
+                  @case ('accepted') { {{ 'room.proposal.statusAccepted' | transloco }} }
+                  @case ('change_requested') { {{ 'room.proposal.statusChange' | transloco }} }
+                  @default { {{ 'room.proposal.statusShared' | transloco }} }
+                }
+              </span>
+            </header>
+
+            <section class="dr-prop-sec">
+              <h2 class="dr-h2">{{ 'room.proposal.secSummary' | transloco }}</h2>
+              <p class="dr-body">{{ p.summary }}</p>
+            </section>
+
+            <section class="dr-prop-sec">
+              <h2 class="dr-h2">{{ 'room.proposal.secScope' | transloco }}</h2>
+              <div class="dr-kpis">
+                <div class="dr-kpi">
+                  <span class="dr-small">{{ 'room.proposal.featuresCount' | transloco }}</span>
+                  <strong>{{ p.current.featuresInScope }}</strong>
+                </div>
+                <div class="dr-kpi">
+                  <span class="dr-small">{{ 'room.proposal.weeksCount' | transloco }}</span>
+                  <strong>{{ p.current.weeksToGoLive }}</strong>
+                </div>
+              </div>
+              @if (p.current.optionalPicked.length) {
+                <p class="dr-small">{{ 'room.proposal.optionalLabel' | transloco }}: {{ p.current.optionalPicked.join(', ') }}</p>
+              }
+            </section>
+
+            <section class="dr-prop-sec">
+              <h2 class="dr-h2">{{ 'room.proposal.secInfra' | transloco }}</h2>
+              <p class="dr-body">{{ p.current.infrastructureSummary }}</p>
+            </section>
+
+            @if (p.access.showCommercials) {
+              <section class="dr-prop-sec">
+                <h2 class="dr-h2">{{ 'room.proposal.secCommercials' | transloco }}</h2>
+                <div class="dr-comm-table">
+                  <div class="dr-comm-row">
+                    <span>{{ 'room.proposal.monthlyHosting' | transloco }}</span>
+                    <strong>{{ p.current.monthlyHosting | currency : p.currency : 'symbol' : '1.0-0' }}</strong>
+                  </div>
+                  <div class="dr-comm-row">
+                    <span>{{ 'room.proposal.annualPlatform' | transloco }}</span>
+                    <strong>{{ p.current.annualPlatform | currency : p.currency : 'symbol' : '1.0-0' }}</strong>
+                  </div>
+                  <div class="dr-comm-row">
+                    <span>{{ 'room.proposal.implementation' | transloco }}</span>
+                    <strong>{{ p.current.implementationOnce | currency : p.currency : 'symbol' : '1.0-0' }}</strong>
+                  </div>
+                  <div class="dr-comm-row dr-comm-row--total">
+                    <span>{{ 'room.proposal.yearOneTotal' | transloco }}</span>
+                    <strong>{{ p.current.yearOneTotal | currency : p.currency : 'symbol' : '1.0-0' }}</strong>
+                  </div>
+                </div>
+              </section>
+            }
+
+            <section class="dr-prop-sec">
+              <h2 class="dr-h2">{{ 'room.proposal.secDelivery' | transloco }}</h2>
+              <div class="dr-phases">
+                @for (ph of p.current.phases; track ph.name) {
+                  <div class="dr-phase">
+                    <h3 class="dr-h3">{{ ph.name }}</h3>
+                    <p class="dr-eyebrow">{{ ph.window }}</p>
+                    <p class="dr-small">{{ ph.deliverable }}</p>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <section class="dr-prop-sec">
+              <h2 class="dr-h2">{{ 'room.proposal.secAssumptions' | transloco }}</h2>
+              <ul class="dr-assumptions">
+                @for (line of p.current.assumptions; track line) {
+                  <li class="dr-small">{{ line }}</li>
+                }
+              </ul>
+            </section>
+          </article>
+
+          <aside class="dr-prop-side">
+            <article class="dr-card dr-side-box">
+              <h2 class="dr-h2">{{ 'room.proposal.decisionTitle' | transloco }}</h2>
+              @if (canDecide()) {
+                <label class="dr-field">
+                  <span class="dr-eyebrow">{{ 'room.proposal.acceptNoteLabel' | transloco }}</span>
+                  <input
+                    type="text"
+                    class="dr-input dr-focus"
+                    [ngModel]="acceptNote()"
+                    (ngModelChange)="acceptNote.set($event)"
+                  />
+                </label>
+                <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="accept()">
+                  {{ 'room.proposal.accept' | transloco }}
+                </button>
+
+                <hr class="dr-rule" />
+
+                <label class="dr-field">
+                  <span class="dr-eyebrow">{{ 'room.proposal.changeNoteLabel' | transloco }}</span>
+                  <textarea
+                    rows="3"
+                    class="dr-textarea dr-focus"
+                    [placeholder]="'room.proposal.changeNotePlaceholder' | transloco"
+                    [ngModel]="changeNote()"
+                    (ngModelChange)="changeNote.set($event)"
+                  ></textarea>
+                </label>
+                <button type="button" wcButton variant="ghost" [disabled]="busy() || !changeNote().trim()" (click)="requestChange()">
+                  {{ 'room.proposal.requestChange' | transloco }}
+                </button>
+              } @else if (p.status !== 'accepted') {
+                <p class="dr-small">{{ 'room.proposal.decisionReadOnly' | transloco }}</p>
+              }
+            </article>
+
+            <article class="dr-card dr-side-box">
+              <h2 class="dr-h2">{{ 'room.proposal.versionsTitle' | transloco }}</h2>
+              @for (ver of p.versions; track ver.number) {
+                <div class="dr-ver">
+                  <div class="dr-ver__head">
+                    <strong>{{ 'room.proposal.versionLabel' | transloco : { number: ver.number } }}</strong>
+                    <span class="dr-small">{{ ver.date | wcDate }}</span>
+                  </div>
+                  <p class="dr-small">{{ ver.label }}</p>
+                  <p class="dr-small">
+                    {{ ver.yearOneTotal | currency : p.currency : 'symbol' : '1.0-0' }} · {{ ver.weeks }}w
+                  </p>
+                  <ul class="dr-assumptions">
+                    @for (chg of ver.changes; track chg) {
+                      <li class="dr-small">{{ chg }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </article>
+          </aside>
+        </div>
+      }
+    }
+  }
+</section>

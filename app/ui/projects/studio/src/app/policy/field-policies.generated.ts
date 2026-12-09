@@ -24,6 +24,22 @@ import { DS_ADM_01_POLICY } from './DS-ADM-01.policy';
 import { DS_ADM_03_POLICY } from './DS-ADM-03.policy';
 import { DS_ADM_11_POLICY } from './DS-ADM-11.policy';
 import { DS_ADM_02_POLICY } from './DS-ADM-02.policy';
+import { DS_STU_01_POLICY } from './DS-STU-01.policy';
+import { DS_STU_02_POLICY } from './DS-STU-02.policy';
+import { DS_STU_03_POLICY } from './DS-STU-03.policy';
+import { DS_SEL_04_POLICY } from './DS-SEL-04.policy';
+import { DS_SEL_05_POLICY } from './DS-SEL-05.policy';
+import { DS_SEL_06_POLICY } from './DS-SEL-06.policy';
+import { DS_SEL_02_POLICY } from './DS-SEL-02.policy';
+import { DS_SEL_09_POLICY } from './DS-SEL-09.policy';
+import { DS_LDR_01_POLICY } from './DS-LDR-01.policy';
+import { DS_LDR_02_POLICY } from './DS-LDR-02.policy';
+import { DS_DSK_02_POLICY } from './DS-DSK-02.policy';
+import { DS_DSK_03_POLICY } from './DS-DSK-03.policy';
+import { DS_DSK_04_POLICY } from './DS-DSK-04.policy';
+import { DS_SEL_07_POLICY } from './DS-SEL-07.policy';
+import { DS_SBX_02_POLICY } from './DS-SBX-02.policy';
+import { DS_SBX_03_POLICY } from './DS-SBX-03.policy';
 
 export const DS_FIELD_POLICIES: Readonly<Record<string, WcScreenFieldPolicy>> = {
   'DS-BID-01': DS_BID_01_POLICY,
@@ -50,4 +66,20 @@ export const DS_FIELD_POLICIES: Readonly<Record<string, WcScreenFieldPolicy>> = 
   'DS-ADM-03': DS_ADM_03_POLICY,
   'DS-ADM-11': DS_ADM_11_POLICY,
   'DS-ADM-02': DS_ADM_02_POLICY,
+  'DS-STU-01': DS_STU_01_POLICY,
+  'DS-STU-02': DS_STU_02_POLICY,
+  'DS-STU-03': DS_STU_03_POLICY,
+  'DS-SEL-04': DS_SEL_04_POLICY,
+  'DS-SEL-05': DS_SEL_05_POLICY,
+  'DS-SEL-06': DS_SEL_06_POLICY,
+  'DS-SEL-02': DS_SEL_02_POLICY,
+  'DS-SEL-09': DS_SEL_09_POLICY,
+  'DS-LDR-01': DS_LDR_01_POLICY,
+  'DS-LDR-02': DS_LDR_02_POLICY,
+  'DS-DSK-02': DS_DSK_02_POLICY,
+  'DS-DSK-03': DS_DSK_03_POLICY,
+  'DS-DSK-04': DS_DSK_04_POLICY,
+  'DS-SEL-07': DS_SEL_07_POLICY,
+  'DS-SBX-02': DS_SBX_02_POLICY,
+  'DS-SBX-03': DS_SBX_03_POLICY,
 };

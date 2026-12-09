@@ -1,0 +1,30 @@
+{
+  "lessons": [
+    {
+      "id": "LESSON-WIN-01",
+      "version": 1,
+      "outcome": "won",
+      "accountName": "Thames Valley Private Bank",
+      "reason": "Interactive evaluation",
+      "lesson": "A guided sandbox with a named business sponsor moved the evaluation forward before the formal RFP.",
+      "stage": "P5",
+      "competitor": "Avaloq",
+      "recordedAt": "2026-12-15T16:00:00Z",
+      "applied": true,
+      "destination": "playbook",
+      "note": "Add the guided sandbox checkpoint to the private banking playbook."
+    },
+    {
+      "id": "LESSON-LOSS-01",
+      "version": 1,
+      "outcome": "lost",
+      "accountName": "Northshore Mutual Bank",
+      "reason": "Commercial alignment",
+      "lesson": "We reached procurement late; an earlier total-cost view would have surfaced the incumbent’s lower migration cost.",
+      "stage": "P4",
+      "competitor": "Temenos",
+      "recordedAt": "2026-11-26T12:10:00Z",
+      "applied": false
+    }
+  ]
+}

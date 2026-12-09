@@ -7,10 +7,17 @@ import { DR_AREAS, DsPersonaTask, areaOf, screenById, screenRoute, taskOn, tasks
 export const ROOM = {
   home: 'DR-ROOM-01',
   journeys: 'DR-ROOM-02',
+  capabilities: 'DR-ROOM-03',
   fit: 'DR-ROOM-04',
   features: 'DR-ROOM-05',
+  brand: 'DR-ROOM-06',
+  infrastructure: 'DR-ROOM-07',
+  documents: 'DR-ROOM-08',
   questions: 'DR-ROOM-09',
   plan: 'DR-ROOM-10',
+  proposal: 'DR-ROOM-11',
+  sandboxSetup: 'DR-ROOM-12',
+  sandboxTry: 'DR-ROOM-13',
 } as const;
 
 /**

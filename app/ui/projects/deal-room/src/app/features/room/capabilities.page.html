@@ -1,0 +1,83 @@
+<wc-page-header [title]="'room.capabilities.title' | transloco" [description]="'room.capabilities.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-03">
+  <dr-section-tabs [current]="ROOM.capabilities" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <div class="dr-cap-bar" role="group" [attr.aria-label]="'room.capabilities.filterLayer' | transloco">
+        <div class="dr-cap-chips">
+          @for (item of layers; track item.id) {
+            <button
+              type="button"
+              class="dr-chip dr-focus"
+              [class.dr-chip--active]="layer() === item.id"
+              [attr.aria-pressed]="layer() === item.id"
+              (click)="layer.set(item.id)"
+            >
+              {{ item.labelKey | transloco }}
+            </button>
+          }
+        </div>
+        <div class="dr-cap-bar__end">
+          <p class="dr-small">
+            {{ 'room.capabilities.count' | transloco : { count: capabilityCount(), domains: visibleDomains().length } }}
+          </p>
+          @if (ctx.canOpen(ROOM.features)) {
+            <a class="dr-action-link dr-focus" [routerLink]="ctx.route(ROOM.features)">
+              {{ 'room.capabilities.openFeatures' | transloco }}
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="dr-cap-stack">
+        @for (dom of visibleDomains(); track dom.id) {
+          <article class="dr-card dr-cap-domain">
+            <header class="dr-cap-domain__head">
+              <h2 class="dr-h2">{{ dom.name }}</h2>
+              <p class="dr-small">{{ dom.summary }}</p>
+            </header>
+
+            <div class="dr-cap-grid">
+              @for (cap of dom.capabilities; track cap.id) {
+                <div class="dr-cap-tile">
+                  <div class="dr-cap-tile__top">
+                    <h3 class="dr-h3">{{ cap.name }}</h3>
+                    @switch (cap.coverage) {
+                      @case ('standard') {
+                        <span class="dr-cov dr-cov--standard">{{ 'room.capabilities.standard' | transloco }}</span>
+                      }
+                      @case ('configured') {
+                        <span class="dr-cov dr-cov--configured">{{ 'room.capabilities.configured' | transloco }}</span>
+                      }
+                      @case ('planned') {
+                        <span class="dr-planned">{{ 'room.capabilities.planned' | transloco : { month: cap.plannedMonth } }}</span>
+                      }
+                    }
+                  </div>
+                  <p class="dr-body">{{ cap.summary }}</p>
+                  @if (cap.requirements.length) {
+                    <div class="dr-cap-refs">
+                      <span class="dr-small">{{ 'room.capabilities.linkedRequirements' | transloco }}:</span>
+                      @for (ref of cap.requirements; track ref) {
+                        <span class="dr-ref-pill">{{ ref }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>

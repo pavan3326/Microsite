@@ -116,6 +116,21 @@ public class RoomService {
         return new Open(g, seat, room, live, mode);
     }
 
+    /**
+     * The guest behind a request, for the room pages kept as a workflow document (RoomWorkspaceService). Same token,
+     * same room check and same screen policy as every page here, so a guest signs in once for the whole room.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> guestFor(String authorization, String roomRef, String screen, boolean write) {
+        Open o = open(authorization, roomRef, screen, write);
+        Map<String, Object> guest = new LinkedHashMap<>();
+        guest.put("guestId", o.guest().guestId());
+        guest.put("roomId", o.room().ref());
+        guest.put("name", o.seat().name());
+        guest.put("persona", o.seat().role());
+        return guest;
+    }
+
     private static RoomRefusal notYours() {
         return new RoomRefusal("NOT-FOUND", "This room is not available to you.");
     }

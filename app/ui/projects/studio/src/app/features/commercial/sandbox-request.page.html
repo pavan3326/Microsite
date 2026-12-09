@@ -1,0 +1,37 @@
+<wc-page-header [title]="'sandbox.request.title' | transloco" [description]="'sandbox.request.intro' | transloco" />
+<section class="cm-page" data-testid="DS-SEL-07">
+  @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
+  @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
+    @case ('error') { <wc-state variant="error" [heading]="'sandbox.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
+    @case ('ready') {
+      <div class="cm-grid">
+        <div class="cm-card">
+          <div><p class="cm-eyebrow">{{ room()?.id }} · {{ infra()?.choices?.region }}</p><h2 class="cm-title">{{ room()?.bank }}</h2><p class="cm-copy">{{ 'sandbox.request.scopeBody' | transloco }}</p></div>
+          <div class="cm-list">
+            @for (featureName of selectedNames; track featureName) { <div class="cm-item"><span>{{ featureName }}</span></div> }
+          </div>
+          <div class="cm-stat"><span class="cm-muted">{{ 'sandbox.request.monthlyHosting' | transloco }}</span><strong>{{ currency(infra()?.estimate?.monthlyHosting ?? 0) }}</strong></div>
+          <div class="cm-stat"><span class="cm-muted">{{ 'sandbox.request.infrastructure' | transloco }}</span><strong>{{ infra()?.choices?.hosting }} · {{ infra()?.choices?.region }}</strong></div>
+          @if (created(); as req) {
+            <div class="cm-note" role="status"><strong>{{ 'sandbox.request.recorded' | transloco }} {{ req.id }}</strong><br />{{ 'sandbox.request.pendingLifecycle' | transloco }}</div>
+          }
+        </div>
+        <aside class="cm-card">
+          <p class="cm-eyebrow">{{ 'sandbox.request.formEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'sandbox.request.formTitle' | transloco }}</h2>
+          @if (canRequest && !created()) {
+            <div class="cm-form">
+              <label class="cm-field"><span class="cm-eyebrow">{{ 'sandbox.request.days' | transloco }}</span><input class="cm-control" type="number" min="1" max="90" [ngModel]="requestedDays()" (ngModelChange)="requestedDays.set(+$event)" /></label>
+              <label class="cm-field"><span class="cm-eyebrow">{{ 'sandbox.request.day0Target' | transloco }}</span><input class="cm-control" type="date" [ngModel]="day0Target()" (ngModelChange)="day0Target.set($event)" /></label>
+              <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'sandbox.request.entities' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="entities()" (ngModelChange)="entities.set($event)" aria-describedby="multi-help"></textarea><span class="cm-muted" id="multi-help">{{ 'sandbox.request.multiHint' | transloco }}</span></label>
+              <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'sandbox.request.notes' | transloco }}</span><textarea class="cm-control" [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea></label>
+            </div>
+            <div class="cm-note">{{ 'sandbox.request.lifecycleDisclaimer' | transloco }}</div>
+            <button type="button" wcButton variant="primary" [disabled]="busy() || !entities().trim() || requestedDays() < 1 || requestedDays() > 90" (click)="request()">{{ 'sandbox.request.submit' | transloco }}</button>
+          } @else if (!created()) { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
+        </aside>
+      </div>
+    }
+  }
+</section>

@@ -237,3 +237,210 @@ export interface SellerQuestionList {
   readonly waiting: number;
   readonly total: number;
 }
+
+export type CapabilityLayer = 'channels' | 'core' | 'operations' | 'foundation';
+export type CapabilityCoverage = 'standard' | 'configured' | 'planned';
+
+export interface CapabilityItem {
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+  readonly coverage: CapabilityCoverage;
+  readonly plannedMonth?: string;
+  readonly featureIds: readonly string[];
+  readonly requirements: readonly string[];
+}
+
+export interface CapabilityDomain {
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+  readonly layer: CapabilityLayer;
+  readonly capabilities: readonly CapabilityItem[];
+}
+
+export interface CapabilityMap {
+  readonly snapshot: RoomSnapshot;
+  readonly domains: readonly CapabilityDomain[];
+}
+
+export interface BrandPalette {
+  readonly id: string;
+  readonly name: string;
+  readonly primaryColor: string;
+  readonly accentColor: string;
+}
+
+export interface BrandProfile {
+  readonly version: number;
+  readonly bankName: string;
+  readonly primaryColor: string;
+  readonly accentColor: string;
+  readonly paletteId: string;
+  readonly logoText: string;
+  readonly logoDataUrl?: string;
+  readonly updatedBy?: string;
+  readonly updatedAt?: string;
+  readonly palettes: readonly BrandPalette[];
+  readonly access: { readonly brand: 'edit' | 'read' };
+}
+
+export interface BrandUpdate {
+  readonly primaryColor: string;
+  readonly accentColor: string;
+  readonly paletteId: string;
+  readonly logoText: string;
+  readonly logoDataUrl?: string;
+}
+
+export type HostingOption = 'saas' | 'dedicated-cloud' | 'private-vpc';
+export type RegionOption = 'uk-london' | 'eu-frankfurt' | 'ch-zurich';
+export type DatabaseOption = 'managed-ha' | 'dedicated-oracle' | 'multi-region';
+export type ResilienceOption = 'standard-995' | 'high-999' | 'active-active-9999';
+export type EnvironmentOption = 'prod-uat' | 'prod-uat-sit' | 'prod-uat-sit-dr';
+
+export interface InfrastructureChoices {
+  readonly hosting: HostingOption;
+  readonly region: RegionOption;
+  readonly database: DatabaseOption;
+  readonly advisers: number;
+  readonly clients: number;
+  readonly resilience: ResilienceOption;
+  readonly environments: EnvironmentOption;
+}
+
+export interface InfrastructureEstimate {
+  readonly currency: string;
+  readonly monthlyHosting: number;
+  readonly annualPlatform: number;
+  readonly implementationOnce: number;
+  readonly yearOneTotal: number;
+  readonly rto: string;
+  readonly rpo: string;
+  readonly residencyOk: boolean;
+  readonly residencyNote: string;
+}
+
+export interface InfrastructurePlan {
+  readonly version: number;
+  readonly choices: InfrastructureChoices;
+  readonly pickedFeatureIds: readonly string[];
+  readonly updatedBy?: string;
+  readonly updatedAt?: string;
+  readonly estimate: InfrastructureEstimate;
+  readonly access: { readonly infrastructure: 'edit' | 'read' };
+}
+
+export type DocumentCategory = 'security' | 'submission' | 'technical';
+
+export interface RoomDocument {
+  readonly id: string;
+  readonly title: string;
+  readonly category: DocumentCategory;
+  readonly summary: string;
+  readonly fileName: string;
+  readonly sizeLabel: string;
+  readonly updatedAt: string;
+  readonly requiresNda: boolean;
+  readonly downloads: number;
+  readonly lastDownloadedAt?: string;
+}
+
+export interface DocumentRoom {
+  readonly snapshot: RoomSnapshot;
+  readonly nda: {
+    readonly version: number;
+    readonly accepted: boolean;
+    readonly acceptedBy?: string;
+    readonly acceptedAt?: string;
+    readonly summary: string;
+    readonly terms: readonly string[];
+    readonly canAccept: boolean;
+  };
+  readonly items: readonly RoomDocument[];
+}
+
+export interface DocumentDownload {
+  readonly id: string;
+  readonly title: string;
+  readonly fileName: string;
+  readonly contentSummary: string;
+  readonly downloadedAt: string;
+}
+
+export type ProposalStatus = 'shared' | 'change_requested' | 'accepted';
+
+export interface ProposalVersionSummary {
+  readonly number: number;
+  readonly date: string;
+  readonly label: string;
+  readonly yearOneTotal: number;
+  readonly weeks: number;
+  readonly changes: readonly string[];
+}
+
+export interface ProposalPhase {
+  readonly name: string;
+  readonly window: string;
+  readonly deliverable: string;
+}
+
+export interface RoomProposal {
+  readonly version: number;
+  readonly ref: string;
+  readonly status: ProposalStatus;
+  readonly validUntil: string;
+  readonly currency: string;
+  readonly summary: string;
+  readonly versions: readonly ProposalVersionSummary[];
+  readonly current: {
+    readonly featuresInScope: number;
+    readonly optionalPicked: readonly string[];
+    readonly weeksToGoLive: number;
+    readonly infrastructureSummary: string;
+    readonly monthlyHosting: number;
+    readonly annualPlatform: number;
+    readonly implementationOnce: number;
+    readonly yearOneTotal: number;
+    readonly phases: readonly ProposalPhase[];
+    readonly assumptions: readonly string[];
+  };
+  readonly changeRequest?: { readonly note: string; readonly by: string; readonly at: string };
+  readonly accepted?: { readonly by: string; readonly at: string; readonly note?: string };
+  readonly access: { readonly decide: 'edit' | 'read'; readonly showCommercials: boolean };
+}
+
+export type SandboxStageState = 'done' | 'active' | 'upcoming';
+
+export interface SandboxStage {
+  readonly id: string;
+  readonly title: string;
+  readonly detail: string;
+  readonly state: SandboxStageState;
+  readonly updatedAt: string;
+}
+
+export interface SandboxRole {
+  readonly id: string;
+  readonly title: string;
+  readonly audience: 'business' | 'technical';
+  readonly summary: string;
+  readonly loginHint: string;
+  readonly walkthrough: readonly string[];
+}
+
+export interface RoomSandbox {
+  readonly version: number;
+  readonly status: 'preparing' | 'ready';
+  readonly progressPct: number;
+  readonly targetDate: string;
+  readonly environmentUrl: string;
+  readonly region: string;
+  readonly brandApplied: { readonly bankName: string; readonly primaryColor: string; readonly accentColor: string };
+  readonly includedFeatures: readonly string[];
+  readonly stages: readonly SandboxStage[];
+  readonly dataPack: { readonly households: number; readonly portfolios: number; readonly accounts: number; readonly instruments: number };
+  readonly roles: readonly SandboxRole[];
+  readonly lastLaunch?: { readonly roleId: string; readonly roleTitle: string; readonly by: string; readonly at: string };
+  readonly access: { readonly launch: 'edit' | 'read' };
+}

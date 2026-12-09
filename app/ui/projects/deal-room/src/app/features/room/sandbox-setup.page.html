@@ -1,0 +1,95 @@
+<wc-page-header [title]="'room.sandboxSetup.title' | transloco" [description]="'room.sandboxSetup.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-12">
+  <dr-section-tabs [current]="ROOM.sandboxSetup" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (sandbox(); as s) {
+        <article class="dr-card dr-sbx-hero">
+          <div class="dr-sbx-meta">
+            <div>
+              <p class="dr-eyebrow">{{ 'room.sandboxSetup.progressLabel' | transloco }}</p>
+              <h2 class="dr-h2">
+                {{ (s.status === 'ready' ? 'room.sandboxSetup.statusReady' : 'room.sandboxSetup.statusPreparing') | transloco }}
+                · {{ s.progressPct }}%
+              </h2>
+            </div>
+            <div class="dr-sbx-pills">
+              <span class="dr-planned">{{ 'room.sandboxSetup.regionLabel' | transloco }}: {{ s.region }}</span>
+              <span class="dr-planned">{{ 'room.sandboxSetup.targetDate' | transloco }}: {{ s.targetDate | wcDate }}</span>
+              <span class="dr-planned">
+                <i class="dr-swatch" [style.background]="s.brandApplied.primaryColor"></i>
+                {{ 'room.sandboxSetup.brandLabel' | transloco }}: {{ s.brandApplied.bankName }}
+              </span>
+              @if (ctx.canOpen(ROOM.sandboxTry)) {
+                <a class="dr-action-link dr-focus" [routerLink]="ctx.route(ROOM.sandboxTry)">
+                  {{ 'room.sandboxSetup.openTry' | transloco }}
+                </a>
+              }
+            </div>
+          </div>
+          <div class="dr-meter"><div class="dr-meter__fill" [style.width.%]="s.progressPct"></div></div>
+        </article>
+
+        <div class="dr-sbx-grid">
+          <article class="dr-card dr-sbx-sec">
+            <h2 class="dr-h2">{{ 'room.sandboxSetup.stagesTitle' | transloco }}</h2>
+            <ol class="dr-stage-list">
+              @for (st of s.stages; track st.id) {
+                <li class="dr-stage" [class.dr-stage--done]="st.state === 'done'">
+                  <span class="dr-stage__dot"></span>
+                  <div class="dr-stage__body">
+                    <h3 class="dr-h3">{{ st.title }}</h3>
+                    <p class="dr-small">{{ st.detail }}</p>
+                  </div>
+                  <span class="dr-small">{{ st.updatedAt | wcDate }}</span>
+                </li>
+              }
+            </ol>
+          </article>
+
+          <div class="dr-sbx-side">
+            <article class="dr-card dr-sbx-sec">
+              <h2 class="dr-h2">{{ 'room.sandboxSetup.dataPackTitle' | transloco }}</h2>
+              <div class="dr-data-grid">
+                <div class="dr-data-tile">
+                  <span class="dr-small">{{ 'room.sandboxSetup.households' | transloco }}</span>
+                  <strong>{{ s.dataPack.households | number }}</strong>
+                </div>
+                <div class="dr-data-tile">
+                  <span class="dr-small">{{ 'room.sandboxSetup.portfolios' | transloco }}</span>
+                  <strong>{{ s.dataPack.portfolios | number }}</strong>
+                </div>
+                <div class="dr-data-tile">
+                  <span class="dr-small">{{ 'room.sandboxSetup.accounts' | transloco }}</span>
+                  <strong>{{ s.dataPack.accounts | number }}</strong>
+                </div>
+                <div class="dr-data-tile">
+                  <span class="dr-small">{{ 'room.sandboxSetup.instruments' | transloco }}</span>
+                  <strong>{{ s.dataPack.instruments | number }}</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="dr-card dr-sbx-sec">
+              <h2 class="dr-h2">{{ 'room.sandboxSetup.featuresTitle' | transloco }}</h2>
+              <div class="dr-mod-chips">
+                @for (feat of s.includedFeatures; track feat) {
+                  <span class="dr-planned">{{ feat }}</span>
+                }
+              </div>
+            </article>
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

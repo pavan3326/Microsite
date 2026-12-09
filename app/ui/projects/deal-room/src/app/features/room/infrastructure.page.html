@@ -1,0 +1,200 @@
+<wc-page-header [title]="'room.infrastructure.title' | transloco" [description]="'room.infrastructure.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-07">
+  <dr-section-tabs [current]="ROOM.infrastructure" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="6" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (!canEdit()) {
+        <wc-banner tone="info" [title]="'room.infrastructure.readOnly' | transloco" />
+      }
+
+      <div class="dr-infra-layout">
+        <div class="dr-card dr-infra-form">
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec1' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec1Hint' | transloco }}</p>
+            <div class="dr-choice-grid">
+              @for (opt of hostingOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="dr-choice dr-focus"
+                  [class.dr-choice--on]="choices().hosting === opt.id"
+                  [disabled]="!canEdit()"
+                  (click)="patch('hosting', opt.id)"
+                >
+                  <strong>{{ opt.title | transloco }}</strong>
+                  <span>{{ opt.desc | transloco }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec2' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec2Hint' | transloco }}</p>
+            <div class="dr-choice-grid">
+              @for (opt of regionOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="dr-choice dr-focus"
+                  [class.dr-choice--on]="choices().region === opt.id"
+                  [disabled]="!canEdit()"
+                  (click)="patch('region', opt.id)"
+                >
+                  <strong>{{ opt.title | transloco }}</strong>
+                  <span>{{ opt.desc | transloco }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec3' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec3Hint' | transloco }}</p>
+            <div class="dr-choice-grid">
+              @for (opt of dbOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="dr-choice dr-focus"
+                  [class.dr-choice--on]="choices().database === opt.id"
+                  [disabled]="!canEdit()"
+                  (click)="patch('database', opt.id)"
+                >
+                  <strong>{{ opt.title | transloco }}</strong>
+                  <span>{{ opt.desc | transloco }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec4' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec4Hint' | transloco }}</p>
+            <div class="dr-sliders">
+              <label class="dr-slider">
+                <div class="dr-slider__head">
+                  <span class="dr-body">{{ 'room.infrastructure.advisersLabel' | transloco }}</span>
+                  <strong>{{ choices().advisers | number }}</strong>
+                </div>
+                <input
+                  type="range"
+                  min="25"
+                  max="1000"
+                  step="5"
+                  [disabled]="!canEdit()"
+                  [ngModel]="choices().advisers"
+                  (ngModelChange)="patch('advisers', +$event)"
+                />
+              </label>
+
+              <label class="dr-slider">
+                <div class="dr-slider__head">
+                  <span class="dr-body">{{ 'room.infrastructure.clientsLabel' | transloco }}</span>
+                  <strong>{{ choices().clients | number }}</strong>
+                </div>
+                <input
+                  type="range"
+                  min="5000"
+                  max="250000"
+                  step="5000"
+                  [disabled]="!canEdit()"
+                  [ngModel]="choices().clients"
+                  (ngModelChange)="patch('clients', +$event)"
+                />
+              </label>
+            </div>
+          </section>
+
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec5' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec5Hint' | transloco }}</p>
+            <div class="dr-choice-grid">
+              @for (opt of resilienceOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="dr-choice dr-focus"
+                  [class.dr-choice--on]="choices().resilience === opt.id"
+                  [disabled]="!canEdit()"
+                  (click)="patch('resilience', opt.id)"
+                >
+                  <strong>{{ opt.title | transloco }}</strong>
+                  <span>{{ opt.desc | transloco }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="dr-cfg-sec">
+            <h2 class="dr-h2">{{ 'room.infrastructure.sec6' | transloco }}</h2>
+            <p class="dr-small">{{ 'room.infrastructure.sec6Hint' | transloco }}</p>
+            <div class="dr-choice-grid">
+              @for (opt of envOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="dr-choice dr-focus"
+                  [class.dr-choice--on]="choices().environments === opt.id"
+                  [disabled]="!canEdit()"
+                  (click)="patch('environments', opt.id)"
+                >
+                  <strong>{{ opt.title | transloco }}</strong>
+                  <span>{{ opt.desc | transloco }}</span>
+                </button>
+              }
+            </div>
+          </section>
+        </div>
+
+        <aside class="dr-card dr-infra-summary">
+          <h2 class="dr-h2">{{ 'room.infrastructure.summaryTitle' | transloco }}</h2>
+
+          <div class="dr-sum-rows">
+            <div class="dr-sum-row">
+              <span>{{ 'room.infrastructure.monthlyHosting' | transloco }}</span>
+              <strong>{{ liveEstimate().monthlyHosting | currency : liveEstimate().currency : 'symbol' : '1.0-0' }}</strong>
+            </div>
+            <div class="dr-sum-row">
+              <span>{{ 'room.infrastructure.annualPlatform' | transloco }}</span>
+              <strong>{{ liveEstimate().annualPlatform | currency : liveEstimate().currency : 'symbol' : '1.0-0' }}</strong>
+            </div>
+            <div class="dr-sum-row">
+              <span>{{ 'room.infrastructure.implementation' | transloco }}</span>
+              <strong>{{ liveEstimate().implementationOnce | currency : liveEstimate().currency : 'symbol' : '1.0-0' }}</strong>
+            </div>
+          </div>
+
+          <div class="dr-sum-total">
+            <span>{{ 'room.infrastructure.yearOne' | transloco }}</span>
+            <strong>{{ liveEstimate().yearOneTotal | currency : liveEstimate().currency : 'symbol' : '1.0-0' }}</strong>
+          </div>
+
+          <div class="dr-sum-rows">
+            <div class="dr-sum-row">
+              <span>{{ 'room.infrastructure.rtoLabel' | transloco }}</span>
+              <strong>{{ liveEstimate().rto }}</strong>
+            </div>
+            <div class="dr-sum-row">
+              <span>{{ 'room.infrastructure.rpoLabel' | transloco }}</span>
+              <strong>{{ liveEstimate().rpo }}</strong>
+            </div>
+          </div>
+
+          <wc-banner [tone]="liveEstimate().residencyOk ? 'success' : 'warning'" [title]="liveEstimate().residencyNote" />
+
+          @if (canEdit()) {
+            <button type="button" wcButton variant="primary" [disabled]="saving()" (click)="save()">
+              {{ 'room.infrastructure.save' | transloco }}
+            </button>
+          }
+        </aside>
+      </div>
+    }
+  }
+</section>

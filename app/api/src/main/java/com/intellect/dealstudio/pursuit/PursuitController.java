@@ -1,0 +1,135 @@
+package com.intellect.dealstudio.pursuit;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.intellect.dealstudio.config.WebConfig;
+import com.intellect.dealstudio.iam.Caller;
+
+@RestController
+@RequestMapping(WebConfig.API + "/pursuit")
+public class PursuitController {
+    private final PursuitService service;
+
+    public PursuitController(PursuitService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/brand-extract")
+    public Map<String, Object> extract(Caller c, @RequestBody Map<String, Object> body) {
+        return service.extract(c, body);
+    }
+
+    @GetMapping("/rooms")
+    public Map<String, Object> rooms(Caller c) {
+        return Map.of("items", service.rooms(c));
+    }
+
+    @PostMapping("/rooms")
+    public ResponseEntity<Map<String, Object>> createRoom(Caller c, @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                           @RequestBody Map<String, Object> body) {
+        Map<String, Object> room = service.createRoom(c, key, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @PostMapping("/rooms/{roomId}/guards/{guardId}/actions/resolve")
+    public ResponseEntity<Map<String, Object>> resolveGuard(Caller c, @PathVariable String roomId, @PathVariable String guardId,
+                                                               @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.resolveGuard(c, roomId, guardId, match));
+    }
+
+    @PostMapping("/rooms/{roomId}/actions/submit-approval")
+    public ResponseEntity<Map<String, Object>> submitRoom(Caller c, @PathVariable String roomId,
+                                                            @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.submitRoom(c, roomId, match));
+    }
+
+    @PostMapping("/rooms/{roomId}/actions/approve")
+    public ResponseEntity<Map<String, Object>> approveRoom(Caller c, @PathVariable String roomId,
+                                                             @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.approveRoom(c, roomId, match));
+    }
+
+    @PostMapping("/rooms/{roomId}/actions/return")
+    public ResponseEntity<Map<String, Object>> returnRoom(Caller c, @PathVariable String roomId,
+                                                            @RequestHeader(value = "If-Match", required = false) String match,
+                                                            @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.returnRoom(c, roomId, match, body));
+    }
+
+    @PostMapping("/rooms/{roomId}/versions")
+    public ResponseEntity<Map<String, Object>> createVersion(Caller c, @PathVariable String roomId,
+                                                                @RequestHeader(value = "If-Match", required = false) String match,
+                                                                @RequestBody Map<String, Object> body) {
+        Map<String, Object> room = service.createVersion(c, roomId, match, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @PostMapping("/rooms/{roomId}/versions/{versionNumber}/actions/approve")
+    public ResponseEntity<Map<String, Object>> approveVersion(Caller c, @PathVariable String roomId, @PathVariable int versionNumber,
+                                                                @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.approveVersion(c, roomId, versionNumber, match));
+    }
+
+    @PostMapping("/rooms/{roomId}/guests")
+    public ResponseEntity<Map<String, Object>> inviteGuest(Caller c, @PathVariable String roomId,
+                                                             @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                             @RequestBody Map<String, Object> body) {
+        return ResponseEntity.status(201).body(service.inviteGuest(c, roomId, key, body));
+    }
+
+    @PostMapping("/rooms/{roomId}/guests/{guestId}/actions/{action}")
+    public ResponseEntity<Map<String, Object>> guestAction(Caller c, @PathVariable String roomId, @PathVariable String guestId,
+                                                             @PathVariable String action,
+                                                             @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.guestAction(c, roomId, guestId, action, match));
+    }
+
+    @GetMapping("/opportunities")
+    public Map<String, Object> opportunities(Caller c) {
+        return Map.of("items", service.opportunities(c));
+    }
+
+    @PostMapping("/opportunities")
+    public ResponseEntity<Map<String, Object>> createOpportunity(Caller c, @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                                   @RequestBody Map<String, Object> body) {
+        Map<String, Object> opportunity = service.createOpportunity(c, key, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(opportunity.get("version"))).body(opportunity);
+    }
+
+    @PutMapping("/opportunities/{ref}")
+    public ResponseEntity<Map<String, Object>> updateOpportunity(Caller c, @PathVariable String ref,
+                                                                   @RequestHeader(value = "If-Match", required = false) String match,
+                                                                   @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.updateOpportunity(c, ref, match, body));
+    }
+
+    @PostMapping("/opportunities/{ref}/actions/advance")
+    public ResponseEntity<Map<String, Object>> advance(Caller c, @PathVariable String ref,
+                                                          @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.advance(c, ref, match));
+    }
+
+    @PostMapping("/opportunities/{ref}/actions/bid-decision")
+    public ResponseEntity<Map<String, Object>> bidDecision(Caller c, @PathVariable String ref,
+                                                             @RequestHeader(value = "If-Match", required = false) String match,
+                                                             @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.bidDecision(c, ref, match, body));
+    }
+
+    @PostMapping("/opportunities/{ref}/actions/close")
+    public ResponseEntity<Map<String, Object>> close(Caller c, @PathVariable String ref,
+                                                       @RequestHeader(value = "If-Match", required = false) String match,
+                                                       @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.close(c, ref, match, body));
+    }
+}

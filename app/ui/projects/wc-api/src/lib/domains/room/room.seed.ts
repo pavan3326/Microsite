@@ -9,7 +9,10 @@
  * every string here).
  */
 import { BID_DEMO } from '../bid/bid.seed';
-import type { Feature, Journey, PlanSide, QuestionTopic, RoomPerson } from './room.models';
+import type {
+  BrandPalette, CapabilityDomain, Feature, InfrastructureChoices, Journey, PlanSide, ProposalPhase,
+  ProposalVersionSummary, QuestionTopic, RoomDocument, RoomPerson, SandboxRole, SandboxStage,
+} from './room.models';
 import { publishRequirements } from './room.publish';
 
 export const ROOM_ID = 'ROOM-1001';
@@ -261,3 +264,247 @@ export const ROOM_INVITES: readonly InviteRecord[] = [
 
 /** Where a personal link opens the room. */
 export const ROOM_LINK_BASE = 'http://localhost:4267/invite';
+export const ROOM_CAPABILITY_DOMAINS: readonly CapabilityDomain[] = [
+  {
+    id: 'dom-client',
+    name: 'Client and adviser channels',
+    summary: 'How your advisers and clients meet, view holdings and approve actions.',
+    layer: 'channels',
+    capabilities: [
+      { id: 'cap-onb', name: 'Family and trust onboarding', summary: 'Joint, minor and trust applications with checks per holder.', coverage: 'standard', featureIds: ['F-ONB', 'O-TRUST', 'O-EKYC'], requirements: ['A.19', 'A.07', 'A.31', 'A.38'] },
+      { id: 'cap-rm', name: 'Relationship manager workspace', summary: 'Household totals, revenue, flows and meeting prep on one screen.', coverage: 'standard', featureIds: ['O-RMDASH'], requirements: ['D.15'] },
+      { id: 'cap-mob', name: 'Client mobile and web portal', summary: 'Portfolios, statements and orders in your own brand.', coverage: 'configured', featureIds: ['O-APP', 'F-STM'], requirements: ['D.03'] },
+    ],
+  },
+  {
+    id: 'dom-advice',
+    name: 'Advisory and discretionary core',
+    summary: 'Suitability, model portfolios, mandate checks and goal planning.',
+    layer: 'core',
+    capabilities: [
+      { id: 'cap-suit', name: 'Suitability and risk profiling', summary: 'Questionnaires and scoring rules configured to your policy.', coverage: 'standard', featureIds: ['O-SUIT', 'O-ESG'], requirements: ['B.41'] },
+      { id: 'cap-port', name: 'Discretionary portfolio management', summary: 'Mandates, tax-lot holdings, drift alerts and bulk rebalancing.', coverage: 'standard', featureIds: ['F-PORT', 'O-REBAL'], requirements: ['B.04', 'B.09', 'B.33'] },
+      { id: 'cap-goal', name: 'Goal-based planning', summary: 'Client goals with projected cash flows and review triggers.', coverage: 'planned', plannedMonth: 'Jun 2027', featureIds: ['O-GOALS'], requirements: ['B.58'] },
+    ],
+  },
+  {
+    id: 'dom-ops',
+    name: 'Orders, settlement and reporting',
+    summary: 'Electronic broker routing, fills and branded client statements.',
+    layer: 'operations',
+    capabilities: [
+      { id: 'cap-ord', name: 'Order routing and execution', summary: 'Single and bulk orders routed to brokers with live partial fills.', coverage: 'standard', featureIds: ['F-ORD'], requirements: ['C.05'] },
+      { id: 'cap-frac', name: 'Fractional fund orders', summary: 'Part-unit fund orders placed directly from the client app.', coverage: 'planned', plannedMonth: 'Jun 2027', featureIds: ['O-FRAC'], requirements: ['C.24'] },
+      { id: 'cap-rep', name: 'Statements and regulatory packs', summary: 'Quarterly statements, annual costs reports and bilingual output.', coverage: 'configured', featureIds: ['F-STM', 'O-WELSH'], requirements: ['D.03', 'D.21'] },
+    ],
+  },
+  {
+    id: 'dom-found',
+    name: 'Integration, security and residency',
+    summary: 'Open services, your identity provider and UK-hosted controls.',
+    layer: 'foundation',
+    capabilities: [
+      { id: 'cap-api', name: 'Open services and events', summary: 'Documented services and real-time webhooks for your channels.', coverage: 'standard', featureIds: ['F-API'], requirements: ['E.12'] },
+      { id: 'cap-sso', name: 'Identity, access and audit', summary: 'Single sign-on, multi-factor checks and tamper-evident logs.', coverage: 'standard', featureIds: ['F-SSO'], requirements: ['F.03'] },
+    ],
+  },
+];
+
+export const ROOM_BRAND_PALETTES: readonly BrandPalette[] = [
+  { id: 'forest-gold', name: 'Forest and gold', primaryColor: '#1D4A33', accentColor: '#BF9659' },
+  { id: 'navy-copper', name: 'Mayfair navy and copper', primaryColor: '#1B365D', accentColor: '#B87333' },
+  { id: 'slate-teal', name: 'Slate and deep teal', primaryColor: '#243B4A', accentColor: '#2B7A78' },
+  { id: 'claret-sand', name: 'Claret and warm sand', primaryColor: '#5C2232', accentColor: '#C59B5F' },
+  { id: 'pine-amber', name: 'Highland pine and amber', primaryColor: '#16382C', accentColor: '#C68B2C' },
+];
+
+export const ROOM_BRAND_DEFAULT = {
+  version: 1,
+  bankName: BID_DEMO.bid.account,
+  primaryColor: '#1D4A33',
+  accentColor: '#BF9659',
+  paletteId: 'forest-gold',
+  logoText: 'Ashcombe & Hale',
+  updatedBy: 'Sam Okafor',
+  updatedAt: '2027-01-08T16:30:00Z',
+};
+
+export const ROOM_INFRA_DEFAULT: { readonly version: number; readonly choices: InfrastructureChoices; readonly updatedBy: string; readonly updatedAt: string } = {
+  version: 1,
+  choices: {
+    hosting: 'dedicated-cloud',
+    region: 'uk-london',
+    database: 'managed-ha',
+    advisers: 140,
+    clients: 45000,
+    resilience: 'high-999',
+    environments: 'prod-uat-sit',
+  },
+  updatedBy: 'Li Wei',
+  updatedAt: '2027-01-08T16:30:00Z',
+};
+
+export const ROOM_NDA_DEFAULT = {
+  version: 1,
+  accepted: false,
+  summary: 'Mutual confidentiality covering our security architecture, independent test summaries and commercial terms.',
+  terms: [
+    'All architecture, security and commercial documents shared in this room are confidential to Ashcombe & Hale Private Bank and Intellect.',
+    'Documents may be shared only with members of your evaluation team and professional advisers bound by equivalent confidentiality.',
+    'Access is logged by person and date for your compliance records.',
+  ],
+};
+
+export const ROOM_DOCUMENTS_DEFAULT: readonly RoomDocument[] = [
+  {
+    id: 'DOC-SUB-01',
+    title: 'Executive summary and platform overview',
+    category: 'submission',
+    summary: 'Overview of the platform, delivery approach and team for your wealth replacement programme.',
+    fileName: 'Ashcombe-Hale-Executive-Summary.txt',
+    sizeLabel: '1.4 MB',
+    updatedAt: '2027-01-08',
+    requiresNda: false,
+    downloads: 2,
+  },
+  {
+    id: 'DOC-SUB-02',
+    title: 'Completed requirements response pack',
+    category: 'submission',
+    summary: 'Signed answers mapped to your scoring scale and section numbering.',
+    fileName: 'Ashcombe-Hale-Requirements-Response.txt',
+    sizeLabel: '2.8 MB',
+    updatedAt: '2027-01-08',
+    requiresNda: false,
+    downloads: 1,
+  },
+  {
+    id: 'DOC-TECH-01',
+    title: 'UK cloud reference architecture',
+    category: 'technical',
+    summary: 'Network topology, UK London residency, key management and single sign-on integration guide.',
+    fileName: 'Ashcombe-Hale-UK-Architecture.txt',
+    sizeLabel: '3.2 MB',
+    updatedAt: '2027-01-08',
+    requiresNda: false,
+    downloads: 1,
+  },
+  {
+    id: 'DOC-SEC-01',
+    title: 'ISO 27001 and SOC 2 Type II attestation pack',
+    category: 'security',
+    summary: 'Current independent audit certificates and scope statements for UK-hosted operations.',
+    fileName: 'Intellect-ISO27001-SOC2-Pack.txt',
+    sizeLabel: '4.1 MB',
+    updatedAt: '2027-01-05',
+    requiresNda: true,
+    downloads: 0,
+  },
+  {
+    id: 'DOC-SEC-02',
+    title: 'Independent penetration test summary',
+    category: 'security',
+    summary: 'Latest CREST-accredited application and cloud security test summary with remediation status.',
+    fileName: 'Intellect-PenTest-Summary-2026.txt',
+    sizeLabel: '1.9 MB',
+    updatedAt: '2027-01-05',
+    requiresNda: true,
+    downloads: 0,
+  },
+  {
+    id: 'DOC-SEC-03',
+    title: 'Data protection and UK GDPR schedule',
+    category: 'security',
+    summary: 'Sub-processor register, encryption standards and breach notification commitments.',
+    fileName: 'Intellect-UK-GDPR-Schedule.txt',
+    sizeLabel: '1.1 MB',
+    updatedAt: '2027-01-06',
+    requiresNda: true,
+    downloads: 0,
+  },
+];
+
+export const ROOM_PROPOSAL_DEFAULT = {
+  version: 2,
+  ref: 'PROP-AH-2027-02',
+  status: 'shared' as const,
+  validUntil: '2027-03-31',
+  currency: 'GBP',
+  summary: 'A UK-hosted wealth platform for Ashcombe & Hale Private Bank covering family onboarding, discretionary portfolios, broker routing and branded client reporting, delivered in three structured phases.',
+  versions: [
+    {
+      number: 1,
+      date: '2026-12-22',
+      label: 'Initial outline',
+      yearOneTotal: 428000,
+      weeks: 18,
+      changes: ['Base platform scope across onboarding, portfolios, orders and statements', 'Initial UK cloud sizing for 100 advisers'],
+    },
+    {
+      number: 2,
+      date: '2027-01-08',
+      label: 'Updated with your scope and UK hosting',
+      yearOneTotal: 486000,
+      weeks: 22,
+      changes: ['Added Suitability and Client mobile app from your feature choices', 'Updated UK London dedicated cloud with high-availability database'],
+    },
+  ] satisfies readonly ProposalVersionSummary[],
+  phases: [
+    { name: 'Phase 1: Foundation and brand', window: 'Weeks 1 to 6', deliverable: 'UK environments, single sign-on, your brand and sample portfolio migration' },
+    { name: 'Phase 2: Core journeys and integration', window: 'Weeks 7 to 16', deliverable: 'Onboarding, discretionary rebalancing, broker routing and client statements' },
+    { name: 'Phase 3: Acceptance and go-live', window: 'Weeks 17 to go-live', deliverable: 'Parallel run, regulatory checks, adviser training and live cut-over' },
+  ] satisfies readonly ProposalPhase[],
+  assumptions: [
+    'Prices are in GBP, exclude VAT and remain valid until 31 March 2027.',
+    'Hosting and platform fees adjust automatically if you change your feature or hosting choices in this room.',
+    'Single sign-on uses your existing SAML 2.0 or OpenID Connect identity provider.',
+    'Data migration covers up to 45,000 active client portfolios from a single source extract.',
+  ],
+};
+
+export const ROOM_SANDBOX_STAGES: readonly SandboxStage[] = [
+  { id: 'ST-1', title: 'UK London environment reserved', detail: 'Isolated UK cloud workspace with encryption keys generated.', state: 'done', updatedAt: '2027-01-08' },
+  { id: 'ST-2', title: 'Selected modules enabled', detail: 'Core wealth modules plus your optional feature choices activated.', state: 'done', updatedAt: '2027-01-09' },
+  { id: 'ST-3', title: 'Your brand colours applied', detail: 'Header, statements and client app styled with your saved brand choices.', state: 'done', updatedAt: '2027-01-09' },
+  { id: 'ST-4', title: 'Sample UK wealth data loaded', detail: '120 households, 340 portfolios and 480 instruments ready for evaluation.', state: 'done', updatedAt: '2027-01-10' },
+  { id: 'ST-5', title: 'Access ready for your team', detail: 'Evaluation logins and guided walkthroughs active for business and IT reviewers.', state: 'done', updatedAt: '2027-01-10' },
+];
+
+export const ROOM_SANDBOX_ROLES: readonly SandboxRole[] = [
+  {
+    id: 'role-rm',
+    title: 'Relationship manager',
+    audience: 'business',
+    summary: 'Open a joint and minor family account, run suitability checks and review a household summary.',
+    loginHint: 'rm.demo@ashcombe-eval.example',
+    walkthrough: [
+      'Open the Whitmore family household view to inspect combined assets and cash.',
+      'Start a new junior account linked to the parents with guardian checks.',
+      'Generate a branded quarterly portfolio review pack.',
+    ],
+  },
+  {
+    id: 'role-pm',
+    title: 'Discretionary portfolio manager',
+    audience: 'business',
+    summary: 'Inspect model drift across client books, check mandate limits and stage bulk orders.',
+    loginHint: 'pm.demo@ashcombe-eval.example',
+    walkthrough: [
+      'Open the Balanced Growth model and inspect portfolios drifting beyond 2%.',
+      'Run a rebalance proposal and review pre-trade suitability alerts.',
+      'Release staged orders and inspect simulated broker fills.',
+    ],
+  },
+  {
+    id: 'role-it',
+    title: 'IT and security architect',
+    audience: 'technical',
+    summary: 'Test single sign-on claims, inspect OpenAPI services and review tamper-evident audit logs.',
+    loginHint: 'it.demo@ashcombe-eval.example',
+    walkthrough: [
+      'Inspect the OIDC single sign-on configuration and role mapping.',
+      'Call the portfolio holdings service with a scoped evaluation token.',
+      'Verify audit log entries and UK London data residency headers.',
+    ],
+  },
+];

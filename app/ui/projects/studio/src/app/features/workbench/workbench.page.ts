@@ -29,6 +29,7 @@ import {
   LucideFileDiff,
   LucideHand,
   LucideInbox,
+  LucideHourglass,
   LucideLayers,
   LucideList,
   LucideLock,
@@ -88,7 +89,7 @@ import {
 
 type View = 'focus' | 'grid';
 const SCREEN = { workbench: 'DS-BID-04', bulk: 'DS-BID-05', grid: 'DS-BID-07' } as const;
-const LANE_ICONS = { needs: LucideInbox, costs: LucideCoins, confident: LucideBadgeCheck, done: LucideCheck, all: LucideList } as const;
+const LANE_ICONS = { needs: LucideInbox, held: LucideHourglass, costs: LucideCoins, confident: LucideBadgeCheck, done: LucideCheck, all: LucideList } as const;
 
 /**
  * DS-BID-04 Requirements workbench, DS-BID-07 its grid with totals, and DS-BID-05 bulk accept (slice 1b, 8 Dec 2026).

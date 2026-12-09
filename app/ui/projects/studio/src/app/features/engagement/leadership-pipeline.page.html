@@ -1,0 +1,104 @@
+<wc-page-header [title]="'engagement.leadership.title' | transloco" [description]="'engagement.leadership.intro' | transloco">
+  <div wcPageActions>
+    <a class="eng-button" [routerLink]="ctx.routeOf('DS-SEL-02')">{{ 'engagement.leadership.workspaceLink' | transloco }}</a>
+  </div>
+</wc-page-header>
+
+@switch (state()) {
+  @case ('loading') { <section class="eng-surface"><wc-skeleton preset="record-header" /></section> }
+  @case ('error') {
+    <wc-state variant="error" size="page" [heading]="'engagement.common.loadError' | transloco" [body]="error()">
+      <button class="eng-button eng-button--primary" type="button" (click)="load()">{{ 'engagement.common.retry' | transloco }}</button>
+    </wc-state>
+  }
+  @default {
+    @if (data(); as pipeline) {
+      <main class="eng-page" data-testid="DS-LDR-01__command-centre">
+        <section class="eng-leader-band">
+          <div class="eng-leader-band__intro">
+            <p class="eng-kicker">{{ 'engagement.leadership.weeklyReview' | transloco }}</p>
+            <h2>{{ 'engagement.leadership.signalTitle' | transloco }}</h2>
+            <p>{{ 'engagement.leadership.signalCopy' | transloco }}</p>
+          </div>
+          <div class="eng-leader-total">
+            <span>{{ 'engagement.leadership.openValue' | transloco }}</span>
+            <strong>{{ pipeline.totalOpenValue | currency:'GBP':'symbol':'1.0-0' }}</strong>
+            <small>{{ 'engagement.leadership.roomsPublished' | transloco: { count: pipeline.activeRooms } }}</small>
+          </div>
+        </section>
+
+        <section class="eng-leader-kpis" aria-label="Pipeline summary">
+          <article><span>{{ 'engagement.leadership.openPipeline' | transloco }}</span><strong>{{ openCount() }}</strong><small>{{ 'engagement.leadership.openPipelineNote' | transloco }}</small></article>
+          <article><span>{{ 'engagement.leadership.activeBuyerRooms' | transloco }}</span><strong>{{ pipeline.activeRooms }}</strong><small>{{ 'engagement.leadership.activeBuyerRoomsNote' | transloco }}</small></article>
+          <article><span>{{ 'engagement.leadership.attention' | transloco }}</span><strong>{{ pipeline.alerts.length }}</strong><small>{{ 'engagement.leadership.attentionNote' | transloco }}</small></article>
+          <article><span>{{ 'engagement.leadership.engagementCoverage' | transloco }}</span><strong>{{ totalEngaged() }}</strong><small>{{ 'engagement.leadership.engagementCoverageNote' | transloco }}</small></article>
+        </section>
+
+        <section class="eng-leader-grid">
+          <section class="eng-surface" aria-labelledby="eng-pipeline-title">
+            <header class="eng-section-head">
+              <div><p class="eng-kicker">{{ 'engagement.leadership.valueByStage' | transloco }}</p><h2 id="eng-pipeline-title">{{ 'engagement.leadership.pipelineTitle' | transloco }}</h2></div>
+              <span class="eng-tag">{{ 'engagement.leadership.liveSnapshot' | transloco }}</span>
+            </header>
+            <div class="eng-stage-value-list" role="list">
+              @for (item of pipeline.stages; track item.stage) {
+                <div class="eng-stage-value" role="listitem">
+                  <a [routerLink]="ctx.routeOf('DS-SEL-02')" [queryParams]="{ stage: item.stage }" class="eng-stage-value__label">
+                    <strong>{{ item.stage }}</strong><span>{{ ('engagement.workspace.stageNames.' + item.stage) | transloco }}</span>
+                  </a>
+                  <div class="eng-value-meter" role="meter" [attr.aria-label]="'engagement.leadership.valueFor' | transloco: { stage: item.stage }" aria-valuemin="0" [attr.aria-valuemax]="maxStageValue()" [attr.aria-valuenow]="item.value">
+                    <span [style.width.%]="item.value / maxStageValue() * 100"></span>
+                  </div>
+                  <span class="eng-stage-value__count">{{ item.count }} {{ 'engagement.leadership.deals' | transloco }}</span>
+                  <strong class="eng-stage-value__money">{{ item.value | currency:'GBP':'symbol':'1.0-0' }}</strong>
+                </div>
+              }
+            </div>
+            <p class="eng-footnote">{{ 'engagement.leadership.valueFootnote' | transloco }}</p>
+          </section>
+
+          <section class="eng-surface" aria-labelledby="eng-engagement-title">
+            <header class="eng-section-head">
+              <div><p class="eng-kicker">{{ 'engagement.leadership.buyerSignals' | transloco }}</p><h2 id="eng-engagement-title">{{ 'engagement.leadership.engagementMix' | transloco }}</h2></div>
+            </header>
+            <div class="eng-engagement-mix">
+              @for (item of pipeline.engagement; track item.label) {
+                <div class="eng-mix-row">
+                  <span class="eng-mix-dot" [class]="'eng-mix-dot eng-mix-dot--' + item.label"></span>
+                  <span>{{ ('engagement.intelligence.scoreBand.' + item.label) | transloco }}</span>
+                  <div class="eng-mix-track" role="meter" [attr.aria-label]="'engagement.leadership.distributionFor' | transloco: { band: item.label }" aria-valuemin="0" [attr.aria-valuemax]="totalEngaged()" [attr.aria-valuenow]="item.count"><span [style.width.%]="totalEngaged() ? item.count / totalEngaged() * 100 : 0"></span></div>
+                  <strong>{{ item.count }}</strong>
+                </div>
+              }
+            </div>
+            <div class="eng-engagement-summary">
+              <span>{{ 'engagement.leadership.totalTracked' | transloco }}</span>
+              <strong>{{ totalEngaged() }}</strong>
+              <p>{{ 'engagement.leadership.signalDefinition' | transloco }}</p>
+            </div>
+          </section>
+        </section>
+
+        <section class="eng-surface eng-alerts" aria-labelledby="eng-alert-title">
+          <header class="eng-section-head">
+            <div><p class="eng-kicker">{{ 'engagement.leadership.managementByException' | transloco }}</p><h2 id="eng-alert-title">{{ 'engagement.leadership.attentionTitle' | transloco }}</h2></div>
+            <span class="eng-count">{{ pipeline.alerts.length }}</span>
+          </header>
+          @if (!pipeline.alerts.length) {
+            <div class="eng-empty-filter"><strong>{{ 'engagement.leadership.noAlerts' | transloco }}</strong><p>{{ 'engagement.leadership.noAlertsCopy' | transloco }}</p></div>
+          } @else {
+            <div class="eng-alert-list">
+              @for (alert of pipeline.alerts; track alert.id) {
+                <article [class]="'eng-alert-card eng-alert-card--' + alert.severity">
+                  <span class="eng-alert-stage">{{ alert.stage }}</span>
+                  <div><h3>{{ alert.accountName }}</h3><p>{{ alert.message }}</p></div>
+                  <a class="eng-inline-link" [routerLink]="ctx.routeOf('DS-SEL-09')" [queryParams]="{ opportunityRef: alert.opportunityRef }">{{ 'engagement.leadership.reviewDeal' | transloco }}</a>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </main>
+    }
+  }
+}

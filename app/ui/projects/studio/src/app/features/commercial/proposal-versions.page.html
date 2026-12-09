@@ -1,0 +1,57 @@
+<wc-page-header [title]="'commercial.versions.title' | transloco" [description]="'commercial.versions.intro' | transloco" />
+<section class="cm-page" data-testid="DS-DSK-04">
+  @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
+  @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
+  @switch (state()) {
+    @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
+    @case ('error') { <wc-state variant="error" [heading]="'commercial.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
+    @case ('ready') {
+      @if (proposals().length) {
+        <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.choose' | transloco }}</span><select class="cm-control" [ngModel]="selectedId()" (ngModelChange)="select($event)">@for (p of proposals(); track p.id) { <option [value]="p.id">{{ p.roomName }} · {{ p.id }}</option> }</select></label>
+      }
+      @if (current; as p) {
+        <div class="cm-grid">
+          <div class="cm-card">
+            <div class="cm-head"><div><p class="cm-eyebrow">{{ p.id }} · {{ p.roomName }}</p><h2 class="cm-title">{{ 'commercial.versions.timelineTitle' | transloco }}</h2></div><span class="cm-pill">{{ 'commercial.versions.versionCount' | transloco : { count: p.versions.length } }}</span></div>
+            <div class="cm-list">
+              @for (v of p.versions; track v.number) {
+                <article class="cm-item">
+                  <div class="cm-row"><strong>v{{ v.number }} · {{ money(p, v.yearOneTotal) }}</strong><span class="cm-pill">{{ v.createdBy }} · {{ v.createdAt | date:'mediumDate' }}</span></div>
+                  <p class="cm-copy">{{ v.reason }}</p>
+                  <div class="cm-row"><span class="cm-muted">{{ 'commercial.proposal.discount' | transloco }} {{ v.discountPct }}%</span><span class="cm-muted">{{ v.features.length }} {{ 'commercial.proposal.scopeColumn' | transloco | lowercase }}</span></div>
+                  @if (v.assumptions.length) { <ul class="cm-muted">@for (assumption of v.assumptions; track assumption) { <li>{{ assumption }}</li> }</ul> }
+                  @if (v.redlines.length) {
+                    <div class="cm-list">
+                      @for (line of v.redlines; track line.id) {
+                        <article class="cm-item">
+                          <div class="cm-row"><strong>{{ line.clause }}</strong><span class="cm-pill cm-pill--warn">{{ line.status }}</span></div>
+                          <p class="cm-muted"><s>{{ line.original }}</s></p><p class="cm-copy">{{ line.proposed }}</p>
+                          <p class="cm-muted">{{ line.rationale }} · {{ line.author }}</p>
+                        </article>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          </div>
+          <aside class="cm-card">
+            <p class="cm-eyebrow">{{ 'commercial.versions.redlineEyebrow' | transloco }}</p><h2 class="cm-title">{{ 'commercial.versions.redlineTitle' | transloco }}</h2>
+            @if (canRedline) {
+              <div class="cm-form">
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.versions.clause' | transloco }}</span><input class="cm-control" [ngModel]="clause()" (ngModelChange)="clause.set($event)" /></label>
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.versions.currentWording' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="original()" (ngModelChange)="original.set($event)"></textarea></label>
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.versions.proposedWording' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="proposed()" (ngModelChange)="proposed.set($event)"></textarea></label>
+                <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.versions.rationale' | transloco }}</span><textarea class="cm-control" [ngModel]="rationale()" (ngModelChange)="rationale.set($event)"></textarea></label>
+              </div>
+              <p class="cm-note">{{ 'commercial.versions.immutableNote' | transloco }}</p>
+              <button type="button" wcButton variant="primary" [disabled]="busy() || !clause().trim() || !original().trim() || !proposed().trim() || !rationale().trim()" (click)="addRedline()">{{ 'commercial.versions.addRedline' | transloco }}</button>
+            } @else { <p class="cm-note">{{ 'commercial.versions.legalOnly' | transloco }}</p> }
+          </aside>
+        </div>
+      } @else {
+        <div class="cm-card cm-empty"><h2 class="cm-title">{{ 'commercial.versions.emptyTitle' | transloco }}</h2><p class="cm-copy">{{ 'commercial.versions.emptyBody' | transloco }}</p></div>
+      }
+    }
+  }
+</section>

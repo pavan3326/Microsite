@@ -3,6 +3,7 @@ import { CanMatchFn, Router } from '@angular/router';
 import { WcAuthProvider, WcEnvironment, WcSessionService, provideWcAuth } from '@wc/core';
 import { ArxAuthProvider } from './arx-auth.provider';
 import { DemoAuthProvider } from './demo-auth.provider';
+import { RoomInviteAuthProvider } from './room-invite-auth.provider';
 
 /**
  * Wave 8 (26 Oct 2026): the identity binding (carried over from the house UI; here Deal Studio). At integration replace `ArxAuthProvider` here with the
@@ -12,7 +13,8 @@ import { DemoAuthProvider } from './demo-auth.provider';
  * only where the in-browser mock answers (development); with the mock off (production, integration) the `ArxAuthProvider`
  * stub, which fails sign-in with a clear "not wired" error and never sends a token to the real gateway.
  */
-export const provideAppAuth = (environment: Pick<WcEnvironment, 'useMockApi'>) => provideWcAuth(environment.useMockApi ? DemoAuthProvider : ArxAuthProvider);
+export const provideAppAuth = (environment: Pick<WcEnvironment, 'useMockApi'> & { readonly liveService?: boolean }) =>
+  provideWcAuth(environment.liveService ? RoomInviteAuthProvider : environment.useMockApi ? DemoAuthProvider : ArxAuthProvider);
 
 /**
  * The shell's guard: no session, no workspace. With an in-app sign-in page the person is sent there, the requested

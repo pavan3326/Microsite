@@ -1,0 +1,173 @@
+<wc-page-header [title]="'engagement.workspace.title' | transloco" [description]="'engagement.workspace.intro' | transloco">
+  <div wcPageActions>
+    <a class="eng-button eng-button--quiet" [routerLink]="ctx.routeOf('DS-SEL-04')">{{ 'engagement.workspace.pipelineLink' | transloco }}</a>
+  </div>
+</wc-page-header>
+
+@switch (state()) {
+  @case ('loading') {
+    <section class="eng-surface eng-loading" aria-label="Loading seller workspace"><wc-skeleton preset="list" [rows]="5" /></section>
+  }
+  @case ('error') {
+    <wc-state variant="error" size="page" [heading]="'engagement.common.loadError' | transloco" [body]="error()">
+      <button class="eng-button eng-button--primary" type="button" (click)="load()">{{ 'engagement.common.retry' | transloco }}</button>
+    </wc-state>
+  }
+  @default {
+    @if (data(); as workspace) {
+      <main class="eng-page" data-testid="DS-SEL-02__workspace">
+        <section class="eng-overview" aria-label="Workspace overview">
+          <div class="eng-overview__lead">
+            <p class="eng-kicker">{{ 'engagement.workspace.daybook' | transloco }}</p>
+            <h2>{{ 'engagement.workspace.openPursuits' | transloco }}</h2>
+            <p>{{ 'engagement.workspace.openCount' | transloco: { count: workspace.items.length } }}</p>
+          </div>
+          <div class="eng-metric">
+            <span>{{ 'engagement.workspace.pipelineValue' | transloco }}</span>
+            <strong>{{ value() | currency:'GBP':'symbol':'1.0-0' }}</strong>
+          </div>
+          <div class="eng-metric eng-metric--alert">
+            <span>{{ 'engagement.workspace.attention' | transloco }}</span>
+            <strong>{{ workspace.attentionCount }}</strong>
+          </div>
+        </section>
+
+        @if (workspace.attentionCount > 0) {
+          <wc-banner tone="warning" [title]="'engagement.workspace.attentionBanner' | transloco">
+            {{ 'engagement.workspace.attentionCopy' | transloco }}
+          </wc-banner>
+        }
+
+        <section class="eng-layout">
+          <div class="eng-main-column">
+            <section class="eng-surface eng-deals" aria-labelledby="eng-deals-title">
+              <header class="eng-section-head">
+                <div>
+                  <p class="eng-kicker">{{ 'engagement.workspace.liveBook' | transloco }}</p>
+                  <h2 id="eng-deals-title">{{ 'engagement.workspace.pursuitList' | transloco }}</h2>
+                </div>
+                <label class="eng-search">
+                  <span class="eng-visually-hidden">{{ 'engagement.workspace.searchLabel' | transloco }}</span>
+                  <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'engagement.workspace.search' | transloco">
+                </label>
+              </header>
+              <nav class="eng-stage-filter" aria-label="Filter pursuits by stage">
+                <button type="button" [class.is-selected]="stageFilter() === 'ALL'" (click)="stageFilter.set('ALL')">{{ 'engagement.workspace.allStages' | transloco }} <span>{{ workspace.items.length }}</span></button>
+                @for (stage of stages; track stage) {
+                  <button type="button" [class.is-selected]="stageFilter() === stage" (click)="stageFilter.set(stage)">
+                    {{ stage }} <span>{{ stageCount(stage) }}</span>
+                  </button>
+                }
+              </nav>
+              @if (!workspace.items.length) {
+                <div class="eng-empty-filter eng-empty-filter--composed">
+                  <strong>{{ 'engagement.workspace.emptyHeading' | transloco }}</strong>
+                  <p>{{ 'engagement.workspace.emptyCopy' | transloco }}</p>
+                  <a class="eng-button eng-button--primary" [routerLink]="ctx.routeOf('DS-SEL-04')">{{ 'engagement.workspace.createLead' | transloco }}</a>
+                </div>
+              } @else if (!rows().length) {
+                <div class="eng-empty-filter">
+                  <strong>{{ 'engagement.workspace.filteredEmpty' | transloco }}</strong>
+                  <p>{{ 'engagement.workspace.filteredEmptyCopy' | transloco }}</p>
+                  <button class="eng-text-button" type="button" (click)="stageFilter.set('ALL'); query.set('')">{{ 'engagement.workspace.clearFilters' | transloco }}</button>
+                </div>
+              } @else {
+                <div class="eng-table-wrap">
+                  <table class="eng-table">
+                    <caption class="eng-visually-hidden">{{ 'engagement.workspace.tableCaption' | transloco }}</caption>
+                    <thead><tr>
+                      <th scope="col">{{ 'engagement.workspace.colPursuit' | transloco }}</th>
+                      <th scope="col">{{ 'engagement.workspace.colStage' | transloco }}</th>
+                      <th scope="col">{{ 'engagement.workspace.colSignal' | transloco }}</th>
+                      <th scope="col">{{ 'engagement.workspace.colRoom' | transloco }}</th>
+                      <th scope="col">{{ 'engagement.workspace.colNext' | transloco }}</th>
+                      <th scope="col"><span class="eng-visually-hidden">{{ 'engagement.workspace.colActions' | transloco }}</span></th>
+                    </tr></thead>
+                    <tbody>
+                      @for (item of rows(); track item.opportunityRef) {
+                        <tr>
+                          <th scope="row">
+                            <span class="eng-account">{{ item.accountName }}</span>
+                            <span class="eng-subline">{{ item.topic }}</span>
+                            @if (item.attention) { <span class="eng-attention-line">{{ item.attention }}</span> }
+                          </th>
+                          <td><span class="eng-stage">{{ item.stage }}</span><span class="eng-subline">{{ item.estRevenue ? (item.estRevenue | currency:item.currency:'symbol':'1.0-0') : ('engagement.workspace.unqualified' | transloco) }}</span></td>
+                          <td>
+                            <span class="eng-score" [class]="'eng-score eng-score--' + engagementTone(item.engagementScore)">{{ item.engagementScore }}</span>
+                            <span class="eng-subline">{{ 'engagement.workspace.roomGuests' | transloco: { count: item.guests } }}</span>
+                          </td>
+                          <td>
+                            <span>{{ ('engagement.workspace.roomStatus.' + item.roomStatus) | transloco }}</span>
+                            @if (item.roomExpiresAt) { <span class="eng-subline">{{ 'engagement.workspace.expires' | transloco }} {{ item.roomExpiresAt | date:'d MMM' }}</span> }
+                          </td>
+                          <td><span class="eng-next-action">{{ item.nextAction }}</span><span class="eng-subline">{{ 'engagement.workspace.updated' | transloco }} {{ item.updatedAt | date:'d MMM' }}</span></td>
+                          <td class="eng-table-action">
+                            <a class="eng-inline-link" [routerLink]="ctx.routeOf('DS-SEL-09')" [queryParams]="briefQuery(item)">{{ 'engagement.workspace.briefLink' | transloco }}</a>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+
+            <section class="eng-surface" aria-labelledby="eng-questions-title">
+              <header class="eng-section-head">
+                <div><p class="eng-kicker">{{ 'engagement.workspace.buyerVoice' | transloco }}</p><h2 id="eng-questions-title">{{ 'engagement.workspace.openQuestions' | transloco }}</h2></div>
+                <span class="eng-count">{{ workspace.openQuestions.length }}</span>
+              </header>
+              @if (!workspace.openQuestions.length) {
+                <div class="eng-empty-filter"><strong>{{ 'engagement.workspace.noQuestions' | transloco }}</strong><p>{{ 'engagement.workspace.noQuestionsCopy' | transloco }}</p></div>
+              } @else {
+                <ul class="eng-question-list">
+                  @for (question of workspace.openQuestions; track question.id) {
+                    <li>
+                      <div><p class="eng-question">{{ question.question }}</p><p class="eng-subline">{{ question.accountName }} · {{ question.askedBy }} · {{ question.askedAt | date:'d MMM, HH:mm' }}</p></div>
+                      <a class="eng-inline-link" [routerLink]="ctx.routeOf('DS-SEL-09')" [queryParams]="{ opportunityRef: question.opportunityRef }">{{ 'engagement.workspace.review' | transloco }}</a>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          </div>
+
+          <aside class="eng-side-column">
+            <section class="eng-surface eng-action-card" aria-labelledby="eng-actions-title">
+              <p class="eng-kicker">{{ 'engagement.workspace.keepMoving' | transloco }}</p>
+              <h2 id="eng-actions-title">{{ 'engagement.workspace.nextActions' | transloco }}</h2>
+              @if (!workspace.nextActions.length) {
+                <div class="eng-empty-filter"><strong>{{ 'engagement.workspace.noActions' | transloco }}</strong><p>{{ 'engagement.workspace.noActionsCopy' | transloco }}</p></div>
+              } @else {
+                <ol class="eng-action-list">
+                  @for (action of workspace.nextActions; track action.id) {
+                    <li [class.is-overdue]="action.status === 'overdue'">
+                      <span class="eng-action-date">{{ action.dueDate | date:'d MMM' }}</span>
+                      <div><strong>{{ action.text }}</strong><span>{{ action.accountName }}</span></div>
+                      <a class="eng-arrow-link" [routerLink]="ctx.routeOf('DS-SEL-09')" [queryParams]="{ opportunityRef: action.opportunityRef }" [attr.aria-label]="'engagement.workspace.openFor' | transloco: { account: action.accountName }">↗</a>
+                    </li>
+                  }
+                </ol>
+              }
+            </section>
+            <section class="eng-stage-rail" aria-labelledby="eng-stage-title">
+              <p class="eng-kicker">{{ 'engagement.workspace.progression' | transloco }}</p>
+              <h2 id="eng-stage-title">{{ 'engagement.workspace.stageFlow' | transloco }}</h2>
+              <ol>
+                @for (stage of stages; track stage; let i = $index) {
+                  <li [class.is-active]="stageCount(stage) > 0">
+                    <span class="eng-stage-dot">{{ stage }}</span>
+                    <span>{{ ('engagement.workspace.stageNames.' + stage) | transloco }}</span>
+                    <strong>{{ stageCount(stage) }}</strong>
+                    @if (i < stages.length - 1) { <span class="eng-stage-connector" aria-hidden="true"></span> }
+                  </li>
+                }
+              </ol>
+              <a class="eng-inline-link" [routerLink]="ctx.routeOf('DS-SEL-04')">{{ 'engagement.workspace.openPipeline' | transloco }}</a>
+            </section>
+          </aside>
+        </section>
+      </main>
+    }
+  }
+}

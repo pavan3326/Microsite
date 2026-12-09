@@ -1,0 +1,119 @@
+<wc-page-header [title]="'pursuit.closeDeal.title' | transloco" [description]="'pursuit.closeDeal.intro' | transloco" />
+<section class="ps-page" data-testid="DS-SEL-06">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="4" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <div class="ps-grid-2">
+        <div class="ps-card">
+          @if (!current()) {
+            <p class="ps-small">{{ 'pursuit.closeDeal.noOpen' | transloco }}</p>
+          } @else {
+            @if (!canClose()) {
+              <wc-banner tone="info" [title]="'pursuit.common.readOnly' | transloco" />
+            }
+
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.closeDeal.selectOpp' | transloco }}</span>
+              <select class="ps-select" [ngModel]="selectedRef()" (ngModelChange)="select($event)">
+                @for (o of openItems(); track o.ref) {
+                  <option [value]="o.ref">{{ o.accountName }} ({{ o.stage }})</option>
+                }
+              </select>
+            </label>
+
+            <div class="ps-chips">
+              <button type="button" class="ps-chip" [class.ps-chip--active]="outcome() === 'won'" [disabled]="!canClose()" (click)="outcome.set('won')">
+                {{ 'pursuit.closeDeal.won' | transloco }}
+              </button>
+              <button type="button" class="ps-chip" [class.ps-chip--active]="outcome() === 'lost'" [disabled]="!canClose()" (click)="outcome.set('lost')">
+                {{ 'pursuit.closeDeal.lost' | transloco }}
+              </button>
+            </div>
+
+            <div class="ps-form-grid">
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.closeDeal.actualCloseDate' | transloco }}</span>
+                <input type="date" class="ps-input" [disabled]="!canClose()" [ngModel]="actualCloseDate()" (ngModelChange)="actualCloseDate.set($event)" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.closeDeal.actualRevenue' | transloco }}</span>
+                <input type="number" class="ps-input" [disabled]="!canClose()" [ngModel]="actualRevenue()" (ngModelChange)="actualRevenue.set(+$event)" />
+              </label>
+              @if (outcome() === 'lost') {
+                <label class="ps-field">
+                  <span class="ps-eyebrow">{{ 'pursuit.closeDeal.lostReason' | transloco }}</span>
+                  <select class="ps-select" [disabled]="!canClose()" [ngModel]="lostReason()" (ngModelChange)="lostReason.set($event)">
+                    @for (r of lostReasons; track r) {
+                      <option [value]="r">{{ r }}</option>
+                    }
+                  </select>
+                </label>
+              }
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.closeDeal.competitor' | transloco }}</span>
+                <input type="text" class="ps-input" [disabled]="!canClose()" [ngModel]="competitor()" (ngModelChange)="competitor.set($event)" />
+              </label>
+              <label class="ps-field ps-field--full">
+                <span class="ps-eyebrow">{{ 'pursuit.closeDeal.summary' | transloco }}</span>
+                <textarea
+                  class="ps-textarea"
+                  [disabled]="!canClose()"
+                  [placeholder]="'pursuit.closeDeal.summaryPlaceholder' | transloco"
+                  [ngModel]="summary()"
+                  (ngModelChange)="summary.set($event)"
+                ></textarea>
+              </label>
+            </div>
+
+            @if (canClose()) {
+              <div>
+                <button
+                  type="button"
+                  wcButton
+                  [variant]="outcome() === 'won' ? 'primary' : 'danger'"
+                  [disabled]="busy() || summary().trim().length < 6"
+                  (click)="submitClose()"
+                >
+                  {{ outcome() === 'won' ? ('pursuit.closeDeal.submitWon' | transloco) : ('pursuit.closeDeal.submitLost' | transloco) }}
+                </button>
+              </div>
+            }
+          }
+        </div>
+
+        <aside class="ps-card">
+          <h2 class="ps-h2">{{ 'pursuit.closeDeal.ledgerTitle' | transloco }}</h2>
+          @if (!closedItems().length) {
+            <wc-state variant="empty" size="page" [heading]="'pursuit.closeDeal.noClosed' | transloco" />
+          }
+          <div class="ps-list">
+            @for (c of closedItems(); track c.ref) {
+              <div class="ps-item">
+                <div class="ps-row">
+                  <strong class="ps-h3">{{ c.accountName }}</strong>
+                  <span class="ps-pill" [class.ps-pill--pass]="c.outcome === 'won'" [class.ps-pill--danger]="c.outcome === 'lost'">
+                    {{ c.outcome }}
+                  </span>
+                </div>
+                @if (c.closure; as cl) {
+                  <p class="ps-small">
+                    {{ cl.actualCloseDate }} · {{ cl.actualRevenue | currency : c.currency : 'symbol' : '1.0-0' }}
+                    @if (cl.lostReason) { · {{ cl.lostReason }} }
+                  </p>
+                  <p class="ps-small">{{ cl.summary }}</p>
+                }
+              </div>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

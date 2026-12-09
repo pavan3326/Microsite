@@ -1,0 +1,100 @@
+<wc-page-header [title]="'room.documents.title' | transloco" [description]="'room.documents.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-08">
+  <dr-section-tabs [current]="ROOM.documents" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (room(); as r) {
+        <article class="dr-card dr-nda-card">
+          <h2 class="dr-h2">{{ 'room.documents.ndaTitle' | transloco }}</h2>
+          <p class="dr-body">{{ r.nda.summary }}</p>
+
+          @if (r.nda.accepted) {
+            <wc-banner
+              tone="success"
+              [title]="'room.documents.ndaSigned' | transloco : { name: r.nda.acceptedBy, date: (r.nda.acceptedAt! | wcDateTime) }"
+            />
+          } @else {
+            <ul class="dr-nda-terms">
+              @for (term of r.nda.terms; track term) {
+                <li class="dr-small">{{ term }}</li>
+              }
+            </ul>
+
+            @if (r.nda.canAccept) {
+              <p class="dr-small">{{ 'room.documents.ndaPending' | transloco }}</p>
+              <div class="dr-nda-form">
+                <label class="dr-nda-field">
+                  <span class="dr-eyebrow">{{ 'room.documents.ndaSignerLabel' | transloco }}</span>
+                  <input
+                    type="text"
+                    class="dr-input dr-focus"
+                    [placeholder]="'room.documents.ndaSignerPlaceholder' | transloco"
+                    [ngModel]="signerName()"
+                    (ngModelChange)="signerName.set($event)"
+                  />
+                </label>
+                <button type="button" wcButton variant="primary" [disabled]="busy() || signerName().trim().length < 2" (click)="acceptNda()">
+                  {{ 'room.documents.ndaAccept' | transloco }}
+                </button>
+              </div>
+            } @else {
+              <wc-banner tone="info" [title]="'room.documents.ndaReadOnly' | transloco" />
+            }
+          }
+        </article>
+
+        <div class="dr-doc-filters" role="group">
+          @for (cat of categories; track cat.id) {
+            <button
+              type="button"
+              class="dr-chip dr-focus"
+              [class.dr-chip--active]="category() === cat.id"
+              [attr.aria-pressed]="category() === cat.id"
+              (click)="category.set(cat.id)"
+            >
+              {{ cat.labelKey | transloco }}
+            </button>
+          }
+        </div>
+
+        <div class="dr-doc-list">
+          @for (doc of visibleItems(); track doc.id) {
+            <article class="dr-card dr-doc-row">
+              <div class="dr-doc-info">
+                <div class="dr-doc-title-row">
+                  <h3 class="dr-h3">{{ doc.title }}</h3>
+                  @if (doc.requiresNda && !r.nda.accepted) {
+                    <span class="dr-planned">{{ 'room.documents.ndaLockedBadge' | transloco }}</span>
+                  }
+                </div>
+                <p class="dr-body">{{ doc.summary }}</p>
+                <p class="dr-small">
+                  {{ doc.sizeLabel }} · {{ 'room.common.updated' | transloco : { date: (doc.updatedAt | wcDate) } }} ·
+                  {{ 'room.documents.downloadsCount' | transloco : { count: doc.downloads } }}
+                </p>
+              </div>
+              <button
+                type="button"
+                wcButton
+                variant="ghost"
+                [disabled]="busy() || (doc.requiresNda && !r.nda.accepted)"
+                (click)="download(doc)"
+              >
+                {{ 'room.documents.download' | transloco }}
+              </button>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+</section>

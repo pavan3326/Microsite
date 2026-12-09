@@ -1,0 +1,136 @@
+<wc-page-header [title]="'room.brand.title' | transloco" [description]="'room.brand.intro' | transloco" />
+<section class="dr-page" data-testid="DR-ROOM-06">
+  <dr-section-tabs [current]="ROOM.brand" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="dr-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      @if (profile(); as p) {
+        <div class="dr-brand-grid">
+          <div class="dr-card dr-brand-controls">
+            <h2 class="dr-h2">{{ 'room.brand.palettesHeading' | transloco }}</h2>
+            <div class="dr-palettes">
+              @for (pal of p.palettes; track pal.id) {
+                <button
+                  type="button"
+                  class="dr-palette dr-focus"
+                  [class.dr-palette--active]="paletteId() === pal.id"
+                  [disabled]="!canEdit()"
+                  (click)="pickPalette(pal)"
+                >
+                  <span class="dr-swatches">
+                    <i [style.background]="pal.primaryColor"></i>
+                    <i [style.background]="pal.accentColor"></i>
+                  </span>
+                  <span class="dr-palette__name">{{ pal.name }}</span>
+                </button>
+              }
+            </div>
+
+            <h2 class="dr-h2">{{ 'room.brand.customHeading' | transloco }}</h2>
+            <div class="dr-brand-fields">
+              <label class="dr-field">
+                <span class="dr-eyebrow">{{ 'room.brand.displayName' | transloco }}</span>
+                <input
+                  type="text"
+                  class="dr-input dr-focus"
+                  [disabled]="!canEdit()"
+                  [ngModel]="logoText()"
+                  (ngModelChange)="logoText.set($event)"
+                />
+              </label>
+
+              <div class="dr-color-row">
+                <label class="dr-field">
+                  <span class="dr-eyebrow">{{ 'room.brand.primaryColor' | transloco }}</span>
+                  <div class="dr-color-input">
+                    <input
+                      type="color"
+                      [disabled]="!canEdit()"
+                      [ngModel]="primaryColor()"
+                      (ngModelChange)="primaryColor.set($event); onColorEdit()"
+                    />
+                    <input
+                      type="text"
+                      class="dr-input dr-focus"
+                      [disabled]="!canEdit()"
+                      [ngModel]="primaryColor()"
+                      (ngModelChange)="primaryColor.set($event); onColorEdit()"
+                    />
+                  </div>
+                </label>
+
+                <label class="dr-field">
+                  <span class="dr-eyebrow">{{ 'room.brand.accentColor' | transloco }}</span>
+                  <div class="dr-color-input">
+                    <input
+                      type="color"
+                      [disabled]="!canEdit()"
+                      [ngModel]="accentColor()"
+                      (ngModelChange)="accentColor.set($event); onColorEdit()"
+                    />
+                    <input
+                      type="text"
+                      class="dr-input dr-focus"
+                      [disabled]="!canEdit()"
+                      [ngModel]="accentColor()"
+                      (ngModelChange)="accentColor.set($event); onColorEdit()"
+                    />
+                  </div>
+                </label>
+              </div>
+
+              <label class="dr-field">
+                <span class="dr-eyebrow">{{ 'room.brand.logoUpload' | transloco }}</span>
+                <input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" [disabled]="!canEdit()" (change)="onLogoSelected($event)" />
+              </label>
+
+              @if (logoDataUrl()) {
+                <div>
+                  <button type="button" wcButton variant="ghost" (click)="clearLogo()">{{ 'room.brand.clearLogo' | transloco }}</button>
+                </div>
+              }
+            </div>
+
+            <div class="dr-brand-actions">
+              <button type="button" wcButton variant="primary" [disabled]="!canEdit() || saving()" (click)="save()">
+                {{ 'room.brand.save' | transloco }}
+              </button>
+              @if (p.updatedBy && p.updatedAt) {
+                <p class="dr-small">{{ 'room.brand.lastBy' | transloco : { name: p.updatedBy, date: (p.updatedAt | wcDateTime) } }}</p>
+              }
+            </div>
+          </div>
+
+          <aside class="dr-card dr-brand-preview">
+            <h2 class="dr-h2">{{ 'room.brand.previewHeading' | transloco }}</h2>
+            <div class="dr-preview-frame">
+              <div class="dr-preview-header" [style.background]="primaryColor()">
+                <div class="dr-preview-brand">
+                  @if (logoDataUrl(); as src) {
+                    <img class="dr-preview-logo" [src]="src" [alt]="logoText()" />
+                  }
+                  <strong>{{ logoText() || p.bankName }}</strong>
+                </div>
+                <span class="dr-preview-sub">{{ 'room.brand.previewHeader' | transloco }}</span>
+              </div>
+              <div class="dr-preview-body">
+                <span class="dr-preview-bar" [style.background]="accentColor()"></span>
+                <h3 class="dr-h3">{{ 'room.brand.previewCardTitle' | transloco }}</h3>
+                <p class="dr-body">{{ 'room.brand.previewCardBody' | transloco }}</p>
+                <span class="dr-preview-btn" [style.background]="accentColor()">{{ 'room.brand.previewAction' | transloco }}</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      }
+    }
+  }
+</section>
