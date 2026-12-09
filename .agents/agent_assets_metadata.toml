@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "splQyT-I1P2T3zT4ElgbG"
+uri = "file://generated-artifacts/deal-studio-solution-blueprint.html"
+type = "html"
+title = "Deal Studio & Deal Room — Solution Blueprint & Persona Validation Pack"
+description = "Updated self-contained HTML blueprint with inline SVG diagrams, persona filter, role-specific validation checklists, demo logins, local auto-save, and one-click Copy / JSON Export for stakeholder sign-off."
+logical_id = "ea19d45d-927e-482c-a34a-7b186c2cd42e"
+content_hash = "sha256:1fc3c50e7306ca3969467fc4420434fab1c992b7a47cc27dbfa196fc42b68ac5"
+size = 59664
+mtime_ms = 1796814942539
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/ea19d45d-927e-482c-a34a-7b186c2cd42e/9f851563-3f15-42a4-b94d-50d3371d32a5"
+storage_version_token = "1796814944235961"
+content_type = "text/html"
