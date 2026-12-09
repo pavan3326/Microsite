@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.intellect.dealstudio.common.ApiException;
@@ -30,16 +31,22 @@ public class ListController {
     }
 
     @GetMapping("/{listCode}")
-    public Map<String, Object> list(Caller c, @PathVariable String listCode) {
+    public Map<String, Object> list(Caller c, @PathVariable String listCode,
+                                    @RequestParam(name = "include", required = false) String include) {
         ListDao.ListRow l = lists.list(listCode)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "There is no list " + listCode + "."));
         List<Map<String, Object>> values = new ArrayList<>();
-        for (ListDao.ValueRow v : lists.activeValues(l.code())) {
+        // ?include=retired adds retired values, flagged, so old records still read; new records pick active ones only.
+        boolean retired = "retired".equals(include);
+        for (ListDao.ValueRow v : retired ? lists.allValues(l.code()) : lists.activeValues(l.code())) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("code", v.code());
             m.put("label", v.label());
             if (!"GLOBAL".equals(v.scopeType())) {
                 m.put("scope", Map.of("type", v.scopeType(), "value", v.scopeValue() == null ? "" : v.scopeValue()));
+            }
+            if (!v.active()) {
+                m.put("retired", true);
             }
             values.add(m);
         }

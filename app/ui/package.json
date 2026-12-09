@@ -18,6 +18,7 @@
     "start:studio": "node tools/merge-root-bundle.mjs --app studio && ng serve studio",
     "start:studio:live": "node tools/merge-root-bundle.mjs --app studio && ng serve studio -c live",
     "start:room": "node tools/merge-root-bundle.mjs --app deal-room && ng serve deal-room",
+    "start:room:live": "node tools/merge-root-bundle.mjs --app deal-room && ng serve deal-room -c live",
     "build:studio": "node tools/merge-root-bundle.mjs --app studio && ng build studio",
     "build:room": "node tools/merge-root-bundle.mjs --app deal-room && ng build deal-room",
     "test:studio": "node tools/merge-root-bundle.mjs --app studio && ng test studio --watch=false",

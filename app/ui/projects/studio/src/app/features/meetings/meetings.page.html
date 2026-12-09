@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+<wc-page-header [title]="screen?.menu ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
   <div class="ds-mtg__head-actions" wcPageActions>
     @if (canSeeActions()) {
       <a wcButton variant="tertiary" [icon]="icons.actions" [routerLink]="ctx.routeOf(MTG.actions)" [queryParams]="{ deal: ctx.deal() }" data-testid="DS-MTG-01__to-actions">{{ 'meetings.toActions' | transloco }}</a>

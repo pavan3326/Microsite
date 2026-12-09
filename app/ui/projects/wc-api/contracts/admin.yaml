@@ -1,0 +1,1703 @@
+# Deal Studio admin area (DS-ADM-01, -02, -03, -11). Kept in step with app/api AdminController by hand;
+# the stand-in is projects/wc-api/src/lib/domains/admin/admin.mock.ts.
+openapi: 3.1.0
+info:
+  title: Deal Studio, admin area
+  version: 0.1.0
+  description: 'People and access (DS-ADM-01), owner groups (DS-ADM-02), lists (DS-ADM-03) and the product line registry (DS-ADM-11),
+    as app/api AdminController serves them. Field policy: hidden fields are left out and `access` says edit or read; a write
+    to a read-only or hidden field is 403 FIELD-READ-ONLY or FIELD-HIDDEN. Four eyes (D1): nobody approves a role they asked
+    for or that is for them, nobody removes their own role, nobody confirms a review they prepared (403 ADMIN-FOUR-EYES).
+    Versions travel as ETag and come back as If-Match (412 VERSION-STALE); creates take an Idempotency-Key. Errors are RFC
+    9457 problems with `errors[]` of `{ code, field? }`.'
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /admin/people:
+    get:
+      operationId: getAdminPeople
+      summary: Everyone the person may see, with their roles; counts for administrators and security (DS-ADM-01).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeoplePage'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+    post:
+      operationId: addAdminPerson
+      summary: Add a person by hand (EV-ACC-01). 409 PERSON-EXISTS when the sign-in is taken.
+      parameters:
+      - &id001
+        $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPerson'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/people/{login}:
+    parameters:
+    - name: login
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getAdminPerson
+      summary: One person with their roles and requests. Email and status are left out where the field policy hides them.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+    put:
+      operationId: updateAdminPerson
+      summary: Change a person's details or status. Marking someone as left ends every role they hold today.
+      parameters:
+      - &id002
+        $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-options:
+    get:
+      operationId: getAccessOptions
+      summary: 'Staff roles and the scopes a role can apply to: business units, product lines, regions and open deals.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessOptions'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+  /admin/people/{login}/grant-requests:
+    parameters:
+    - name: login
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: requestRole
+      summary: Ask for a role at a scope (the administrator, or a line admin for their own owner group). Security approves
+        it; until then nothing changes. 409 GRANT-EXISTS when held or already waiting.
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGrantRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantRequest'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/grant-requests:
+    get:
+      operationId: listGrantRequests
+      summary: Requests for roles, waiting ones by default.
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - withdrawn
+          - all
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+          - ALL
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantRequestPage'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/grant-requests/{id}/actions/approve:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: approveGrantRequest
+      summary: 'Approve a waiting request: the grant starts at once (EV-ACC-02). 403 ADMIN-FOUR-EYES for the person who asked
+        or the person it is for.'
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantRequest'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/grant-requests/{id}/actions/reject:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: rejectGrantRequest
+      summary: Reject a waiting request with a note.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantRequest'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/grant-requests/{id}/actions/withdraw:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: withdrawGrantRequest
+      summary: Withdraw a request you made.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantRequest'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/grants/{id}/actions/revoke:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: revokeGrant
+      summary: End a role today, with a reason (EV-ACC-03). Nobody removes their own role (403 ADMIN-FOUR-EYES).
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-reviews/current:
+    get:
+      operationId: getCurrentAccessReview
+      summary: This quarter's access review, its due date and the last confirmed one.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewState'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+  /admin/access-reviews:
+    post:
+      operationId: startAccessReview
+      summary: 'Start this quarter''s review: every active role becomes a line to keep or remove.'
+      parameters:
+      - *id001
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReview'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-reviews/{id}/items/{itemId}:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+    put:
+      operationId: decideAccessReviewItem
+      summary: Keep or remove one role; a note to remove. Nobody decides on their own role.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-reviews/{id}/actions/submit:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: submitAccessReview
+      summary: Send the prepared review to security. 422 REVIEW-INCOMPLETE while a line is open.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-reviews/{id}/actions/confirm:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: confirmAccessReview
+      summary: 'Confirm the review: removals end today, the rest are marked reviewed. Not by the person who prepared it.'
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/access-reviews/{id}/actions/return:
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: returnAccessReview
+      summary: Send the review back to the administrator with a note.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/lists:
+    get:
+      operationId: getAdminLists
+      summary: Every configuration list, who owns it and whether the person may change it (DS-ADM-03).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPage'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+  /admin/lists/{code}:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getAdminList
+      summary: One list with every value, retired ones included, and where each is used.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListDetail'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+  /admin/lists/{code}/values:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: addListValue
+      summary: Add a value at a scope. 409 LIST-LOCKED on a fixed list, LIST-VALUE-EXISTS for a label already there.
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewListValue'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListValue'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/lists/{code}/values/{id}:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    put:
+      operationId: updateListValue
+      summary: Rename a value or move it in the list.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListValueChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListValue'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/lists/{code}/values/{id}/actions/retire:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: retireListValue
+      summary: 'Retire a value: old records keep it, new records cannot pick it. 409 LIST-LOCKED for a protected value or
+        the last one in use.'
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListValue'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+  /admin/lists/{code}/values/{id}/actions/restore:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: restoreListValue
+      summary: Put a retired value back in use.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListValue'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+  /admin/product-lines:
+    get:
+      operationId: getProductLines
+      summary: The registered product lines and what each still needs (DS-ADM-11).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinePage'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+    post:
+      operationId: registerProductLine
+      summary: Register a line with its business unit, regions and opportunity types (EV-KNW-01). Creates its owner group.
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewLine'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/product-lines/{code}:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getProductLine
+      summary: One line with its details.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+    put:
+      operationId: updateProductLine
+      summary: Change a line. The administrator changes the registration; the line's admin completes the summary, release
+        and knowledge source.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /admin/product-lines/{code}/owner-group:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getOwnerGroup
+      summary: 'The line''s owner group: each role with its members and waiting requests (DS-ADM-02). Members are added with
+        requestRole and removed with revokeGrant.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerGroup'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+    put:
+      operationId: renameOwnerGroup
+      summary: Rename the owner group.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerGroup'
+          headers:
+            ETag:
+              description: The record's version, to send back as If-Match.
+              schema:
+                type: string
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: ./_common.yaml#/components/responses/Problem403
+        '404':
+          $ref: ./_common.yaml#/components/responses/Problem404
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Who:
+      type: object
+      properties:
+        login: &id003
+          type: string
+        name: *id003
+      required:
+      - login
+      - name
+    Scope:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - global
+          - businessUnit
+          - productLine
+          - region
+          - deal
+        code: *id003
+        name: *id003
+        productLine: *id003
+      required:
+      - kind
+      - name
+    ScopeInput:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - global
+          - businessUnit
+          - productLine
+          - region
+          - deal
+        code: *id003
+        productLine: *id003
+      required:
+      - kind
+    PersonRow:
+      type: object
+      properties:
+        login: *id003
+        name: *id003
+        jobTitle: *id003
+        status: *id003
+        roles: &id005
+          type: array
+          items:
+            type: string
+        pending: &id004
+          type: integer
+      required:
+      - login
+      - name
+      - roles
+    PeoplePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonRow'
+        counts:
+          type: object
+          properties:
+            people: *id004
+            pending: *id004
+            withoutAccess: *id004
+        actions: *id005
+      required:
+      - items
+      - actions
+    Grant:
+      type: object
+      properties:
+        id: *id004
+        role: *id003
+        roleName: *id003
+        scope:
+          $ref: '#/components/schemas/Scope'
+        active: &id006
+          type: boolean
+        grantedBy:
+          $ref: '#/components/schemas/Who'
+        approvedBy:
+          $ref: '#/components/schemas/Who'
+        revokedBy:
+          $ref: '#/components/schemas/Who'
+        revokeReason: *id003
+        validTo: *id003
+        lastReview: *id003
+        version: *id004
+        actions: *id005
+      required:
+      - id
+      - role
+      - scope
+      - active
+      - version
+      - actions
+    Person:
+      type: object
+      properties:
+        login: *id003
+        name: *id003
+        jobTitle: *id003
+        email: *id003
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+          - LEFT
+        source: *id003
+        region:
+          $ref: '#/components/schemas/Scope'
+        createdAt: *id003
+        version: *id004
+        access: &id007
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+            - edit
+            - read
+          description: Field key to edit or read; a hidden field is absent here and from the record.
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantRequest'
+        actions: *id005
+      required:
+      - login
+      - name
+      - version
+      - access
+      - grants
+      - actions
+    NewPerson:
+      type: object
+      properties:
+        name: *id003
+        jobTitle: *id003
+        email: *id003
+        region: *id003
+        login: *id003
+      required:
+      - name
+    PersonChange:
+      type: object
+      properties:
+        name: *id003
+        jobTitle: *id003
+        email: *id003
+        region: *id003
+        status: *id003
+    AccessOptions:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              code: *id003
+              name: *id003
+              group: *id003
+              does: *id003
+              wholeScope: *id006
+        scopes:
+          type: object
+          properties:
+            businessUnits:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: *id003
+                  name: *id003
+                  businessUnit: *id003
+                  productLine: *id003
+            productLines:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: *id003
+                  name: *id003
+                  businessUnit: *id003
+                  productLine: *id003
+            regions:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: *id003
+                  name: *id003
+                  businessUnit: *id003
+                  productLine: *id003
+            deals:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: *id003
+                  name: *id003
+                  businessUnit: *id003
+                  productLine: *id003
+        groupRoles: *id005
+      required:
+      - roles
+      - scopes
+    NewGrantRequest:
+      type: object
+      properties:
+        role: *id003
+        scope:
+          $ref: '#/components/schemas/ScopeInput'
+        reason: *id003
+        validTo:
+          type: string
+          format: date
+      required:
+      - role
+      - scope
+      - reason
+    GrantRequest:
+      type: object
+      properties:
+        id: *id004
+        person:
+          $ref: '#/components/schemas/Who'
+        role: *id003
+        roleName: *id003
+        scope:
+          $ref: '#/components/schemas/Scope'
+        reason: *id003
+        validTo: *id003
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+        requestedBy:
+          $ref: '#/components/schemas/Who'
+        createdAt: *id003
+        decidedBy:
+          $ref: '#/components/schemas/Who'
+        decisionNote: *id003
+        heldBack:
+          type: string
+          enum:
+          - OWN_REQUEST
+          - OWN_ROLE
+        version: *id004
+        actions: *id005
+      required:
+      - id
+      - person
+      - role
+      - scope
+      - status
+      - version
+      - actions
+    GrantRequestPage:
+      type: object
+      properties:
+        status: *id003
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantRequest'
+      required:
+      - status
+      - items
+    Note:
+      type: object
+      properties:
+        note: *id003
+    Reason:
+      type: object
+      properties:
+        reason: *id003
+      required:
+      - reason
+    NewReview:
+      type: object
+      properties:
+        period: *id003
+    ReviewDecision:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - KEEP
+          - REMOVE
+        note: *id003
+      required:
+      - decision
+    ReviewItem:
+      type: object
+      properties:
+        id: *id004
+        grantId: *id004
+        person:
+          $ref: '#/components/schemas/Who'
+        role: *id003
+        roleName: *id003
+        scope:
+          $ref: '#/components/schemas/Scope'
+        decision: *id003
+        decidedBy:
+          $ref: '#/components/schemas/Who'
+        note: *id003
+        own: *id006
+        ended: *id006
+        actions: *id005
+      required:
+      - id
+      - person
+      - role
+      - scope
+      - actions
+    Review:
+      type: object
+      properties:
+        id: *id004
+        period: *id003
+        dueDate: *id003
+        status:
+          type: string
+          enum:
+          - OPEN
+          - SUBMITTED
+          - CONFIRMED
+        preparedBy:
+          $ref: '#/components/schemas/Who'
+        confirmedBy:
+          $ref: '#/components/schemas/Who'
+        confirmedAt: *id003
+        confirmNote: *id003
+        returnNote: *id003
+        heldBack: *id003
+        version: *id004
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewItem'
+        counts:
+          type: object
+          properties:
+            total: *id004
+            kept: *id004
+            removed: *id004
+            open: *id004
+            ended: *id004
+        access: *id007
+        actions: *id005
+      required:
+      - id
+      - period
+      - status
+      - items
+      - counts
+      - actions
+    ReviewState:
+      type: object
+      properties:
+        period: *id003
+        dueDate: *id003
+        review:
+          $ref: '#/components/schemas/Review'
+        last:
+          type: object
+          properties:
+            period: *id003
+            preparedBy:
+              $ref: '#/components/schemas/Who'
+            confirmedBy:
+              $ref: '#/components/schemas/Who'
+            note: *id003
+        actions: *id005
+      required:
+      - period
+      - dueDate
+      - actions
+    ListSummary:
+      type: object
+      properties:
+        code: *id003
+        name: *id003
+        owner:
+          type: object
+          properties:
+            role: *id003
+            name: *id003
+        usualScope: *id003
+        fixed: *id006
+        counts:
+          type: object
+          properties:
+            active: *id004
+            retired: *id004
+        canEdit: *id006
+      required:
+      - code
+      - name
+      - fixed
+      - canEdit
+    ListPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListSummary'
+      required:
+      - items
+    ListValue:
+      type: object
+      properties:
+        id: *id004
+        code: *id003
+        label: *id003
+        order: *id004
+        active: *id006
+        protected: *id006
+        scope:
+          $ref: '#/components/schemas/Scope'
+        usedBy: *id004
+        version: *id004
+        actions: *id005
+      required:
+      - id
+      - code
+      - label
+      - active
+      - scope
+      - version
+      - actions
+    ListDetail:
+      type: object
+      properties:
+        code: *id003
+        name: *id003
+        owner:
+          type: object
+          properties:
+            role: *id003
+            name: *id003
+        usualScope: *id003
+        fixed: *id006
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListValue'
+        access: *id007
+        actions: *id005
+      required:
+      - code
+      - name
+      - values
+      - access
+      - actions
+    NewListValue:
+      type: object
+      properties:
+        label: *id003
+        scope:
+          $ref: '#/components/schemas/ScopeInput'
+      required:
+      - label
+    ListValueChange:
+      type: object
+      properties:
+        label: *id003
+        order: *id004
+    LineSummary:
+      type: object
+      properties:
+        code: *id003
+        name: *id003
+        businessUnit:
+          $ref: '#/components/schemas/Scope'
+        status:
+          type: string
+          enum:
+          - REGISTERED
+          - DETAILS_DONE
+        regions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Scope'
+        opportunityTypes: *id005
+        missing: *id005
+        canEdit: *id006
+        mine: *id006
+      required:
+      - code
+      - name
+      - status
+    LinePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineSummary'
+        actions: *id005
+      required:
+      - items
+      - actions
+    Line:
+      type: object
+      properties:
+        code: *id003
+        name: *id003
+        businessUnit:
+          $ref: '#/components/schemas/Scope'
+        status: *id003
+        regions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Scope'
+        opportunityTypes: *id005
+        missing: *id005
+        summary: *id003
+        currentRelease: *id003
+        knowledgeSource:
+          type: string
+          enum:
+          - MSOCK
+          - TEMPLATE
+        registeredBy:
+          $ref: '#/components/schemas/Who'
+        ownerGroup:
+          type: object
+          properties:
+            name: *id003
+            members: *id004
+        version: *id004
+        access: *id007
+        actions: *id005
+      required:
+      - code
+      - name
+      - status
+      - version
+      - access
+      - actions
+    NewLine:
+      type: object
+      properties:
+        name: *id003
+        businessUnit: *id003
+        regions: *id005
+        opportunityTypes: *id005
+      required:
+      - name
+      - businessUnit
+      - regions
+      - opportunityTypes
+    LineChange:
+      type: object
+      properties:
+        name: *id003
+        regions: *id005
+        opportunityTypes: *id005
+        summary: *id003
+        currentRelease: *id003
+        knowledgeSource: *id003
+    GroupMember:
+      type: object
+      properties:
+        grantId: *id004
+        person:
+          $ref: '#/components/schemas/Who'
+        scope:
+          $ref: '#/components/schemas/Scope'
+        version: *id004
+        actions: *id005
+      required:
+      - grantId
+      - person
+      - scope
+      - actions
+    GroupSlot:
+      type: object
+      properties:
+        role: *id003
+        roleName: *id003
+        does: *id003
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMember'
+        waiting:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id004
+              person:
+                $ref: '#/components/schemas/Who'
+              requestedBy:
+                $ref: '#/components/schemas/Who'
+      required:
+      - role
+      - roleName
+      - members
+      - waiting
+    OwnerGroup:
+      type: object
+      properties:
+        productLine:
+          type: object
+          properties:
+            code: *id003
+            name: *id003
+        name: *id003
+        version: *id004
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupSlot'
+        regions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Scope'
+        candidates:
+          type: array
+          items:
+            type: object
+            properties:
+              login: *id003
+              name: *id003
+              jobTitle: *id003
+        access: *id007
+        actions: *id005
+      required:
+      - productLine
+      - name
+      - slots
+      - access
+      - actions
+    GroupChange:
+      type: object
+      properties:
+        name: *id003
+      required:
+      - name

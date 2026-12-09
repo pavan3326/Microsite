@@ -1,0 +1,54 @@
+// DS-SEL-01 Buying-team access. Symphony tokens only.
+.ds-ra__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--wc-space-3); }
+.ds-ra__room { min-width: 240px; }
+.ds-ra__intro { margin: 0 0 var(--wc-space-3); font: var(--wc-type-body-m); color: var(--color-body-m); }
+.ds-ra__h2 { display: flex; align-items: center; gap: var(--wc-space-2); margin: var(--wc-space-5) 0 var(--wc-space-3); font: var(--wc-type-h3); }
+.ds-ra__count {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--wc-space-2); border-radius: 12px;
+  background: var(--wc-color-status-neutral-tint); font: var(--wc-type-body-s-bold); font-variant-numeric: tabular-nums;
+}
+.ds-ra__muted { color: var(--wc-color-text-secondary); font: var(--wc-type-body-s); }
+.ds-ra__link {
+  padding: 0; border: 0; background: none; color: var(--color-text-link); font: var(--wc-type-body-m-bold); text-decoration: underline; cursor: pointer;
+}
+.ds-ra__empty { padding: var(--wc-space-6); border: 1px dashed var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+  .ds-ra__h2 { margin-top: 0; } }
+.ds-ra__name { display: block; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-ra__sub { display: block; margin-top: 2px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }
+.ds-ra__chips { display: flex; flex-wrap: wrap; gap: var(--wc-space-2); }
+
+.ds-ra__qs { display: grid; gap: var(--wc-space-3); margin: 0; padding: 0; list-style: none; }
+.ds-ra__q {
+  display: grid; gap: var(--wc-space-3); min-width: 0; padding: var(--wc-space-4); border: 1px solid var(--color-divider);
+  border-left: 4px solid var(--color-aurum-500, var(--color-divider)); border-radius: var(--wc-radius-card); background: var(--color-container);
+  &--done { border-left-color: var(--color-divider); }
+}
+.ds-ra__qhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-2) var(--wc-space-3); }
+.ds-ra__qtext { margin: 0; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-ra__qfoot { display: flex; justify-content: flex-end; }
+.ds-ra__answer {
+  margin: 0; padding: var(--wc-space-3) var(--wc-space-4); border-radius: var(--wc-radius-card); background: var(--color-bg);
+  p { margin: 0 0 var(--wc-space-2); font: var(--wc-type-body-m); overflow-wrap: anywhere; }
+}
+
+.ds-ra__steps { display: grid; gap: var(--wc-space-2); margin: 0; padding: 0; list-style: none; }
+.ds-ra__step {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--wc-space-3);
+  padding: var(--wc-space-3) var(--wc-space-4); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container);
+}
+.ds-ra__mark {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-divider);
+  .is-done & { border-color: var(--color-forest-600); background: var(--color-forest-600); color: var(--color-slate-0); }
+}
+.ds-ra__stepmain { display: grid; gap: var(--wc-space-1); min-width: 0; }
+.ds-ra__steptitle { font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+.ds-ra__stepmeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-space-1) var(--wc-space-3); font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.ds-ra__stepmeta .is-overdue { color: var(--color-status-error); font-weight: 700; }
+.ds-ra__side { padding: 0 var(--wc-space-2); border-radius: var(--wc-radius-chip, 4px); background: var(--wc-color-status-neutral-tint); color: var(--color-heading);
+  &--ours { background: var(--wc-color-status-info-tint); } }
+.ds-ra__stepact { display: flex; justify-content: flex-end; }
+@media (max-width: 599.98px) {
+  .ds-ra__step { grid-template-columns: auto minmax(0, 1fr); }
+  .ds-ra__stepact { grid-column: 2; justify-content: flex-start; }
+  .ds-ra__room { min-width: 0; width: 100%; }
+}

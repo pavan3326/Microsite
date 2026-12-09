@@ -49,7 +49,7 @@ public class IamDao {
         List<Grant> out = new ArrayList<>();
         jdbc.sql("""
                 SELECT g.ROLE_CODE, g.SCOPE_TYPE, g.BU_CODE, g.PRODUCT_LINE, g.REGION_CODE, g.OPP_TYPE, g.ROOM_ID,
-                       r.READS_WHOLE_SCOPE
+                       r.READS_WHOLE_SCOPE, g.SCOPE_VALUE
                   FROM DS_IAM_ROLE_GRANT g
                   JOIN DS_IAM_ROLE r ON r.ROLE_CODE = g.ROLE_CODE
                  WHERE g.USER_ID = :u
@@ -62,7 +62,7 @@ public class IamDao {
                     Long roomId = rs.wasNull() ? null : room;
                     return new Grant(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                             rs.getString(5), rs.getString(6), roomId, "Y".equals(rs.getString(8)),
-                            Set.copyOf(perms.getOrDefault(rs.getString(1), Set.of())));
+                            Set.copyOf(perms.getOrDefault(rs.getString(1), Set.of())), rs.getString(9));
                 })
                 .list()
                 .forEach(out::add);

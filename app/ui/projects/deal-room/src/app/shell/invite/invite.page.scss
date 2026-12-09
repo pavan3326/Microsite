@@ -1,0 +1,31 @@
+// The invite link's landing page: the shell header's band and brand, then one card. Symphony tokens only.
+:host { display: block; min-height: 100vh; background: var(--color-bg); }
+.dr-invite__bar {
+  display: flex; align-items: center; height: var(--wc-shell-header-h, 64px); padding: 0 var(--wc-space-6);
+  background: linear-gradient(180deg, var(--color-header-from), var(--color-header-to)); color: var(--color-slate-0);
+}
+.dr-invite__main { display: flex; justify-content: center; padding: var(--wc-space-10) var(--wc-space-6); }
+.dr-invite__card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--wc-space-3);
+  width: 100%; max-width: 520px; padding: var(--wc-space-6); border: 1px solid var(--color-divider);
+  border-radius: var(--wc-radius-card); background: var(--color-container); box-shadow: var(--wc-elevation-1);
+}
+.dr-invite__h1 { margin: 0; font: var(--wc-type-h2); text-wrap: balance; }
+.dr-invite__body { margin: 0; font: var(--wc-type-body-l, var(--wc-type-body-m)); overflow-wrap: anywhere; }
+.dr-invite__note { margin: var(--wc-space-2) 0 0; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+.dr-invite__icon {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--wc-color-status-neutral-tint); color: var(--wc-color-text-secondary);
+  &--warn { background: var(--wc-color-status-warning-tint); color: var(--wc-color-icon-warning); }
+}
+.dr-invite__spinner {
+  width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--color-divider); border-top-color: var(--color-forest-600);
+  animation: dr-invite-spin 900ms linear infinite;
+}
+@keyframes dr-invite-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dr-invite__spinner { animation: none; } }
+@media (max-width: 599.98px) {
+  .dr-invite__bar { height: var(--wc-shell-header-h-xs, 56px); padding: 0 var(--wc-space-4); }
+  .dr-invite__main { padding: var(--wc-space-6) var(--wc-space-4); }
+  .dr-invite__card { padding: var(--wc-space-5); }
+}

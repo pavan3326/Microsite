@@ -45,7 +45,11 @@
                 <div class="dr-home__chips">
                   <wc-status-chip [label]="sideLabel(n.side)" [tone]="n.side === 'bank' ? 'info' : 'neutral'" />
                   @if (overdue()) {
-                    <wc-status-chip [label]="'room.home.overdue' | transloco" tone="warning" data-testid="DR-ROOM-01__overdue" />
+                    @if (n.side === 'bank') {
+                      <wc-status-chip [label]="'room.home.dueOn' | transloco: { date: (n.due | wcDate) }" tone="neutral" data-testid="DR-ROOM-01__due" />
+                    } @else {
+                      <wc-status-chip [label]="'room.home.overdue' | transloco" tone="warning" data-testid="DR-ROOM-01__overdue" />
+                    }
                   }
                 </div>
                 @if (ctx.canOpen(ROOM.plan)) {

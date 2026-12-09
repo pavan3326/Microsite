@@ -62,13 +62,27 @@ export class PlanPage {
     return !s.done && isOverdue(s.due, this.plan()?.businessDate ?? '');
   }
 
-  protected async tick(s: PlanStep): Promise<void> {
+  /** A late step on the bank's side reads as its date, in a neutral tone; lateness is ours to call out on our own steps. */
+  protected late(s: PlanStep): 'ours' | 'yours' | null {
+    if (!this.overdue(s)) return null;
+    return s.side === 'bank' ? 'yours' : 'ours';
+  }
+
+  /** Ticks or unticks a step; the toast offers Undo, which sends the opposite tick against the new version. */
+  protected async tick(s: PlanStep, undoing = false): Promise<void> {
     const p = this.plan();
     if (!p || !s.canTick || this.busy()) return;
     this.busy.set(s.id);
+    const next = !s.done;
     try {
-      this.plan.set(await firstValueFrom(this.api.tickStep(this.ctx.roomId(), s.id, !s.done, p.version)));
-      this.toast.show({ tone: 'success', message: this.i18n.translate(s.done ? 'room.plan.unticked' : 'room.plan.ticked') });
+      const after = await firstValueFrom(this.api.tickStep(this.ctx.roomId(), s.id, next, p.version));
+      this.plan.set(after);
+      const changed = after.steps.find((x) => x.id === s.id);
+      this.toast.show({
+        tone: 'success',
+        message: this.i18n.translate(undoing ? 'room.plan.undone' : next ? 'room.plan.ticked' : 'room.plan.unticked'),
+        undo: undoing || !changed ? undefined : () => void this.tick(changed, true),
+      });
     } catch (e) {
       this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('room.plan.failed')) });
       if (problemCode(e) === 'VERSION-STALE' || problemCode(e) === 'ROOM-STEP-STATE') void this.load();

@@ -1,0 +1,173 @@
+<wc-side-panel [title]="person()?.name ?? ('common.loading' | transloco)" [subtitle]="person()?.jobTitle ?? ''">
+  <div class="ds-pp" data-testid="DS-ADM-01__person">
+    @if (loadError()) {
+      <wc-banner tone="error" scope="section" [title]="'admin.loadError' | transloco" [body]="loadError()">
+        <button wcBannerAction type="button" class="ds-pp__link" (click)="retry()">{{ 'admin.retry' | transloco }}</button>
+      </wc-banner>
+    } @else if (!person()) {
+      <p class="ds-pp__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+    } @else {
+      @let p = person()!;
+      @if (stale()) {
+        <wc-banner tone="info" scope="section" [title]="'admin.stale' | transloco" [announce]="true">
+          <button wcBannerAction type="button" class="ds-pp__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+        </wc-banner>
+      }
+      @if (error()) {
+        <wc-banner tone="error" scope="form" [title]="'admin.failed' | transloco" [body]="error()" [announce]="true" data-testid="DS-ADM-01__person-error" />
+      }
+
+      <!-- who they are -->
+      @if (mode() === 'edit') {
+        <section class="ds-pp__sec" [attr.aria-label]="'admin.person.edit.title' | transloco">
+          <h3 class="ds-pp__h">{{ 'admin.person.edit.title' | transloco }}</h3>
+          <wc-field [label]="'admin.person.name' | transloco" [required]="true" [maxLength]="200">
+            <input wcInput type="text" maxlength="200" [ngModel]="name()" (ngModelChange)="name.set($event)" data-testid="DS-ADM-01__edit-name" />
+          </wc-field>
+          <wc-field [label]="'admin.person.jobTitle' | transloco" [maxLength]="200">
+            <input wcInput type="text" maxlength="200" [ngModel]="jobTitle()" (ngModelChange)="jobTitle.set($event)" data-testid="DS-ADM-01__edit-title" />
+          </wc-field>
+          @if (sees('email')) {
+            <wc-field [label]="'admin.person.email' | transloco" [maxLength]="200">
+              <input wcInput type="email" maxlength="200" [ngModel]="email()" (ngModelChange)="email.set($event)" data-testid="DS-ADM-01__edit-email" />
+            </wc-field>
+          }
+          <div class="ds-pp__row-end">
+            <button wcButton variant="ghost" type="button" (click)="mode.set('view')">{{ 'common.cancel' | transloco }}</button>
+            <button wcButton variant="primary" type="button" [loading]="busy()" [disabledReason]="editReason()" (click)="saveEdit()" data-testid="DS-ADM-01__edit-save">
+              {{ 'admin.person.edit.save' | transloco }}
+            </button>
+          </div>
+        </section>
+      } @else {
+        <dl class="ds-pp__facts">
+          @if (p.status) {
+            <dt>{{ 'admin.person.status' | transloco }}</dt>
+            <dd><wc-status-chip [label]="'admin.personStatus.' + p.status | transloco" [tone]="tone(p.status)" [plain]="true" /></dd>
+          }
+          @if (p.email) {
+            <dt>{{ 'admin.person.email' | transloco }}</dt><dd>{{ p.email }}</dd>
+          }
+          <dt>{{ 'admin.person.signsInAs' | transloco }}</dt><dd>{{ p.login }}</dd>
+          @if (p.region) {
+            <dt>{{ 'admin.person.region' | transloco }}</dt><dd>{{ p.region.name }}</dd>
+          }
+        </dl>
+        @if (can('edit') || can('requestRole')) {
+          <div class="ds-pp__row">
+            @if (can('requestRole')) {
+              <button wcButton variant="primary" type="button" [disabledReason]="mode() === 'ask' ? ('admin.person.ask.open' | transloco) : ''" (click)="startAsk()" data-testid="DS-ADM-01__ask">
+                {{ 'admin.person.ask.button' | transloco }}
+              </button>
+            }
+            @if (can('edit')) {
+              <button wcButton variant="ghost" type="button" (click)="startEdit()" data-testid="DS-ADM-01__edit">{{ 'admin.person.edit.button' | transloco }}</button>
+            }
+          </div>
+        }
+      }
+
+      <!-- ask for a role -->
+      @if (mode() === 'ask') {
+        <section class="ds-pp__sec ds-pp__sec--form" [attr.aria-label]="'admin.person.ask.title' | transloco" data-testid="DS-ADM-01__ask-form">
+          <h3 class="ds-pp__h">{{ 'admin.person.ask.title' | transloco }}</h3>
+          <p class="ds-pp__muted">{{ 'admin.person.ask.intro' | transloco }}</p>
+          <wc-field [label]="'admin.person.ask.role' | transloco" [required]="true" [hint]="roleDoes()">
+            <wc-select [options]="roleOptions()" [value]="role()" (valueChange)="setRole($event)" data-testid="DS-ADM-01__ask-role" />
+          </wc-field>
+          <wc-field [label]="'admin.person.ask.where' | transloco" [required]="true">
+            <wc-select [options]="kindOptions()" [value]="kind()" (valueChange)="setKind($event)" data-testid="DS-ADM-01__ask-kind" />
+          </wc-field>
+          @if (kind() && kind() !== 'global') {
+            <wc-field [label]="'admin.scopeKind.' + kind() | transloco" [required]="true">
+              <wc-select [options]="codeOptions()" [value]="code()" (valueChange)="code.set($event)" data-testid="DS-ADM-01__ask-code" />
+            </wc-field>
+          }
+          <wc-field [label]="'admin.person.ask.reason' | transloco" [required]="true" [hint]="'admin.person.ask.reasonHint' | transloco" [maxLength]="400">
+            <textarea wcInput rows="3" maxlength="400" [ngModel]="reason()" (ngModelChange)="reason.set($event)" data-testid="DS-ADM-01__ask-reason"></textarea>
+          </wc-field>
+          <div class="ds-pp__row-end">
+            <button wcButton variant="ghost" type="button" (click)="mode.set('view')">{{ 'common.cancel' | transloco }}</button>
+            <button wcButton variant="primary" type="button" [loading]="busy()" [disabledReason]="askReason()" (click)="ask()" data-testid="DS-ADM-01__ask-send">
+              {{ 'admin.person.ask.send' | transloco }}
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- roles -->
+      <section class="ds-pp__sec" [attr.aria-label]="'admin.person.roles' | transloco">
+        <h3 class="ds-pp__h">{{ 'admin.person.roles' | transloco }} <span class="ds-pp__count">{{ activeCount() }}</span></h3>
+        @if (!grants().length) {
+          <p class="ds-pp__muted" data-testid="DS-ADM-01__no-roles">{{ 'admin.person.noRoles' | transloco }}</p>
+        }
+        <ul class="ds-pp__list">
+          @for (g of grants(); track g.id) {
+            <li class="ds-pp__item" [class.is-ended]="!g.active" [attr.data-testid]="'DS-ADM-01__grant-' + g.id">
+              <div class="ds-pp__main">
+                <span class="ds-pp__title">{{ g.roleName }}</span>
+                <span class="ds-pp__sub">{{ g.scope.name }}</span>
+                @if (g.active) {
+                  @if (g.approvedBy) {
+                    <span class="ds-pp__sub">{{ 'admin.person.approvedBy' | transloco: { name: g.approvedBy.name } }}</span>
+                  }
+                  @if (g.lastReview) {
+                    <span class="ds-pp__sub">{{ 'admin.person.lastReview' | transloco: { period: g.lastReview } }}</span>
+                  }
+                } @else {
+                  <span class="ds-pp__sub">
+                    {{ g.revokedBy ? ('admin.person.removedBy' | transloco: { name: g.revokedBy.name }) : ('admin.person.ended' | transloco) }}@if (g.revokeReason) {: {{ g.revokeReason }}}
+                  </span>
+                }
+              </div>
+              <div class="ds-pp__act">
+                @if (!g.active) {
+                  <wc-status-chip [label]="'admin.person.endedChip' | transloco" tone="locked" [plain]="true" />
+                } @else if (g.actions.includes('revoke')) {
+                  <button wcButton variant="danger-ghost" type="button" (click)="revoke(g)" [attr.data-testid]="'DS-ADM-01__revoke-' + g.id">{{ 'admin.person.revoke.button' | transloco }}</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <!-- requests -->
+      @if (requests().length) {
+        <section class="ds-pp__sec" [attr.aria-label]="'admin.person.requests.title' | transloco">
+          <h3 class="ds-pp__h">{{ 'admin.person.requests.title' | transloco }}</h3>
+          <ul class="ds-pp__list">
+            @for (q of requests(); track q.id) {
+              <li class="ds-pp__item" [attr.data-testid]="'DS-ADM-01__req-' + q.id">
+                <div class="ds-pp__main">
+                  <span class="ds-pp__title">{{ q.roleName }}</span>
+                  <span class="ds-pp__sub">{{ q.scope.name }}</span>
+                  <span class="ds-pp__sub">{{ 'admin.requests.askedBy' | transloco: { name: q.requestedBy.name } }}</span>
+                  @if (q.decidedBy) {
+                    <span class="ds-pp__sub">{{ 'admin.requests.decidedBy.' + q.status | transloco: { name: q.decidedBy.name } }}@if (q.decisionNote) {: {{ q.decisionNote }}}</span>
+                  }
+                </div>
+                <div class="ds-pp__act">
+                  <wc-status-chip [label]="'admin.requestStatus.' + q.status | transloco" [tone]="rtone(q.status)" [plain]="true" />
+                  @if (q.actions.includes('withdraw')) {
+                    <button wcButton variant="ghost" type="button" [loading]="busy()" (click)="withdraw(q)" [attr.data-testid]="'DS-ADM-01__withdraw-' + q.id">{{ 'admin.person.requests.withdraw' | transloco }}</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (can('markLeft') && mode() === 'view') {
+        <section class="ds-pp__sec ds-pp__sec--end">
+          <h3 class="ds-pp__h">{{ 'admin.person.left.heading' | transloco }}</h3>
+          <p class="ds-pp__muted">{{ 'admin.person.left.hint' | transloco }}</p>
+          <div>
+            <button wcButton variant="danger-ghost" type="button" [loading]="busy()" (click)="markLeft()" data-testid="DS-ADM-01__left">{{ 'admin.person.left.button' | transloco }}</button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+</wc-side-panel>

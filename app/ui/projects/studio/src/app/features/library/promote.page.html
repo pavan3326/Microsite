@@ -1,0 +1,164 @@
+<wc-page-header [title]="(editor() || state() !== 'ready' ? 'library.promote.title' : 'library.promote.titleMine') | transloco" [loading]="state() === 'loading'"
+  [description]="(editor() || state() !== 'ready' ? 'library.promote.description' : 'library.promote.descriptionMine') | transloco" />
+
+@if (state() === 'loading') {
+  <div class="lb-loading" aria-busy="true" [attr.aria-label]="'library.promote.loading' | transloco">
+    <wc-skeleton shape="block" height="44px" />
+    <wc-skeleton preset="list" [rows]="5" />
+  </div>
+}
+@if (state() === 'refused') {
+  <wc-state variant="permission" size="page" [heading]="'library.promote.refusedHeading' | transloco" [body]="error()" data-testid="DS-KNW-13__refused" />
+}
+@if (state() === 'error') {
+  <wc-state variant="error" size="page" [heading]="'library.promote.loadError' | transloco" [body]="error()" data-testid="DS-KNW-13__error">
+    <button wcButton variant="ghost" type="button" (click)="load()">{{ 'library.retry' | transloco }}</button>
+  </wc-state>
+}
+
+@if (state() === 'ready') {
+  @if (editor()) {
+    <div class="lb-chips" role="group" [attr.aria-label]="'library.promote.viewLabel' | transloco" data-testid="DS-KNW-13__tabs">
+      <button type="button" class="lb-chip" [attr.aria-pressed]="tab() === 'ready'" (click)="setTab('ready')" data-testid="DS-KNW-13__tab-ready">
+        {{ 'library.promote.tabReady' | transloco }} <b class="lb-count">{{ candidates()?.total ?? 0 }}</b>
+      </button>
+      <button type="button" class="lb-chip" [attr.aria-pressed]="tab() === 'promoted'" (click)="setTab('promoted')" data-testid="DS-KNW-13__tab-promoted">
+        {{ 'library.promote.tabPromoted' | transloco }} <b class="lb-count">{{ promoted()?.total ?? 0 }}</b>
+      </button>
+    </div>
+  }
+
+  @if (tab() === 'ready' && candidates(); as cl) {
+    @if (cl.bids.length > 1) {
+      <div class="lb-chips" role="group" [attr.aria-label]="'library.promote.bidLabel' | transloco">
+        <button type="button" class="lb-chip" [attr.aria-pressed]="!bidFilter()" (click)="setBid(null)">{{ 'library.promote.allBids' | transloco }}</button>
+        @for (b of cl.bids; track b.ref) {
+          <button type="button" class="lb-chip" [attr.aria-pressed]="bidFilter() === b.ref" (click)="setBid(b.ref)">{{ b.title }} <b class="lb-count">{{ b.count }}</b></button>
+        }
+      </div>
+    }
+
+    <div class="lb-layout" [class.has-detail]="!!chosen()">
+      <section class="lb-list" [attr.aria-label]="'library.promote.listLabel' | transloco" data-testid="DS-KNW-13__list">
+        @if (!items().length) {
+          <wc-state variant="empty" [heading]="'library.promote.emptyHeading' | transloco" [body]="'library.promote.emptyBody' | transloco" data-testid="DS-KNW-13__empty" />
+        }
+        @for (g of groups(); track g.ref) {
+          <div class="lb-group">
+            <h2 class="lb-group__h"><span>{{ g.title }}</span><span class="lb-muted">{{ g.ref }}</span></h2>
+            <ul class="lb-items">
+              @for (c of g.items; track c.lineRef) {
+                <li>
+                  <button type="button" class="lb-item" [class.is-on]="chosen() === c" [attr.aria-current]="chosen() === c ? 'true' : null" (click)="choose(c)" [attr.data-testid]="'DS-KNW-13__item-' + c.lineRef">
+                    <span class="lb-item__top">
+                      <span class="lb-item__topic">{{ 'library.promote.line' | transloco: { line: c.lineRef } }} · {{ c.section.name }}</span>
+                      @if (c.namesFound?.length) {
+                        <wc-status-chip [label]="(c.namesFound!.length === 1 ? 'library.promote.namesOne' : 'library.promote.names') | transloco: { n: c.namesFound!.length }" tone="warning" />
+                      } @else {
+                        <wc-status-chip [label]="'library.promote.noNames' | transloco" tone="success" />
+                      }
+                    </span>
+                    <span class="lb-item__q">{{ c.requirement }}</span>
+                    <span class="lb-item__meta">
+                      @if (c.lineOwner) { <span>{{ 'library.promote.answeredBy' | transloco: { name: c.lineOwner.name } }}</span> }
+                      <span>{{ 'library.promote.status.' + c.lineStatus | transloco }}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+
+      @if (chosen(); as c) {
+        <section class="lb-detail" [attr.aria-label]="'library.promote.detailLabel' | transloco" data-testid="DS-KNW-13__detail">
+          <button wcButton variant="tertiary" type="button" class="lb-back" [icon]="I.back" (click)="close()">{{ 'library.backToList' | transloco }}</button>
+          <form class="lb-card lb-form" (submit)="$event.preventDefault(); promote()" data-testid="DS-KNW-13__form">
+            <p class="lb-eyebrow">{{ c.bidTitle }} · {{ 'library.promote.line' | transloco: { line: c.lineRef } }}</p>
+            <h2 class="lb-h2">{{ c.requirement }}</h2>
+
+            <h3 class="lb-h3">{{ 'library.promote.bidAnswer' | transloco }}</h3>
+            <p class="lb-prose lb-quote" data-testid="DS-KNW-13__bid-answer">@for (r of runs(c); track $index) {@if (r.name) {<mark class="lb-mark">{{ r.text }}</mark>} @else {<span>{{ r.text }}</span>}}</p>
+            @if (c.namesFound?.length) {
+              <wc-banner tone="warning" scope="form" [title]="'library.promote.namesTitle' | transloco" [body]="'library.promote.namesBody' | transloco: { names: c.namesFound!.join(', ') }" data-testid="DS-KNW-13__names" />
+            }
+
+            @if (formError()) {
+              <wc-banner tone="error" scope="form" [title]="'library.promote.saveError' | transloco" [body]="formError()" data-testid="DS-KNW-13__form-error" />
+            }
+            @if (edits(c, 'question')) {
+              <wc-field [label]="'library.f.question' | transloco" [hint]="'library.promote.questionHint' | transloco" [required]="true" [maxLength]="1000">
+                <textarea wcInput rows="2" name="question" [ngModel]="f.question()" (ngModelChange)="f.question.set($event)" data-testid="DS-KNW-13__question"></textarea>
+              </wc-field>
+            }
+            @if (edits(c, 'wording')) {
+              <wc-field [label]="'library.promote.wording' | transloco" [hint]="'library.promote.wordingHint' | transloco" [required]="true" [maxLength]="8000"
+                [warning]="left().length ? ('library.promote.stillNames' | transloco: { names: left().join(', ') }) : ''">
+                <textarea wcInput rows="6" name="wording" [ngModel]="f.wording()" (ngModelChange)="f.wording.set($event)" data-testid="DS-KNW-13__wording"></textarea>
+              </wc-field>
+            }
+            <div class="lb-row">
+              @if (edits(c, 'topic')) {
+                <wc-field [label]="'library.f.topic' | transloco" [maxLength]="120">
+                  <input wcInput name="topic" [ngModel]="f.topic()" (ngModelChange)="f.topic.set($event)" />
+                </wc-field>
+              }
+              @if (edits(c, 'kind')) {
+                <wc-field [label]="'library.f.kind' | transloco">
+                  <wc-select [options]="kindOptions()" [value]="f.kind()" (valueChange)="setKind($any($event))" data-testid="DS-KNW-13__kind" />
+                </wc-field>
+              }
+            </div>
+            <div class="lb-row">
+              @if (edits(c, 'owner')) {
+                <wc-field [label]="'library.f.owner' | transloco" [required]="true">
+                  <wc-select [options]="ownerOptions()" [value]="f.owner()" (valueChange)="f.owner.set($any($event) ?? '')" data-testid="DS-KNW-13__owner" />
+                </wc-field>
+              }
+              @if (edits(c, 'reviewDate')) {
+                <wc-field [label]="'library.f.reviewDate' | transloco">
+                  <input wcInput type="date" name="reviewDate" [ngModel]="f.reviewDate()" (ngModelChange)="f.reviewDate.set($event)" />
+                </wc-field>
+              }
+            </div>
+            <p class="lb-muted">{{ 'library.promote.sourceNote' | transloco: { source: c.suggested.source.text } }}</p>
+            <div class="lb-actions">
+              <button wcButton variant="primary" type="submit" [icon]="I.promote" [loading]="busy()"
+                [disabledReason]="left().length ? ('library.promote.stillNames' | transloco: { names: left().join(', ') }) : !f.question().trim() ? ('library.promote.needQuestion' | transloco) : ''"
+                data-testid="DS-KNW-13__promote">{{ 'library.promote.go' | transloco }}</button>
+              <button wcButton variant="ghost" type="button" (click)="close()">{{ 'library.cancel' | transloco }}</button>
+            </div>
+            <p class="lb-muted">{{ 'library.promote.afterNote' | transloco }}</p>
+          </form>
+        </section>
+      }
+    </div>
+  }
+
+  @if (tab() === 'promoted' && promoted(); as pl) {
+    <section class="lb-list lb-layout" [attr.aria-label]="'library.promote.promotedLabel' | transloco" data-testid="DS-KNW-13__promoted">
+      @if (!pl.items.length) {
+        <wc-state variant="empty" [heading]="(pl.scope === 'mine' ? 'library.promote.noneMineHeading' : 'library.promote.noneHeading') | transloco"
+          [body]="(pl.scope === 'mine' ? 'library.promote.noneMineBody' : 'library.promote.noneBody') | transloco" data-testid="DS-KNW-13__promoted-empty" />
+      } @else {
+        <ul class="lb-items">
+          @for (p of pl.items; track p.answerRef) {
+            <li class="lb-card" [attr.data-testid]="'DS-KNW-13__promoted-' + p.answerRef">
+              <div class="lb-item__top">
+                <span class="lb-item__topic">{{ p.bidTitle }} · {{ 'library.promote.line' | transloco: { line: p.lineRef } }}</span>
+                <wc-status-chip [label]="'library.answers.state.' + stateOf(p.answerStatus) | transloco" [tone]="TONE[stateOf(p.answerStatus)]" />
+              </div>
+              <span class="lb-item__q">{{ p.question ?? p.requirement }}</span>
+              <span class="lb-item__meta">
+                @if (p.lineOwner) { <span>{{ 'library.promote.answeredBy' | transloco: { name: p.lineOwner.name } }}</span> }
+                @if (p.promotedBy) { <span>{{ 'library.promote.promotedBy' | transloco: { name: p.promotedBy.name, date: date(p.promotedOn) } }}</span> }
+                @if (p.namesFound?.length) { <span>{{ 'library.promote.namesRemoved' | transloco: { names: p.namesFound!.join(', ') } }}</span> }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

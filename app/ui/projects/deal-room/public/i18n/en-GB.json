@@ -246,6 +246,35 @@
       "unticked": "Step reopened.",
       "failed": "We could not update the step.",
       "ourStep": "We tick this step"
+    },
+    "invite": {
+      "opening": {
+        "heading": "Opening your room",
+        "body": "This takes a moment."
+      },
+      "expired": {
+        "heading": "This link has expired",
+        "body": "Ask your contact at Intellect for a new link."
+      },
+      "revoked": {
+        "heading": "This link no longer opens the room",
+        "body": "Ask your contact at Intellect for a new link."
+      },
+      "unknown": {
+        "heading": "We do not recognise this link",
+        "body": "Open the room from the latest email we sent you."
+      },
+      "missing": {
+        "heading": "Open the room from your email",
+        "body": "Your invitation email holds a personal link. Open it on this device to come in."
+      },
+      "unavailable": {
+        "heading": "We could not open your room",
+        "body": "This is on our side, not yours.",
+        "hint": "Check your connection, then try again."
+      },
+      "retry": "Try again",
+      "note": "Your link is personal to you. Please do not forward it."
     }
   },
   "val": {},

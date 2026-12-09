@@ -22,6 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bidSetupCalls } from './bid-setup-calls.mjs';
 import { submissionCalls } from './submission-calls.mjs';
+import { libraryCalls } from './library-calls.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
 const UI = path.resolve(HERE, '..', '..');
@@ -259,6 +260,9 @@ await step("li's other session still works", get('li.wei', '/session'));
 
 await bidSetupCalls({ step, get, v, memo, API, STUDIO });
 await submissionCalls({ step, get, memo, API });
+await (await import('./admin-calls.mjs')).adminCalls({ step, get, memo, API });
+await libraryCalls({ step, get, memo, API });
+await (await import('./room-calls.mjs')).roomCalls({ API, LIVE, staffToken: (login) => token(login), record: (r) => results.push(r) });
 
 // ------------------------------------------------------------------ result
 

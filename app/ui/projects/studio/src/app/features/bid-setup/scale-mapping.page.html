@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="'bidSetup.scale.description' | transloco" [loading]="state() === 'loading'">
+<wc-page-header [title]="screen?.menu ?? ''" [description]="'bidSetup.scale.description' | transloco" [loading]="state() === 'loading'">
   @if (ctx.bid()) {
     <div wcPageActions class="ds-bs__head-actions">
       @if (opens('DS-BID-01')) {

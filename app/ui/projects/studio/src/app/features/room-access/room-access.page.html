@@ -1,0 +1,180 @@
+<wc-page-header [title]="screen?.title ?? ''" [description]="room() ? ('roomAccess.description' | transloco: { bank: room()!.bank, title: room()!.title }) : ''">
+  <div wcPageActions class="ds-ra__actions">
+    @if (rooms().length > 1) {
+      <wc-field [label]="'roomAccess.room' | transloco" class="ds-ra__room">
+        <wc-select [options]="roomOptions()" [value]="roomId()" (valueChange)="selectRoom($event)" data-testid="DS-SEL-01__room" />
+      </wc-field>
+    }
+    @if (tab() === 'guests' && load() === 'ready') {
+      <button wcButton variant="primary" type="button" [disabledReason]="canInvite() ? '' : t('loadError')" (click)="invite()" data-testid="DS-SEL-01__invite">
+        {{ 'roomAccess.guests.invite' | transloco }}
+      </button>
+    }
+  </div>
+  @if (load() !== 'none') {
+    <div wcPageTabs>
+      <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" [label]="'roomAccess.tabsLabel' | transloco" />
+    </div>
+  }
+</wc-page-header>
+
+@if (stale()) {
+  <wc-banner tone="info" scope="section" [title]="'roomAccess.stale' | transloco" [announce]="true" data-testid="DS-SEL-01__stale">
+    <button wcBannerAction type="button" class="ds-ra__link" (click)="stale.set(false)">{{ 'common.dismiss' | transloco }}</button>
+  </wc-banner>
+}
+
+@if (load() === 'none') {
+  <section class="ds-ra__empty" data-testid="DS-SEL-01__no-rooms">
+    <h2 class="ds-ra__h2">{{ 'roomAccess.noRooms.heading' | transloco }}</h2>
+    <p class="ds-ra__muted">{{ 'roomAccess.noRooms.body' | transloco }}</p>
+  </section>
+} @else if (load() === 'error' && tab() !== 'guests') {
+  <wc-banner tone="error" scope="section" [title]="'roomAccess.loadError' | transloco" [body]="error()">
+    <button wcBannerAction type="button" class="ds-ra__link" (click)="reload()">{{ 'roomAccess.retry' | transloco }}</button>
+  </wc-banner>
+} @else {
+  @switch (tab()) {
+    @case ('guests') {
+      <p class="ds-ra__intro">{{ 'roomAccess.intro.guests' | transloco }}</p>
+      @if (load() === 'ready' && attention() > 0) {
+        <wc-banner tone="warning" scope="section" [title]="(attention() === 1 ? 'roomAccess.guests.attentionOne' : 'roomAccess.guests.attention') | transloco: { count: attention() }" data-testid="DS-SEL-01__attention" />
+      }
+      <wc-data-table
+        [columns]="columns()"
+        [rows]="rows()"
+        [trackBy]="trackBy"
+        [caption]="'roomAccess.guests.caption' | transloco"
+        [state]="tableState()"
+        [paginate]="false"
+        [rowActions]="rowActions"
+        (rowAction)="onRowAction($event)"
+        (retry)="reload()"
+        [noun]="'roomAccess.guests.noun' | transloco"
+        [nounOne]="'roomAccess.guests.nounOne' | transloco"
+        [emptyHeading]="'roomAccess.guests.emptyHeading' | transloco"
+        [emptyBody]="'roomAccess.guests.emptyBody' | transloco"
+        [errorHeading]="'roomAccess.loadError' | transloco"
+        data-testid="DS-SEL-01__guests"
+      />
+    }
+    @case ('questions') {
+      <p class="ds-ra__intro">{{ 'roomAccess.intro.questions' | transloco }}</p>
+      @if (load() === 'loading') {
+        <p class="ds-ra__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+      } @else if (!questions()?.items?.length) {
+        <section class="ds-ra__empty">
+          <h2 class="ds-ra__h2">{{ 'roomAccess.questions.emptyHeading' | transloco }}</h2>
+          <p class="ds-ra__muted">{{ 'roomAccess.questions.emptyBody' | transloco }}</p>
+        </section>
+      } @else {
+        <h2 class="ds-ra__h2">{{ 'roomAccess.questions.waiting' | transloco }} <span class="ds-ra__count">{{ waiting().length }}</span></h2>
+        @if (!waiting().length) {
+          <p class="ds-ra__muted" data-testid="DS-SEL-01__none-waiting">{{ 'roomAccess.questions.noneWaiting' | transloco }}</p>
+        }
+        <ul class="ds-ra__qs">
+          @for (q of waiting(); track q.id) {
+            <li class="ds-ra__q" [attr.data-testid]="'DS-SEL-01__q-' + q.id">
+              <div class="ds-ra__qhead">
+                <wc-status-chip [label]="'roomAccess.questions.topic.' + q.topic | transloco" tone="neutral" [icon]="null" [plain]="true" />
+                <span class="ds-ra__muted">{{ 'roomAccess.questions.asked' | transloco: { name: q.askedBy.name, role: q.askedBy.role, date: (q.askedAt | wcDate) } }}</span>
+              </div>
+              <p class="ds-ra__qtext">{{ q.text }}</p>
+              @if (q.access.answer === 'edit') {
+                <wc-field [label]="'roomAccess.questions.answerLabel' | transloco" [hint]="'roomAccess.questions.answerHint' | transloco" [maxLength]="4000">
+                  <textarea wcInput rows="3" [ngModel]="draft(q)" (ngModelChange)="setDraft(q, $event)" [attr.data-testid]="'DS-SEL-01__answer-' + q.id"></textarea>
+                </wc-field>
+                <div class="ds-ra__qfoot">
+                  <button wcButton variant="primary" type="button" [loading]="sending() === q.id" [disabledReason]="draft(q).trim() ? '' : t('questions.fill')" (click)="answer(q)" [attr.data-testid]="'DS-SEL-01__send-' + q.id">
+                    {{ 'roomAccess.questions.send' | transloco }}
+                  </button>
+                </div>
+              } @else {
+                <p class="ds-ra__muted">{{ 'roomAccess.readOnly' | transloco }}</p>
+              }
+            </li>
+          }
+        </ul>
+        @if (answered().length) {
+          <h2 class="ds-ra__h2">{{ 'roomAccess.questions.answered' | transloco }} <span class="ds-ra__count">{{ answered().length }}</span></h2>
+          <ul class="ds-ra__qs">
+            @for (q of answered(); track q.id) {
+              <li class="ds-ra__q ds-ra__q--done" [attr.data-testid]="'DS-SEL-01__q-' + q.id">
+                <div class="ds-ra__qhead">
+                  <wc-status-chip [label]="'roomAccess.questions.topic.' + q.topic | transloco" tone="neutral" [icon]="null" [plain]="true" />
+                  <span class="ds-ra__muted">{{ 'roomAccess.questions.asked' | transloco: { name: q.askedBy.name, role: q.askedBy.role, date: (q.askedAt | wcDate) } }}</span>
+                </div>
+                <p class="ds-ra__qtext">{{ q.text }}</p>
+                @if (q.answer) {
+                  <blockquote class="ds-ra__answer">
+                    <p>{{ q.answer.text }}</p>
+                    <footer class="ds-ra__muted">{{ 'roomAccess.questions.by' | transloco: { name: q.answer.by.name, role: q.answer.by.role, date: (q.answer.at | wcDate) } }}</footer>
+                  </blockquote>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+    @case ('plan') {
+      <p class="ds-ra__intro">{{ 'roomAccess.intro.plan' | transloco }}</p>
+      @if (load() === 'loading') {
+        <p class="ds-ra__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+      } @else if (plan(); as p) {
+        <ol class="ds-ra__steps" data-testid="DS-SEL-01__plan">
+          @for (s of p.steps; track s.id) {
+            <li class="ds-ra__step" [class.is-done]="s.done" [attr.data-testid]="'DS-SEL-01__step-' + s.id">
+              <span class="ds-ra__mark" aria-hidden="true">
+                @if (s.done) {
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                }
+              </span>
+              <div class="ds-ra__stepmain">
+                <span class="ds-ra__steptitle">{{ s.title }}</span>
+                <span class="ds-ra__stepmeta">
+                  <span class="ds-ra__side" [class.ds-ra__side--ours]="s.side === 'intellect'">{{ (s.side === 'intellect' ? 'roomAccess.plan.ours' : 'roomAccess.plan.bank') | transloco }}</span>
+                  <span>{{ s.owner }}</span>
+                  @if (s.done) {
+                    <span>{{ 'roomAccess.plan.doneBy' | transloco: { name: s.doneBy, date: (s.doneAt | wcDate) } }}</span>
+                  } @else {
+                    <span [class.is-overdue]="overdue(s)">{{ 'roomAccess.plan.due' | transloco: { date: (s.due | wcDate) } }}</span>
+                    @if (overdue(s)) { <wc-status-chip [label]="'roomAccess.plan.overdue' | transloco" tone="error" [plain]="true" /> }
+                  }
+                </span>
+              </div>
+              <div class="ds-ra__stepact">
+                @if (s.canTick) {
+                  <button wcButton [variant]="s.done ? 'ghost' : 'primary'" type="button" [loading]="ticking() === s.id" (click)="tick(s)" [attr.data-testid]="'DS-SEL-01__tick-' + s.id">
+                    {{ (s.done ? 'roomAccess.plan.reopen' : 'roomAccess.plan.markDone') | transloco }}
+                  </button>
+                } @else if (s.side === 'bank' && !s.done) {
+                  <span class="ds-ra__muted">{{ 'roomAccess.plan.bankTicks' | transloco }}</span>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+}
+
+<ng-template #personCell let-g>
+  <span class="ds-ra__name">{{ g.name }}</span>
+  <span class="ds-ra__sub">{{ g.email }}</span>
+</ng-template>
+
+<ng-template #linkCell let-g>
+  <span class="ds-ra__chips">
+    <wc-status-chip [label]="'roomAccess.guests.status.' + g.status | transloco" [tone]="tone(g)" [plain]="true" />
+    @if (g.endingSoon) { <wc-status-chip [label]="'roomAccess.guests.endingSoon' | transloco" tone="warning" [plain]="true" /> }
+  </span>
+  @if (g.status !== 'removed') {
+    <span class="ds-ra__sub">{{ (g.status === 'expired' ? 'roomAccess.guests.ended' : 'roomAccess.guests.until') | transloco: { date: (g.linkExpiresOn | wcDate) } }}</span>
+  }
+</ng-template>
+
+<ng-template #seenCell let-g>
+  @if (g.lastSeenAt) { <span>{{ g.lastSeenAt | wcDate }}</span> } @else { <span class="ds-ra__muted">{{ 'roomAccess.guests.neverSeen' | transloco }}</span> }
+</ng-template>

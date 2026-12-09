@@ -22,7 +22,7 @@
 
       <ol class="dr-pl__list" data-testid="DR-ROOM-10__list">
         @for (s of steps(); track s.id) {
-          <li class="dr-pl__step" [class.is-done]="s.done" [class.is-late]="overdue(s)" [attr.data-testid]="'DR-ROOM-10__step-' + s.id">
+          <li class="dr-pl__step" [class.is-done]="s.done" [class.is-late]="late(s) === 'ours'" [attr.data-testid]="'DR-ROOM-10__step-' + s.id">
             @if (s.canTick) {
               <label class="dr-pl__tick">
                 <input
@@ -54,8 +54,10 @@
             <div class="dr-pl__state">
               @if (s.done) {
                 <wc-status-chip [label]="'room.plan.done' | transloco" tone="success" />
-              } @else if (overdue(s)) {
+              } @else if (late(s) === 'ours') {
                 <wc-status-chip [label]="'room.plan.overdue' | transloco" tone="warning" />
+              } @else if (late(s) === 'yours') {
+                <wc-status-chip [label]="'room.plan.dueOn' | transloco: { date: (s.due | wcDate) }" tone="neutral" [attr.data-testid]="'DR-ROOM-10__due-' + s.id" />
               }
             </div>
           </li>

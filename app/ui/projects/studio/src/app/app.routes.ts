@@ -56,6 +56,10 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-BID-01': () => import('./features/bid-setup/bid-setup.page').then((m) => m.BidSetupPage),
   'DS-BID-02': () => import('./features/bid-setup/rfp-import.page').then((m) => m.RfpImportPage),
   'DS-BID-03': () => import('./features/bid-setup/scale-mapping.page').then((m) => m.ScaleMappingPage),
+  'DS-SEL-01': () => import('./features/room-access/room-access.page').then((m) => m.RoomAccessPage),
+  'DS-KNW-06': () => import('./features/library/answers.page').then((m) => m.AnswersPage),
+  'DS-KNW-13': () => import('./features/library/promote.page').then((m) => m.PromotePage),
+  'DS-KNW-07': () => import('./features/library/proof.page').then((m) => m.ProofPage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */
@@ -72,8 +76,8 @@ function consoleRoute(area: DsConsoleArea): Route {
         path: s.screenId.toLowerCase(),
         canMatch: [matchScreen(s.screenId)],
         loadComponent: BUILT_SCREENS[s.screenId] ?? (() => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage)),
-        title: s.title,
-        data: { screenId: s.screenId, console: area.console, breadcrumb: s.title },
+        title: s.menu,
+        data: { screenId: s.screenId, console: area.console, breadcrumb: s.menu },
       })),
     ],
   };

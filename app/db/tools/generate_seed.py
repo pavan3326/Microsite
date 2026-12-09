@@ -210,7 +210,7 @@ def gen_access(personas) -> str:
 # ===================================================================== screen and field policy
 MODE = {"Work": "WORK", "Review": "REVIEW", "Read": "READ"}
 LEVEL = {"E": "EDIT", "R": "READ", "H": "HIDDEN"}
-COND = {"owner": "LINE_OWNER", "holder": "SIGNOFF_HOLDER"}
+COND = {"owner": "LINE_OWNER", "holder": "SIGNOFF_HOLDER", "own side": "OWN_SIDE"}  # "own side": the room plan (V150)
 
 # The workbench line is the one resource the API serves today, so its fields map to the exact
 # attribute names of the line resource. Other screens get a key derived from the label until built.
@@ -296,7 +296,7 @@ def gen_policy(screens, fields, roles: set[str], repeatable: bool = True) -> str
             assert role in roles, f"{screen}/{label}: persona {role} is not a role"
             assert (screen, role) in access, f"{screen}/{label}: {role} has a field but no access to the screen"
             parts = mode.split()
-            level, cond = LEVEL[parts[0]], COND[parts[1]] if len(parts) > 1 else "NONE"
+            level, cond = LEVEL[parts[0]], COND[" ".join(parts[1:])] if len(parts) > 1 else "NONE"
             for key in keys:
                 n += 1
                 out.append(

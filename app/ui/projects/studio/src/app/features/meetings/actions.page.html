@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+<wc-page-header [title]="screen?.menu ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
   <div wcPageTabs>
     <wc-tabs [tabs]="tabs()" [selected]="tab()" (selectedChange)="selectTab($event)" [label]="'meetings.actions.tabsLabel' | transloco" />
   </div>

@@ -1,10 +1,12 @@
 // Deal room tokens (9 Dec 2026): the fit summary's ordinal ramp, one Forest hue from the highest-scoring code to the
-// lowest, plus a Slate step for "not available". Validated with the dataviz ordinal checks (monotone lightness,
-// visible step gaps, the light end at 2.2:1 on white and 2.5:1 on the dark card). In dark, the ramp turns round so the
+// lowest, plus a Slate step for "not available". Re-stepped 9 Dec so the four scoring codes sit evenly apart (Forest
+// 950, 700, 500, 300; dark: 100, 300, 500, 600) after a review found the top three all read as dark green. Validated
+// with the dataviz ordinal checks (monotone lightness, visible step gaps, the light end at 2.2:1 on white and 2.5:1 on
+// the dark card #12262f). Codes with the same score (Customisation, Enhancement) take the bank's order. In dark, the ramp turns round so the
 // best score stays the most prominent. Identity never rests on colour: every code carries its letter and label.
 :root {
-  --dr-fit-1: var(--color-forest-900);
-  --dr-fit-2: var(--color-forest-600);
+  --dr-fit-1: var(--color-forest-950);
+  --dr-fit-2: var(--color-forest-700);
   --dr-fit-3: var(--color-forest-500);
   --dr-fit-4: var(--color-forest-300);
   --dr-fit-none: var(--color-slate-300);
@@ -18,7 +20,7 @@
 }
 
 @mixin dr-dark {
-  --dr-fit-1: #c4d9cb; // Forest 200
+  --dr-fit-1: #e2eee5; // Forest 100
   --dr-fit-2: #8cb89a; // Forest 300
   --dr-fit-3: #4d8c62; // Forest 500
   --dr-fit-4: #2a6e3f; // Forest 600

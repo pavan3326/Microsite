@@ -34,7 +34,7 @@ export function byMeetingDay(rows: readonly MeetingDecision[]): { day: string; i
   imports: [WcPageHeader, WcButton, WcSkeleton, WcState, RouterLink, TranslocoPipe, WcDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+    <wc-page-header [title]="screen?.menu ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
       <div wcPageActions>
         @if (canSeeMeetings()) {
           <a wcButton variant="tertiary" [icon]="back" [routerLink]="ctx.routeOf(MTG.list)" [queryParams]="{ deal: ctx.deal() }">{{ 'meetings.decisions.back' | transloco }}</a>

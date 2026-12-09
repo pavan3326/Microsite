@@ -142,15 +142,15 @@
 } @else {
   @switch (planState()) {
     @case ('loading') {
-      <wc-page-header [title]="screen?.title ?? ''" [loading]="true" />
+      <wc-page-header [title]="screen?.menu ?? ''" [loading]="true" />
       <div class="ds-bs__card"><wc-skeleton preset="form" [rows]="5" /></div>
     }
     @case ('gone') {
-      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-page-header [title]="screen?.menu ?? ''" />
       <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
     }
     @case ('error') {
-      <wc-page-header [title]="screen?.title ?? ''" />
+      <wc-page-header [title]="screen?.menu ?? ''" />
       <wc-state variant="error" size="page" [heading]="'bidSetup.loadError' | transloco" [body]="planError()">
         <button wcButton variant="tertiary" (click)="loadPlan(ctx.bid())">{{ 'bidSetup.retry' | transloco }}</button>
       </wc-state>
