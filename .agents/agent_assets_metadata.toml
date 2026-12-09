@@ -14,3 +14,73 @@ mtime_ms = 1796814942539
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/ea19d45d-927e-482c-a34a-7b186c2cd42e/9f851563-3f15-42a4-b94d-50d3371d32a5"
 storage_version_token = "1796814944235961"
 content_type = "text/html"
+
+[[outputs]]
+id = "fsq6A4q18n4qW-R9L-rWP"
+uri = "file://generated-artifacts/deal-studio-visual-diagrams.html"
+type = "html"
+title = "Deal Studio & Deal Room — Visual Solution Diagrams (5-Board Interactive Deck)"
+description = "Self-contained, diagram-first HTML deck featuring all 5 executive infographics (Platform Overview, P0–P5 Sales Cycle, Who Does What Personas, RFP & Commercial Engine, Knowledge/Sandbox/Governance) with per-diagram validation sign-off and Print/PDF export."
+logical_id = "cbadf790-f8f6-4c4a-b69b-940e2c0573fd"
+content_hash = "sha256:3dca5fe196a18742d8a3d2105372c8171bfdb58566047736715ee92c248f734c"
+size = 8795601
+mtime_ms = 1796815263555
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/cbadf790-f8f6-4c4a-b69b-940e2c0573fd/e05de170-6d08-4ffa-82a5-c9e7ef0e20c6"
+storage_version_token = "1796815265327274"
+content_type = "text/html"
+
+[[outputs]]
+id = "-zUDEUxCTMTmJ3-M8tTPw"
+uri = "file://attached_assets/generated_images/01-end-to-end-sales-cycle.png"
+type = "image"
+title = "Diagram 1 — End-to-End Sales Cycle (P0 to P5)"
+description = "High-resolution visual diagram of all 6 sales phases, what happens in each phase, lead personas, and the continuous learning flywheel."
+logical_id = "71c7542a-6080-4d4a-b467-87e90e8db5d4"
+content_hash = "sha256:54a9af5a85b85c93d4ccd9ca990a7a1d731cc310aed5adcab0becfbdd812fa59"
+size = 1142428
+mtime_ms = 1796815193344
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/71c7542a-6080-4d4a-b467-87e90e8db5d4/0f7f4b00-c0c6-4560-a660-826e5bfca576"
+storage_version_token = "1796815266893653"
+content_type = "image/png"
+
+[[outputs]]
+id = "MfaT7GnzKY2LQXArskEhl"
+uri = "file://attached_assets/generated_images/02-who-does-what-personas.png"
+type = "image"
+title = "Diagram 2 — Who Does What (Personas Across Deal Studio & Deal Room)"
+description = "High-resolution persona responsibility map connecting all 6 Intellect internal persona groups to the 4 Bank Buying Team personas."
+logical_id = "645f9d3f-38d8-48a3-8535-5db1fc9758c8"
+content_hash = "sha256:259b6b83fae51fe691ac069e27dcd60b3731f0ca12ba6d672e53a56f78d3a4bb"
+size = 1182313
+mtime_ms = 1796815189876
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/645f9d3f-38d8-48a3-8535-5db1fc9758c8/8591c927-fe5d-4656-83a9-43dd22a72da2"
+storage_version_token = "1796815268197959"
+content_type = "image/png"
+
+[[outputs]]
+id = "fgqLIvv37xp2fRBWTZCTY"
+uri = "file://attached_assets/generated_images/03-rfp-and-commercial-engine.png"
+type = "image"
+title = "Diagram 3 — RFP Workbench & Commercial Governance Engine (P3–P4)"
+description = "High-resolution visual flow of formal RFP processing, four-eyes sign-off, 8-part kit assembly, Price Book, Proposal Builder, and discount guardrails."
+logical_id = "7ab2b016-d7c1-4280-8fac-4b57989e9804"
+content_hash = "sha256:831eee0b0a46ef949e494b445e3e17d26a0518d968840451b255dce3571d6159"
+size = 1142419
+mtime_ms = 1796815188964
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/7ab2b016-d7c1-4280-8fac-4b57989e9804/5bb87b08-b922-405c-b500-679ef3d2a66f"
+storage_version_token = "1796815269744230"
+content_type = "image/png"
+
+[[outputs]]
+id = "pAojKb4_FgMyDe9_Zrr-L"
+uri = "file://attached_assets/generated_images/04-knowledge-governance-flywheel.png"
+type = "image"
+title = "Diagram 4 — Multi-Product Knowledge, Sandbox & Governance Foundation"
+description = "High-resolution visual diagram of the 14-screen Knowledge Studio, Sandbox & Enablement tools, and 11-screen Admin & Immutable Audit architecture."
+logical_id = "6575074b-fc81-49b2-a6a0-336b25c03a7b"
+content_hash = "sha256:2ddc13088b40c791a271262905c1ee5d2b54eeb6bda4e504aa22ecb40e9f188c"
+size = 1135312
+mtime_ms = 1796815191288
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/6575074b-fc81-49b2-a6a0-336b25c03a7b/d66b136c-74c8-49e1-81c4-08205ba958c0"
+storage_version_token = "1796815271041676"
+content_type = "image/png"
