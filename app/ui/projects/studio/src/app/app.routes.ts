@@ -103,6 +103,17 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-KNW-12': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-13': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-14': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
+  'DS-ADM-01': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-02': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-03': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-04': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-05': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-06': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-07': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-08': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-09': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-10': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
+  'DS-ADM-11': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */
