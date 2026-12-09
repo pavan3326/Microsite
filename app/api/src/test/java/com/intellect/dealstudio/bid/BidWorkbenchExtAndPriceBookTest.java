@@ -36,7 +36,9 @@ class BidWorkbenchExtAndPriceBookTest {
 
     @BeforeEach
     void clean() {
+        // The price book still lives in a workflow document; the bid extras live in their own tables (9 Dec 2026).
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        BidWorkbenchExtTestData.reset(jdbc);
     }
 
     @Test

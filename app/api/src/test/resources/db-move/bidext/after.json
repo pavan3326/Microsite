@@ -1,0 +1,1337 @@
+[
+ {
+  "step": "get-expert-queries-fnl",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/expert-queries",
+  "login": "asha.rao",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "EXP-101",
+     "version": 1,
+     "lineRef": "B.09",
+     "expertName": "Elena Novak (Product Library)",
+     "question": "Does R27.1 support automated CGT harvesting across joint accounts in the UK?",
+     "askedBy": "Asha Rao",
+     "askedAt": "2027-01-10T10:15:00Z",
+     "status": "open",
+     "answer": "",
+     "promoteToLibrary": false
+    }
+   ],
+   "access": {
+    "ask": true,
+    "answer": false
+   }
+  }
+ },
+ {
+  "step": "get-expert-queries-ced",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/expert-queries",
+  "login": "grace.lindqvist",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "EXP-101",
+     "version": 1,
+     "lineRef": "B.09",
+     "expertName": "Elena Novak (Product Library)",
+     "question": "Does R27.1 support automated CGT harvesting across joint accounts in the UK?",
+     "askedBy": "Asha Rao",
+     "askedAt": "2027-01-10T10:15:00Z",
+     "status": "open",
+     "answer": "",
+     "promoteToLibrary": false
+    }
+   ],
+   "access": {
+    "ask": false,
+    "answer": true
+   }
+  }
+ },
+ {
+  "step": "get-cockpit-bid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/cockpit",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "title": "Ashcombe & Hale UK Wealth Platform RFP",
+   "dueAt": "2027-01-24T17:00:00Z",
+   "readinessPct": 82,
+   "approvedLines": 36,
+   "totalLines": 44,
+   "openExpertQueries": 1,
+   "openPrebidQuestions": 0,
+   "kitPartsReady": 5,
+   "kitPartsTotal": 8,
+   "sections": [
+    {
+     "code": "A",
+     "name": "Client Onboarding & KYC",
+     "owner": "Asha Rao",
+     "totalLines": 12,
+     "approvedLines": 11,
+     "flaggedLines": 1
+    },
+    {
+     "code": "B",
+     "name": "Discretionary Portfolio Management",
+     "owner": "Asha Rao",
+     "totalLines": 14,
+     "approvedLines": 10,
+     "flaggedLines": 2
+    },
+    {
+     "code": "C",
+     "name": "Orders & Execution",
+     "owner": "Asha Rao",
+     "totalLines": 8,
+     "approvedLines": 6,
+     "flaggedLines": 1
+    },
+    {
+     "code": "D",
+     "name": "Security, Residency & Cloud",
+     "owner": "Li Wei",
+     "totalLines": 10,
+     "approvedLines": 9,
+     "flaggedLines": 0
+    }
+   ],
+   "chases": [
+    {
+     "id": "CHS-1",
+     "sectionCode": "B",
+     "note": "Please confirm tax-lot rebalancing roadmap date before Friday sign-off.",
+     "sentBy": "Tom Hale",
+     "sentAt": "2027-01-10T14:20:00Z"
+    }
+   ],
+   "access": {
+    "chase": true
+   }
+  }
+ },
+ {
+  "step": "get-deliverables-bid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/deliverables",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 1,
+    "architectureSummary": "Cloud-native microservices on Dedicated UK Cloud (London) with active-active Oracle HA and API gateway.",
+    "securityPosture": "ISO 27001, SOC 2 Type II, UK GDPR data residency locked to eu-west-2, TLS 1.3 + customer-managed KMS keys.",
+    "status": "draft",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2027-01-10T11:00:00Z"
+   },
+   "sizing": {
+    "version": 1,
+    "concurrentUsers": 250,
+    "peakTps": 120,
+    "storageTb": 8,
+    "recommendedTier": "Dedicated UK Cloud HA",
+    "estimatedMonthlyInfraGbp": 8080,
+    "status": "ready",
+    "updatedBy": "Vikram Desai",
+    "updatedAt": "2027-01-10T12:30:00Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": false,
+    "editSizing": false,
+    "editDeviations": false
+   }
+  }
+ },
+ {
+  "step": "get-deliverables-tec",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/deliverables",
+  "login": "li.wei",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 1,
+    "architectureSummary": "Cloud-native microservices on Dedicated UK Cloud (London) with active-active Oracle HA and API gateway.",
+    "securityPosture": "ISO 27001, SOC 2 Type II, UK GDPR data residency locked to eu-west-2, TLS 1.3 + customer-managed KMS keys.",
+    "status": "draft",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2027-01-10T11:00:00Z"
+   },
+   "sizing": {
+    "version": 1,
+    "concurrentUsers": 250,
+    "peakTps": 120,
+    "storageTb": 8,
+    "recommendedTier": "Dedicated UK Cloud HA",
+    "estimatedMonthlyInfraGbp": 8080,
+    "status": "ready",
+    "updatedBy": "Vikram Desai",
+    "updatedAt": "2027-01-10T12:30:00Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": true,
+    "editSizing": false,
+    "editDeviations": false
+   }
+  }
+ },
+ {
+  "step": "get-prebid-bid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/prebid-questions",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "PBQ-1",
+     "version": 1,
+     "section": "Section 4 — Migration",
+     "question": "Will historical 7-year transaction ledgers be migrated in full or archived read-only?",
+     "raisedBy": "Asha Rao",
+     "raisedAt": "2027-01-09T09:30:00Z",
+     "status": "answered",
+     "bankAnswer": "Migrate 3 years live into operational tables; retain 4 prior years in read-only archive.",
+     "answeredAt": "2027-01-10T16:00:00Z"
+    }
+   ],
+   "access": {
+    "suggest": true,
+    "logAnswer": true
+   }
+  }
+ },
+ {
+  "step": "get-kit-bid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/kit",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "parts": [
+    {
+     "id": "KIT-1",
+     "version": 1,
+     "number": 1,
+     "title": "Executive Summary & Cover Letter",
+     "owner": "Sam Okafor",
+     "status": "ready",
+     "fileName": "01-Executive-Summary.pdf"
+    },
+    {
+     "id": "KIT-2",
+     "version": 1,
+     "number": 2,
+     "title": "Functional Requirements Matrix",
+     "owner": "Asha Rao",
+     "status": "in_review",
+     "fileName": "02-Functional-Matrix.xlsx"
+    },
+    {
+     "id": "KIT-3",
+     "version": 1,
+     "number": 3,
+     "title": "Technical & Security Proposal",
+     "owner": "Li Wei",
+     "status": "ready",
+     "fileName": "03-Technical-Architecture.pdf"
+    },
+    {
+     "id": "KIT-4",
+     "version": 1,
+     "number": 4,
+     "title": "Infrastructure Sizing Workbook",
+     "owner": "Vikram Desai",
+     "status": "ready",
+     "fileName": "04-Sizing-Workbook.xlsx"
+    },
+    {
+     "id": "KIT-5",
+     "version": 1,
+     "number": 5,
+     "title": "Commercial & Pricing Schedule",
+     "owner": "Sofia Costa",
+     "status": "in_review",
+     "fileName": "05-Commercial-Schedule.pdf"
+    },
+    {
+     "id": "KIT-6",
+     "version": 1,
+     "number": 6,
+     "title": "Legal Deviations & MSA Markup",
+     "owner": "Nadia Al-Mansoor",
+     "status": "ready",
+     "fileName": "06-Legal-Deviations.docx"
+    },
+    {
+     "id": "KIT-7",
+     "version": 1,
+     "number": 7,
+     "title": "Corporate Annexures & CVs",
+     "owner": "Tom Hale",
+     "status": "ready",
+     "fileName": "07-Corporate-Annexures.pdf"
+    },
+    {
+     "id": "KIT-8",
+     "version": 1,
+     "number": 8,
+     "title": "Signed Compliance Declaration",
+     "owner": "Tom Hale",
+     "status": "pending",
+     "fileName": ""
+    }
+   ],
+   "access": {
+    "assemble": true
+   }
+  }
+ },
+ {
+  "step": "get-clarifications-bid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/clarifications",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "CLR-1",
+     "version": 1,
+     "lineRef": "A.19",
+     "question": "Please confirm whether joint trust accounts support 4+ beneficial owners without custom code.",
+     "changesPromise": true,
+     "answer": "Confirmed: standard configuration supports up to 8 beneficial owners per trust account.",
+     "answeredBy": "Asha Rao",
+     "answeredAt": "2027-01-11T08:00:00Z",
+     "status": "awaiting_signoff",
+     "loggedBy": "Tom Hale",
+     "loggedAt": "2027-01-10T17:45:00Z"
+    }
+   ],
+   "access": {
+    "log": true,
+    "answer": false,
+    "signoff": false
+   }
+  }
+ },
+ {
+  "step": "get-clarifications-prv",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/clarifications",
+  "login": "daniel.mensah",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "CLR-1",
+     "version": 1,
+     "lineRef": "A.19",
+     "question": "Please confirm whether joint trust accounts support 4+ beneficial owners without custom code.",
+     "changesPromise": true,
+     "answer": "Confirmed: standard configuration supports up to 8 beneficial owners per trust account.",
+     "answeredBy": "Asha Rao",
+     "answeredAt": "2027-01-11T08:00:00Z",
+     "status": "awaiting_signoff",
+     "loggedBy": "Tom Hale",
+     "loggedAt": "2027-01-10T17:45:00Z"
+    }
+   ],
+   "access": {
+    "log": false,
+    "answer": true,
+    "signoff": true
+   }
+  }
+ },
+ {
+  "step": "create-expert-query",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/expert-queries",
+  "login": "asha.rao",
+  "status": 201,
+  "body": {
+   "id": "EXP-102",
+   "version": 1,
+   "lineRef": "A.12",
+   "expertName": "Elena Novak",
+   "question": "Confirm UK ISA transfer SLA",
+   "askedBy": "Asha Rao",
+   "askedAt": "2026-12-09T17:40:55.016492Z",
+   "status": "open",
+   "answer": "",
+   "promoteToLibrary": false
+  }
+ },
+ {
+  "step": "answer-expert-query",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/expert-queries/EXP-101/actions/answer",
+  "login": "grace.lindqvist",
+  "status": 200,
+  "body": {
+   "id": "EXP-101",
+   "version": 2,
+   "lineRef": "B.09",
+   "expertName": "Elena Novak (Product Library)",
+   "question": "Does R27.1 support automated CGT harvesting across joint accounts in the UK?",
+   "askedBy": "Asha Rao",
+   "askedAt": "2027-01-10T10:15:00Z",
+   "status": "answered",
+   "answer": "Yes, across joint accounts from R27.1.",
+   "promoteToLibrary": true,
+   "answeredBy": "Grace Lindqvist",
+   "answeredAt": "2026-12-09T17:40:55.050796Z"
+  }
+ },
+ {
+  "step": "chase-section",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/cockpit/actions/chase",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "title": "Ashcombe & Hale UK Wealth Platform RFP",
+   "dueAt": "2027-01-24T17:00:00Z",
+   "readinessPct": 82,
+   "approvedLines": 36,
+   "totalLines": 44,
+   "openExpertQueries": 1,
+   "openPrebidQuestions": 0,
+   "kitPartsReady": 5,
+   "kitPartsTotal": 8,
+   "sections": [
+    {
+     "code": "A",
+     "name": "Client Onboarding & KYC",
+     "owner": "Asha Rao",
+     "totalLines": 12,
+     "approvedLines": 11,
+     "flaggedLines": 1
+    },
+    {
+     "code": "B",
+     "name": "Discretionary Portfolio Management",
+     "owner": "Asha Rao",
+     "totalLines": 14,
+     "approvedLines": 10,
+     "flaggedLines": 2
+    },
+    {
+     "code": "C",
+     "name": "Orders & Execution",
+     "owner": "Asha Rao",
+     "totalLines": 8,
+     "approvedLines": 6,
+     "flaggedLines": 1
+    },
+    {
+     "code": "D",
+     "name": "Security, Residency & Cloud",
+     "owner": "Li Wei",
+     "totalLines": 10,
+     "approvedLines": 9,
+     "flaggedLines": 0
+    }
+   ],
+   "chases": [
+    {
+     "id": "CHS-2",
+     "sectionCode": "B",
+     "note": "Need final review by 4pm",
+     "sentBy": "Tom Hale",
+     "sentAt": "2026-12-09T17:40:55.070450Z"
+    },
+    {
+     "id": "CHS-1",
+     "sectionCode": "B",
+     "note": "Please confirm tax-lot rebalancing roadmap date before Friday sign-off.",
+     "sentBy": "Tom Hale",
+     "sentAt": "2027-01-10T14:20:00Z"
+    }
+   ],
+   "access": {
+    "chase": true
+   }
+  }
+ },
+ {
+  "step": "update-technical",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/deliverables/technical",
+  "login": "li.wei",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 2,
+    "architectureSummary": "Microservices on UK cloud.",
+    "securityPosture": "ISO 27001 and SOC 2.",
+    "status": "ready",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2026-12-09T17:40:55.095780Z"
+   },
+   "sizing": {
+    "version": 1,
+    "concurrentUsers": 250,
+    "peakTps": 120,
+    "storageTb": 8,
+    "recommendedTier": "Dedicated UK Cloud HA",
+    "estimatedMonthlyInfraGbp": 8080,
+    "status": "ready",
+    "updatedBy": "Vikram Desai",
+    "updatedAt": "2027-01-10T12:30:00Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": true,
+    "editSizing": false,
+    "editDeviations": false
+   }
+  }
+ },
+ {
+  "step": "update-sizing",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/deliverables/sizing",
+  "login": "kenji.sato",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 2,
+    "architectureSummary": "Microservices on UK cloud.",
+    "securityPosture": "ISO 27001 and SOC 2.",
+    "status": "ready",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2026-12-09T17:40:55.095780Z"
+   },
+   "sizing": {
+    "version": 2,
+    "concurrentUsers": 1200,
+    "peakTps": 300,
+    "storageTb": 10,
+    "recommendedTier": "Enterprise Active-Active HA",
+    "estimatedMonthlyInfraGbp": 14400,
+    "status": "ready",
+    "updatedBy": "Kenji Sato",
+    "updatedAt": "2026-12-09T17:40:55.130924Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": false,
+    "editSizing": true,
+    "editDeviations": false
+   }
+  }
+ },
+ {
+  "step": "add-deviation",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/deliverables/deviations",
+  "login": "clara.novak",
+  "status": 201,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 2,
+    "architectureSummary": "Microservices on UK cloud.",
+    "securityPosture": "ISO 27001 and SOC 2.",
+    "status": "ready",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2026-12-09T17:40:55.095780Z"
+   },
+   "sizing": {
+    "version": 2,
+    "concurrentUsers": 1200,
+    "peakTps": 300,
+    "storageTb": 10,
+    "recommendedTier": "Enterprise Active-Active HA",
+    "estimatedMonthlyInfraGbp": 14400,
+    "status": "ready",
+    "updatedBy": "Kenji Sato",
+    "updatedAt": "2026-12-09T17:40:55.130924Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-2",
+     "clause": "MSA 9.1",
+     "position": "Cap service credits at 10 percent of monthly fees.",
+     "risk": "low",
+     "status": "logged",
+     "author": "Clara Novak",
+     "loggedAt": "2026-12-09T17:40:55.164155Z"
+    },
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": false,
+    "editSizing": false,
+    "editDeviations": true
+   }
+  }
+ },
+ {
+  "step": "create-prebid",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/prebid-questions",
+  "login": "tom.hale",
+  "status": 201,
+  "body": {
+   "id": "PBQ-2",
+   "version": 1,
+   "section": "Security",
+   "question": "Are penetration test reports required annually?",
+   "raisedBy": "Tom Hale",
+   "raisedAt": "2026-12-09T17:40:55.192627Z",
+   "status": "submitted",
+   "bankAnswer": ""
+  }
+ },
+ {
+  "step": "log-prebid-answer",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/prebid-questions/PBQ-2/actions/log-answer",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "id": "PBQ-2",
+   "version": 2,
+   "section": "Security",
+   "question": "Are penetration test reports required annually?",
+   "raisedBy": "Tom Hale",
+   "raisedAt": "2026-12-09T17:40:55.192627Z",
+   "status": "answered",
+   "bankAnswer": "Yes, an annual CREST pen test.",
+   "answeredAt": "2026-12-09T17:40:55.228365Z"
+  }
+ },
+ {
+  "step": "update-kit-part",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/kit/KIT-8",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "parts": [
+    {
+     "id": "KIT-1",
+     "version": 1,
+     "number": 1,
+     "title": "Executive Summary & Cover Letter",
+     "owner": "Sam Okafor",
+     "status": "ready",
+     "fileName": "01-Executive-Summary.pdf"
+    },
+    {
+     "id": "KIT-2",
+     "version": 1,
+     "number": 2,
+     "title": "Functional Requirements Matrix",
+     "owner": "Asha Rao",
+     "status": "in_review",
+     "fileName": "02-Functional-Matrix.xlsx"
+    },
+    {
+     "id": "KIT-3",
+     "version": 1,
+     "number": 3,
+     "title": "Technical & Security Proposal",
+     "owner": "Li Wei",
+     "status": "ready",
+     "fileName": "03-Technical-Architecture.pdf"
+    },
+    {
+     "id": "KIT-4",
+     "version": 1,
+     "number": 4,
+     "title": "Infrastructure Sizing Workbook",
+     "owner": "Vikram Desai",
+     "status": "ready",
+     "fileName": "04-Sizing-Workbook.xlsx"
+    },
+    {
+     "id": "KIT-5",
+     "version": 1,
+     "number": 5,
+     "title": "Commercial & Pricing Schedule",
+     "owner": "Sofia Costa",
+     "status": "in_review",
+     "fileName": "05-Commercial-Schedule.pdf"
+    },
+    {
+     "id": "KIT-6",
+     "version": 1,
+     "number": 6,
+     "title": "Legal Deviations & MSA Markup",
+     "owner": "Nadia Al-Mansoor",
+     "status": "ready",
+     "fileName": "06-Legal-Deviations.docx"
+    },
+    {
+     "id": "KIT-7",
+     "version": 1,
+     "number": 7,
+     "title": "Corporate Annexures & CVs",
+     "owner": "Tom Hale",
+     "status": "ready",
+     "fileName": "07-Corporate-Annexures.pdf"
+    },
+    {
+     "id": "KIT-8",
+     "version": 2,
+     "number": 8,
+     "title": "Signed Compliance Declaration",
+     "owner": "Tom Hale",
+     "status": "ready",
+     "fileName": "08-Compliance-Signed.pdf",
+     "updatedBy": "Tom Hale",
+     "updatedAt": "2026-12-09T17:40:55.256400Z"
+    }
+   ],
+   "access": {
+    "assemble": true
+   }
+  }
+ },
+ {
+  "step": "create-clarification",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/clarifications",
+  "login": "tom.hale",
+  "status": 201,
+  "body": {
+   "id": "CLR-2",
+   "version": 1,
+   "lineRef": "B.04",
+   "question": "Confirm model portfolio limits.",
+   "changesPromise": false,
+   "answer": "",
+   "status": "open",
+   "loggedBy": "Tom Hale",
+   "loggedAt": "2026-12-09T17:40:55.277691Z"
+  }
+ },
+ {
+  "step": "answer-clarification",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/clarifications/CLR-2/actions/answer",
+  "login": "asha.rao",
+  "status": 200,
+  "body": {
+   "id": "CLR-2",
+   "version": 2,
+   "lineRef": "B.04",
+   "question": "Confirm model portfolio limits.",
+   "changesPromise": true,
+   "answer": "Up to 500 models per desk.",
+   "answeredBy": "Asha Rao",
+   "answeredAt": "2026-12-09T17:40:55.307489Z",
+   "status": "awaiting_signoff",
+   "loggedBy": "Tom Hale",
+   "loggedAt": "2026-12-09T17:40:55.277691Z"
+  }
+ },
+ {
+  "step": "signoff-clarification",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/clarifications/CLR-1/actions/signoff",
+  "login": "daniel.mensah",
+  "status": 200,
+  "body": {
+   "id": "CLR-1",
+   "version": 2,
+   "lineRef": "A.19",
+   "question": "Please confirm whether joint trust accounts support 4+ beneficial owners without custom code.",
+   "changesPromise": true,
+   "answer": "Confirmed: standard configuration supports up to 8 beneficial owners per trust account.",
+   "answeredBy": "Asha Rao",
+   "answeredAt": "2027-01-11T08:00:00Z",
+   "status": "signed_off",
+   "loggedBy": "Tom Hale",
+   "loggedAt": "2027-01-10T17:45:00Z",
+   "signedOffBy": "Daniel Mensah",
+   "signedOffAt": "2026-12-09T17:40:55.329012Z"
+  }
+ },
+ {
+  "step": "stale-answer-expert-query",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/expert-queries/EXP-101/actions/answer",
+  "login": "grace.lindqvist",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/expert-queries/EXP-101/actions/answer",
+   "errors": [
+    {
+     "code": "VERSION-STALE",
+     "field": "version"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-expert-query",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/expert-queries",
+  "login": "asha.rao",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Write the question for the specialist.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/expert-queries",
+   "errors": [
+    {
+     "code": "VAL-REQ",
+     "field": "question"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-range-sizing",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/deliverables/sizing",
+  "login": "kenji.sato",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-range",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "concurrentUsers must be between 10 and 50000.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/deliverables/sizing",
+   "errors": [
+    {
+     "code": "VAL-RANGE",
+     "field": "concurrentUsers"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-chase",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/cockpit/actions/chase",
+  "login": "asha.rao",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/cockpit/actions/chase",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "step": "not-found-kit",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/kit/KIT-99",
+  "login": "tom.hale",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Submission kit part not found.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/kit/KIT-99",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-status-kit",
+  "method": "PUT",
+  "path": "/bids/BID-2027-001/kit/KIT-1",
+  "login": "tom.hale",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-range",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Choose pending, in_review, or ready.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/kit/KIT-1",
+   "errors": [
+    {
+     "code": "VAL-RANGE",
+     "field": "status"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-state-signoff",
+  "method": "POST",
+  "path": "/bids/BID-2027-001/clarifications/CLR-1/actions/signoff",
+  "login": "daniel.mensah",
+  "status": 409,
+  "body": {
+   "type": "urn:dealstudio:problem:line-state",
+   "title": "Conflict",
+   "status": 409,
+   "detail": "Only clarifications awaiting product sign-off can be signed off.",
+   "instance": "/api/ds/v1/bids/BID-2027-001/clarifications/CLR-1/actions/signoff",
+   "errors": [
+    {
+     "code": "LINE-STATE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "after-expert-queries",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/expert-queries",
+  "login": "asha.rao",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "EXP-102",
+     "version": 1,
+     "lineRef": "A.12",
+     "expertName": "Elena Novak",
+     "question": "Confirm UK ISA transfer SLA",
+     "askedBy": "Asha Rao",
+     "askedAt": "2026-12-09T17:40:55.016492Z",
+     "status": "open",
+     "answer": "",
+     "promoteToLibrary": false
+    },
+    {
+     "id": "EXP-101",
+     "version": 2,
+     "lineRef": "B.09",
+     "expertName": "Elena Novak (Product Library)",
+     "question": "Does R27.1 support automated CGT harvesting across joint accounts in the UK?",
+     "askedBy": "Asha Rao",
+     "askedAt": "2027-01-10T10:15:00Z",
+     "status": "answered",
+     "answer": "Yes, across joint accounts from R27.1.",
+     "promoteToLibrary": true,
+     "answeredBy": "Grace Lindqvist",
+     "answeredAt": "2026-12-09T17:40:55.050796Z"
+    }
+   ],
+   "access": {
+    "ask": true,
+    "answer": false
+   }
+  }
+ },
+ {
+  "step": "after-cockpit",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/cockpit",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "title": "Ashcombe & Hale UK Wealth Platform RFP",
+   "dueAt": "2027-01-24T17:00:00Z",
+   "readinessPct": 82,
+   "approvedLines": 36,
+   "totalLines": 44,
+   "openExpertQueries": 1,
+   "openPrebidQuestions": 0,
+   "kitPartsReady": 6,
+   "kitPartsTotal": 8,
+   "sections": [
+    {
+     "code": "A",
+     "name": "Client Onboarding & KYC",
+     "owner": "Asha Rao",
+     "totalLines": 12,
+     "approvedLines": 11,
+     "flaggedLines": 1
+    },
+    {
+     "code": "B",
+     "name": "Discretionary Portfolio Management",
+     "owner": "Asha Rao",
+     "totalLines": 14,
+     "approvedLines": 10,
+     "flaggedLines": 2
+    },
+    {
+     "code": "C",
+     "name": "Orders & Execution",
+     "owner": "Asha Rao",
+     "totalLines": 8,
+     "approvedLines": 6,
+     "flaggedLines": 1
+    },
+    {
+     "code": "D",
+     "name": "Security, Residency & Cloud",
+     "owner": "Li Wei",
+     "totalLines": 10,
+     "approvedLines": 9,
+     "flaggedLines": 0
+    }
+   ],
+   "chases": [
+    {
+     "id": "CHS-2",
+     "sectionCode": "B",
+     "note": "Need final review by 4pm",
+     "sentBy": "Tom Hale",
+     "sentAt": "2026-12-09T17:40:55.070450Z"
+    },
+    {
+     "id": "CHS-1",
+     "sectionCode": "B",
+     "note": "Please confirm tax-lot rebalancing roadmap date before Friday sign-off.",
+     "sentBy": "Tom Hale",
+     "sentAt": "2027-01-10T14:20:00Z"
+    }
+   ],
+   "access": {
+    "chase": true
+   }
+  }
+ },
+ {
+  "step": "after-deliverables",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/deliverables",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "technical": {
+    "version": 2,
+    "architectureSummary": "Microservices on UK cloud.",
+    "securityPosture": "ISO 27001 and SOC 2.",
+    "status": "ready",
+    "updatedBy": "Li Wei",
+    "updatedAt": "2026-12-09T17:40:55.095780Z"
+   },
+   "sizing": {
+    "version": 2,
+    "concurrentUsers": 1200,
+    "peakTps": 300,
+    "storageTb": 10,
+    "recommendedTier": "Enterprise Active-Active HA",
+    "estimatedMonthlyInfraGbp": 14400,
+    "status": "ready",
+    "updatedBy": "Kenji Sato",
+    "updatedAt": "2026-12-09T17:40:55.130924Z"
+   },
+   "deviations": [
+    {
+     "id": "DEV-2",
+     "clause": "MSA 9.1",
+     "position": "Cap service credits at 10 percent of monthly fees.",
+     "risk": "low",
+     "status": "logged",
+     "author": "Clara Novak",
+     "loggedAt": "2026-12-09T17:40:55.164155Z"
+    },
+    {
+     "id": "DEV-1",
+     "clause": "MSA 14.2 — Liability Cap",
+     "position": "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
+     "risk": "medium",
+     "status": "logged",
+     "author": "Nadia Al-Mansoor",
+     "loggedAt": "2027-01-10T15:00:00Z"
+    }
+   ],
+   "access": {
+    "editTechnical": false,
+    "editSizing": false,
+    "editDeviations": false
+   }
+  }
+ },
+ {
+  "step": "after-prebid",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/prebid-questions",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "PBQ-2",
+     "version": 2,
+     "section": "Security",
+     "question": "Are penetration test reports required annually?",
+     "raisedBy": "Tom Hale",
+     "raisedAt": "2026-12-09T17:40:55.192627Z",
+     "status": "answered",
+     "bankAnswer": "Yes, an annual CREST pen test.",
+     "answeredAt": "2026-12-09T17:40:55.228365Z"
+    },
+    {
+     "id": "PBQ-1",
+     "version": 1,
+     "section": "Section 4 — Migration",
+     "question": "Will historical 7-year transaction ledgers be migrated in full or archived read-only?",
+     "raisedBy": "Asha Rao",
+     "raisedAt": "2027-01-09T09:30:00Z",
+     "status": "answered",
+     "bankAnswer": "Migrate 3 years live into operational tables; retain 4 prior years in read-only archive.",
+     "answeredAt": "2027-01-10T16:00:00Z"
+    }
+   ],
+   "access": {
+    "suggest": true,
+    "logAnswer": true
+   }
+  }
+ },
+ {
+  "step": "after-kit",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/kit",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "parts": [
+    {
+     "id": "KIT-1",
+     "version": 1,
+     "number": 1,
+     "title": "Executive Summary & Cover Letter",
+     "owner": "Sam Okafor",
+     "status": "ready",
+     "fileName": "01-Executive-Summary.pdf"
+    },
+    {
+     "id": "KIT-2",
+     "version": 1,
+     "number": 2,
+     "title": "Functional Requirements Matrix",
+     "owner": "Asha Rao",
+     "status": "in_review",
+     "fileName": "02-Functional-Matrix.xlsx"
+    },
+    {
+     "id": "KIT-3",
+     "version": 1,
+     "number": 3,
+     "title": "Technical & Security Proposal",
+     "owner": "Li Wei",
+     "status": "ready",
+     "fileName": "03-Technical-Architecture.pdf"
+    },
+    {
+     "id": "KIT-4",
+     "version": 1,
+     "number": 4,
+     "title": "Infrastructure Sizing Workbook",
+     "owner": "Vikram Desai",
+     "status": "ready",
+     "fileName": "04-Sizing-Workbook.xlsx"
+    },
+    {
+     "id": "KIT-5",
+     "version": 1,
+     "number": 5,
+     "title": "Commercial & Pricing Schedule",
+     "owner": "Sofia Costa",
+     "status": "in_review",
+     "fileName": "05-Commercial-Schedule.pdf"
+    },
+    {
+     "id": "KIT-6",
+     "version": 1,
+     "number": 6,
+     "title": "Legal Deviations & MSA Markup",
+     "owner": "Nadia Al-Mansoor",
+     "status": "ready",
+     "fileName": "06-Legal-Deviations.docx"
+    },
+    {
+     "id": "KIT-7",
+     "version": 1,
+     "number": 7,
+     "title": "Corporate Annexures & CVs",
+     "owner": "Tom Hale",
+     "status": "ready",
+     "fileName": "07-Corporate-Annexures.pdf"
+    },
+    {
+     "id": "KIT-8",
+     "version": 2,
+     "number": 8,
+     "title": "Signed Compliance Declaration",
+     "owner": "Tom Hale",
+     "status": "ready",
+     "fileName": "08-Compliance-Signed.pdf",
+     "updatedBy": "Tom Hale",
+     "updatedAt": "2026-12-09T17:40:55.256400Z"
+    }
+   ],
+   "access": {
+    "assemble": true
+   }
+  }
+ },
+ {
+  "step": "after-clarifications",
+  "method": "GET",
+  "path": "/bids/BID-2027-001/clarifications",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-001",
+   "items": [
+    {
+     "id": "CLR-2",
+     "version": 2,
+     "lineRef": "B.04",
+     "question": "Confirm model portfolio limits.",
+     "changesPromise": true,
+     "answer": "Up to 500 models per desk.",
+     "answeredBy": "Asha Rao",
+     "answeredAt": "2026-12-09T17:40:55.307489Z",
+     "status": "awaiting_signoff",
+     "loggedBy": "Tom Hale",
+     "loggedAt": "2026-12-09T17:40:55.277691Z"
+    },
+    {
+     "id": "CLR-1",
+     "version": 2,
+     "lineRef": "A.19",
+     "question": "Please confirm whether joint trust accounts support 4+ beneficial owners without custom code.",
+     "changesPromise": true,
+     "answer": "Confirmed: standard configuration supports up to 8 beneficial owners per trust account.",
+     "answeredBy": "Asha Rao",
+     "answeredAt": "2027-01-11T08:00:00Z",
+     "status": "signed_off",
+     "loggedBy": "Tom Hale",
+     "loggedAt": "2027-01-10T17:45:00Z",
+     "signedOffBy": "Daniel Mensah",
+     "signedOffAt": "2026-12-09T17:40:55.329012Z"
+    }
+   ],
+   "access": {
+    "log": true,
+    "answer": false,
+    "signoff": false
+   }
+  }
+ },
+ {
+  "step": "other-bid-kit",
+  "method": "GET",
+  "path": "/bids/BID-2027-002/kit",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "bidRef": "BID-2027-002",
+   "parts": [],
+   "access": {
+    "assemble": true
+   }
+  }
+ },
+ {
+  "step": "unknown-bid-kit",
+  "method": "GET",
+  "path": "/bids/BID-1999-999/kit",
+  "login": "tom.hale",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "There is no bid BID-1999-999.",
+   "instance": "/api/ds/v1/bids/BID-1999-999/kit",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ }
+]
