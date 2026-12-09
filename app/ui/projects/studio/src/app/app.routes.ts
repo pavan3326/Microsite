@@ -56,6 +56,13 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-BID-01': () => import('./features/bid-setup/bid-setup.page').then((m) => m.BidSetupPage),
   'DS-BID-02': () => import('./features/bid-setup/rfp-import.page').then((m) => m.RfpImportPage),
   'DS-BID-03': () => import('./features/bid-setup/scale-mapping.page').then((m) => m.ScaleMappingPage),
+  'DS-STU-01': () => import('./features/pursuit/intake-wizard.page').then((m) => m.IntakeWizardPage),
+  'DS-STU-02': () => import('./features/pursuit/studio-review.page').then((m) => m.StudioReviewPage),
+  'DS-STU-03': () => import('./features/pursuit/room-versions.page').then((m) => m.RoomVersionsPage),
+  'DS-SEL-01': () => import('./features/pursuit/buying-team.page').then((m) => m.BuyingTeamPage),
+  'DS-SEL-04': () => import('./features/pursuit/opportunity.page').then((m) => m.OpportunityPage),
+  'DS-SEL-05': () => import('./features/pursuit/bid-decision.page').then((m) => m.BidDecisionPage),
+  'DS-SEL-06': () => import('./features/pursuit/close-deal.page').then((m) => m.CloseDealPage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */

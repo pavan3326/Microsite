@@ -6,6 +6,7 @@ import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
 import { bidSetupMockHandlersFor, withBidSetupSeeds } from '@wc/api/lib/domains/bid-setup/bid-setup.mock';
 import { meetingMockHandlersFor } from '@wc/api/lib/domains/meeting/meeting.mock';
 import { MEETING_SEED } from '@wc/api/lib/domains/meeting/meeting.seed.generated';
+import { pursuitMockHandlersFor } from '@wc/api/lib/domains/pursuit/pursuit.mock';
 import { referenceDataMockHandlersFor } from '@wc/api/lib/domains/reference-data/reference-data.mock';
 import { GENERATED_REFERENCE_LISTS } from '@wc/api/lib/domains/reference-data/reference-data.seed.generated';
 import { submissionMockHandlersFor } from '@wc/api/lib/domains/submission/submission.mock';
@@ -170,6 +171,14 @@ export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
       },
       policies: { 'DS-MTG-01': DS_MTG_01_POLICY, 'DS-MTG-02': DS_MTG_02_POLICY, 'DS-MTG-03': DS_MTG_03_POLICY },
       bid: { ref: BID_DEMO.bid.ref, title: BID_DEMO.bid.title, team: BID_DEMO.bid.team },
+    },
+    () => new Date(BID_DEMO.now),
+  ),
+  ...pursuitMockHandlersFor(
+    API,
+    {
+      caller: callerOf,
+      screenAllowed: (screenIds, roles) => DS_SCREENS.some((s) => screenIds.includes(s.screenId) && roles.some((r) => r in s.personas)),
     },
     () => new Date(BID_DEMO.now),
   ),

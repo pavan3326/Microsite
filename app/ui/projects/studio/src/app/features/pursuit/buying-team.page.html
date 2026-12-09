@@ -1,0 +1,129 @@
+<wc-page-header [title]="'pursuit.guests.title' | transloco" [description]="'pursuit.guests.intro' | transloco" />
+<section class="ps-page" data-testid="DS-SEL-01">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="4" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <label class="ps-field" style="max-width: 340px">
+        <span class="ps-eyebrow">{{ 'pursuit.guests.selectRoom' | transloco }}</span>
+        <select class="ps-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+          @for (r of rooms(); track r.id) {
+            <option [value]="r.id">{{ r.accountName }}</option>
+          }
+        </select>
+      </label>
+
+      @if (current(); as r) {
+        <div class="ps-grid-2">
+          <div class="ps-card">
+            <h2 class="ps-h2">{{ 'pursuit.guests.rosterTitle' | transloco : { count: r.guests.length } }}</h2>
+            @if (!r.guests.length) {
+              <p class="ps-small">{{ 'pursuit.guests.emptyRoster' | transloco }}</p>
+            } @else {
+              <div class="ps-list">
+                @for (g of r.guests; track g.id) {
+                  <div class="ps-item">
+                    <div class="ps-row">
+                      <div>
+                        <strong class="ps-h3">{{ g.name }}</strong>
+                        <p class="ps-small">{{ g.email }} · {{ g.roleTitle }}</p>
+                      </div>
+                      <span
+                        class="ps-pill"
+                        [class.ps-pill--pass]="g.status === 'active'"
+                        [class.ps-pill--warn]="g.status === 'expiring_soon'"
+                        [class.ps-pill--danger]="g.status === 'expired'"
+                      >
+                        @switch (g.status) {
+                          @case ('active') { {{ 'pursuit.guests.statusActive' | transloco }} }
+                          @case ('expiring_soon') { {{ 'pursuit.guests.statusExpiring' | transloco }} }
+                          @default { {{ 'pursuit.guests.statusExpired' | transloco }} }
+                        }
+                      </span>
+                    </div>
+                    <p class="ps-small">
+                      {{ 'pursuit.guests.expiresOn' | transloco : { date: (g.expiresAt | wcDate) } }} ·
+                      @if (g.lastVisitAt) {
+                        {{ 'pursuit.guests.lastVisit' | transloco : { date: (g.lastVisitAt | wcDateTime) } }}
+                      } @else {
+                        {{ 'pursuit.guests.neverVisited' | transloco }}
+                      }
+                    </p>
+                    <div class="ps-actions">
+                      <button type="button" wcButton variant="ghost" (click)="copyLink(g.inviteUrl)">
+                        {{ 'pursuit.common.copyLink' | transloco }}
+                      </button>
+                      @if (r.access.manageGuests) {
+                        <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="updateAccess(g, 'extend')">
+                          {{ 'pursuit.guests.extendBtn' | transloco }}
+                        </button>
+                        <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="updateAccess(g, 'reissue')">
+                          {{ 'pursuit.guests.reissueBtn' | transloco }}
+                        </button>
+                        @if (g.status !== 'expired') {
+                          <button type="button" wcButton variant="danger-ghost" [disabled]="busy()" (click)="updateAccess(g, 'expire')">
+                            {{ 'pursuit.guests.expireBtn' | transloco }}
+                          </button>
+                        }
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          @if (r.access.manageGuests) {
+            <aside class="ps-card">
+              <h2 class="ps-h2">{{ 'pursuit.guests.inviteTitle' | transloco }}</h2>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.guests.nameLabel' | transloco }}</span>
+                <input
+                  type="text"
+                  class="ps-input"
+                  [placeholder]="'pursuit.guests.namePlaceholder' | transloco"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.guests.emailLabel' | transloco }}</span>
+                <input
+                  type="email"
+                  class="ps-input"
+                  [placeholder]="'pursuit.guests.emailPlaceholder' | transloco"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
+                />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.guests.roleLabel' | transloco }}</span>
+                <select class="ps-select" [ngModel]="role()" (ngModelChange)="role.set($event)">
+                  <option value="PBE">{{ 'pursuit.review.rolePBE' | transloco }}</option>
+                  <option value="PIT">{{ 'pursuit.review.rolePIT' | transloco }}</option>
+                  <option value="PSP">{{ 'pursuit.review.rolePSP' | transloco }}</option>
+                  <option value="PPR">{{ 'pursuit.review.rolePPR' | transloco }}</option>
+                </select>
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.guests.expiryLabel' | transloco }}</span>
+                <input type="number" min="7" max="90" class="ps-input" [ngModel]="expiryDays()" (ngModelChange)="expiryDays.set(+$event)" />
+              </label>
+              <div>
+                <button type="button" wcButton variant="primary" [disabled]="busy() || !name().trim() || !email().trim()" (click)="invite()">
+                  {{ 'pursuit.guests.inviteBtn' | transloco }}
+                </button>
+              </div>
+            </aside>
+          }
+        </div>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,241 @@
+<wc-page-header [title]="'pursuit.opp.title' | transloco" [description]="'pursuit.opp.intro' | transloco" />
+<section class="ps-page" data-testid="DS-SEL-04">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="5" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <div class="ps-row">
+        <div class="ps-chips">
+          <button type="button" class="ps-chip" [class.ps-chip--active]="stageFilter() === 'ALL'" (click)="stageFilter.set('ALL')">
+            {{ 'pursuit.common.all' | transloco }} ({{ items().length }})
+          </button>
+          @for (st of stages; track st) {
+            <button type="button" class="ps-chip" [class.ps-chip--active]="stageFilter() === st" (click)="stageFilter.set(st)">
+              {{ st }}
+            </button>
+          }
+        </div>
+        @if (canCreate()) {
+          <button type="button" wcButton variant="primary" (click)="creating.set(!creating())">
+            {{ 'pursuit.opp.newBtn' | transloco }}
+          </button>
+        }
+      </div>
+
+      @if (creating()) {
+        <div class="ps-card">
+          <h2 class="ps-h2">{{ 'pursuit.opp.newTitle' | transloco }}</h2>
+          <div class="ps-form-grid">
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.accountName' | transloco }}</span>
+              <input type="text" class="ps-input" [ngModel]="newAccount()" (ngModelChange)="newAccount.set($event)" />
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.contactName' | transloco }}</span>
+              <input type="text" class="ps-input" [ngModel]="newContact()" (ngModelChange)="newContact.set($event)" />
+            </label>
+            <label class="ps-field ps-field--full">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.topic' | transloco }}</span>
+              <input type="text" class="ps-input" [ngModel]="newTopic()" (ngModelChange)="newTopic.set($event)" />
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.leadCategory' | transloco }}</span>
+              <select class="ps-select" [ngModel]="newCategory()" (ngModelChange)="newCategory.set($event)">
+                <option value="Prospect">{{ 'pursuit.opp.catProspect' | transloco }}</option>
+                <option value="Existing Customer">{{ 'pursuit.opp.catCustomer' | transloco }}</option>
+              </select>
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.initialStage' | transloco }}</span>
+              <select class="ps-select" [ngModel]="newInitialStage()" (ngModelChange)="newInitialStage.set($event)">
+                <option value="P0">{{ 'pursuit.opp.stageP0' | transloco }}</option>
+                <option value="P3">{{ 'pursuit.opp.stageP3' | transloco }}</option>
+              </select>
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.leadSource' | transloco }}</span>
+              <input type="text" class="ps-input" [ngModel]="newSource()" (ngModelChange)="newSource.set($event)" />
+            </label>
+            <label class="ps-field">
+              <span class="ps-eyebrow">{{ 'pursuit.opp.businessUnit' | transloco }}</span>
+              <input type="text" class="ps-input" [ngModel]="newBu()" (ngModelChange)="newBu.set($event)" />
+            </label>
+          </div>
+          <div class="ps-actions">
+            <button type="button" wcButton variant="primary" [disabled]="busy() || !newAccount().trim() || !newContact().trim() || !newTopic().trim()" (click)="createLead()">
+              {{ 'pursuit.opp.createBtn' | transloco }}
+            </button>
+            <button type="button" wcButton variant="ghost" (click)="creating.set(false)">{{ 'pursuit.common.cancel' | transloco }}</button>
+          </div>
+        </div>
+      }
+
+      <div class="ps-grid-2">
+        <div class="ps-list">
+          @for (o of visible(); track o.ref) {
+            <button
+              type="button"
+              class="ps-item"
+              [class.ps-item--active]="draft()?.ref === o.ref"
+              (click)="select(o)"
+              style="text-align: left; cursor: pointer"
+            >
+              <div class="ps-row">
+                <strong class="ps-h3">{{ o.accountName }}</strong>
+                <span class="ps-pill" [class.ps-pill--pass]="o.outcome === 'won'" [class.ps-pill--danger]="o.outcome === 'lost'">
+                  {{ o.stage }} · {{ o.outcome }}
+                </span>
+              </div>
+              <p class="ps-small">{{ o.topic }}</p>
+              <p class="ps-small">
+                {{ o.ref }} · {{ o.leadCategory }}
+                @if (o.estRevenue) { · {{ o.estRevenue | currency : o.currency : 'symbol' : '1.0-0' }} }
+              </p>
+            </button>
+          }
+        </div>
+
+        @if (draft(); as d) {
+          <div class="ps-card">
+            <div class="ps-row">
+              <div>
+                <p class="ps-eyebrow">{{ d.ref }} · {{ d.leadCategory }} · {{ d.businessUnit }}</p>
+                <h2 class="ps-h2">{{ d.accountName }}</h2>
+                <p class="ps-small">{{ d.topic }} ({{ d.contactName }})</p>
+              </div>
+              <div class="ps-actions">
+                @if (ctx.modeOn(PURSUIT.bidDecision)) {
+                  <a class="ps-link-btn" [routerLink]="ctx.routeOf(PURSUIT.bidDecision)">{{ 'pursuit.opp.openBidDecision' | transloco }}</a>
+                }
+                @if (ctx.modeOn(PURSUIT.closeDeal) && d.outcome === 'open') {
+                  <a class="ps-link-btn" [routerLink]="ctx.routeOf(PURSUIT.closeDeal)">{{ 'pursuit.opp.openClose' | transloco }}</a>
+                }
+              </div>
+            </div>
+
+            <div class="ps-stage-bar" [attr.aria-label]="'pursuit.opp.stageLadder' | transloco">
+              @for (st of stages; track st; let i = $index) {
+                <div
+                  class="ps-stage-step"
+                  [class.ps-stage-step--done]="i < stageIndex(d.stage)"
+                  [class.ps-stage-step--now]="st === d.stage"
+                >
+                  {{ st }}
+                </div>
+              }
+            </div>
+
+            @if (!d.access.edit) {
+              <wc-banner tone="info" [title]="'pursuit.common.readOnly' | transloco" />
+            }
+
+            <h3 class="ps-h3">{{ 'pursuit.opp.p1Heading' | transloco }}</h3>
+            <div class="ps-form-grid">
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.productPillar' | transloco }}</span>
+                <input type="text" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.productPillar ?? ''" (ngModelChange)="patchDraft({ productPillar: $event })" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.demoDate' | transloco }}</span>
+                <input type="date" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.demoDate ?? ''" (ngModelChange)="patchDraft({ demoDate: $event })" />
+              </label>
+              <label class="ps-field ps-field--full">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.painPoints' | transloco }}</span>
+                <textarea class="ps-textarea" [disabled]="!d.access.edit" [ngModel]="d.painPoints ?? ''" (ngModelChange)="patchDraft({ painPoints: $event })"></textarea>
+              </label>
+              <label class="ps-field ps-field--full" style="display: flex; align-items: center; gap: 8px">
+                <input type="checkbox" [disabled]="!d.access.edit" [ngModel]="!!d.ddrSubmitted" (ngModelChange)="patchDraft({ ddrSubmitted: $event })" />
+                <span class="ps-body">{{ 'pursuit.opp.ddrSubmitted' | transloco }}</span>
+              </label>
+            </div>
+
+            <h3 class="ps-h3">{{ 'pursuit.opp.p2Heading' | transloco }}</h3>
+            <div class="ps-form-grid">
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.dealType' | transloco }}</span>
+                <select class="ps-select" [disabled]="!d.access.edit" [ngModel]="d.dealType ?? ''" (ngModelChange)="patchDraft({ dealType: $event || undefined })">
+                  <option value="">—</option>
+                  <option value="new-logo">{{ 'pursuit.intake.typeNewLogo' | transloco }}</option>
+                  <option value="upsell">{{ 'pursuit.intake.typeUpsell' | transloco }}</option>
+                  <option value="renewal">{{ 'pursuit.intake.typeRenewal' | transloco }}</option>
+                </select>
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.estRevenue' | transloco }}</span>
+                <input type="number" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.estRevenue ?? 0" (ngModelChange)="patchDraft({ estRevenue: +$event })" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.estCloseDate' | transloco }}</span>
+                <input type="date" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.estCloseDate ?? ''" (ngModelChange)="patchDraft({ estCloseDate: $event })" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.competitor' | transloco }}</span>
+                <input type="text" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.competitor ?? ''" (ngModelChange)="patchDraft({ competitor: $event })" />
+              </label>
+            </div>
+
+            <h3 class="ps-h3">{{ 'pursuit.opp.p3Heading' | transloco }} ({{ d.dwpScore ?? 0 }}%)</h3>
+            <div class="ps-form-grid">
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.fitmentPct' | transloco }}</span>
+                <input type="number" min="0" max="100" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.fitmentPct ?? 0" (ngModelChange)="patchDraft({ fitmentPct: +$event })" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.dwpSponsor' | transloco }}</span>
+                <select class="ps-select" [disabled]="!d.access.edit" [ngModel]="d.dwpFactors?.sponsorAccess ?? 30" (ngModelChange)="patchDwp('sponsorAccess', +$event)">
+                  <option [value]="10">10</option><option [value]="20">20</option><option [value]="30">30</option><option [value]="40">40</option>
+                </select>
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.dwpFit' | transloco }}</span>
+                <select class="ps-select" [disabled]="!d.access.edit" [ngModel]="d.dwpFactors?.solutionFit ?? 30" (ngModelChange)="patchDwp('solutionFit', +$event)">
+                  <option [value]="10">10</option><option [value]="20">20</option><option [value]="30">30</option><option [value]="40">40</option>
+                </select>
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.dwpCommercial' | transloco }}</span>
+                <select class="ps-select" [disabled]="!d.access.edit" [ngModel]="d.dwpFactors?.commercialAlignment ?? 20" (ngModelChange)="patchDwp('commercialAlignment', +$event)">
+                  <option [value]="10">10</option><option [value]="20">20</option><option [value]="30">30</option><option [value]="40">40</option>
+                </select>
+              </label>
+            </div>
+
+            <h3 class="ps-h3">{{ 'pursuit.opp.p4Heading' | transloco }}</h3>
+            <div class="ps-form-grid">
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.sowStatus' | transloco }}</span>
+                <input type="text" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.sowStatus ?? ''" (ngModelChange)="patchDraft({ sowStatus: $event })" />
+              </label>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.opp.legalStatus' | transloco }}</span>
+                <input type="text" class="ps-input" [disabled]="!d.access.edit" [ngModel]="d.legalStatus ?? ''" (ngModelChange)="patchDraft({ legalStatus: $event })" />
+              </label>
+            </div>
+
+            @if (d.access.edit) {
+              @if (missing().length) {
+                <p class="ps-small">{{ 'pursuit.opp.mandatoryHint' | transloco : { stage: d.stage } }}</p>
+              }
+              <div class="ps-actions">
+                <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="save()">
+                  {{ 'pursuit.common.save' | transloco }}
+                </button>
+                @if (nextStage(); as nxt) {
+                  <button type="button" wcButton variant="primary" [disabled]="busy() || missing().length > 0" (click)="advance()">
+                    {{ d.stage === 'P2' ? ('pursuit.opp.qualifyBtn' | transloco) : ('pursuit.opp.advanceBtn' | transloco : { next: nxt }) }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,83 @@
+<wc-page-header [title]="'pursuit.versions.title' | transloco" [description]="'pursuit.versions.intro' | transloco" />
+<section class="ps-page" data-testid="DS-STU-03">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="ps-card"><wc-skeleton preset="list" [rows]="4" /></div>
+    }
+    @case ('error') {
+      <wc-state variant="error" [heading]="'pursuit.common.loadFailed' | transloco" [body]="'pursuit.common.loadFailedBody' | transloco">
+        <button type="button" wcButton variant="primary" (click)="load()">{{ 'pursuit.common.retry' | transloco }}</button>
+      </wc-state>
+    }
+    @case ('ready') {
+      <label class="ps-field" style="max-width: 340px">
+        <span class="ps-eyebrow">{{ 'pursuit.versions.selectRoom' | transloco }}</span>
+        <select class="ps-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+          @for (r of rooms(); track r.id) {
+            <option [value]="r.id">{{ r.accountName }}</option>
+          }
+        </select>
+      </label>
+
+      @if (current(); as r) {
+        <div class="ps-grid-2">
+          <div class="ps-card">
+            <h2 class="ps-h2">{{ 'pursuit.versions.historyTitle' | transloco }}</h2>
+            <div class="ps-list">
+              @for (ver of r.versions; track ver.versionNumber) {
+                <div class="ps-item">
+                  <div class="ps-row">
+                    <strong class="ps-h3">{{ 'pursuit.versions.versionNum' | transloco : { num: ver.versionNumber } }}</strong>
+                    <div class="ps-actions">
+                      <span
+                        class="ps-pill"
+                        [class.ps-pill--pass]="ver.status === 'live'"
+                        [class.ps-pill--warn]="ver.status === 'draft'"
+                      >
+                        @switch (ver.status) {
+                          @case ('live') { {{ 'pursuit.versions.statusLive' | transloco }} }
+                          @case ('draft') { {{ 'pursuit.versions.statusDraft' | transloco }} }
+                          @default { {{ 'pursuit.versions.statusSuperseded' | transloco }} }
+                        }
+                      </span>
+                      @if (ver.status === 'draft' && r.access.approve) {
+                        <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="approveVersion(ver.versionNumber)">
+                          {{ 'pursuit.versions.approveBtn' | transloco }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                  <p class="ps-body">{{ ver.summary }}</p>
+                  <p class="ps-small">{{ 'pursuit.versions.createdBy' | transloco : { name: ver.createdBy, date: (ver.createdAt | wcDateTime) } }}</p>
+                  @if (ver.approvedBy && ver.approvedAt) {
+                    <p class="ps-small">{{ 'pursuit.versions.approvedBy' | transloco : { name: ver.approvedBy, date: (ver.approvedAt | wcDateTime) } }}</p>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (r.access.edit) {
+            <aside class="ps-card">
+              <h2 class="ps-h2">{{ 'pursuit.versions.newVersionTitle' | transloco }}</h2>
+              <label class="ps-field">
+                <span class="ps-eyebrow">{{ 'pursuit.versions.summaryLabel' | transloco }}</span>
+                <textarea
+                  class="ps-textarea"
+                  [placeholder]="'pursuit.versions.summaryPlaceholder' | transloco"
+                  [ngModel]="summary()"
+                  (ngModelChange)="summary.set($event)"
+                ></textarea>
+              </label>
+              <div>
+                <button type="button" wcButton variant="primary" [disabled]="busy() || summary().trim().length < 4" (click)="createVersion()">
+                  {{ 'pursuit.versions.createBtn' | transloco }}
+                </button>
+              </div>
+            </aside>
+          }
+        </div>
+      }
+    }
+  }
+</section>

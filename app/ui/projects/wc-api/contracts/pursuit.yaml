@@ -1,0 +1,304 @@
+# Deal Studio pursuit, quick-room intake, review, versions, buying-team access and P0-P5 lifecycle.
+# Stand-in: projects/wc-api/src/lib/domains/pursuit/pursuit.mock.ts
+openapi: 3.1.0
+info:
+  title: Deal Studio, Quick Room Intake & P0-P5 Lifecycle
+  version: 0.1.0
+  description: >
+    Covers DS-STU-01 (Intake wizard), DS-STU-02 (Studio review, persona preview and approval),
+    DS-STU-03 (Room versions), DS-SEL-01 (Buying-team access), DS-SEL-04 (Lead capture and P0-P5 opportunity record),
+    DS-SEL-05 (Bid or no-bid decision and strategy call), and DS-SEL-06 (Close won or lost with reason).
+servers:
+  - url: /api/ds/v1
+security:
+  - bearerAuth: []
+paths:
+  /pursuit/brand-extract:
+    post:
+      operationId: extractBrand
+      summary: Deterministic brand extraction from a prospect or customer website URL (DS-STU-01).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BrandExtractRequest' }
+      responses:
+        '200': { description: OK }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/rooms:
+    get:
+      operationId: listMicrosites
+      summary: List Deal Room microsite drafts and published rooms (DS-STU-02, DS-STU-03, DS-SEL-01).
+      responses:
+        '200': { description: OK }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+    post:
+      operationId: createMicrosite
+      summary: Generate a branded Deal Room microsite draft from Intake Wizard (DS-STU-01).
+      parameters:
+        - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewMicrosite' }
+      responses:
+        '201': { description: Created }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/rooms/{roomId}/guards/{guardId}/actions/resolve:
+    post:
+      operationId: resolveGuard
+      summary: Mark a Studio review guard check as resolved (DS-STU-02).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: guardId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '404': { $ref: ./_common.yaml#/components/responses/NotFound }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+
+  /pursuit/rooms/{roomId}/actions/submit-approval:
+    post:
+      operationId: submitMicrositeForApproval
+      summary: Submit a guarded microsite draft for Final Approver review (DS-STU-02).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+
+  /pursuit/rooms/{roomId}/actions/approve:
+    post:
+      operationId: approveMicrosite
+      summary: Approve and publish a microsite with private link and expiry (DS-STU-02).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+
+  /pursuit/rooms/{roomId}/actions/return:
+    post:
+      operationId: returnMicrosite
+      summary: Return a microsite draft to the deal lead with review comments (DS-STU-02).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/rooms/{roomId}/versions:
+    post:
+      operationId: createRoomVersion
+      summary: Create a new draft version of a live microsite (DS-STU-03).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '201': { description: Created }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/rooms/{roomId}/versions/{versionNumber}/actions/approve:
+    post:
+      operationId: approveRoomVersion
+      summary: Approve and promote a draft microsite version to live (DS-STU-03).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: versionNumber
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+
+  /pursuit/rooms/{roomId}/guests:
+    post:
+      operationId: inviteGuest
+      summary: Invite a prospect or customer buying-team member by role (DS-SEL-01).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      responses:
+        '201': { description: Created }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/rooms/{roomId}/guests/{guestId}/actions/{action}:
+    post:
+      operationId: updateGuestAccess
+      summary: Extend, reissue, or expire a buying-team member's microsite link (DS-SEL-01).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: guestId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, enum: [extend, reissue, expire] }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '404': { $ref: ./_common.yaml#/components/responses/NotFound }
+
+  /pursuit/opportunities:
+    get:
+      operationId: listOpportunities
+      summary: List leads and opportunities across P0-P5 stages (DS-SEL-04, DS-SEL-05, DS-SEL-06).
+      responses:
+        '200': { description: OK }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+    post:
+      operationId: createOpportunity
+      summary: Capture a new lead (P0) or direct RFP opportunity (P3) (DS-SEL-04).
+      parameters:
+        - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      responses:
+        '201': { description: Created }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/opportunities/{oppRef}:
+    put:
+      operationId: updateOpportunity
+      summary: Update P0-P5 stage fields on a lead or opportunity (DS-SEL-04).
+      parameters:
+        - name: oppRef
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/opportunities/{oppRef}/actions/advance:
+    post:
+      operationId: advanceStage
+      summary: Advance an opportunity to the next P0-P5 stage after validating mandatory fields (DS-SEL-04).
+      parameters:
+        - name: oppRef
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/opportunities/{oppRef}/actions/bid-decision:
+    post:
+      operationId: recordBidDecision
+      summary: Prepare strategy call and record or approve a Bid / No-Bid decision (DS-SEL-05).
+      parameters:
+        - name: oppRef
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+  /pursuit/opportunities/{oppRef}/actions/close:
+    post:
+      operationId: closeOpportunity
+      summary: Close an opportunity as Won or Lost with mandatory P5 reason and analysis (DS-SEL-06).
+      parameters:
+        - name: oppRef
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200': { description: OK }
+        '403': { $ref: ./_common.yaml#/components/responses/Forbidden }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: ./_common.yaml#/components/responses/PreconditionFailed }
+        '422': { $ref: ./_common.yaml#/components/responses/ValidationFailed }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ./_common.yaml#/components/securitySchemes/bearerAuth
+  schemas:
+    BrandExtractRequest:
+      type: object
+      required: [accountName, websiteUrl]
+      properties:
+        accountName: { type: string }
+        websiteUrl: { type: string }
+    NewMicrosite:
+      type: object
+      required: [accountName, websiteUrl, productLine, engagementType, templateId, expiryDays]
+      properties:
+        accountName: { type: string }
+        websiteUrl: { type: string }
+        productLine: { type: string }
+        engagementType: { type: string, enum: [new-logo, upsell, renewal] }
+        templateId: { type: string }
+        expiryDays: { type: integer }
+        rfpFileName: { type: string }
+        notes: { type: string }
+        primaryColor: { type: string }
+        accentColor: { type: string }

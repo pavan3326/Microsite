@@ -1,0 +1,187 @@
+<wc-page-header [title]="'pursuit.intake.title' | transloco" [description]="'pursuit.intake.intro' | transloco" />
+<section class="ps-page" data-testid="DS-STU-01">
+  <div class="ps-chips">
+    <button type="button" class="ps-chip" [class.ps-chip--active]="step() === 1" (click)="step.set(1)">
+      {{ 'pursuit.intake.step1' | transloco }}
+    </button>
+    <button type="button" class="ps-chip" [class.ps-chip--active]="step() === 2" [disabled]="!canNextStep1()" (click)="step.set(2)">
+      {{ 'pursuit.intake.step2' | transloco }}
+    </button>
+    <button type="button" class="ps-chip" [class.ps-chip--active]="step() === 3" [disabled]="!canNextStep1()" (click)="step.set(3)">
+      {{ 'pursuit.intake.step3' | transloco }}
+    </button>
+  </div>
+
+  <div class="ps-grid-2">
+    <div class="ps-card">
+      @if (step() === 1) {
+        <h2 class="ps-h2">{{ 'pursuit.intake.step1' | transloco }}</h2>
+        <div class="ps-form-grid">
+          <label class="ps-field ps-field--full">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.accountName' | transloco }}</span>
+            <input
+              type="text"
+              class="ps-input"
+              [placeholder]="'pursuit.intake.accountPlaceholder' | transloco"
+              [ngModel]="accountName()"
+              (ngModelChange)="accountName.set($event)"
+            />
+          </label>
+          <label class="ps-field ps-field--full">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.websiteUrl' | transloco }}</span>
+            <input
+              type="url"
+              class="ps-input"
+              [placeholder]="'pursuit.intake.websitePlaceholder' | transloco"
+              [ngModel]="websiteUrl()"
+              (ngModelChange)="websiteUrl.set($event)"
+            />
+          </label>
+          <div class="ps-field ps-field--full">
+            <div class="ps-actions">
+              <button type="button" wcButton variant="ghost" [disabled]="!canNextStep1() || busy()" (click)="extractBrand()">
+                {{ 'pursuit.intake.extractBtn' | transloco }}
+              </button>
+            </div>
+            @if (extracted(); as ext) {
+              <p class="ps-small">{{ 'pursuit.intake.extractedHint' | transloco : { domain: ext.domain, region: ext.regionHint } }}</p>
+            }
+          </div>
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.primaryColor' | transloco }}</span>
+            <input type="text" class="ps-input" [ngModel]="primaryColor()" (ngModelChange)="primaryColor.set($event)" />
+          </label>
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.accentColor' | transloco }}</span>
+            <input type="text" class="ps-input" [ngModel]="accentColor()" (ngModelChange)="accentColor.set($event)" />
+          </label>
+        </div>
+        <div class="ps-actions">
+          <button type="button" wcButton variant="primary" [disabled]="!canNextStep1()" (click)="step.set(2)">
+            {{ 'pursuit.intake.next' | transloco }}
+          </button>
+        </div>
+      }
+
+      @if (step() === 2) {
+        <h2 class="ps-h2">{{ 'pursuit.intake.step2' | transloco }}</h2>
+        <div class="ps-form-grid">
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.productLine' | transloco }}</span>
+            <input type="text" class="ps-input" [ngModel]="productLine()" (ngModelChange)="productLine.set($event)" />
+          </label>
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.engagementType' | transloco }}</span>
+            <select class="ps-select" [ngModel]="engagementType()" (ngModelChange)="engagementType.set($event)">
+              <option value="new-logo">{{ 'pursuit.intake.typeNewLogo' | transloco }}</option>
+              <option value="upsell">{{ 'pursuit.intake.typeUpsell' | transloco }}</option>
+              <option value="renewal">{{ 'pursuit.intake.typeRenewal' | transloco }}</option>
+            </select>
+          </label>
+          <div class="ps-field ps-field--full">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.templateLabel' | transloco }}</span>
+            <div class="ps-list">
+              @for (tpl of templates; track tpl.id) {
+                <button
+                  type="button"
+                  class="ps-item"
+                  [class.ps-item--active]="templateId() === tpl.id"
+                  (click)="selectTemplate(tpl.id)"
+                  style="text-align: left; cursor: pointer"
+                >
+                  <div class="ps-row">
+                    <strong class="ps-h3">{{ tpl.name }}</strong>
+                    <span class="ps-pill">{{ tpl.productLine }}</span>
+                  </div>
+                  <p class="ps-small">{{ tpl.description }}</p>
+                </button>
+              }
+            </div>
+          </div>
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.expiryDays' | transloco }}</span>
+            <input type="number" min="7" max="180" class="ps-input" [ngModel]="expiryDays()" (ngModelChange)="expiryDays.set(+$event)" />
+          </label>
+          <label class="ps-field">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.rfpFile' | transloco }}</span>
+            <input
+              type="text"
+              class="ps-input"
+              [placeholder]="'pursuit.intake.rfpPlaceholder' | transloco"
+              [ngModel]="rfpFileName()"
+              (ngModelChange)="rfpFileName.set($event)"
+            />
+          </label>
+          <label class="ps-field ps-field--full">
+            <span class="ps-eyebrow">{{ 'pursuit.intake.notes' | transloco }}</span>
+            <textarea
+              class="ps-textarea"
+              [placeholder]="'pursuit.intake.notesPlaceholder' | transloco"
+              [ngModel]="notes()"
+              (ngModelChange)="notes.set($event)"
+            ></textarea>
+          </label>
+        </div>
+        <div class="ps-actions">
+          <button type="button" wcButton variant="ghost" (click)="step.set(1)">{{ 'pursuit.intake.back' | transloco }}</button>
+          <button type="button" wcButton variant="primary" (click)="step.set(3)">{{ 'pursuit.intake.next' | transloco }}</button>
+        </div>
+      }
+
+      @if (step() === 3) {
+        <h2 class="ps-h2">{{ 'pursuit.intake.step3' | transloco }}</h2>
+        <div class="ps-list">
+          <div class="ps-item">
+            <p class="ps-eyebrow">{{ 'pursuit.intake.accountName' | transloco }}</p>
+            <p class="ps-body"><strong>{{ accountName() }}</strong> · {{ websiteUrl() }}</p>
+          </div>
+          <div class="ps-item">
+            <p class="ps-eyebrow">{{ 'pursuit.intake.templateLabel' | transloco }}</p>
+            <p class="ps-body">{{ selectedTemplate().name }} ({{ productLine() }}) · {{ expiryDays() }}d expiry</p>
+          </div>
+          @if (rfpFileName().trim()) {
+            <div class="ps-item">
+              <p class="ps-eyebrow">{{ 'pursuit.intake.rfpFile' | transloco }}</p>
+              <p class="ps-body">{{ rfpFileName() }}</p>
+            </div>
+          }
+        </div>
+        <div class="ps-actions">
+          <button type="button" wcButton variant="ghost" (click)="step.set(2)">{{ 'pursuit.intake.back' | transloco }}</button>
+          <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="generate()">
+            {{ 'pursuit.intake.generate' | transloco }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <aside class="ps-card">
+      <h2 class="ps-h2">{{ 'pursuit.intake.previewHeading' | transloco }}</h2>
+      <div class="ps-preview-card">
+        <div class="ps-preview-card__head" [style.background]="primaryColor()">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="ps-monogram" [style.background]="accentColor()">{{ monogram() }}</span>
+            <div>
+              <strong>{{ accountName().trim() || ('pursuit.intake.accountPlaceholder' | transloco) }}</strong>
+              <div style="font-size: 0.75rem; opacity: 0.85">{{ 'pursuit.intake.previewSub' | transloco }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-preview-card__body">
+          <div class="ps-row">
+            <span class="ps-pill">{{ productLine() }}</span>
+            <span class="ps-pill">{{ expiryDays() }}d</span>
+          </div>
+          <p class="ps-h3">{{ selectedTemplate().name }}</p>
+          <p class="ps-small">{{ notes().trim() || selectedTemplate().description }}</p>
+          <div class="ps-actions">
+            <span class="ps-swatch" [style.background]="primaryColor()"></span>
+            <span class="ps-small">{{ primaryColor() }}</span>
+            <span class="ps-swatch" [style.background]="accentColor()"></span>
+            <span class="ps-small">{{ accentColor() }}</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
