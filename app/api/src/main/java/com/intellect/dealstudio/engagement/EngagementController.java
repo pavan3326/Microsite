@@ -51,4 +51,18 @@ public class EngagementController {
         Map<String, Object> updated = service.recordLearningAction(caller, lessonId, ifMatch, body);
         return ResponseEntity.ok().eTag(String.valueOf(updated.get("version"))).body(updated);
     }
+
+    @GetMapping("/pilot-measures")
+    public Map<String, Object> pilotMeasures(Caller caller) {
+        return service.pilotMeasures(caller);
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/pilot-measures/{measureId}")
+    public ResponseEntity<Map<String, Object>> updatePilotMeasure(
+            Caller caller, @PathVariable String measureId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody Map<String, Object> body) {
+        Map<String, Object> updated = service.updatePilotMeasure(caller, measureId, ifMatch, body);
+        return ResponseEntity.ok().eTag(String.valueOf(updated.get("version"))).body(updated);
+    }
 }

@@ -27,6 +27,7 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 public class EngagementService {
     private static final String PURSUIT_DOC = "pursuit";
     private static final String ENGAGEMENT_DOC = "engagement";
+    private static final String TELEMETRY_DOC = "room_telemetry";
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
     private static final List<String> STAGES = List.of("P0", "P1", "P2", "P3", "P4", "P5");
     private static final List<String> SECTION_NAMES = List.of(
@@ -240,30 +241,41 @@ public class EngagementService {
     }
 
     private List<Map<String, Object>> eventsFor(Map<String, Object> room) {
-        return room != null && "RM-AH-2027".equals(room.get("id")) ? DEMO_EVENTS : List.of();
+        if (room == null) return List.of();
+        String roomId = text(room.get("id"));
+        List<Map<String, Object>> live = liveTelemetry(roomId);
+        List<Map<String, Object>> seeded = "RM-AH-2027".equals(roomId) ? DEMO_EVENTS : List.of();
+        if (live.isEmpty()) return seeded;
+        List<Map<String, Object>> merged = new ArrayList<>(live);
+        merged.addAll(seeded);
+        return merged;
+    }
+
+    private List<Map<String, Object>> liveTelemetry(String roomId) {
+        if (roomId == null || roomId.isBlank()) return List.of();
+        Map<String, Object> doc = store.read(TELEMETRY_DOC, () -> map("byRoom", new LinkedHashMap<>()));
+        return maps(object(doc.get("byRoom")).get(roomId));
     }
 
     private int scoreFor(Map<String, Object> room) {
         if (room == null) return 14;
-        if ("RM-AH-2027".equals(room.get("id"))) return 82;
-        if ("RM-MW-2027".equals(room.get("id"))) return 34;
+        String roomId = text(room.get("id"));
+        int liveBoost = Math.min(16, liveTelemetry(roomId).size() * 4);
+        if ("RM-AH-2027".equals(roomId)) return Math.min(98, 82 + liveBoost);
+        if ("RM-MW-2027".equals(roomId)) return Math.min(98, 34 + liveBoost);
         long visits = maps(room.get("guests")).stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
-        return Math.max(12, Math.min(76, 22 + (int) visits * 8));
+        return Math.max(12, Math.min(96, 22 + (int) visits * 8 + liveBoost));
     }
 
     private static String level(int score) {
         return score >= 70 ? "active" : score >= 35 ? "warming" : "quiet";
     }
 
-    private static String lastEngaged(Map<String, Object> room) {
-        List<Map<String, Object>> events = eventsForStatic(room);
+    private String lastEngaged(Map<String, Object> room) {
+        List<Map<String, Object>> events = eventsFor(room);
         if (!events.isEmpty()) return text(events.getFirst().get("occurredAt"));
         return maps(room == null ? null : room.get("guests")).stream()
                 .map(guest -> guest.get("lastVisitAt")).filter(value -> !blank(value)).findFirst().map(String::valueOf).orElse(null);
-    }
-
-    private static List<Map<String, Object>> eventsForStatic(Map<String, Object> room) {
-        return room != null && "RM-AH-2027".equals(room.get("id")) ? DEMO_EVENTS : List.of();
     }
 
     private List<Map<String, Object>> buildAlerts(Map<String, Object> workspace) {
@@ -429,6 +441,62 @@ public class EngagementService {
 
     private static Map<String, Object> event(String id, String kind, String label, String at, String person) {
         return map("id", id, "kind", kind, "label", label, "occurredAt", at, "person", person);
+    }
+
+    // --------------------------------------------------------------------- DS-LDR-03 Pilot Measures & Baselines
+    public Map<String, Object> pilotMeasures(Caller caller) {
+        Set<String> roles = gate.require(caller, "DS-LDR-03");
+        List<Map<String, Object>> items = loadPilotMeasures().stream().map(m -> {
+            Map<String, Object> out = new LinkedHashMap<>(m);
+            out.put("access", map("edit", roles.contains("SOP")));
+            return out;
+        }).toList();
+        return map("items", items, "access", map("edit", roles.contains("SOP")));
+    }
+
+    @Transactional
+    public Map<String, Object> updatePilotMeasure(Caller caller, String measureId, String ifMatch, Map<String, Object> body) {
+        gate.require(caller, "DS-LDR-03");
+        gate.role(caller, "SOP");
+        List<Map<String, Object>> items = new ArrayList<>(loadPilotMeasures());
+        Map<String, Object> target = items.stream().filter(m -> measureId.equals(m.get("id"))).findFirst()
+                .orElseThrow(() -> notFound("Pilot measure not found."));
+        gate.version(ifMatch, target);
+        Map<String, Object> updated = new LinkedHashMap<>(target);
+        if (body.get("baseline") instanceof Number b) updated.put("baseline", b.doubleValue());
+        if (body.get("target") instanceof Number t) updated.put("target", t.doubleValue());
+        if (body.get("actual") instanceof Number a) updated.put("actual", a.doubleValue());
+        if (body.containsKey("notes")) updated.put("notes", String.valueOf(body.get("notes")).trim());
+        int nextVersion = (target.get("version") instanceof Number n ? n.intValue() : 1) + 1;
+        updated.put("version", nextVersion);
+        updated.put("updatedBy", caller.displayName());
+        updated.put("updatedAt", clock.instant().toString());
+        items.replaceAll(m -> measureId.equals(m.get("id")) ? updated : m);
+        store.save("pilot-measures", map("items", items));
+        store.changed(caller, "engagement.pilot_measure.updated", "PILOT_MEASURE", measureId, map("version", nextVersion));
+        updated.put("access", map("edit", true));
+        return updated;
+    }
+
+    private List<Map<String, Object>> loadPilotMeasures() {
+        return maps(store.read("pilot-measures", () -> map("items", List.of(
+                map("id", "PM-1", "version", 1, "name", "Deal Room Setup Time", "unit", "hours",
+                        "baseline", 16.0, "target", 2.0, "actual", 1.8, "direction", "lower_is_better",
+                        "notes", "Intake wizard + automated brand extraction cut setup from 2 days to under 2 hours.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-2", "version", 1, "name", "RFP First-Draft Turnaround", "unit", "days",
+                        "baseline", 12.0, "target", 4.0, "actual", 4.5, "direction", "lower_is_better",
+                        "notes", "Library auto-matching covers 74% of functional lines on first import.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-3", "version", 1, "name", "Buyer Engagement to Proposal Conversion", "unit", "%",
+                        "baseline", 34.0, "target", 55.0, "actual", 58.0, "direction", "higher_is_better",
+                        "notes", "Rooms with >=3 active buying-team personas convert above pilot target.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-4", "version", 1, "name", "Discount Approval Cycle Time", "unit", "hours",
+                        "baseline", 72.0, "target", 24.0, "actual", 19.0, "direction", "lower_is_better",
+                        "notes", "Automated margin-floor checks eliminate back-and-forth with BU heads.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z")
+        ))).get("items"));
     }
 
     private static ApiException notFound(String detail) {

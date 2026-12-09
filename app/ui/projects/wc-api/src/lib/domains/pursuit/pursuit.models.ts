@@ -222,3 +222,76 @@ export interface MicrositeList {
 export interface OpportunityList {
   readonly items: readonly OpportunityRecord[];
 }
+
+export interface HandoverChecklistItem {
+  readonly id: string;
+  readonly label: string;
+  readonly done: boolean;
+}
+
+export interface HandoverRecord {
+  readonly opportunityRef: string;
+  readonly version: number;
+  readonly accountName: string;
+  readonly topic: string;
+  readonly stage: string;
+  readonly outcome: string;
+  readonly roomId?: string;
+  readonly contractValue?: number;
+  readonly currency: string;
+  readonly status: 'draft' | 'ready' | 'baselined';
+  readonly deliveryLead: string;
+  readonly kickoffDate: string;
+  readonly notes: string;
+  readonly updatedAt: string;
+  readonly baselinedBy?: string;
+  readonly baselinedAt?: string;
+  readonly checklist: readonly HandoverChecklistItem[];
+  readonly access: { readonly edit: boolean; readonly baseline: boolean; readonly viewCommercial: boolean };
+}
+
+export interface HandoverList {
+  readonly items: readonly HandoverRecord[];
+}
+
+export interface CampaignInviteRecord {
+  readonly email: string;
+  readonly status: string;
+  readonly invitedAt: string;
+}
+
+export interface CampaignLeadRecord {
+  readonly id: string;
+  readonly accountName: string;
+  readonly email: string;
+  readonly campaignTitle: string;
+  readonly status: string;
+  readonly capturedAt: string;
+}
+
+export interface CampaignRoomRecord {
+  readonly id: string;
+  readonly version: number;
+  readonly title: string;
+  readonly eventName: string;
+  readonly productLine: string;
+  readonly status: string;
+  readonly shareUrl: string;
+  readonly expiresAt: string;
+  readonly createdBy: string;
+  readonly updatedAt: string;
+  readonly invites: readonly CampaignInviteRecord[];
+  readonly leads: readonly CampaignLeadRecord[];
+  readonly access: { readonly manage: boolean; readonly viewLeads: boolean };
+}
+
+export interface CampaignRoomList {
+  readonly items: readonly CampaignRoomRecord[];
+}
+
+export interface NewCampaignRoomRequest {
+  readonly title: string;
+  readonly eventName: string;
+  readonly productLine: string;
+  readonly expiryDays: number;
+}

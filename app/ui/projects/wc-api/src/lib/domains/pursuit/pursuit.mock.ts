@@ -5,8 +5,9 @@
 import type { MockStore } from '../../mock/mock-store';
 import { MockContext, MockHandler, MockRequest, MockResponse } from '../../mock/mock-types';
 import type {
-  BidDecisionUpdate, BrandExtraction, ClientRoleCode, CloseOpportunityRequest, InviteGuestRequest,
-  LostReason, MicrositeRecord, NewMicrositeRequest, NewOpportunityRequest, OpportunityRecord, SalesStage,
+  BidDecisionUpdate, BrandExtraction, CampaignRoomRecord, ClientRoleCode, CloseOpportunityRequest,
+  HandoverRecord, InviteGuestRequest, LostReason, MicrositeRecord, NewCampaignRoomRequest,
+  NewMicrositeRequest, NewOpportunityRequest, OpportunityRecord, SalesStage,
 } from './pursuit.models';
 import { CLIENT_ROLE_TITLES, INITIAL_MICROSITES, INITIAL_OPPORTUNITIES, PURSUIT_TEMPLATES } from './pursuit.seed';
 
@@ -860,6 +861,191 @@ export function pursuitMockHandlersFor(apiBasePath: string, access: PursuitMockA
         };
         store.setDoc(DB, { ...d, opportunities: d.opportunities.map((o) => (o.ref === opp.ref ? updated : o)) });
         return new MockResponse(200, oppView(updated, me), { ETag: `"${updated.version}"` });
+      }),
+    },
+    {
+      method: 'GET',
+      path: `${BASE}/handovers`,
+      operationId: 'listHandovers',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-SEL-08']);
+        const d = db(store);
+        const saved = store.getDoc<Record<string, HandoverRecord>>('pursuit.handovers', () => ({}));
+        const items: HandoverRecord[] = d.opportunities
+          .filter((o) => o.outcome === 'won' || o.stage === 'P4' || o.stage === 'P3')
+          .map((o) => {
+            const existing = saved[o.ref] ?? {
+              opportunityRef: o.ref,
+              version: 1,
+              accountName: o.accountName,
+              topic: o.topic,
+              stage: o.stage,
+              outcome: o.outcome,
+              roomId: o.roomId,
+              contractValue: o.estRevenue,
+              currency: o.currency,
+              status: o.outcome === 'won' ? 'ready' : 'draft',
+              deliveryLead: o.outcome === 'won' ? 'Meera Krishnan' : '',
+              kickoffDate: '2027-02-08',
+              notes: 'Accepted Deal Room scope, commercial terms, and security pack ready for implementation kickoff.',
+              updatedAt: o.updatedAt,
+              checklist: [
+                { id: 'CHK-SCOPE', label: 'Accepted feature selection & delivery weeks locked', done: o.outcome === 'won' },
+                { id: 'CHK-COMM', label: 'Commercial proposal & discount approvals signed off', done: o.outcome === 'won' },
+                { id: 'CHK-NDA', label: 'Mutual NDA & security architecture pack archived', done: true },
+                { id: 'CHK-SBX', label: 'Evaluation sandbox data pack & Day-0 assumptions captured', done: false },
+              ],
+              access: { edit: false, baseline: false, viewCommercial: true },
+            };
+            return {
+              ...existing,
+              access: {
+                edit: me.roles.includes('SEL') && existing.status !== 'baselined',
+                baseline: me.roles.includes('SEL') && existing.status !== 'baselined',
+                viewCommercial: me.roles.includes('COM') || me.roles.includes('SEL'),
+              },
+            };
+          });
+        return new MockResponse(200, { items });
+      }),
+    },
+    {
+      method: 'PUT',
+      path: `${BASE}/handovers/:oppRef`,
+      operationId: 'updateHandover',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-SEL-08']);
+        if (!me.roles.includes('SEL')) throw new Refusal(403, 'ROOM-READ-ONLY', 'Only the sales lead can edit a handover.');
+        const d = db(store);
+        const opp = d.opportunities.find((o) => o.ref === req.params['oppRef']);
+        if (!opp) throw new Refusal(404, 'NOT-FOUND', 'Opportunity not found.');
+        const saved = store.getDoc<Record<string, HandoverRecord>>('pursuit.handovers', () => ({}));
+        const prev = saved[opp.ref] ?? {
+          opportunityRef: opp.ref, version: 1, accountName: opp.accountName, topic: opp.topic,
+          stage: opp.stage, outcome: opp.outcome, roomId: opp.roomId, contractValue: opp.estRevenue,
+          currency: opp.currency, status: opp.outcome === 'won' ? 'ready' : 'draft', deliveryLead: '',
+          kickoffDate: '2027-02-08', notes: '', updatedAt: opp.updatedAt,
+          checklist: [
+            { id: 'CHK-SCOPE', label: 'Accepted feature selection & delivery weeks locked', done: opp.outcome === 'won' },
+            { id: 'CHK-COMM', label: 'Commercial proposal & discount approvals signed off', done: opp.outcome === 'won' },
+            { id: 'CHK-NDA', label: 'Mutual NDA & security architecture pack archived', done: true },
+            { id: 'CHK-SBX', label: 'Evaluation sandbox data pack & Day-0 assumptions captured', done: false },
+          ],
+          access: { edit: true, baseline: true, viewCommercial: true },
+        };
+        checkVersion(req, prev.version);
+        const b = (req.body ?? {}) as Partial<HandoverRecord>;
+        const next: HandoverRecord = {
+          ...prev,
+          deliveryLead: b.deliveryLead ?? prev.deliveryLead,
+          kickoffDate: b.kickoffDate ?? prev.kickoffDate,
+          notes: b.notes ?? prev.notes,
+          checklist: b.checklist ?? prev.checklist,
+          version: prev.version + 1,
+          updatedAt: now().toISOString(),
+          access: { edit: true, baseline: true, viewCommercial: true },
+        };
+        store.setDoc('pursuit.handovers', { ...saved, [opp.ref]: next });
+        return new MockResponse(200, next, { ETag: `"${next.version}"` });
+      }),
+    },
+    {
+      method: 'POST',
+      path: `${BASE}/handovers/:oppRef/actions/baseline`,
+      operationId: 'baselineHandover',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-SEL-08']);
+        if (!me.roles.includes('SEL')) throw new Refusal(403, 'ROOM-READ-ONLY', 'Only the sales lead can baseline a handover.');
+        const saved = store.getDoc<Record<string, HandoverRecord>>('pursuit.handovers', () => ({}));
+        const prev = saved[req.params['oppRef']];
+        if (!prev) throw new Refusal(404, 'NOT-FOUND', 'Handover not found.');
+        checkVersion(req, prev.version);
+        if (!prev.deliveryLead.trim()) throw new Refusal(422, 'VAL-REQ', 'Assign a delivery lead before baselining.', 'deliveryLead');
+        if (prev.checklist.some((c) => !c.done)) throw new Refusal(409, 'HANDOVER-INCOMPLETE', 'Complete every handover checklist item before baselining.');
+        const next: HandoverRecord = {
+          ...prev, status: 'baselined', baselinedBy: me.name, baselinedAt: now().toISOString(),
+          version: prev.version + 1, updatedAt: now().toISOString(),
+          access: { edit: false, baseline: false, viewCommercial: true },
+        };
+        store.setDoc('pursuit.handovers', { ...saved, [prev.opportunityRef]: next });
+        return new MockResponse(200, next, { ETag: `"${next.version}"` });
+      }),
+    },
+    {
+      method: 'GET',
+      path: `${BASE}/campaigns`,
+      operationId: 'listCampaigns',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-STU-04']);
+        const saved = store.getDoc<CampaignRoomRecord[]>('pursuit.campaigns', () => [{
+          id: 'CMP-2027-01', version: 1, title: 'UK Private Banking Leaders Forum',
+          eventName: 'London Wealth Summit 2027', productLine: 'iGCB / Wealth', status: 'live',
+          shareUrl: 'https://demo.deal-studio.example/campaigns/uk-wealth-summit-2027',
+          expiresAt: '2027-03-31T23:59:59Z', createdBy: 'Paolo Ricci', updatedAt: '2027-01-10T10:00:00Z',
+          invites: [
+            { email: 'h.cole@ashcombehale.example', status: 'visited', invitedAt: '2027-01-05T09:00:00Z' },
+            { email: 'm.grant@albionprivate.example', status: 'invited', invitedAt: '2027-01-06T11:30:00Z' },
+          ],
+          leads: [{
+            id: 'CL-1', accountName: 'Albion Private Bank', email: 'm.grant@albionprivate.example',
+            campaignTitle: 'UK Private Banking Leaders Forum', status: 'qualified', capturedAt: '2027-01-08T14:20:00Z',
+          }],
+          access: { manage: false, viewLeads: true },
+        }]);
+        return new MockResponse(200, {
+          items: saved.map((c) => ({ ...c, access: { manage: me.roles.includes('MKT'), viewLeads: me.roles.includes('MKT') || me.roles.includes('SEL') } })),
+        });
+      }),
+    },
+    {
+      method: 'POST',
+      path: `${BASE}/campaigns`,
+      operationId: 'createCampaign',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-STU-04']);
+        if (!me.roles.includes('MKT')) throw new Refusal(403, 'ROOM-READ-ONLY', 'Only Marketing Operations can create campaign rooms.');
+        const b = (req.body ?? {}) as Partial<NewCampaignRoomRequest>;
+        if (!b.title?.trim()) throw new Refusal(422, 'VAL-REQ', 'Enter the campaign or event name.', 'title');
+        if (!b.eventName?.trim()) throw new Refusal(422, 'VAL-REQ', 'Enter the event or programme name.', 'eventName');
+        const prev = store.getDoc<CampaignRoomRecord[]>('pursuit.campaigns', () => []);
+        const created: CampaignRoomRecord = {
+          id: `CMP-2027-${prev.length + 11}`, version: 1, title: b.title.trim(), eventName: b.eventName.trim(),
+          productLine: b.productLine?.trim() || 'iGCB / Wealth', status: 'live',
+          shareUrl: `https://demo.deal-studio.example/campaigns/${b.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          expiresAt: new Date(now().getTime() + (Number(b.expiryDays) || 45) * 86_400_000).toISOString(),
+          createdBy: me.name, updatedAt: now().toISOString(), invites: [], leads: [],
+          access: { manage: true, viewLeads: true },
+        };
+        store.setDoc('pursuit.campaigns', [created, ...prev]);
+        return new MockResponse(201, created, { ETag: '"1"' });
+      }),
+    },
+    {
+      method: 'POST',
+      path: `${BASE}/campaigns/:campaignId/invites`,
+      operationId: 'inviteCampaign',
+      handle: wrap((req, store) => {
+        const me = caller(req, ['DS-STU-04']);
+        if (!me.roles.includes('MKT')) throw new Refusal(403, 'ROOM-READ-ONLY', 'Only Marketing Operations can send bulk invites.');
+        const prev = store.getDoc<CampaignRoomRecord[]>('pursuit.campaigns', () => []);
+        const target = prev.find((c) => c.id === req.params['campaignId']);
+        if (!target) throw new Refusal(404, 'NOT-FOUND', 'Campaign room not found.');
+        checkVersion(req, target.version);
+        const emails = Array.isArray((req.body as { emails?: string[] } | null)?.emails)
+          ? (req.body as { emails: string[] }).emails.map((e) => e.trim()).filter(Boolean) : [];
+        if (!emails.length) throw new Refusal(422, 'VAL-REQ', 'Enter at least one attendee email address.', 'emails');
+        const ts = now().toISOString();
+        const newInvites = emails.map((email) => ({ email, status: 'invited', invitedAt: ts }));
+        const newLeads = emails.map((email, idx) => ({
+          id: `CL-${target.leads.length + idx + 1}`, accountName: `${email.split('@')[1]?.split('.')[0] ?? 'Prospect'} Bank`,
+          email, campaignTitle: target.title, status: 'new', capturedAt: ts,
+        }));
+        const updated: CampaignRoomRecord = {
+          ...target, version: target.version + 1, updatedAt: ts,
+          invites: [...newInvites, ...target.invites], leads: [...newLeads, ...target.leads],
+        };
+        store.setDoc('pursuit.campaigns', prev.map((c) => (c.id === target.id ? updated : c)));
+        return new MockResponse(200, updated, { ETag: `"${updated.version}"` });
       }),
     },
   ];

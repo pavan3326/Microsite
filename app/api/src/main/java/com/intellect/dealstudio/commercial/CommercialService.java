@@ -42,6 +42,19 @@ public class CommercialService {
         this.clock = clock;
     }
 
+    public void authorizeRoomScope(Caller caller, String roomId) {
+        requireAny(caller, "DS-DSK-02", "DS-SEL-07", "DS-SEL-03");
+        ensurePursuit();
+        gate.resource(caller, Map.of("roomId", roomId));
+    }
+
+    public void authorizeAssisted(Caller caller, String roomId) {
+        gate.require(caller, "DS-SEL-03");
+        gate.role(caller, "SEL");
+        ensurePursuit();
+        gate.resource(caller, Map.of("roomId", roomId));
+    }
+
     public Map<String, Object> list(Caller caller) {
         ensurePursuit();
         Set<String> roles = requireAny(caller, "DS-DSK-02", "DS-DSK-03", "DS-DSK-04");
@@ -75,8 +88,9 @@ public class CommercialService {
                 }
             }
             double featureTotal = features.stream().mapToDouble(f -> number(f.get("price"))).sum();
+            double expectedOptionalRate = priceBooks().isEmpty() ? 18000 : number(priceBooks().getFirst().get("optionalFeatureAnnual"));
             boolean priceMismatch = features.stream().anyMatch(f ->
-                    ("optional".equals(f.get("kind")) && number(f.get("price")) != 18000)
+                    ("optional".equals(f.get("kind")) && number(f.get("price")) != expectedOptionalRate)
                     || ("platform".equals(f.get("kind")) && number(f.get("price")) != 0));
             if (priceMismatch || featureTotal > number(infrastructure.get("annualPlatform"))) {
                 fail(ErrorCode.VAL_RANGE, "Feature prices must match the current room price book and fit within its infrastructure platform estimate.", "features");
@@ -230,6 +244,98 @@ public class CommercialService {
         updated.put("versions", versions); replace(updated);
         store.changed(caller, "commercial.proposal.redline_added", "COMMERCIAL_PROPOSAL", id, Map.of("redlineId", line.get("id")));
         return withAccess(updated, caller);
+    }
+
+    // --------------------------------------------------------------------- DS-DSK-01 Price Book
+    public Map<String, Object> listPriceBooks(Caller caller) {
+        Set<String> roles = requireAny(caller, "DS-DSK-01", "DS-DSK-02");
+        List<Map<String, Object>> books = priceBooks().stream().map(b -> {
+            Map<String, Object> out = copy(b);
+            out.put("access", Map.of("edit", roles.contains("CMO"), "approveLimits", roles.contains("BUH")));
+            return out;
+        }).toList();
+        return Map.of("items", books);
+    }
+
+    @Transactional
+    public Map<String, Object> updatePriceBook(Caller caller, String bookId, String ifMatch, Map<String, Object> body) {
+        gate.require(caller, "DS-DSK-01");
+        gate.role(caller, "CMO");
+        List<Map<String, Object>> books = new ArrayList<>(priceBooks());
+        Map<String, Object> book = books.stream().filter(b -> bookId.equals(b.get("id"))).findFirst()
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Price book not found."));
+        gate.version(ifMatch, book);
+        double featureAnnual = number(body.get("optionalFeatureAnnual"));
+        double basePlatform = number(body.get("basePlatformAnnual"));
+        double stdLimit = number(body.get("standardLimitPct"));
+        double buLimit = number(body.get("businessUnitLimitPct"));
+        double execLimit = number(body.get("executiveLimitPct"));
+        double marginFloor = number(body.get("marginFloorPct"));
+        if (featureAnnual <= 0 || basePlatform <= 0) fail(ErrorCode.VAL_RANGE, "Annual platform and feature rates must be positive.");
+        if (stdLimit < 0 || buLimit < stdLimit || execLimit < buLimit || execLimit > 35) {
+            fail(ErrorCode.VAL_RANGE, "Discount limits must be ordered: standard <= BU <= executive <= 35%.");
+        }
+        if (marginFloor < 15 || marginFloor > 70) fail(ErrorCode.VAL_RANGE, "Margin floor must be between 15% and 70%.");
+        Map<String, Object> next = copy(book);
+        next.put("optionalFeatureAnnual", round(featureAnnual));
+        next.put("basePlatformAnnual", round(basePlatform));
+        next.put("standardLimitPct", round(stdLimit));
+        next.put("businessUnitLimitPct", round(buLimit));
+        next.put("executiveLimitPct", round(execLimit));
+        next.put("marginFloorPct", round(marginFloor));
+        if (body.containsKey("pricingModel")) next.put("pricingModel", text(body.get("pricingModel")).trim());
+        next.put("limitsStatus", "pending_buh_approval");
+        next.put("version", integer(book.get("version")) + 1);
+        next.put("updatedBy", caller.displayName());
+        next.put("updatedAt", clock.instant().toString());
+        books.replaceAll(b -> bookId.equals(b.get("id")) ? next : b);
+        store.save("commercial-price-books", Map.of("items", books));
+        store.changed(caller, "commercial.price_book.updated", "PRICE_BOOK", bookId, Map.of("optionalFeatureAnnual", featureAnnual));
+        next.put("access", Map.of("edit", true, "approveLimits", false));
+        return next;
+    }
+
+    @Transactional
+    public Map<String, Object> approvePriceBookLimits(Caller caller, String bookId, String ifMatch, Map<String, Object> body) {
+        gate.require(caller, "DS-DSK-01");
+        gate.role(caller, "BUH");
+        List<Map<String, Object>> books = new ArrayList<>(priceBooks());
+        Map<String, Object> book = books.stream().filter(b -> bookId.equals(b.get("id"))).findFirst()
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Price book not found."));
+        gate.version(ifMatch, book);
+        Map<String, Object> next = copy(book);
+        next.put("limitsStatus", "approved");
+        next.put("approvedBy", caller.displayName());
+        next.put("approvedAt", clock.instant().toString());
+        next.put("approvalNote", text(body.get("note")).trim());
+        next.put("version", integer(book.get("version")) + 1);
+        books.replaceAll(b -> bookId.equals(b.get("id")) ? next : b);
+        store.save("commercial-price-books", Map.of("items", books));
+        store.changed(caller, "commercial.price_book.limits_approved", "PRICE_BOOK", bookId, Map.of());
+        next.put("access", Map.of("edit", false, "approveLimits", true));
+        return next;
+    }
+
+    private List<Map<String, Object>> priceBooks() {
+        return mapList(store.read("commercial-price-books", () -> Map.of("items", List.of(
+                seedPriceBook("PB-WEALTH-UK", "iGCB / Wealth", "GBP", "AUM & Adviser Tiered", 180000, 18000, 5, 12, 18, 28, "approved"),
+                seedPriceBook("PB-CORP-UK", "iGTB / Corporate Liquidity", "GBP", "Entity & Transaction Tiered", 240000, 24000, 5, 10, 15, 30, "approved")
+        ))).get("items"));
+    }
+
+    private static Map<String, Object> seedPriceBook(String id, String line, String currency, String model,
+            double base, double featureAnnual, double std, double bu, double exec, double floor, String status) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", id); m.put("version", 1); m.put("productLine", line); m.put("currency", currency);
+        m.put("pricingModel", model); m.put("basePlatformAnnual", base); m.put("optionalFeatureAnnual", featureAnnual);
+        m.put("standardLimitPct", std); m.put("businessUnitLimitPct", bu); m.put("executiveLimitPct", exec);
+        m.put("marginFloorPct", floor); m.put("limitsStatus", status);
+        m.put("updatedBy", "Commercial Ops"); m.put("updatedAt", "2027-01-05T09:00:00Z");
+        m.put("tiers", List.of(
+                Map.of("tier", "Up to 150 advisers / £15B AUM", "multiplier", 1.0),
+                Map.of("tier", "151–400 advisers / £40B AUM", "multiplier", 1.25),
+                Map.of("tier", "400+ advisers / Enterprise", "multiplier", 1.55)));
+        return m;
     }
 
     private List<Map<String, Object>> items() {

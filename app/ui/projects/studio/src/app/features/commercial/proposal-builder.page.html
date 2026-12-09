@@ -53,7 +53,9 @@
             <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.listSubtotal' | transloco }}</span><strong>{{ money(proposal.subtotal, proposal.currency) }}</strong></div>
             <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.discount' | transloco }}</span><strong>{{ proposal.discountPct }}%</strong></div>
             <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.yearOne' | transloco }}</span><strong>{{ money(proposal.yearOneTotal, proposal.currency) }}</strong></div>
+            @if (activePriceBook(); as pb) { <div class="cm-stat"><span class="cm-muted">Active price book</span><strong>{{ pb.productLine }} ({{ money(pb.optionalFeatureAnnual, pb.currency) }}/opt)</strong></div> }
             @if (proposal.access.viewMargin) { <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.margin' | transloco }}</span><strong>{{ proposal.marginPct }}%</strong></div> }
+            <div class="cm-row"><button type="button" wcButton variant="ghost" (click)="exportPrintable()">Export printable proposal</button></div>
             @if (canEdit) {
               <div class="cm-form">
                 <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.validUntil' | transloco }}</span><input class="cm-control" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event)" /></label>

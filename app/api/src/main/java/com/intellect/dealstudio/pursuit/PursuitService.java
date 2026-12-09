@@ -71,7 +71,73 @@ public class PursuitService {
         String name = required(b, "accountName", "Enter the prospect or customer name.");
         String website = required(b, "websiteUrl", "Enter the website URL.");
         validateUrl(website);
-        return brand(name, website);
+        Map<String, Object> extracted = brand(name, website);
+        enrichLiveMetadata(website, extracted);
+        return extracted;
+    }
+
+    /** Best-effort live site metadata fetch (theme-color + page title) for public HTTPS domains; blocks private IPs & redirects. */
+    private void enrichLiveMetadata(String website, Map<String, Object> out) {
+        try {
+            URI uri = URI.create(website);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host.isBlank()
+                    || host.endsWith(".example") || host.endsWith(".local") || host.endsWith(".internal")
+                    || host.equals("localhost")) {
+                return;
+            }
+            java.net.InetAddress[] resolved = java.net.InetAddress.getAllByName(host);
+            if (resolved.length == 0) return;
+            for (java.net.InetAddress addr : resolved) {
+                if (!isGlobalPublicAddress(addr)) return;
+            }
+            java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder()
+                    .connectTimeout(java.time.Duration.ofMillis(1200))
+                    .followRedirects(java.net.http.HttpClient.Redirect.NEVER)
+                    .build();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder(uri)
+                    .timeout(java.time.Duration.ofMillis(1500))
+                    .header("User-Agent", "DealStudio-BrandCheck/1.0")
+                    .GET().build();
+            java.net.http.HttpResponse<java.io.InputStream> res = http.send(req, java.net.http.HttpResponse.BodyHandlers.ofInputStream());
+            if (res.statusCode() < 200 || res.statusCode() >= 300 || res.body() == null) return;
+            String head;
+            try (java.io.InputStream in = res.body()) {
+                byte[] buf = in.readNBytes(16384);
+                head = new String(buf, java.nio.charset.StandardCharsets.UTF_8);
+            }
+            java.util.regex.Matcher theme = Pattern.compile(
+                    "<meta[^>]+name=[\"']theme-color[\"'][^>]+content=[\"'](#[0-9a-fA-F]{6})[\"']",
+                    Pattern.CASE_INSENSITIVE).matcher(head);
+            if (theme.find()) out.put("primaryColor", theme.group(1).toUpperCase());
+            java.util.regex.Matcher title = Pattern.compile("<title[^>]*>([^<]{2,100})</title>", Pattern.CASE_INSENSITIVE).matcher(head);
+            if (title.find()) out.put("siteTitle", title.group(1).trim());
+        } catch (Exception ignored) {
+            // Safe fallback to deterministic brand palette when offline or site blocks bots.
+        }
+    }
+
+    private static boolean isGlobalPublicAddress(java.net.InetAddress addr) {
+        if (addr.isAnyLocalAddress() || addr.isLoopbackAddress() || addr.isLinkLocalAddress()
+                || addr.isSiteLocalAddress() || addr.isMulticastAddress()) {
+            return false;
+        }
+        byte[] b = addr.getAddress();
+        if (b.length == 4) {
+            int o0 = b[0] & 0xFF, o1 = b[1] & 0xFF, o2 = b[2] & 0xFF;
+            if (o0 == 0 || o0 == 127 || o0 == 10) return false;
+            if (o0 == 100 && (o1 & 0xC0) == 64) return false; // 100.64.0.0/10 CGNAT
+            if (o0 == 169 && o1 == 254) return false;         // 169.254.0.0/16 link-local / metadata
+            if (o0 == 172 && o1 >= 16 && o1 <= 31) return false;
+            if (o0 == 192 && o1 == 0 && o2 == 0) return false;
+            if (o0 == 192 && o1 == 168) return false;
+            if (o0 == 198 && (o1 == 18 || o1 == 19)) return false;
+            if (o0 >= 224) return false;
+        } else if (b.length == 16) {
+            int b0 = b[0] & 0xFF;
+            if ((b0 & 0xFE) == 0xFC) return false; // fc00::/7 IPv6 ULA
+        }
+        return true;
     }
 
     public List<Map<String, Object>> rooms(Caller c) {
@@ -219,8 +285,9 @@ public class PursuitService {
             String gid = "G-" + seq;
             String base = textOr(r.get("shareUrl"), "https://demo.deal-studio.example/rooms/" + id.toLowerCase());
             List<Map<String, Object>> guests = records(r.get("guests"));
+            String inviteQuery = "RM-AH-2027".equals(id) ? "?invite=" + inviteSecret() : "?room=" + id + "&invite=" + inviteSecret();
             guests.add(0, map("id", gid, "name", name, "email", email, "role", role, "roleTitle", ROLE_TITLES.get(role), "status", "active",
-                    "inviteUrl", base + "?invite=" + inviteSecret(), "expiresAt", clock.instant().plus(days, ChronoUnit.DAYS).toString()));
+                    "inviteUrl", base + inviteQuery, "expiresAt", clock.instant().plus(days, ChronoUnit.DAYS).toString()));
             r.put("guests", guests); bump(r); d.put("seq", seq);
             save(c, d, "room.guest.invited", "MICROSITE", id, map("guestId", gid, "role", role));
             return roomView(c, roles, r);
@@ -244,7 +311,8 @@ public class PursuitService {
             g.put("status", "active"); g.put("expiresAt", clock.instant().plus(30, ChronoUnit.DAYS).toString());
             if ("reissue".equals(action)) {
                 int seq = number(d.get("seq"), 100) + 1; d.put("seq", seq);
-                String url = text(g.get("inviteUrl")).split("\\?", 2)[0] + "?invite=" + inviteSecret();
+                String inviteQuery = "RM-AH-2027".equals(id) ? "?invite=" + inviteSecret() : "?room=" + id + "&invite=" + inviteSecret();
+                String url = text(g.get("inviteUrl")).split("\\?", 2)[0] + inviteQuery;
                 g.put("inviteUrl", url);
             }
         }
@@ -375,6 +443,188 @@ public class PursuitService {
                 "closedBy", c.displayName(), "closedAt", clock.instant().toString())); bump(o);
         save(c, d, "opportunity.closed", "OPPORTUNITY", ref, map("outcome", outcome, "actualRevenue", revenue));
         return oppView(c, roles, o);
+    }
+
+    // --------------------------------------------------------------------- Delivery Handover (DS-SEL-08)
+    public List<Map<String, Object>> handovers(Caller c) {
+        Set<String> roles = requireAny(c, "DS-SEL-08");
+        Map<String, Object> d = db();
+        Map<String, Object> saved = object(d.get("handovers"));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> o : records(d.get("opportunities"))) {
+            if (!visible(c, o)) continue;
+            if (!"won".equals(o.get("outcome")) && !"P4".equals(o.get("stage")) && !"P3".equals(o.get("stage"))) continue;
+            String ref = text(o.get("ref"));
+            Map<String, Object> existing = saved.containsKey(ref) ? new LinkedHashMap<>(object(saved.get(ref))) : defaultHandover(o);
+            existing.put("access", map("edit", roles.contains("SEL") && !"baselined".equals(existing.get("status")),
+                    "baseline", roles.contains("SEL") && !"baselined".equals(existing.get("status")),
+                    "viewCommercial", roles.contains("COM") || roles.contains("SEL")));
+            out.add(existing);
+        }
+        return out;
+    }
+
+    @Transactional
+    public Map<String, Object> updateHandover(Caller c, String oppRef, String match, Map<String, Object> b) {
+        Set<String> roles = gate.require(c, "DS-SEL-08"); gate.role(c, "SEL");
+        Map<String, Object> d = db(), o = opportunity(d, oppRef);
+        gate.resource(c, resourceRecord(o));
+        Map<String, Object> saved = new LinkedHashMap<>(object(d.get("handovers")));
+        Map<String, Object> h = saved.containsKey(oppRef) ? new LinkedHashMap<>(object(saved.get(oppRef))) : defaultHandover(o);
+        gate.version(match, h);
+        if ("baselined".equals(h.get("status"))) conflict("A baselined handover cannot be edited.");
+        if (b.containsKey("deliveryLead")) h.put("deliveryLead", text(b.get("deliveryLead")).trim());
+        if (b.containsKey("kickoffDate")) h.put("kickoffDate", text(b.get("kickoffDate")).trim());
+        if (b.containsKey("notes")) h.put("notes", text(b.get("notes")).trim());
+        if (b.get("checklist") instanceof List<?> rawList) {
+            List<Map<String, Object>> next = new ArrayList<>();
+            for (Object item : rawList) {
+                Map<String, Object> row = new LinkedHashMap<>(object(item));
+                next.add(map("id", text(row.get("id")), "label", text(row.get("label")), "done", Boolean.TRUE.equals(row.get("done"))));
+            }
+            h.put("checklist", next);
+        }
+        h.put("version", number(h.get("version"), 1) + 1);
+        h.put("updatedAt", clock.instant().toString());
+        saved.put(oppRef, h);
+        d.put("handovers", saved);
+        save(c, d, "handover.updated", "HANDOVER", oppRef, Map.of());
+        Map<String, Object> out = new LinkedHashMap<>(h);
+        out.put("access", map("edit", roles.contains("SEL"), "baseline", roles.contains("SEL"), "viewCommercial", true));
+        return out;
+    }
+
+    @Transactional
+    public Map<String, Object> baselineHandover(Caller c, String oppRef, String match) {
+        Set<String> roles = gate.require(c, "DS-SEL-08"); gate.role(c, "SEL");
+        Map<String, Object> d = db(), o = opportunity(d, oppRef);
+        gate.resource(c, resourceRecord(o));
+        Map<String, Object> saved = new LinkedHashMap<>(object(d.get("handovers")));
+        Map<String, Object> h = saved.containsKey(oppRef) ? new LinkedHashMap<>(object(saved.get(oppRef))) : defaultHandover(o);
+        gate.version(match, h);
+        if ("baselined".equals(h.get("status"))) conflict("This handover is already baselined.");
+        if (text(h.get("deliveryLead")).isBlank()) invalid("Assign a delivery lead before baselining.", "deliveryLead");
+        boolean incomplete = records(h.get("checklist")).stream().anyMatch(item -> !Boolean.TRUE.equals(item.get("done")));
+        if (incomplete) conflict("Complete every handover checklist item before baselining.");
+        h.put("status", "baselined");
+        h.put("baselinedBy", c.displayName());
+        h.put("baselinedAt", clock.instant().toString());
+        h.put("version", number(h.get("version"), 1) + 1);
+        h.put("updatedAt", clock.instant().toString());
+        saved.put(oppRef, h);
+        d.put("handovers", saved);
+        save(c, d, "handover.baselined", "HANDOVER", oppRef, map("deliveryLead", h.get("deliveryLead")));
+        Map<String, Object> out = new LinkedHashMap<>(h);
+        out.put("access", map("edit", false, "baseline", false, "viewCommercial", roles.contains("COM") || roles.contains("SEL")));
+        return out;
+    }
+
+    private Map<String, Object> defaultHandover(Map<String, Object> opp) {
+        boolean won = "won".equals(opp.get("outcome"));
+        return map("opportunityRef", opp.get("ref"), "version", 1, "accountName", opp.get("accountName"),
+                "topic", opp.get("topic"), "stage", opp.get("stage"), "outcome", opp.get("outcome"),
+                "roomId", opp.get("roomId"), "contractValue", opp.get("estRevenue"), "currency", textOr(opp.get("currency"), "GBP"),
+                "status", won ? "ready" : "draft", "deliveryLead", won ? "Meera Krishnan" : "",
+                "kickoffDate", "2027-02-08",
+                "notes", "Accepted Deal Room scope, commercial terms, and security pack ready for implementation kickoff.",
+                "updatedAt", opp.get("updatedAt"),
+                "checklist", List.of(
+                        map("id", "CHK-SCOPE", "label", "Accepted feature selection & delivery weeks locked", "done", won),
+                        map("id", "CHK-COMM", "label", "Commercial proposal & discount approvals signed off", "done", won),
+                        map("id", "CHK-NDA", "label", "Mutual NDA & security architecture pack archived", "done", true),
+                        map("id", "CHK-SBX", "label", "Evaluation sandbox data pack & Day-0 assumptions captured", "done", false)));
+    }
+
+    // --------------------------------------------------------------------- Campaign & Event Rooms (DS-STU-04)
+    public List<Map<String, Object>> campaigns(Caller c) {
+        Set<String> roles = requireAny(c, "DS-STU-04");
+        Map<String, Object> d = db();
+        List<Map<String, Object>> list = ensureCampaigns(d);
+        return list.stream().map(row -> campaignView(row, roles)).toList();
+    }
+
+    @Transactional
+    public Map<String, Object> createCampaign(Caller c, String key, Map<String, Object> b) {
+        Set<String> roles = gate.require(c, "DS-STU-04"); gate.role(c, "MKT");
+        return store.idempotent(c, checkedKey(key), "pursuit.create-campaign", b, () -> {
+            String title = required(b, "title", "Enter the campaign or event name.");
+            String eventName = required(b, "eventName", "Enter the event or programme name.");
+            String productLine = textOr(b.get("productLine"), "iGCB / Wealth");
+            int days = integer(b.get("expiryDays"), "expiryDays", 7, 180);
+            Map<String, Object> d = db();
+            int seq = number(d.get("seq"), 100) + 1;
+            String id = "CMP-2027-" + seq;
+            String slug = title.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+            Map<String, Object> campaign = map("id", id, "version", 1, "title", title, "eventName", eventName,
+                    "productLine", productLine, "status", "live",
+                    "shareUrl", "https://demo.deal-studio.example/campaigns/" + slug,
+                    "expiresAt", clock.instant().plus(days, ChronoUnit.DAYS).toString(),
+                    "createdBy", c.displayName(), "updatedAt", clock.instant().toString(),
+                    "invites", new ArrayList<>(), "leads", new ArrayList<>());
+            List<Map<String, Object>> list = new ArrayList<>(ensureCampaigns(d));
+            list.add(0, campaign);
+            d.put("seq", seq);
+            d.put("campaigns", list);
+            save(c, d, "campaign.created", "CAMPAIGN_ROOM", id, map("eventName", eventName));
+            return campaignView(campaign, roles);
+        });
+    }
+
+    @Transactional
+    public Map<String, Object> inviteCampaign(Caller c, String campaignId, String match, Map<String, Object> b) {
+        Set<String> roles = gate.require(c, "DS-STU-04"); gate.role(c, "MKT");
+        Map<String, Object> d = db();
+        List<Map<String, Object>> list = new ArrayList<>(ensureCampaigns(d));
+        Map<String, Object> campaign = list.stream().filter(x -> campaignId.equals(x.get("id"))).findFirst()
+                .orElseThrow(() -> notFound("Campaign room not found."));
+        gate.version(match, campaign);
+        List<String> rawEmails = b.get("emails") instanceof List<?> items
+                ? items.stream().map(PursuitService::text).map(String::trim).filter(s -> !s.isBlank()).toList()
+                : List.of();
+        if (rawEmails.isEmpty()) invalid("Enter at least one attendee email address.", "emails");
+        List<Map<String, Object>> invites = new ArrayList<>(records(campaign.get("invites")));
+        List<Map<String, Object>> leads = new ArrayList<>(records(campaign.get("leads")));
+        String now = clock.instant().toString();
+        for (String email : rawEmails) {
+            if (!EMAIL.matcher(email).matches()) invalid("Invalid email address: " + email, "emails");
+            if (invites.stream().anyMatch(i -> email.equalsIgnoreCase(text(i.get("email"))))) continue;
+            String account = email.substring(email.indexOf('@') + 1).split("\\.")[0];
+            String niceAccount = account.isBlank() ? "Invited Account"
+                    : Character.toUpperCase(account.charAt(0)) + account.substring(1) + " Bank";
+            invites.add(0, map("email", email, "status", "invited", "invitedAt", now));
+            leads.add(0, map("id", "CL-" + (leads.size() + 1), "accountName", niceAccount, "email", email,
+                    "campaignTitle", campaign.get("title"), "status", "new", "capturedAt", now));
+        }
+        campaign.put("invites", invites);
+        campaign.put("leads", leads);
+        campaign.put("version", number(campaign.get("version"), 1) + 1);
+        campaign.put("updatedAt", now);
+        d.put("campaigns", list);
+        save(c, d, "campaign.bulk_invited", "CAMPAIGN_ROOM", campaignId, map("count", rawEmails.size()));
+        return campaignView(campaign, roles);
+    }
+
+    private List<Map<String, Object>> ensureCampaigns(Map<String, Object> d) {
+        if (d.containsKey("campaigns")) return records(d.get("campaigns"));
+        List<Map<String, Object>> seeded = new ArrayList<>(List.of(
+                map("id", "CMP-2027-01", "version", 1, "title", "UK Private Banking Leaders Forum",
+                        "eventName", "London Wealth Summit 2027", "productLine", "iGCB / Wealth", "status", "live",
+                        "shareUrl", "https://demo.deal-studio.example/campaigns/uk-wealth-summit-2027",
+                        "expiresAt", "2027-03-31T23:59:59Z", "createdBy", "Paolo Ricci", "updatedAt", "2027-01-10T10:00:00Z",
+                        "invites", List.of(
+                                map("email", "h.cole@ashcombehale.example", "status", "visited", "invitedAt", "2027-01-05T09:00:00Z"),
+                                map("email", "m.grant@albionprivate.example", "status", "invited", "invitedAt", "2027-01-06T11:30:00Z")),
+                        "leads", List.of(
+                                map("id", "CL-1", "accountName", "Albion Private Bank", "email", "m.grant@albionprivate.example",
+                                        "campaignTitle", "UK Private Banking Leaders Forum", "status", "qualified", "capturedAt", "2027-01-08T14:20:00Z")))));
+        d.put("campaigns", seeded);
+        return seeded;
+    }
+
+    private static Map<String, Object> campaignView(Map<String, Object> row, Set<String> roles) {
+        Map<String, Object> out = new LinkedHashMap<>(row);
+        out.put("access", map("manage", roles.contains("MKT"), "viewLeads", roles.contains("MKT") || roles.contains("SEL")));
+        return out;
     }
 
     // --------------------------------------------------------------------- views, scoping and document mechanics

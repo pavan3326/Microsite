@@ -3,8 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey } from '../../common/api-base';
 import type {
-  BidDecisionUpdate, BrandExtraction, CloseOpportunityRequest, InviteGuestRequest, MicrositeList,
-  MicrositeRecord, NewMicrositeRequest, NewOpportunityRequest, OpportunityList, OpportunityRecord,
+  BidDecisionUpdate, BrandExtraction, CampaignRoomList, CampaignRoomRecord, CloseOpportunityRequest,
+  HandoverList, HandoverRecord, InviteGuestRequest, MicrositeList, MicrositeRecord, NewCampaignRoomRequest,
+  NewMicrositeRequest, NewOpportunityRequest, OpportunityList, OpportunityRecord,
 } from './pursuit.models';
 
 const ifMatch = (version?: number) => version === undefined ? new HttpHeaders() : new HttpHeaders({ 'If-Match': `"${version}"` });
@@ -85,5 +86,29 @@ export class PursuitApi {
 
   closeOpportunity(oppRef: string, version: number, body: CloseOpportunityRequest): Observable<OpportunityRecord> {
     return this.http.post<OpportunityRecord>(this.url(`opportunities/${encodeURIComponent(oppRef)}/actions/close`), body, { headers: ifMatch(version) });
+  }
+
+  listHandovers(): Observable<HandoverList> {
+    return this.http.get<HandoverList>(this.url('handovers'));
+  }
+
+  updateHandover(oppRef: string, version: number, patch: Partial<HandoverRecord>): Observable<HandoverRecord> {
+    return this.http.put<HandoverRecord>(this.url(`handovers/${encodeURIComponent(oppRef)}`), patch, { headers: ifMatch(version) });
+  }
+
+  baselineHandover(oppRef: string, version: number): Observable<HandoverRecord> {
+    return this.http.post<HandoverRecord>(this.url(`handovers/${encodeURIComponent(oppRef)}/actions/baseline`), {}, { headers: ifMatch(version) });
+  }
+
+  listCampaigns(): Observable<CampaignRoomList> {
+    return this.http.get<CampaignRoomList>(this.url('campaigns'));
+  }
+
+  createCampaign(body: NewCampaignRoomRequest, key = newIdempotencyKey()): Observable<CampaignRoomRecord> {
+    return this.http.post<CampaignRoomRecord>(this.url('campaigns'), body, { headers: idempotencyKey(key) });
+  }
+
+  inviteCampaign(campaignId: string, version: number, emails: readonly string[]): Observable<CampaignRoomRecord> {
+    return this.http.post<CampaignRoomRecord>(this.url(`campaigns/${encodeURIComponent(campaignId)}/invites`), { emails }, { headers: ifMatch(version) });
   }
 }

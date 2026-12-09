@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.audit.AuditService;
 import com.intellect.dealstudio.iam.AuthProvider;
+import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.jobs.OutboxService;
 
 /**
@@ -54,10 +55,11 @@ public class RoomService {
     private final AuthProvider auth;
     private final ObjectMapper json;
     private final Duration sessionLength;
+    private final RoomTelemetry telemetry;
 
     public RoomService(RoomDao dao, RoomPublisher publisher, RoomClock clock, GuestTokens tokens, AuditService audit,
                        OutboxService outbox, AuthProvider auth, ObjectMapper json,
-                       @Value("${dealstudio.room.session-hours:12}") long sessionHours) {
+                       @Value("${dealstudio.room.session-hours:12}") long sessionHours, RoomTelemetry telemetry) {
         this.dao = dao;
         this.publisher = publisher;
         this.clock = clock;
@@ -67,6 +69,7 @@ public class RoomService {
         this.auth = auth;
         this.json = json;
         this.sessionLength = Duration.ofHours(sessionHours);
+        this.telemetry = telemetry;
     }
 
     /** The guest behind a request, in their room, with their mode on the page. */
@@ -126,7 +129,7 @@ public class RoomService {
         Map<String, Object> guest = new LinkedHashMap<>();
         guest.put("guestId", o.guest().guestId());
         guest.put("roomId", o.room().ref());
-        guest.put("name", o.seat().name());
+        guest.put("name", o.seat().name()); guest.put("email", o.seat().email());
         guest.put("persona", o.seat().role());
         return guest;
     }
@@ -145,6 +148,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> room(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, HOME, false);
+        seen(o, "section_visit", "Executive overview");
         JsonNode home = o.live().content().path("home");
         Map<String, Object> m = new LinkedHashMap<>(RoomViews.roomRef(o.room()));
         m.put("snapshot", o.live().ref());
@@ -170,6 +174,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> requirements(String authorization, String roomRef, String area, String code, String q) {
         Open o = open(authorization, roomRef, REQUIREMENTS, false);
+        seen(o, "section_visit", "Requirements fit");
         JsonNode content = o.live().content();
         boolean technicalOnly = "PIT".equals(o.guest().role());
         List<JsonNode> mine = new ArrayList<>();
@@ -217,6 +222,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> journeys(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, JOURNEYS, false);
+        seen(o, "section_visit", "How it works");
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("snapshot", o.live().ref());
         m.put("opportunity", o.live().content().path("opportunity").asText());
@@ -229,6 +235,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> features(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, FEATURES, false);
+        seen(o, "click", "Reviewed feature selection");
         return board(o, dao.room(o.room().roomId()).orElseThrow());
     }
 
@@ -250,8 +257,21 @@ public class RoomService {
         if (ids.size() > 100) {
             throw new RoomRefusal("VAL-LEN", "That is more features than the catalogue holds.", "featureIds");
         }
+        List<String> optional = optionalPicks(o.live(), ids);
+        Instant at = clock.now();
+        if (dao.updateSelection(room.roomId(), room.selectionVersion(), write(optional), o.guest().name(), at) != 1) {
+            throw new RoomRefusal("VERSION-STALE", RoomRefusal.STALE);
+        }
+        audit.record(new AuditService.Entry(o.guest().actor(), "room.selection.update", "ROOM", room.ref(), room.buCode(),
+                "ROOM", room.ref(), Map.of("featureIds", optional, "version", room.selectionVersion() + 1)));
+        seen(o, "click", "Updated scope to " + optional.size() + " optional features");
+        return board(o, dao.room(room.roomId()).orElseThrow());
+    }
+
+    /** The optional features in a pick, after checking every id is in the catalogue and each one's needs are picked too. */
+    private static List<String> optionalPicks(RoomPublisher.Published live, Set<Object> ids) {
         Map<String, JsonNode> catalogue = new LinkedHashMap<>();
-        o.live().content().path("features").forEach(f -> catalogue.put(f.path("id").asText(), f));
+        live.content().path("features").forEach(f -> catalogue.put(f.path("id").asText(), f));
         for (Object id : ids) {
             if (!(id instanceof String s) || !catalogue.containsKey(s)) {
                 throw new RoomRefusal("VAL-UNKNOWN", "One of the features is not in this room.", "featureIds");
@@ -264,13 +284,56 @@ public class RoomService {
             throw new RoomRefusal("ROOM-REQUIRES", missing.get("feature") + " needs " + missing.get("needs") + ". Add both.",
                     "featureIds", missing);
         }
-        Instant at = clock.now();
-        if (dao.updateSelection(room.roomId(), room.selectionVersion(), write(optional), o.guest().name(), at) != 1) {
+        return optional;
+    }
+
+    // ------------------------------------------------------------------ staff views of a guest's selection
+
+    /** A room's live feature selection, for the pages kept as a workflow document and for staff. */
+    public record Selection(List<String> featureIds, long version, String updatedBy, String updatedAt) { }
+
+    /**
+     * The selection a database room holds, or null when the id is not a database room. Lets the hosting, proposal and
+     * sandbox pages, and the studio's room scope, price exactly what the guest picked on the features page.
+     */
+    @Transactional(readOnly = true)
+    public Selection selection(String roomRef) {
+        return dao.room(roomRef).map(r -> new Selection(readIds(r.selectionIds()), r.selectionVersion(), r.selectionBy(),
+                r.selectionAt() == null ? null : r.selectionAt().toString())).orElse(null);
+    }
+
+    /**
+     * Assisted mode (DS-SEL-03): a seller changes a room's feature selection on the buying team's behalf, for example
+     * during a live call. Same checks as the guest's own change; the selection records the seller as
+     * "name (assisted)", and the audit trail records the seller's login. The caller's right to do this is checked by
+     * the commercial service before this is reached. Merged 9-Dec-2026 from the Replit build, which kept the selection
+     * in the workflow document; here it writes the database selection the guest sees.
+     */
+    @Transactional
+    public Selection assistSelect(Caller c, String roomRef, List<?> featureIds) {
+        RoomDao.RoomRow found = dao.room(roomRef).orElseThrow(() -> new RoomRefusal("NOT-FOUND", "There is no such room."));
+        dao.lock(found.roomId());
+        RoomDao.RoomRow room = dao.room(found.roomId()).orElseThrow();
+        RoomPublisher.Published live = publisher.live(room);
+        if (live == null) {
+            throw new RoomRefusal("NOT-FOUND", "This room has nothing published yet.");
+        }
+        Set<Object> ids = new LinkedHashSet<>(featureIds);
+        if (ids.size() > 100) {
+            throw new RoomRefusal("VAL-LEN", "That is more features than the catalogue holds.", "featureIds");
+        }
+        List<String> optional = optionalPicks(live, ids);
+        if (dao.updateSelection(room.roomId(), room.selectionVersion(), write(optional), c.displayName() + " (assisted)",
+                clock.now()) != 1) {
             throw new RoomRefusal("VERSION-STALE", RoomRefusal.STALE);
         }
-        audit.record(new AuditService.Entry(o.guest().actor(), "room.selection.update", "ROOM", room.ref(), room.buCode(),
+        audit.record(new AuditService.Entry(c.login(), "room.selection.assisted", "ROOM", room.ref(), room.buCode(),
                 "ROOM", room.ref(), Map.of("featureIds", optional, "version", room.selectionVersion() + 1)));
-        return board(o, dao.room(room.roomId()).orElseThrow());
+        return selection(roomRef);
+    }
+
+    private void seen(Open o, String kind, String label) {
+        telemetry.record(o.room().ref(), o.guest().name(), o.guest().email(), kind, label);
     }
 
     private static Map<String, String> missingRequirement(List<String> ids, Map<String, JsonNode> catalogue) {
@@ -376,6 +439,7 @@ public class RoomService {
         audit.record(new AuditService.Entry(o.guest().actor(), "room.question.ask", "ROOM_QUESTION", o.room().ref() + "/" + no,
                 o.room().buCode(), "ROOM", o.room().ref(), Map.of("topic", t)));
         outbox.publish("room.question", "ROOM", o.room().ref(), Map.of("room", o.room().ref(), "question", no, "topic", t));
+        seen(o, "click", "Asked a " + t + " question");
         return RoomViews.question(dao.question(roomId, no).orElseThrow());
     }
 
@@ -384,6 +448,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> plan(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, PLAN, false);
+        seen(o, "click", "Opened the delivery plan");
         return RoomViews.plan(o.room().planVersion(), clock.today(), dao.steps(o.room().roomId()), o.works(), "bank");
     }
 
@@ -404,6 +469,7 @@ public class RoomService {
             throw new RoomRefusal("ROOM-STEP-STATE", done ? "This step is already done." : "This step is still open.");
         }
         applyTick(room, step, done, o.guest().name(), o.guest().actor(), clock.now(), audit);
+        seen(o, "click", (done ? "Completed plan step: " : "Reopened plan step: ") + step.title());
         return RoomViews.plan(room.planVersion() + 1, clock.today(), dao.steps(roomId), true, "bank");
     }
 

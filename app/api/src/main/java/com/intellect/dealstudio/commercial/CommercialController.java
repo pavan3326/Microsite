@@ -13,12 +13,49 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.room.RoomWorkspaceService;
 
 @RestController
 @RequestMapping("/api/ds/v1/commercial")
 public class CommercialController {
     private final CommercialService service;
-    public CommercialController(CommercialService service) { this.service = service; }
+    private final RoomWorkspaceService rooms;
+    public CommercialController(CommercialService service, RoomWorkspaceService rooms) {
+        this.service = service;
+        this.rooms = rooms;
+    }
+
+    @GetMapping("/room-scope/{roomId}")
+    public Map<String, Object> roomScope(Caller caller, @PathVariable String roomId) {
+        service.authorizeRoomScope(caller, roomId);
+        return rooms.staffScope(roomId);
+    }
+
+    @PutMapping("/room-scope/{roomId}/assisted")
+    public Map<String, Object> assistedUpdate(Caller caller, @PathVariable String roomId,
+            @RequestBody Map<String, Object> body) {
+        service.authorizeAssisted(caller, roomId);
+        return rooms.assistedUpdate(caller, roomId, body);
+    }
+
+    @GetMapping("/price-books")
+    public Map<String, Object> listPriceBooks(Caller caller) {
+        return service.listPriceBooks(caller);
+    }
+
+    @PutMapping("/price-books/{bookId}")
+    public ResponseEntity<Map<String, Object>> updatePriceBook(Caller caller, @PathVariable String bookId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody Map<String, Object> body) {
+        return withEtag(service.updatePriceBook(caller, bookId, ifMatch, body));
+    }
+
+    @PostMapping("/price-books/{bookId}/actions/approve-limits")
+    public ResponseEntity<Map<String, Object>> approvePriceBookLimits(Caller caller, @PathVariable String bookId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody(required = false) Map<String, Object> body) {
+        return withEtag(service.approvePriceBookLimits(caller, bookId, ifMatch, body == null ? Map.of() : body));
+    }
 
     @GetMapping("/proposals")
     public Map<String, Object> list(Caller caller) { return service.list(caller); }
