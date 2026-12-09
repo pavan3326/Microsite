@@ -1,0 +1,123 @@
+.dr-action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wc-target-min);
+  padding: 0 var(--wc-space-4);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-aurum-600);
+  color: var(--color-slate-0);
+  font: var(--wc-type-body-m-bold);
+  text-decoration: none;
+}
+
+.dr-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-space-3);
+  flex-wrap: wrap;
+}
+
+.dr-cap-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-3);
+  flex-wrap: wrap;
+}
+
+.dr-cap-chips {
+  display: flex;
+  gap: var(--wc-space-2);
+  flex-wrap: wrap;
+}
+
+.dr-chip {
+  min-height: var(--wc-target-min);
+  padding: var(--wc-space-2) var(--wc-space-3);
+  border: 0;
+  border-radius: var(--wc-radius-pill);
+  background: var(--color-container);
+  color: var(--color-body-m);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+  font: var(--wc-type-body-s);
+  cursor: pointer;
+}
+
+.dr-chip--active {
+  background: var(--color-forest-900);
+  color: var(--color-slate-0);
+  box-shadow: none;
+}
+
+.dr-cap-stack {
+  display: grid;
+  gap: var(--wc-space-4);
+}
+
+.dr-cap-domain {
+  display: grid;
+  gap: var(--wc-space-4);
+}
+
+.dr-cap-domain__head {
+  display: grid;
+  gap: var(--wc-space-1);
+}
+
+.dr-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--wc-space-3);
+}
+
+.dr-cap-tile {
+  display: grid;
+  gap: var(--wc-space-2);
+  align-content: start;
+  padding: var(--wc-space-4);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+
+.dr-cap-tile__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wc-space-2);
+}
+
+.dr-cov {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--wc-radius-pill);
+  font: var(--wc-type-body-xs);
+  white-space: nowrap;
+}
+
+.dr-cov--standard {
+  background: var(--dr-fit-1);
+  color: var(--color-slate-0);
+}
+
+.dr-cov--configured {
+  background: var(--dr-fit-2);
+  color: var(--color-slate-0);
+}
+
+.dr-cap-refs {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-space-1);
+  flex-wrap: wrap;
+  margin-top: var(--wc-space-1);
+}
+
+.dr-ref-pill {
+  padding: 1px 7px;
+  border-radius: var(--wc-radius-pill);
+  background: var(--color-container);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+  font: var(--wc-type-body-xs);
+  color: var(--color-heading);
+}

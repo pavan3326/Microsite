@@ -2,10 +2,15 @@ import { HttpHeaders } from '@angular/common/http';
 import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
 import type { LineRecord } from '@wc/api/lib/domains/bid/bid.records';
 import { RoomCaller, roomMockHandlersFor } from '@wc/api/lib/domains/room/room.mock';
-import type { FeatureBoard, JourneyList, Plan, RequirementList, Room } from '@wc/api/lib/domains/room/room.models';
+import type {
+  BrandProfile, CapabilityMap, DocumentRoom, FeatureBoard, InfrastructurePlan, JourneyList, Plan,
+  RequirementList, Room, RoomProposal, RoomSandbox,
+} from '@wc/api/lib/domains/room/room.models';
 import { publishRequirements } from '@wc/api/lib/domains/room/room.publish';
 import {
-  ROOM_FEATURES, ROOM_HOME, ROOM_ID, ROOM_JOURNEYS, ROOM_PLAN, ROOM_QUESTIONS, ROOM_REQUIREMENTS,
+  ROOM_BRAND_PALETTES, ROOM_CAPABILITY_DOMAINS, ROOM_DOCUMENTS_DEFAULT, ROOM_FEATURES, ROOM_HOME, ROOM_ID,
+  ROOM_JOURNEYS, ROOM_NDA_DEFAULT, ROOM_PLAN, ROOM_PROPOSAL_DEFAULT, ROOM_QUESTIONS, ROOM_REQUIREMENTS,
+  ROOM_SANDBOX_ROLES, ROOM_SANDBOX_STAGES,
 } from '@wc/api/lib/domains/room/room.seed';
 import { MockStore } from '@wc/api/lib/mock/mock-store';
 import { HttpMethod, MockResponse } from '@wc/api/lib/mock/mock-types';
@@ -197,6 +202,85 @@ describe('room stand-in: who sees and does what', () => {
     expect(list.items.length).toBe(ROOM_QUESTIONS.length + 4);
     expect(list.items[0].text).toMatch(/A question from/);
   });
+
+  it('serves the capability map to the business evaluator with shared requirements only', () => {
+    const call = server();
+    const shared = new Set(ROOM_REQUIREMENTS.map((r) => r.ref));
+    const map = call('PBE', 'GET', `/rooms/${ROOM_ID}/capabilities`).body as CapabilityMap;
+    expect(map.domains.length).toBe(ROOM_CAPABILITY_DOMAINS.length);
+    for (const d of map.domains) for (const c of d.capabilities) for (const r of c.requirements) expect(shared.has(r), r).toBe(true);
+    expect(call('PIT', 'GET', `/rooms/${ROOM_ID}/capabilities`).status).toBe(403);
+  });
+
+  it('lets the business evaluator update brand colours and reflects them in the sandbox', () => {
+    const call = server();
+    const cur = call('PBE', 'GET', `/rooms/${ROOM_ID}/brand`).body as BrandProfile;
+    expect(cur.access.brand).toBe('edit');
+    const bad = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: 'green', accentColor: '#BF9659', paletteId: 'custom', logoText: 'Ashcombe' }, { 'If-Match': `"${cur.version}"` });
+    expect(bad.status).toBe(422);
+    const saved = call('PBE', 'PUT', `/rooms/${ROOM_ID}/brand`, { primaryColor: '#1B365D', accentColor: '#B87333', paletteId: 'navy-copper', logoText: 'Ashcombe Private' }, { 'If-Match': `"${cur.version}"` });
+    expect(saved.status).toBe(200);
+    const sbx = call('PBE', 'GET', `/rooms/${ROOM_ID}/sandbox`).body as RoomSandbox;
+    expect(sbx.brandApplied).toMatchObject({ primaryColor: '#1B365D', accentColor: '#B87333', bankName: 'Ashcombe Private' });
+    expect(call('PSP', 'GET', `/rooms/${ROOM_ID}/brand`).status).toBe(403);
+  });
+
+  it('lets IT update hosting and flows the new estimate into the proposal', () => {
+    const call = server();
+    const before = call('PIT', 'GET', `/rooms/${ROOM_ID}/infrastructure`).body as InfrastructurePlan;
+    expect(before.access.infrastructure).toBe('edit');
+    expect((call('PSP', 'GET', `/rooms/${ROOM_ID}/infrastructure`).body as InfrastructurePlan).access.infrastructure).toBe('read');
+    const ro = call('PSP', 'PUT', `/rooms/${ROOM_ID}/infrastructure`, before.choices, { 'If-Match': `"${before.version}"` });
+    expect([ro.status, codeOf(ro)]).toEqual([403, 'ROOM-READ-ONLY']);
+    const nextChoices = { ...before.choices, hosting: 'private-vpc', resilience: 'active-active-9999', advisers: 250 };
+    const updated = call('PIT', 'PUT', `/rooms/${ROOM_ID}/infrastructure`, nextChoices, { 'If-Match': `"${before.version}"` });
+    expect(updated.status).toBe(200);
+    const after = updated.body as InfrastructurePlan;
+    expect(after.estimate.yearOneTotal).toBeGreaterThan(before.estimate.yearOneTotal);
+    const prop = call('PSP', 'GET', `/rooms/${ROOM_ID}/proposal`).body as RoomProposal;
+    expect(prop.current.yearOneTotal).toBe(after.estimate.yearOneTotal);
+  });
+
+  it('gates security documents behind the confidentiality agreement until IT signs', () => {
+    const call = server();
+    const locked = call('PIT', 'POST', `/rooms/${ROOM_ID}/documents/DOC-SEC-01/actions/download`);
+    expect([locked.status, codeOf(locked)]).toEqual([403, 'ROOM-NDA-REQUIRED']);
+    const openDoc = call('PPR', 'POST', `/rooms/${ROOM_ID}/documents/DOC-SUB-01/actions/download`);
+    expect(openDoc.status).toBe(200);
+    const docs = call('PIT', 'GET', `/rooms/${ROOM_ID}/documents`).body as DocumentRoom;
+    expect(docs.nda.canAccept).toBe(true);
+    const pprSign = call('PPR', 'POST', `/rooms/${ROOM_ID}/documents/nda/actions/accept`, { signerName: 'Martin Doyle' }, { 'If-Match': `"${docs.nda.version}"` });
+    expect([pprSign.status, codeOf(pprSign)]).toEqual([403, 'ROOM-READ-ONLY']);
+    const signed = call('PIT', 'POST', `/rooms/${ROOM_ID}/documents/nda/actions/accept`, { signerName: 'Priyanka Shah' }, { 'If-Match': `"${docs.nda.version}"` });
+    expect(signed.status).toBe(200);
+    const unlocked = call('PIT', 'POST', `/rooms/${ROOM_ID}/documents/DOC-SEC-01/actions/download`);
+    expect(unlocked.status).toBe(200);
+  });
+
+  it('lets the sponsor request a proposal change and accept, while procurement and IT read only', () => {
+    const call = server();
+    const p = call('PSP', 'GET', `/rooms/${ROOM_ID}/proposal`).body as RoomProposal;
+    expect(p.access.decide).toBe('edit');
+    expect((call('PPR', 'GET', `/rooms/${ROOM_ID}/proposal`).body as RoomProposal).access.decide).toBe('read');
+    const ro = call('PPR', 'POST', `/rooms/${ROOM_ID}/proposal/actions/accept`, {}, { 'If-Match': `"${p.version}"` });
+    expect([ro.status, codeOf(ro)]).toEqual([403, 'ROOM-READ-ONLY']);
+    const chg = call('PSP', 'POST', `/rooms/${ROOM_ID}/proposal/actions/request-change`, { note: 'Split phase 1 billing.' }, { 'If-Match': `"${p.version}"` });
+    expect(chg.status).toBe(200);
+    const v2 = (chg.body as RoomProposal).version;
+    const acc = call('PSP', 'POST', `/rooms/${ROOM_ID}/proposal/actions/accept`, { note: 'Agreed for board sign.' }, { 'If-Match': `"${v2}"` });
+    expect(acc.status).toBe(200);
+    expect((acc.body as RoomProposal).status).toBe('accepted');
+    const again = call('PSP', 'POST', `/rooms/${ROOM_ID}/proposal/actions/accept`, {}, { 'If-Match': `"${(acc.body as RoomProposal).version}"` });
+    expect([again.status, codeOf(again)]).toEqual([409, 'ROOM-PROPOSAL-STATE']);
+  });
+
+  it('lets business and IT evaluators launch guided sandbox sessions and refuses procurement', () => {
+    const call = server();
+    const res = call('PBE', 'POST', `/rooms/${ROOM_ID}/sandbox/actions/launch`, { roleId: 'role-rm' });
+    expect(res.status).toBe(200);
+    expect((res.body as RoomSandbox).lastLaunch?.roleId).toBe('role-rm');
+    expect(call('PPR', 'GET', `/rooms/${ROOM_ID}/sandbox`).status).toBe(403);
+  });
 });
 
 describe('feature picks and the fit ramp', () => {
@@ -229,7 +313,11 @@ describe('room wording: client-facing rules', () => {
   });
 
   it('keeps the room content free of internal words, codes and the third person', () => {
-    const content = [ROOM_HOME, ROOM_JOURNEYS, ROOM_FEATURES.map((f) => [f.name, f.summary]), ROOM_PLAN.steps.map((s) => s.title), ROOM_QUESTIONS];
+    const content = [
+      ROOM_HOME, ROOM_JOURNEYS, ROOM_FEATURES.map((f) => [f.name, f.summary]), ROOM_PLAN.steps.map((s) => s.title),
+      ROOM_QUESTIONS, ROOM_CAPABILITY_DOMAINS, ROOM_BRAND_PALETTES, ROOM_NDA_DEFAULT, ROOM_DOCUMENTS_DEFAULT,
+      ROOM_PROPOSAL_DEFAULT, ROOM_SANDBOX_STAGES, ROOM_SANDBOX_ROLES,
+    ];
     for (const t of strings(content)) {
       expect(INTERNAL.test(t), t).toBe(false);
       expect(THIRD.test(t), t).toBe(false);

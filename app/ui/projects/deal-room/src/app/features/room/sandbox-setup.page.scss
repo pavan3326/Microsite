@@ -1,0 +1,121 @@
+.dr-action-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wc-target-min);
+  padding: 0 var(--wc-space-4);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-aurum-600);
+  color: var(--color-slate-0);
+  font: var(--wc-type-body-m-bold);
+  text-decoration: none;
+}
+
+.dr-sbx-hero {
+  display: grid;
+  gap: var(--wc-space-3);
+}
+
+.dr-sbx-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--wc-space-3);
+  flex-wrap: wrap;
+}
+
+.dr-sbx-pills {
+  display: flex;
+  gap: var(--wc-space-2);
+  flex-wrap: wrap;
+}
+
+.dr-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dr-sbx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--wc-space-5);
+  align-items: start;
+}
+
+.dr-sbx-side,
+.dr-sbx-sec {
+  display: grid;
+  gap: var(--wc-space-4);
+}
+
+.dr-stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--wc-space-3);
+}
+
+.dr-stage {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: var(--wc-space-3);
+  align-items: start;
+  padding-bottom: var(--wc-space-3);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.dr-stage:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dr-stage__dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--color-divider);
+}
+
+.dr-stage--done .dr-stage__dot {
+  background: var(--dr-fit-1);
+}
+
+.dr-stage__body {
+  display: grid;
+  gap: 2px;
+}
+
+.dr-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-space-3);
+}
+
+.dr-data-tile {
+  display: grid;
+  gap: 2px;
+  padding: var(--wc-space-3);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+
+.dr-data-tile strong {
+  font: var(--wc-type-h2);
+  color: var(--color-heading);
+}
+
+.dr-mod-chips {
+  display: flex;
+  gap: var(--wc-space-2);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 899px) {
+  .dr-sbx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,53 @@
+.dr-env-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--wc-space-4);
+}
+
+.dr-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.dr-role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: var(--wc-space-4);
+}
+
+.dr-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-space-3);
+}
+
+.dr-role-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--wc-space-2);
+}
+
+.dr-walkthrough {
+  display: grid;
+  gap: var(--wc-space-1);
+  padding: var(--wc-space-3);
+  border-radius: var(--wc-radius-control);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-divider);
+}
+
+.dr-walk-list {
+  margin: 0;
+  padding-left: var(--wc-space-4);
+  display: grid;
+  gap: var(--wc-space-1);
+}
+
+.dr-role-foot {
+  margin-top: auto;
+  padding-top: var(--wc-space-2);
+}

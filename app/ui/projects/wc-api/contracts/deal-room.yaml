@@ -248,6 +248,288 @@ paths:
         '404': { $ref: '#/components/responses/Refused' }
         '409': { $ref: ./_common.yaml#/components/responses/Conflict }
         '412': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/capabilities:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomCapabilities
+      summary: Capability map (DR-ROOM-03) - domains and capabilities across the platform, linked to shared requirements and scope. PBE reads.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapabilityMap' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/brand:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomBrand
+      summary: Brand colours and logo (DR-ROOM-06). PBE works.
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BrandProfile' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+    put:
+      operationId: updateRoomBrand
+      summary: Save brand colours and optional logo mark. PBE only.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [primaryColor, accentColor, paletteId, logoText]
+              additionalProperties: false
+              properties:
+                primaryColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                accentColor: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                paletteId: { type: string }
+                logoText: { type: string, minLength: 1, maxLength: 60 }
+                logoDataUrl: { type: string, maxLength: 350000 }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BrandProfile' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/infrastructure:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomInfrastructure
+      summary: Hosting and live estimate (DR-ROOM-07). PIT works, PSP reads.
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InfrastructurePlan' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+    put:
+      operationId: updateRoomInfrastructure
+      summary: Update hosting, region, database, scale, resilience and environments; returns recalculated estimate. PIT only.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InfrastructureChoices'
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InfrastructurePlan' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/documents:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomDocuments
+      summary: Document room with NDA gate (DR-ROOM-08). PIT works, PPR reads.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentRoom' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/documents/nda/actions/accept:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: acceptRoomNda
+      summary: Accept the mutual NDA to unlock the security pack. PIT only.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [signerName]
+              additionalProperties: false
+              properties:
+                signerName: { type: string, minLength: 2, maxLength: 120 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentRoom' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/documents/{docId}/actions/download:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/DocId'
+    post:
+      operationId: downloadRoomDocument
+      summary: Download a document. Refuses with 403 ROOM-NDA-REQUIRED when an NDA-gated file is requested before acceptance.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentDownload' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/proposal:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomProposal
+      summary: Proposal page (DR-ROOM-11) - live scope, infrastructure, commercials, delivery plan and versions. PSP works, PPR and PIT read.
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomProposal' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/proposal/actions/request-change:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: requestProposalChange
+      summary: Ask for a change to the proposal. PSP only.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              additionalProperties: false
+              properties:
+                note: { type: string, minLength: 1, maxLength: 1500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomProposal' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/proposal/actions/accept:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: acceptProposal
+      summary: Accept the current proposal version. PSP only.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomProposal' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/sandbox:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getRoomSandbox
+      summary: Sandbox setup tracker (DR-ROOM-12) and guided sandbox entry (DR-ROOM-13). PBE and PIT.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomSandbox' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /rooms/{roomId}/sandbox/actions/launch:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: launchRoomSandbox
+      summary: Record a guided sandbox session launch for a chosen demo role. PBE and PIT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roleId]
+              additionalProperties: false
+              properties:
+                roleId: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomSandbox' }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
@@ -262,6 +544,11 @@ components:
       in: path
       required: true
       schema: { type: string, examples: [S3] }
+    DocId:
+      name: docId
+      in: path
+      required: true
+      schema: { type: string, examples: [DOC-SEC-01] }
   responses:
     Refused:
       description: |
@@ -511,3 +798,264 @@ components:
         version: { $ref: ./_common.yaml#/components/schemas/Version }
         businessDate: { type: string, format: date, description: Today in the room, for overdue. }
         steps: { type: array, items: { $ref: '#/components/schemas/PlanStep' } }
+    CapabilityMap:
+      type: object
+      required: [snapshot, domains]
+      properties:
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        domains:
+          type: array
+          items:
+            type: object
+            required: [id, name, summary, layer, capabilities]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              summary: { type: string }
+              layer: { type: string, enum: [channels, core, operations, foundation] }
+              capabilities:
+                type: array
+                items:
+                  type: object
+                  required: [id, name, summary, coverage, featureIds, requirements]
+                  properties:
+                    id: { type: string }
+                    name: { type: string }
+                    summary: { type: string }
+                    coverage: { type: string, enum: [standard, configured, planned] }
+                    plannedMonth: { type: string }
+                    featureIds: { type: array, items: { type: string } }
+                    requirements: { type: array, items: { type: string } }
+    BrandProfile:
+      type: object
+      required: [version, bankName, primaryColor, accentColor, paletteId, logoText, palettes, access]
+      properties:
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+        bankName: { type: string }
+        primaryColor: { type: string }
+        accentColor: { type: string }
+        paletteId: { type: string }
+        logoText: { type: string }
+        logoDataUrl: { type: string }
+        updatedBy: { type: string }
+        updatedAt: { type: string, format: date-time }
+        palettes:
+          type: array
+          items:
+            type: object
+            required: [id, name, primaryColor, accentColor]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              primaryColor: { type: string }
+              accentColor: { type: string }
+        access:
+          type: object
+          required: [brand]
+          properties:
+            brand: { type: string, enum: [edit, read] }
+    InfrastructureChoices:
+      type: object
+      required: [hosting, region, database, advisers, clients, resilience, environments]
+      additionalProperties: false
+      properties:
+        hosting: { type: string, enum: [saas, dedicated-cloud, private-vpc] }
+        region: { type: string, enum: [uk-london, eu-frankfurt, ch-zurich] }
+        database: { type: string, enum: [managed-ha, dedicated-oracle, multi-region] }
+        advisers: { type: integer, minimum: 25, maximum: 1000 }
+        clients: { type: integer, minimum: 5000, maximum: 250000 }
+        resilience: { type: string, enum: [standard-995, high-999, active-active-9999] }
+        environments: { type: string, enum: [prod-uat, prod-uat-sit, prod-uat-sit-dr] }
+    InfrastructurePlan:
+      type: object
+      required: [version, choices, estimate, access]
+      properties:
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+        choices: { $ref: '#/components/schemas/InfrastructureChoices' }
+        updatedBy: { type: string }
+        updatedAt: { type: string, format: date-time }
+        estimate:
+          type: object
+          required: [currency, monthlyHosting, annualPlatform, implementationOnce, yearOneTotal, rto, rpo, residencyOk, residencyNote]
+          properties:
+            currency: { type: string }
+            monthlyHosting: { type: integer }
+            annualPlatform: { type: integer }
+            implementationOnce: { type: integer }
+            yearOneTotal: { type: integer }
+            rto: { type: string }
+            rpo: { type: string }
+            residencyOk: { type: boolean }
+            residencyNote: { type: string }
+        access:
+          type: object
+          required: [infrastructure]
+          properties:
+            infrastructure: { type: string, enum: [edit, read] }
+    DocumentRoom:
+      type: object
+      required: [snapshot, nda, items]
+      properties:
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        nda:
+          type: object
+          required: [version, accepted, summary, terms, canAccept]
+          properties:
+            version: { $ref: ./_common.yaml#/components/schemas/Version }
+            accepted: { type: boolean }
+            acceptedBy: { type: string }
+            acceptedAt: { type: string, format: date-time }
+            summary: { type: string }
+            terms: { type: array, items: { type: string } }
+            canAccept: { type: boolean }
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, title, category, summary, fileName, sizeLabel, updatedAt, requiresNda, downloads]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              category: { type: string, enum: [security, submission, technical] }
+              summary: { type: string }
+              fileName: { type: string }
+              sizeLabel: { type: string }
+              updatedAt: { type: string, format: date }
+              requiresNda: { type: boolean }
+              downloads: { type: integer }
+              lastDownloadedAt: { type: string, format: date-time }
+    DocumentDownload:
+      type: object
+      required: [id, title, fileName, contentSummary, downloadedAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        fileName: { type: string }
+        contentSummary: { type: string }
+        downloadedAt: { type: string, format: date-time }
+    RoomProposal:
+      type: object
+      required: [version, ref, status, validUntil, currency, summary, versions, current, access]
+      properties:
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+        ref: { type: string }
+        status: { type: string, enum: [shared, change_requested, accepted] }
+        validUntil: { type: string, format: date }
+        currency: { type: string }
+        summary: { type: string }
+        versions:
+          type: array
+          items:
+            type: object
+            required: [number, date, label, yearOneTotal, weeks, changes]
+            properties:
+              number: { type: integer }
+              date: { type: string, format: date }
+              label: { type: string }
+              yearOneTotal: { type: integer }
+              weeks: { type: integer }
+              changes: { type: array, items: { type: string } }
+        current:
+          type: object
+          required: [featuresInScope, optionalPicked, weeksToGoLive, infrastructureSummary, monthlyHosting, annualPlatform, implementationOnce, yearOneTotal, phases, assumptions]
+          properties:
+            featuresInScope: { type: integer }
+            optionalPicked: { type: array, items: { type: string } }
+            weeksToGoLive: { type: integer }
+            infrastructureSummary: { type: string }
+            monthlyHosting: { type: integer }
+            annualPlatform: { type: integer }
+            implementationOnce: { type: integer }
+            yearOneTotal: { type: integer }
+            phases:
+              type: array
+              items:
+                type: object
+                required: [name, window, deliverable]
+                properties:
+                  name: { type: string }
+                  window: { type: string }
+                  deliverable: { type: string }
+            assumptions: { type: array, items: { type: string } }
+        changeRequest:
+          type: object
+          required: [note, by, at]
+          properties:
+            note: { type: string }
+            by: { type: string }
+            at: { type: string, format: date-time }
+        accepted:
+          type: object
+          required: [by, at]
+          properties:
+            by: { type: string }
+            at: { type: string, format: date-time }
+            note: { type: string }
+        access:
+          type: object
+          required: [decide, showCommercials]
+          properties:
+            decide: { type: string, enum: [edit, read] }
+            showCommercials: { type: boolean }
+    RoomSandbox:
+      type: object
+      required: [version, status, progressPct, targetDate, environmentUrl, region, brandApplied, includedFeatures, stages, dataPack, roles, access]
+      properties:
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+        status: { type: string, enum: [preparing, ready] }
+        progressPct: { type: integer }
+        targetDate: { type: string, format: date }
+        environmentUrl: { type: string }
+        region: { type: string }
+        brandApplied:
+          type: object
+          required: [bankName, primaryColor, accentColor]
+          properties:
+            bankName: { type: string }
+            primaryColor: { type: string }
+            accentColor: { type: string }
+        includedFeatures: { type: array, items: { type: string } }
+        stages:
+          type: array
+          items:
+            type: object
+            required: [id, title, detail, state, updatedAt]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              detail: { type: string }
+              state: { type: string, enum: [done, active, upcoming] }
+              updatedAt: { type: string }
+        dataPack:
+          type: object
+          required: [households, portfolios, accounts, instruments]
+          properties:
+            households: { type: integer }
+            portfolios: { type: integer }
+            accounts: { type: integer }
+            instruments: { type: integer }
+        roles:
+          type: array
+          items:
+            type: object
+            required: [id, title, audience, summary, loginHint, walkthrough]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              audience: { type: string, enum: [business, technical] }
+              summary: { type: string }
+              loginHint: { type: string }
+              walkthrough: { type: array, items: { type: string } }
+        lastLaunch:
+          type: object
+          required: [roleId, roleTitle, by, at]
+          properties:
+            roleId: { type: string }
+            roleTitle: { type: string }
+            by: { type: string }
+            at: { type: string, format: date-time }
+        access:
+          type: object
+          required: [launch]
+          properties:
+            launch: { type: string, enum: [edit, read] }
