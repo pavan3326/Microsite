@@ -20,7 +20,12 @@ import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
-/** Internal-only sandbox request and lifecycle state. It deliberately does not provision infrastructure. */
+/**
+ * Internal-only sandbox request and lifecycle state. It deliberately does not provision infrastructure.
+ *
+ * <p>9 Dec 2026: we no longer open the "pursuit" document before a room check. The pursuit rooms and their access rows
+ * (DS_WF_RESOURCE) now come from the pursuit tables and their demo migration, so there is nothing to make sure of.
+ */
 @Service
 public class SandboxService {
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
@@ -41,7 +46,6 @@ public class SandboxService {
     }
 
     public Map<String, Object> list(Caller caller) {
-        ensurePursuit();
         Set<String> roles = requireAny(caller, "DS-SEL-07", "DS-SBX-02", "DS-SBX-03");
         if (roles.stream().noneMatch(Set.of("SEL", "OPS")::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot access this sandbox queue.");
@@ -54,7 +58,6 @@ public class SandboxService {
     public Map<String, Object> create(Caller caller, String key, Map<String, Object> body) {
         gate.require(caller, "DS-SEL-07"); gate.role(caller, "SEL");
         if (key == null || key.isBlank()) throw new ApiException(ErrorCode.VAL_REQ, "An Idempotency-Key is required.", "Idempotency-Key");
-        ensurePursuit();
         String selectedRoom = text(body.get("roomId"));
         if (!blank(selectedRoom)) gate.resource(caller, Map.of("roomId", selectedRoom));
         return store.idempotent(caller, key, "sandbox.request.create", body, () -> {
@@ -97,7 +100,6 @@ public class SandboxService {
         if (Set.of("claim", "mark-failed", "retry", "extend", "expire", "reclaim", "day0-check").contains(action)) {
             gate.role(caller, "OPS");
         }
-        ensurePursuit();
         Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
         String status = text(row.get("status"));
         String expiresAt = text(row.get("expiresAt"));
@@ -160,7 +162,6 @@ public class SandboxService {
     }
 
     private List<Map<String, Object>> requests() { return maps(store.read("sandbox", () -> loadSeed()).get("items")); }
-    private void ensurePursuit() { store.read("pursuit", () -> store.fixture("pursuit")); }
     private boolean visible(Caller caller, Map<String, Object> request) {
         try { gate.resource(caller, request); return true; }
         catch (ApiException e) {

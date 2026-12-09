@@ -23,7 +23,12 @@ import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
-/** Commercial proposal, discount approval and redline workflow. */
+/**
+ * Commercial proposal, discount approval and redline workflow.
+ *
+ * <p>9 Dec 2026: we no longer open the "pursuit" document before a room check. The pursuit rooms and their access rows
+ * (DS_WF_RESOURCE) now come from the pursuit tables and their demo migration, so there is nothing to make sure of.
+ */
 @Service
 public class CommercialService {
     private static final Map<String, Object> GUIDANCE = Map.of("standardLimitPct", 5, "businessUnitLimitPct", 12,
@@ -44,19 +49,16 @@ public class CommercialService {
 
     public void authorizeRoomScope(Caller caller, String roomId) {
         requireAny(caller, "DS-DSK-02", "DS-SEL-07", "DS-SEL-03");
-        ensurePursuit();
         gate.resource(caller, Map.of("roomId", roomId));
     }
 
     public void authorizeAssisted(Caller caller, String roomId) {
         gate.require(caller, "DS-SEL-03");
         gate.role(caller, "SEL");
-        ensurePursuit();
         gate.resource(caller, Map.of("roomId", roomId));
     }
 
     public Map<String, Object> list(Caller caller) {
-        ensurePursuit();
         Set<String> roles = requireAny(caller, "DS-DSK-02", "DS-DSK-03", "DS-DSK-04");
         if (roles.stream().noneMatch(Set.of("COM", "SEL", "BUH", "LEG")::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot view these proposals.");
@@ -70,7 +72,6 @@ public class CommercialService {
         gate.require(caller, "DS-DSK-02");
         gate.role(caller, "COM");
         requiredKey(idempotencyKey);
-        ensurePursuit();
         String selectedRoom = text(body.get("roomId"));
         if (!blank(selectedRoom)) gate.resource(caller, Map.of("roomId", selectedRoom));
         return store.idempotent(caller, idempotencyKey, "commercial.proposal.create", body, () -> {
@@ -123,7 +124,6 @@ public class CommercialService {
     @Transactional
     public Map<String, Object> update(Caller caller, String id, String ifMatch, Map<String, Object> body) {
         gate.require(caller, "DS-DSK-02"); gate.role(caller, "COM");
-        ensurePursuit();
         Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
         if ("shared".equals(row.get("status"))) fail(ErrorCode.LINE_STATE, "A shared proposal is immutable. Create a new proposal version instead.");
         String validUntil = text(body.get("validUntil"));
@@ -161,7 +161,6 @@ public class CommercialService {
     @Transactional
     public Map<String, Object> requestDiscount(Caller caller, String id, String ifMatch, String key, Map<String, Object> body) {
         gate.require(caller, "DS-DSK-03"); gate.role(caller, "COM"); requiredKey(key);
-        ensurePursuit();
         return store.idempotent(caller, key, "commercial.discount.request", Map.of("id", id, "body", body), () -> {
             Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
             double discount = number(body.get("discountPct"));
@@ -191,7 +190,6 @@ public class CommercialService {
     public Map<String, Object> decideDiscount(Caller caller, String id, String requestId, String decision,
                                                String ifMatch, Map<String, Object> body) {
         gate.require(caller, "DS-DSK-03"); gate.role(caller, "BUH");
-        ensurePursuit();
         Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
         String note = text(body.get("note")).trim();
         if (!"approve".equals(decision) && !"reject".equals(decision)) fail(ErrorCode.VAL_RANGE, "Choose approve or reject.");
@@ -224,7 +222,6 @@ public class CommercialService {
     @Transactional
     public Map<String, Object> addRedline(Caller caller, String id, String ifMatch, Map<String, Object> body) {
         gate.require(caller, "DS-DSK-04"); gate.role(caller, "LEG");
-        ensurePursuit();
         Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
         for (String field : List.of("clause", "original", "proposed", "rationale")) {
             if (text(body.get(field)).trim().length() < 3) fail(ErrorCode.VAL_REQ, "Complete the clause, existing wording, proposed wording and rationale.");
@@ -340,9 +337,6 @@ public class CommercialService {
 
     private List<Map<String, Object>> items() {
         return mapList(store.read("commercial", () -> loadSeed("workflow-commercial.json")).get("items"));
-    }
-    private void ensurePursuit() {
-        store.read("pursuit", () -> store.fixture("pursuit"));
     }
     private boolean visible(Caller caller, Map<String, Object> proposal) {
         try { gate.resource(caller, proposal); return true; }

@@ -1,7 +1,5 @@
 package com.intellect.dealstudio.engagement;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -10,25 +8,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.core.io.ResourceLoader;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
-/** Engagement projections over the live pursuit document plus explicitly seeded demo signals. */
+/**
+ * Engagement projections over the live pursuit records plus explicitly seeded demo signals.
+ *
+ * <p>9 Dec 2026: the pursuit records and the room visit log are now read from their tables through {@link PursuitDao},
+ * and lessons and pilot measures moved from the "engagement" and "pilot-measures" JSON documents to their own tables
+ * through {@link EngagementDao}. Recording a lesson or a measure locks only that row and checks its version. The
+ * questions, actions and seeded visits below stay as fixed demo signals in code, as before.
+ */
 @Service
 public class EngagementService {
-    private static final String PURSUIT_DOC = "pursuit";
-    private static final String ENGAGEMENT_DOC = "engagement";
-    private static final String TELEMETRY_DOC = "room_telemetry";
-    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
     private static final List<String> STAGES = List.of("P0", "P1", "P2", "P3", "P4", "P5");
     private static final List<String> SECTION_NAMES = List.of(
             "Executive overview", "How it works", "Requirements fit", "Security & hosting", "Commercial proposal");
@@ -49,17 +49,17 @@ public class EngagementService {
             map("id", "ACT-MW-01", "text", "Resolve the room copy check and re-share", "dueDate", "2027-01-12", "status", "open", "roomId", "RM-MW-2027"),
             map("id", "ACT-CB-01", "text", "Confirm discovery attendees and success measures", "dueDate", "2027-01-14", "status", "open", "accountContains", "Caledonian"));
 
+    private final PursuitDao pursuit;
+    private final EngagementDao dao;
     private final WorkflowStore store;
     private final WorkflowGate gate;
-    private final ObjectMapper json;
-    private final ResourceLoader resources;
     private final Clock clock;
 
-    public EngagementService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, ResourceLoader resources, Clock clock) {
+    public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+        this.pursuit = pursuit;
+        this.dao = dao;
         this.store = store;
         this.gate = gate;
-        this.json = json;
-        this.resources = resources;
         this.clock = clock;
     }
 
@@ -130,10 +130,8 @@ public class EngagementService {
             throw new ApiException(ErrorCode.VAL_REQ, "Choose a destination and add a short action note.");
         }
 
-        Map<String, Object> state = learningState();
-        List<Map<String, Object>> current = maps(state.get("lessons"));
-        Map<String, Object> lesson = current.stream().filter(row -> lessonId.equals(row.get("id")))
-                .filter(row -> lessonReadable(caller, row)).findFirst().orElse(null);
+        Map<String, Object> kept = dao.lockLesson(lessonId).orElse(null);
+        Map<String, Object> lesson = kept != null && lessonReadable(caller, kept) ? kept : null;
         if (lesson == null) {
             lesson = opportunities().stream().filter(EngagementService::isClosed)
                     .filter(row -> ("LESSON-" + row.get("ref")).equals(lessonId))
@@ -146,11 +144,16 @@ public class EngagementService {
         updated.put("applied", true);
         updated.put("destination", destination);
         updated.put("note", note);
-        List<Map<String, Object>> next = new ArrayList<>(current);
-        boolean savedLesson = next.stream().anyMatch(row -> lessonId.equals(row.get("id")));
-        if (savedLesson) next.replaceAll(row -> lessonId.equals(row.get("id")) ? updated : row);
-        else next.add(updated);
-        store.save(ENGAGEMENT_DOC, map("lessons", next));
+        if (kept != null) {
+            if (!dao.updateLesson(updated, integer(kept.get("version"), 1), caller.login())) staleLesson();
+        } else {
+            try {
+                dao.insertLesson(updated, EngagementDao.FROM_OPPORTUNITY, caller.login());
+            } catch (DuplicateKeyException raced) {
+                // Someone recorded an action on this drafted lesson a moment ago: their version is now the current one.
+                staleLesson();
+            }
+        }
         store.changed(caller, "engagement.learning.action.recorded", "ENGAGEMENT_LESSON", lessonId,
                 map("destination", destination));
         return updated;
@@ -253,8 +256,7 @@ public class EngagementService {
 
     private List<Map<String, Object>> liveTelemetry(String roomId) {
         if (roomId == null || roomId.isBlank()) return List.of();
-        Map<String, Object> doc = store.read(TELEMETRY_DOC, () -> map("byRoom", new LinkedHashMap<>()));
-        return maps(object(doc.get("byRoom")).get(roomId));
+        return pursuit.roomEvents(roomId);
     }
 
     private int scoreFor(Map<String, Object> room) {
@@ -287,43 +289,19 @@ public class EngagementService {
     }
 
     private List<Map<String, Object>> lessons() {
-        return maps(learningState().get("lessons")).stream().map(lesson -> {
+        return dao.lessons().stream().map(lesson -> {
             Map<String, Object> normalized = new LinkedHashMap<>(lesson);
             normalized.putIfAbsent("version", 1);
             return normalized;
         }).toList();
     }
 
-    private Map<String, Object> learningState() {
-        return store.read(ENGAGEMENT_DOC, this::initialEngagement);
-    }
-
-    private Map<String, Object> initialEngagement() {
-        try (InputStream in = resources.getResource("classpath:workflow-engagement.json").getInputStream()) {
-            return json.readValue(in, MAP_TYPE);
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load engagement seed document.", e);
-        }
-    }
-
-    private Map<String, Object> initialPursuit() {
-        try (InputStream in = resources.getResource("classpath:workflow-pursuit.json").getInputStream()) {
-            return json.readValue(in, MAP_TYPE);
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load pursuit seed document.", e);
-        }
-    }
-
-    private Map<String, Object> pursuit() {
-        return store.read(PURSUIT_DOC, this::initialPursuit);
-    }
-
     private List<Map<String, Object>> opportunities() {
-        return maps(pursuit().get("opportunities"));
+        return pursuit.opportunities();
     }
 
     private List<Map<String, Object>> rooms() {
-        return maps(pursuit().get("rooms"));
+        return pursuit.rooms();
     }
 
     private Map<String, Object> readableRoomFor(Caller caller, Map<String, Object> opportunity) {
@@ -458,9 +436,7 @@ public class EngagementService {
     public Map<String, Object> updatePilotMeasure(Caller caller, String measureId, String ifMatch, Map<String, Object> body) {
         gate.require(caller, "DS-LDR-03");
         gate.role(caller, "SOP");
-        List<Map<String, Object>> items = new ArrayList<>(loadPilotMeasures());
-        Map<String, Object> target = items.stream().filter(m -> measureId.equals(m.get("id"))).findFirst()
-                .orElseThrow(() -> notFound("Pilot measure not found."));
+        Map<String, Object> target = dao.lockMeasure(measureId).orElseThrow(() -> notFound("Pilot measure not found."));
         gate.version(ifMatch, target);
         Map<String, Object> updated = new LinkedHashMap<>(target);
         if (body.get("baseline") instanceof Number b) updated.put("baseline", b.doubleValue());
@@ -471,32 +447,16 @@ public class EngagementService {
         updated.put("version", nextVersion);
         updated.put("updatedBy", caller.displayName());
         updated.put("updatedAt", clock.instant().toString());
-        items.replaceAll(m -> measureId.equals(m.get("id")) ? updated : m);
-        store.save("pilot-measures", map("items", items));
+        if (!dao.updateMeasure(updated, nextVersion - 1, caller.login())) {
+            throw new ApiException(ErrorCode.VERSION_STALE, "Refresh this record before saving.", "version");
+        }
         store.changed(caller, "engagement.pilot_measure.updated", "PILOT_MEASURE", measureId, map("version", nextVersion));
         updated.put("access", map("edit", true));
         return updated;
     }
 
     private List<Map<String, Object>> loadPilotMeasures() {
-        return maps(store.read("pilot-measures", () -> map("items", List.of(
-                map("id", "PM-1", "version", 1, "name", "Deal Room Setup Time", "unit", "hours",
-                        "baseline", 16.0, "target", 2.0, "actual", 1.8, "direction", "lower_is_better",
-                        "notes", "Intake wizard + automated brand extraction cut setup from 2 days to under 2 hours.",
-                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
-                map("id", "PM-2", "version", 1, "name", "RFP First-Draft Turnaround", "unit", "days",
-                        "baseline", 12.0, "target", 4.0, "actual", 4.5, "direction", "lower_is_better",
-                        "notes", "Library auto-matching covers 74% of functional lines on first import.",
-                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
-                map("id", "PM-3", "version", 1, "name", "Buyer Engagement to Proposal Conversion", "unit", "%",
-                        "baseline", 34.0, "target", 55.0, "actual", 58.0, "direction", "higher_is_better",
-                        "notes", "Rooms with >=3 active buying-team personas convert above pilot target.",
-                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
-                map("id", "PM-4", "version", 1, "name", "Discount Approval Cycle Time", "unit", "hours",
-                        "baseline", 72.0, "target", 24.0, "actual", 19.0, "direction", "lower_is_better",
-                        "notes", "Automated margin-floor checks eliminate back-and-forth with BU heads.",
-                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z")
-        ))).get("items"));
+        return dao.measures();
     }
 
     private static ApiException notFound(String detail) {

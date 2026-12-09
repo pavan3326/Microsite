@@ -14,7 +14,8 @@ public class WorkflowBootstrap implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        for (String name : java.util.List.of("pursuit", "engagement", "commercial", "sandbox")) {
+        // 9 Dec 2026: "pursuit" and "engagement" left this list; their records live in tables seeded by migrations.
+        for (String name : java.util.List.of("commercial", "sandbox")) {
             store.read(name, () -> store.fixture(name));
         }
     }
