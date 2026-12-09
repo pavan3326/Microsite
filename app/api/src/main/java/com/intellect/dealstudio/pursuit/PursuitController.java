@@ -132,4 +132,42 @@ public class PursuitController {
                                                        @RequestBody Map<String, Object> body) {
         return PursuitService.etag(service.close(c, ref, match, body));
     }
+
+    @GetMapping("/handovers")
+    public Map<String, Object> handovers(Caller c) {
+        return Map.of("items", service.handovers(c));
+    }
+
+    @PutMapping("/handovers/{oppRef}")
+    public ResponseEntity<Map<String, Object>> updateHandover(Caller c, @PathVariable String oppRef,
+                                                              @RequestHeader(value = "If-Match", required = false) String match,
+                                                              @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.updateHandover(c, oppRef, match, body));
+    }
+
+    @PostMapping("/handovers/{oppRef}/actions/baseline")
+    public ResponseEntity<Map<String, Object>> baselineHandover(Caller c, @PathVariable String oppRef,
+                                                                @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.baselineHandover(c, oppRef, match));
+    }
+
+    @GetMapping("/campaigns")
+    public Map<String, Object> campaigns(Caller c) {
+        return Map.of("items", service.campaigns(c));
+    }
+
+    @PostMapping("/campaigns")
+    public ResponseEntity<Map<String, Object>> createCampaign(Caller c,
+                                                              @RequestHeader(value = "Idempotency-Key", required = false) String key,
+                                                              @RequestBody Map<String, Object> body) {
+        Map<String, Object> campaign = service.createCampaign(c, key, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(campaign.get("version"))).body(campaign);
+    }
+
+    @PostMapping("/campaigns/{campaignId}/invites")
+    public ResponseEntity<Map<String, Object>> inviteCampaign(Caller c, @PathVariable String campaignId,
+                                                              @RequestHeader(value = "If-Match", required = false) String match,
+                                                              @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.inviteCampaign(c, campaignId, match, body));
+    }
 }

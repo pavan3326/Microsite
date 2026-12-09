@@ -27,6 +27,7 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 public class EngagementService {
     private static final String PURSUIT_DOC = "pursuit";
     private static final String ENGAGEMENT_DOC = "engagement";
+    private static final String TELEMETRY_DOC = "room_telemetry";
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
     private static final List<String> STAGES = List.of("P0", "P1", "P2", "P3", "P4", "P5");
     private static final List<String> SECTION_NAMES = List.of(
@@ -240,30 +241,41 @@ public class EngagementService {
     }
 
     private List<Map<String, Object>> eventsFor(Map<String, Object> room) {
-        return room != null && "RM-AH-2027".equals(room.get("id")) ? DEMO_EVENTS : List.of();
+        if (room == null) return List.of();
+        String roomId = text(room.get("id"));
+        List<Map<String, Object>> live = liveTelemetry(roomId);
+        List<Map<String, Object>> seeded = "RM-AH-2027".equals(roomId) ? DEMO_EVENTS : List.of();
+        if (live.isEmpty()) return seeded;
+        List<Map<String, Object>> merged = new ArrayList<>(live);
+        merged.addAll(seeded);
+        return merged;
+    }
+
+    private List<Map<String, Object>> liveTelemetry(String roomId) {
+        if (roomId == null || roomId.isBlank()) return List.of();
+        Map<String, Object> doc = store.read(TELEMETRY_DOC, () -> map("byRoom", new LinkedHashMap<>()));
+        return maps(object(doc.get("byRoom")).get(roomId));
     }
 
     private int scoreFor(Map<String, Object> room) {
         if (room == null) return 14;
-        if ("RM-AH-2027".equals(room.get("id"))) return 82;
-        if ("RM-MW-2027".equals(room.get("id"))) return 34;
+        String roomId = text(room.get("id"));
+        int liveBoost = Math.min(16, liveTelemetry(roomId).size() * 4);
+        if ("RM-AH-2027".equals(roomId)) return Math.min(98, 82 + liveBoost);
+        if ("RM-MW-2027".equals(roomId)) return Math.min(98, 34 + liveBoost);
         long visits = maps(room.get("guests")).stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
-        return Math.max(12, Math.min(76, 22 + (int) visits * 8));
+        return Math.max(12, Math.min(96, 22 + (int) visits * 8 + liveBoost));
     }
 
     private static String level(int score) {
         return score >= 70 ? "active" : score >= 35 ? "warming" : "quiet";
     }
 
-    private static String lastEngaged(Map<String, Object> room) {
-        List<Map<String, Object>> events = eventsForStatic(room);
+    private String lastEngaged(Map<String, Object> room) {
+        List<Map<String, Object>> events = eventsFor(room);
         if (!events.isEmpty()) return text(events.getFirst().get("occurredAt"));
         return maps(room == null ? null : room.get("guests")).stream()
                 .map(guest -> guest.get("lastVisitAt")).filter(value -> !blank(value)).findFirst().map(String::valueOf).orElse(null);
-    }
-
-    private static List<Map<String, Object>> eventsForStatic(Map<String, Object> room) {
-        return room != null && "RM-AH-2027".equals(room.get("id")) ? DEMO_EVENTS : List.of();
     }
 
     private List<Map<String, Object>> buildAlerts(Map<String, Object> workspace) {

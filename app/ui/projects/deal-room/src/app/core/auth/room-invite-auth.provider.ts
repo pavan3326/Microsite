@@ -42,12 +42,13 @@ export class RoomInviteAuthProvider extends WcAuthProvider {
     }
     const inviteToken = inviteFromUrl();
     if (!inviteToken) return null;
+    const requestedRoomId = roomFromUrl() || DEMO_ROOM.id;
     try {
       const result = await firstValueFrom(this.http.post<GuestSessionResponse>(this.roomsUrl('session'), {
-        roomId: DEMO_ROOM.id,
+        roomId: requestedRoomId,
         inviteToken,
       }));
-      if (!result.accessToken || result.tokenType !== 'Bearer' || result.guest.roomId !== DEMO_ROOM.id) {
+      if (!result.accessToken || result.tokenType !== 'Bearer' || result.guest.roomId !== requestedRoomId) {
         throw new Error('The invitation response was incomplete.');
       }
       this.token = result.accessToken;
@@ -105,6 +106,15 @@ export class RoomInviteAuthProvider extends WcAuthProvider {
 function inviteFromUrl(): string | null {
   try {
     return typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('invite');
+  } catch {
+    return null;
+  }
+}
+
+function roomFromUrl(): string | null {
+  try {
+    const raw = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('room');
+    return raw && raw.trim() ? raw.trim() : null;
   } catch {
     return null;
   }

@@ -6,11 +6,39 @@ import type {
   CommercialProposal, CommercialProposalList, DiscountRequestInput, ProposalBuild,
   ProposalUpdate, RedlineInput,
 } from './commercial.models';
+import type { FeatureBoard, InfrastructurePlan, Room } from '../room/room.models';
+
+export interface StaffRoomScope {
+  readonly room: Room;
+  readonly board: FeatureBoard;
+  readonly infrastructure: InfrastructurePlan;
+}
+
+export interface AssistedRoomUpdate {
+  readonly featureIds?: readonly string[];
+  readonly infrastructure?: {
+    readonly hosting?: string;
+    readonly region?: string;
+    readonly database?: string;
+    readonly advisers?: number;
+    readonly clients?: number;
+    readonly resilience?: string;
+    readonly environments?: string;
+  };
+  readonly note?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class CommercialApi {
   private readonly http = inject(HttpClient);
   private readonly url = injectApiUrl('commercial');
+
+  roomScope(roomId: string): Observable<StaffRoomScope> {
+    return this.http.get<StaffRoomScope>(this.url(`room-scope/${encodeURIComponent(roomId)}`));
+  }
+  assistedUpdate(roomId: string, body: AssistedRoomUpdate): Observable<StaffRoomScope> {
+    return this.http.put<StaffRoomScope>(this.url(`room-scope/${encodeURIComponent(roomId)}/assisted`), body);
+  }
 
   listProposals(): Observable<CommercialProposalList> {
     return this.http.get<CommercialProposalList>(this.url('proposals'));

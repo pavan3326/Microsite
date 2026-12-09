@@ -1,6 +1,9 @@
 import type { MockStore } from '../../mock/mock-store';
 import { MockContext, MockHandler, MockRequest, MockResponse } from '../../mock/mock-types';
 import type { CommercialProposal, DiscountRequest, DiscountGuidance, ProposalBuild, ProposalRedline, ProposalUpdate, RedlineInput } from './commercial.models';
+import {
+  ROOM_BASE_WEEKS, ROOM_FEATURES, ROOM_FEATURE_GROUPS, ROOM_HOME, ROOM_INFRA_DEFAULT, ROOM_SELECTION, ROOM_SNAPSHOT,
+} from '../room/room.seed';
 
 export interface CommercialCaller { readonly login: string; readonly name: string; readonly roles: readonly string[] }
 export interface CommercialMockAccess {
@@ -67,6 +70,80 @@ function total(features: ProposalBuild['features'], infra: ProposalBuild['infras
 export function commercialMockHandlersFor(apiBasePath: string, access: CommercialMockAccess, now: () => Date): MockHandler[] {
   const base = `${apiBasePath}/commercial`;
   return [
+    { method: 'GET', path: `${base}/room-scope/:roomId`, operationId: 'getStaffRoomScope', handle: wrap((req, ctx) => {
+      getCaller(req, access, 'DS-DSK-02', ['COM', 'SEL', 'BUH', 'OPS']);
+      const roomId = req.params['roomId'] || 'RM-AH-2027';
+      const saved = ctx.store.getDoc<{ featureIds: readonly string[]; choices: typeof ROOM_INFRA_DEFAULT.choices } | null>(`room.scope.${roomId}`, () => null);
+      const featureIds = saved?.featureIds ?? ROOM_SELECTION.featureIds;
+      const choices = saved?.choices ?? ROOM_INFRA_DEFAULT.choices;
+      const picked = ROOM_FEATURES.filter((f) => f.kind === 'platform' || featureIds.includes(f.id));
+      const weeks = ROOM_BASE_WEEKS + ROOM_FEATURES.filter((f) => featureIds.includes(f.id)).reduce((s, f) => s + f.weeks, 0);
+      return new MockResponse(200, {
+        room: { ...ROOM_HOME, id: roomId, snapshot: ROOM_SNAPSHOT },
+        board: {
+          snapshot: ROOM_SNAPSHOT,
+          groups: ROOM_FEATURE_GROUPS,
+          items: ROOM_FEATURES,
+          selection: { ...ROOM_SELECTION, featureIds },
+          scope: { features: picked.length, picked: featureIds.length, weeks, covered: 40, shared: 40 },
+          access: { selection: 'read' },
+        },
+        infrastructure: {
+          ...ROOM_INFRA_DEFAULT,
+          choices,
+          pickedFeatureIds: featureIds,
+          estimate: {
+            currency: 'GBP', monthlyHosting: 10500, annualPlatform: 180000 + featureIds.length * 18000,
+            implementationOnce: 145000 + featureIds.length * 14000,
+            yearOneTotal: 10500 * 12 + 180000 + featureIds.length * 18000 + 145000 + featureIds.length * 14000,
+            rto: '30 mins', rpo: '5 mins', residencyOk: choices.region === 'uk-london',
+            residencyNote: choices.region === 'uk-london'
+              ? 'UK London satisfies your FCA and UK GDPR residency requirement.'
+              : 'Non-UK region selected. Switch to UK London to meet your UK data residency policy.',
+          },
+          access: { infrastructure: 'read' },
+        },
+      });
+    }) },
+    { method: 'PUT', path: `${base}/room-scope/:roomId/assisted`, operationId: 'assistedUpdateRoomScope', handle: wrap((req, ctx) => {
+      const me = getCaller(req, access, 'DS-SEL-03', ['SEL']);
+      const roomId = req.params['roomId'] || 'RM-AH-2027';
+      const prev = ctx.store.getDoc<{ featureIds: readonly string[]; choices: typeof ROOM_INFRA_DEFAULT.choices } | null>(`room.scope.${roomId}`, () => null);
+      const b = (req.body ?? {}) as { featureIds?: string[]; infrastructure?: Partial<typeof ROOM_INFRA_DEFAULT.choices> };
+      const featureIds = Array.isArray(b.featureIds) ? b.featureIds : (prev?.featureIds ?? ROOM_SELECTION.featureIds);
+      const choices = { ...(prev?.choices ?? ROOM_INFRA_DEFAULT.choices), ...(b.infrastructure ?? {}) };
+      ctx.store.setDoc(`room.scope.${roomId}`, { featureIds, choices });
+      const picked = ROOM_FEATURES.filter((f) => f.kind === 'platform' || featureIds.includes(f.id));
+      const weeks = ROOM_BASE_WEEKS + ROOM_FEATURES.filter((f) => featureIds.includes(f.id)).reduce((s, f) => s + f.weeks, 0);
+      return new MockResponse(200, {
+        room: { ...ROOM_HOME, id: roomId, snapshot: ROOM_SNAPSHOT },
+        board: {
+          snapshot: ROOM_SNAPSHOT,
+          groups: ROOM_FEATURE_GROUPS,
+          items: ROOM_FEATURES,
+          selection: { version: 2, featureIds, updatedBy: `${me.name} (assisted)`, updatedAt: now().toISOString() },
+          scope: { features: picked.length, picked: featureIds.length, weeks, covered: 40, shared: 40 },
+          access: { selection: 'read' },
+        },
+        infrastructure: {
+          version: 2,
+          choices,
+          pickedFeatureIds: featureIds,
+          updatedBy: `${me.name} (assisted)`,
+          updatedAt: now().toISOString(),
+          estimate: {
+            currency: 'GBP', monthlyHosting: 10500, annualPlatform: 180000 + featureIds.length * 18000,
+            implementationOnce: 145000 + featureIds.length * 14000,
+            yearOneTotal: 10500 * 12 + 180000 + featureIds.length * 18000 + 145000 + featureIds.length * 14000,
+            rto: '30 mins', rpo: '5 mins', residencyOk: choices.region === 'uk-london',
+            residencyNote: choices.region === 'uk-london'
+              ? 'UK London satisfies your FCA and UK GDPR residency requirement.'
+              : 'Non-UK region selected. Switch to UK London to meet your UK data residency policy.',
+          },
+          access: { infrastructure: 'read' },
+        },
+      });
+    }) },
     { method: 'GET', path: `${base}/proposals`, operationId: 'listCommercialProposals', handle: wrap((req, ctx) => {
       const me = access.caller(req);
       if (!me) throw new Refusal(401, 'AUTH-INVALID', 'Sign in first.');

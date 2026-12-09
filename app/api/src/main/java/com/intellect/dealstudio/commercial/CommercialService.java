@@ -42,6 +42,19 @@ public class CommercialService {
         this.clock = clock;
     }
 
+    public void authorizeRoomScope(Caller caller, String roomId) {
+        requireAny(caller, "DS-DSK-02", "DS-SEL-07", "DS-SEL-03");
+        ensurePursuit();
+        gate.resource(caller, Map.of("roomId", roomId));
+    }
+
+    public void authorizeAssisted(Caller caller, String roomId) {
+        gate.require(caller, "DS-SEL-03");
+        gate.role(caller, "SEL");
+        ensurePursuit();
+        gate.resource(caller, Map.of("roomId", roomId));
+    }
+
     public Map<String, Object> list(Caller caller) {
         ensurePursuit();
         Set<String> roles = requireAny(caller, "DS-DSK-02", "DS-DSK-03", "DS-DSK-04");

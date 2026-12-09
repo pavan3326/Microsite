@@ -43,13 +43,13 @@ waitForPort = 5000
 name = "Deal Room"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd app/ui && NG_CLI_ANALYTICS=false node tools/merge-root-bundle.mjs --app deal-room && NG_CLI_ANALYTICS=false npx ng serve deal-room --host 0.0.0.0 --port 4200"
-waitForPort = 4200
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd app/ui && NG_CLI_ANALYTICS=false node tools/merge-root-bundle.mjs --app deal-room && NG_CLI_ANALYTICS=false npx ng serve deal-room -c live --host 0.0.0.0 --port 4200"
+waitForPort = 4200
 
 [[workflows.workflow]]
 name = "Backend API"

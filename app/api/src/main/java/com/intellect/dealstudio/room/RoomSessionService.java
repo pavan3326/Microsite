@@ -47,12 +47,13 @@ public class RoomSessionService {
             throw new RoomFault("AUTH-REQUIRED", "Use the invitation link for this room.");
         }
         Map<String, Object> roomConfig = roomConfig();
-        String publicRoomId = string(roomConfig.get("roomId"));
-        if (!publicRoomId.equals(roomId)) throw notFound();
-        String pursuitId = string(roomConfig.get("pursuitRoomId"));
+        String defaultPublicRoomId = string(roomConfig.get("roomId"));
+        String defaultPursuitId = string(roomConfig.get("pursuitRoomId"));
+        String targetPursuitId = defaultPublicRoomId.equals(roomId) ? defaultPursuitId : roomId;
         Map<String, Object> pursuit = pursuit();
         Map<String, Object> persistedRoom = records(pursuit.get("rooms")).stream()
-                .filter(r -> pursuitId.equals(r.get("id"))).findFirst().orElseThrow(RoomSessionService::notFound);
+                .filter(r -> targetPursuitId.equals(r.get("id"))).findFirst().orElseThrow(RoomSessionService::notFound);
+        String publicRoomId = defaultPublicRoomId.equals(roomId) ? defaultPublicRoomId : targetPursuitId;
         Map<String, Object> guest = invitation(persistedRoom, inviteToken);
         Instant now = clock.instant();
         Instant roomExpiry = expiry(persistedRoom.get("expiresAt"));
@@ -66,11 +67,15 @@ public class RoomSessionService {
         RANDOM.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
         String expiresAt = (guestExpiry.isBefore(roomExpiry) ? guestExpiry : roomExpiry).toString();
+        String officeName = defaultPursuitId.equals(targetPursuitId)
+                ? "Ashcombe & Hale, wealth platform replacement"
+                : string(persistedRoom.get("accountName")) + ", " + string(persistedRoom.get("productLine"));
         Map<String, Object> session = new LinkedHashMap<>();
         session.put("tokenHash", sha256(token));
         session.put("inviteTokenHash", sha256(inviteToken));
         session.put("roomId", publicRoomId);
-        session.put("pursuitRoomId", pursuitId);
+        session.put("pursuitRoomId", targetPursuitId);
+        session.put("officeName", officeName);
         session.put("guestId", string(guest.get("id")));
         session.put("name", string(guest.get("name")));
         session.put("email", string(guest.get("email")));
@@ -184,9 +189,11 @@ public class RoomSessionService {
             case "PPR" -> capabilities.addAll(List.of("area.proposal"));
             default -> throw authRequired();
         }
+        String officeName = string(s.get("officeName"));
+        if (officeName.isBlank()) officeName = "Ashcombe & Hale, wealth platform replacement";
         return map("user", map("id", s.get("guestId"), "name", name, "firstName", first, "initials", initials,
                         "jobTitle", roleTitle, "officeId", s.get("roomId"),
-                        "officeName", "Ashcombe & Hale, wealth platform replacement", "reportsTo", null),
+                        "officeName", officeName, "reportsTo", null),
                 "roles", List.of(roleTitle), "activeRole", roleTitle, "capabilities", capabilities,
                 "businessDate", BUSINESS_DATE, "valuationAsAt", BUSINESS_DATE, "clock", null);
     }

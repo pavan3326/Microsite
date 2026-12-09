@@ -13,12 +13,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.room.RoomService;
 
 @RestController
 @RequestMapping("/api/ds/v1/commercial")
 public class CommercialController {
     private final CommercialService service;
-    public CommercialController(CommercialService service) { this.service = service; }
+    private final RoomService rooms;
+    public CommercialController(CommercialService service, RoomService rooms) {
+        this.service = service;
+        this.rooms = rooms;
+    }
+
+    @GetMapping("/room-scope/{roomId}")
+    public Map<String, Object> roomScope(Caller caller, @PathVariable String roomId) {
+        service.authorizeRoomScope(caller, roomId);
+        return rooms.staffScope(roomId);
+    }
+
+    @PutMapping("/room-scope/{roomId}/assisted")
+    public Map<String, Object> assistedUpdate(Caller caller, @PathVariable String roomId,
+            @RequestBody Map<String, Object> body) {
+        service.authorizeAssisted(caller, roomId);
+        return rooms.assistedUpdate(caller, roomId, body);
+    }
 
     @GetMapping("/proposals")
     public Map<String, Object> list(Caller caller) { return service.list(caller); }

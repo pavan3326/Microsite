@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.intellect.dealstudio.common.ApiException;
+import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -25,6 +27,10 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 @Service
 public class RoomService {
     private static final String DOC = "room";
+    private static final String TELEMETRY_DOC = "room_telemetry";
+    private static final String PURSUIT_DOC = "pursuit";
+    private static final String DEFAULT_PUBLIC_ROOM_ID = "ROOM-1001";
+    private static final String DEFAULT_PURSUIT_ROOM_ID = "RM-AH-2027";
     private static final String BUSINESS_DATE = "2027-01-11";
     private static final int BASE_WEEKS = 16;
     private static final int MAX_QUESTION = 2000;
@@ -49,7 +55,8 @@ public class RoomService {
     @Transactional
     public Map<String, Object> getRoom(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-01", false);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
+        recordTelemetry(guest, "section_visit", "Executive overview");
         Map<String, Object> out = copy(map(d.get("home")));
         out.put("snapshot", d.get("snapshot"));
         List<Map<String, Object>> steps = records(map(d.get("plan")).get("steps"));
@@ -61,7 +68,8 @@ public class RoomService {
     @Transactional
     public Map<String, Object> listRequirements(String roomId, String authorization, String area, String code, String query) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-04", false);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
+        recordTelemetry(guest, "section_visit", "Requirements fit");
         String persona = text(guest.get("persona"));
         if (area != null && !Set.of("business", "technical").contains(area)) throw fault("VAL-RANGE", "Choose business or technical.", "area");
         List<Map<String, Object>> mine = records(d.get("requirements")).stream()
@@ -87,7 +95,9 @@ public class RoomService {
 
     @Transactional
     public Map<String, Object> listJourneys(String roomId, String authorization) {
-        Map<String, Object> d = openDb(authorization, roomId, "DR-ROOM-02", false);
+        Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-02", false);
+        Map<String, Object> d = db(roomId);
+        recordTelemetry(guest, "section_visit", "How it works");
         Set<String> refs = sharedRefs(d);
         List<Map<String, Object>> journeys = records(d.get("journeys")).stream().map(j -> {
             Map<String, Object> out = copy(j);
@@ -100,13 +110,14 @@ public class RoomService {
     @Transactional
     public Map<String, Object> getFeatures(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-05", false);
-        return board(db(), guest);
+        recordTelemetry(guest, "click", "Reviewed feature selection");
+        return board(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> updateSelection(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-05", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> old = map(d.get("selection"));
         checkVersion(match, old.get("version"), body.get("version"));
         Object raw = body.get("featureIds");
@@ -134,7 +145,8 @@ public class RoomService {
         Map<String, Object> next = map("featureIds", new ArrayList<>(optional), "version", number(old.get("version"), 1) + 1,
                 "updatedBy", guest.get("name"), "updatedAt", clock.instant().toString());
         d.put("selection", next);
-        save(d, guest, "room.selection.updated", Map.of("features", optional.size()));
+        save(roomId, d, guest, "room.selection.updated", Map.of("features", optional.size()));
+        recordTelemetry(guest, "click", "Updated scope to " + optional.size() + " optional features");
         return board(d, guest);
     }
 
@@ -157,7 +169,7 @@ public class RoomService {
         if (text.length() > MAX_QUESTION) throw fault("VAL-LEN", "Keep your question under 2000 characters.", "text");
         String topic = text(body.get("topic"));
         if (!TOPICS.contains(topic)) throw fault("VAL-RANGE", "Choose what your question is about.", "topic");
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         String fingerprint = hash(text + "\n" + topic);
         Map<String, Object> idempotency = map(d.get("questionIdempotency"));
         Object previous = idempotency.get(text(guest.get("guestId")) + ":" + key);
@@ -176,20 +188,22 @@ public class RoomService {
         idempotency.put(text(guest.get("guestId")) + ":" + key, map("fingerprint", fingerprint, "id", nextId));
         d.put("questions", questions);
         d.put("questionIdempotency", idempotency);
-        save(d, guest, "room.question.asked", Map.of("questionId", nextId, "topic", topic));
+        save(roomId, d, guest, "room.question.asked", Map.of("questionId", nextId, "topic", topic));
+        recordTelemetry(guest, "click", "Asked a " + topic + " question");
         return questionView(question);
     }
 
     @Transactional
     public Map<String, Object> getPlan(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-10", false);
-        return planView(db(), guest);
+        recordTelemetry(guest, "click", "Opened the delivery plan");
+        return planView(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> tickStep(String roomId, String stepId, String authorization, String match, boolean done) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-10", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> plan = map(d.get("plan"));
         checkVersion(match, plan.get("version"), null);
         List<Map<String, Object>> steps = records(plan.get("steps"));
@@ -207,7 +221,8 @@ public class RoomService {
         }
         plan.put("version", number(plan.get("version"), 1) + 1);
         d.put("plan", plan);
-        save(d, guest, done ? "room.plan.step.completed" : "room.plan.step.reopened", Map.of("stepId", stepId));
+        save(roomId, d, guest, done ? "room.plan.step.completed" : "room.plan.step.reopened", Map.of("stepId", stepId));
+        recordTelemetry(guest, "click", (done ? "Completed plan step: " : "Reopened plan step: ") + text(step.get("title")));
         return planView(d, guest);
     }
 
@@ -230,14 +245,14 @@ public class RoomService {
     @Transactional
     public Map<String, Object> getBrand(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-06", false);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         return brandView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> updateBrand(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-06", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> old = map(d.get("brand"));
         checkVersion(match, old.get("version"), null);
         String primary = text(body.get("primaryColor")).trim();
@@ -254,20 +269,21 @@ public class RoomService {
         Object logoData = body.get("logoDataUrl");
         if (logoData instanceof String data && data.startsWith("data:image/") && data.length() <= 350_000) next.put("logoDataUrl", data);
         d.put("brand", next);
-        save(d, guest, "room.brand.updated", Map.of("paletteId", palette));
+        save(roomId, d, guest, "room.brand.updated", Map.of("paletteId", palette));
         return brandView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> getInfrastructure(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-07", false);
-        return infrastructureView(db(), guest);
+        recordTelemetry(guest, "section_visit", "Security & hosting");
+        return infrastructureView(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> updateInfrastructure(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-07", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> old = map(d.get("infrastructure"));
         checkVersion(match, old.get("version"), null);
         String hosting = text(body.get("hosting")), region = text(body.get("region")), database = text(body.get("database"));
@@ -284,20 +300,22 @@ public class RoomService {
         Map<String, Object> next = map("version", number(old.get("version"), 1) + 1, "choices", choices,
                 "updatedBy", guest.get("name"), "updatedAt", clock.instant().toString());
         d.put("infrastructure", next);
-        save(d, guest, "room.infrastructure.updated", Map.of("hosting", hosting, "region", region));
+        save(roomId, d, guest, "room.infrastructure.updated", Map.of("hosting", hosting, "region", region));
+        recordTelemetry(guest, "click", "Updated hosting profile (" + hosting + " · " + region + ")");
         return infrastructureView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> getDocuments(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
-        return documentsView(db(), guest);
+        recordTelemetry(guest, "section_visit", "Security & hosting");
+        return documentsView(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> acceptNda(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> nda = map(d.get("nda"));
         checkVersion(match, nda.get("version"), null);
         if (bool(nda.get("accepted"))) throw fault("ROOM-NDA-STATE", "The confidentiality agreement is already signed.");
@@ -308,14 +326,15 @@ public class RoomService {
         nda.put("acceptedBy", signer);
         nda.put("acceptedAt", clock.instant().toString());
         d.put("nda", nda);
-        save(d, guest, "room.nda.accepted", Map.of("signerName", signer));
+        save(roomId, d, guest, "room.nda.accepted", Map.of("signerName", signer));
+        recordTelemetry(guest, "click", "Signed mutual confidentiality agreement");
         return documentsView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> downloadDocument(String roomId, String docId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         List<Map<String, Object>> documents = records(d.get("documents"));
         Map<String, Object> doc = documents.stream().filter(x -> docId.equals(x.get("id"))).findFirst()
                 .orElseThrow(() -> fault("NOT-FOUND", "That document is not in this room."));
@@ -325,7 +344,8 @@ public class RoomService {
         String at = clock.instant().toString();
         doc.put("downloads", number(doc.get("downloads"), 0) + 1);
         doc.put("lastDownloadedAt", at);
-        save(d, guest, "room.document.downloaded", Map.of("documentId", docId));
+        save(roomId, d, guest, "room.document.downloaded", Map.of("documentId", docId));
+        recordTelemetry(guest, "download", "Downloaded " + text(doc.get("title")));
         return map("id", docId, "title", doc.get("title"), "fileName", doc.get("fileName"),
                 "contentSummary", text(doc.get("title")) + "\nPrepared for " + text(map(d.get("home")).get("bank")) + "\n\n"
                         + text(doc.get("summary")) + "\nDownloaded: " + at + "\n", "downloadedAt", at);
@@ -334,13 +354,14 @@ public class RoomService {
     @Transactional
     public Map<String, Object> getProposal(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-11", false);
-        return proposalView(db(), guest);
+        recordTelemetry(guest, "section_visit", "Commercial proposal");
+        return proposalView(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> requestProposalChange(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-11", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> proposal = map(d.get("proposal"));
         checkVersion(match, proposal.get("version"), null);
         if ("accepted".equals(proposal.get("status"))) throw fault("ROOM-PROPOSAL-STATE", "This proposal is already accepted.");
@@ -350,14 +371,15 @@ public class RoomService {
         proposal.put("status", "change_requested");
         proposal.put("changeRequest", map("note", note, "by", guest.get("name"), "at", clock.instant().toString()));
         d.put("proposal", proposal);
-        save(d, guest, "room.proposal.change_requested", Map.of());
+        save(roomId, d, guest, "room.proposal.change_requested", Map.of());
+        recordTelemetry(guest, "click", "Requested a proposal revision");
         return proposalView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> acceptProposal(String roomId, String authorization, String match, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-11", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         Map<String, Object> proposal = map(d.get("proposal"));
         checkVersion(match, proposal.get("version"), null);
         if ("accepted".equals(proposal.get("status"))) throw fault("ROOM-PROPOSAL-STATE", "This proposal is already accepted.");
@@ -369,20 +391,22 @@ public class RoomService {
         if (!note.isBlank()) accepted.put("note", note);
         proposal.put("accepted", accepted);
         d.put("proposal", proposal);
-        save(d, guest, "room.proposal.accepted", Map.of());
+        save(roomId, d, guest, "room.proposal.accepted", Map.of());
+        recordTelemetry(guest, "click", "Accepted commercial proposal");
         return proposalView(d, guest);
     }
 
     @Transactional
     public Map<String, Object> getSandbox(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-12", false);
-        return sandboxView(db(), guest);
+        recordTelemetry(guest, "click", "Viewed sandbox readiness");
+        return sandboxView(db(roomId), guest);
     }
 
     @Transactional
     public Map<String, Object> launchSandbox(String roomId, String authorization, Map<String, Object> body) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-13", true);
-        Map<String, Object> d = db();
+        Map<String, Object> d = db(roomId);
         String roleId = text(body.get("roleId"));
         Map<String, Object> role = records(map(d.get("sandbox")).get("roles")).stream()
                 .filter(r -> roleId.equals(r.get("id"))).findFirst().orElseThrow(() -> fault("VAL-UNKNOWN", "Choose one of the evaluation roles.", "roleId"));
@@ -390,13 +414,14 @@ public class RoomService {
         sandbox.put("version", number(sandbox.get("version"), 1) + 1);
         sandbox.put("lastLaunch", map("roleId", roleId, "roleTitle", role.get("title"), "by", guest.get("name"), "at", clock.instant().toString()));
         d.put("sandbox", sandbox);
-        save(d, guest, "room.sandbox.launched", Map.of("roleId", roleId));
+        save(roomId, d, guest, "room.sandbox.launched", Map.of("roleId", roleId));
+        recordTelemetry(guest, "click", "Launched evaluation sandbox as " + text(role.get("title")));
         return sandboxView(d, guest);
     }
 
     private Map<String, Object> openDb(String authorization, String roomId, String screen, boolean write) {
         open(authorization, roomId, screen, write);
-        return db();
+        return db(roomId);
     }
 
     private Map<String, Object> open(String authorization, String roomId, String screen, boolean write) {
@@ -551,12 +576,153 @@ public class RoomService {
                 .findFirst().orElseThrow(() -> fault("VAL-UNKNOWN", "One of the features is not in this room.", "featureIds"));
     }
 
-    private Map<String, Object> db() {
-        return store.read(DOC, () -> store.fixture("room"));
+    /** Staff-authorized live room scope snapshot for Proposal Builder, Sandbox Request, and Assisted Mode. */
+    @Transactional(readOnly = true)
+    public Map<String, Object> staffScope(String roomId) {
+        Map<String, Object> d = db(roomId);
+        Map<String, Object> home = copy(map(d.get("home")));
+        home.put("id", roomId);
+        home.put("snapshot", d.get("snapshot"));
+        Map<String, Object> readOnlyGuest = map("persona", "PSP");
+        return map("room", home, "board", board(d, readOnlyGuest), "infrastructure", infrastructureView(d, readOnlyGuest));
     }
 
-    private void save(Map<String, Object> d, Map<String, Object> guest, String action, Map<String, ?> detail) {
-        store.save(DOC, d);
+    /** Assisted Mode (DS-SEL-03): allows a sales lead to update a room's feature selection & infrastructure on the prospect's behalf. */
+    @Transactional
+    public Map<String, Object> assistedUpdate(Caller caller, String roomId, Map<String, Object> body) {
+        Map<String, Object> d = db(roomId);
+        if (body.get("featureIds") instanceof List<?> ids) {
+            List<Map<String, Object>> features = records(d.get("features"));
+            Set<String> known = new HashSet<>();
+            features.forEach(f -> known.add(text(f.get("id"))));
+            LinkedHashSet<String> optional = new LinkedHashSet<>();
+            for (Object id : ids) {
+                if (!(id instanceof String s) || !known.contains(s)) throw new ApiException(ErrorCode.VAL_RANGE, "One of the features is not in this room.");
+                if ("optional".equals(feature(d, s).get("kind"))) optional.add(s);
+            }
+            for (String id : optional) {
+                for (Object requirement : values(feature(d, id).get("requires"))) {
+                    String need = text(requirement);
+                    Map<String, Object> req = feature(d, need);
+                    if ("optional".equals(req.get("kind")) && !optional.contains(need)) {
+                        throw new ApiException(ErrorCode.VAL_RANGE, text(feature(d, id).get("name")) + " needs " + text(req.get("name")) + ". Add both.");
+                    }
+                }
+            }
+            Map<String, Object> oldSel = map(d.get("selection"));
+            d.put("selection", map("featureIds", new ArrayList<>(optional), "version", number(oldSel.get("version"), 1) + 1,
+                    "updatedBy", caller.displayName() + " (assisted)", "updatedAt", clock.instant().toString()));
+        }
+        if (body.get("infrastructure") instanceof Map<?, ?> rawInfra) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> infraBody = (Map<String, Object>) rawInfra;
+            Map<String, Object> oldInfra = map(d.get("infrastructure"));
+            Map<String, Object> currentChoices = copy(map(oldInfra.get("choices")));
+            String hosting = text(infraBody.getOrDefault("hosting", currentChoices.get("hosting")));
+            String region = text(infraBody.getOrDefault("region", currentChoices.get("region")));
+            String database = text(infraBody.getOrDefault("database", currentChoices.get("database")));
+            String resilience = text(infraBody.getOrDefault("resilience", currentChoices.get("resilience")));
+            String environments = text(infraBody.getOrDefault("environments", currentChoices.get("environments")));
+            if (!HOSTINGS.contains(hosting)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose a hosting option.");
+            if (!REGIONS.contains(region)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose a region.");
+            if (!DATABASES.contains(database)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose a database option.");
+            if (!RESILIENCES.contains(resilience)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose a resilience level.");
+            if (!ENVIRONMENTS.contains(environments)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose an environment set.");
+            int advisers = assistedInteger(infraBody.getOrDefault("advisers", currentChoices.get("advisers")), "advisers", 25, 1000);
+            int clients = assistedInteger(infraBody.getOrDefault("clients", currentChoices.get("clients")), "clients", 5000, 250000);
+            Map<String, Object> choices = map("hosting", hosting, "region", region, "database", database,
+                    "advisers", advisers, "clients", clients, "resilience", resilience, "environments", environments);
+            d.put("infrastructure", map("version", number(oldInfra.get("version"), 1) + 1, "choices", choices,
+                    "updatedBy", caller.displayName() + " (assisted)", "updatedAt", clock.instant().toString()));
+        }
+        store.save(docKey(roomId), d);
+        store.changed(caller, "room.assisted.updated", "DEAL_ROOM", roomId, Map.of("note", text(body.get("note"))));
+        return staffScope(roomId);
+    }
+
+    private static int assistedInteger(Object value, String field, int min, int max) {
+        if (!(value instanceof Number n)) throw new ApiException(ErrorCode.VAL_RANGE, "Choose a valid " + field + ".");
+        int result = n.intValue();
+        if (n.doubleValue() != result || result < min || result > max) {
+            throw new ApiException(ErrorCode.VAL_RANGE, "Choose between " + min + " and " + max + " " + field + ".");
+        }
+        return result;
+    }
+
+    private static String docKey(String roomId) {
+        if (roomId == null || roomId.isBlank() || DEFAULT_PUBLIC_ROOM_ID.equals(roomId) || DEFAULT_PURSUIT_ROOM_ID.equals(roomId)) {
+            return DOC;
+        }
+        return DOC + ":" + roomId;
+    }
+
+    private Map<String, Object> db(String roomId) {
+        String key = docKey(roomId);
+        return store.read(key, () -> seedRoomFor(roomId));
+    }
+
+    private Map<String, Object> seedRoomFor(String roomId) {
+        Map<String, Object> base = store.fixture("room");
+        if (DEFAULT_PUBLIC_ROOM_ID.equals(roomId) || DEFAULT_PURSUIT_ROOM_ID.equals(roomId)) return base;
+        Map<String, Object> pursuit = store.read(PURSUIT_DOC, () -> store.fixture("pursuit"));
+        Map<String, Object> match = records(pursuit.get("rooms")).stream()
+                .filter(r -> roomId.equals(r.get("id"))).findFirst().orElse(null);
+        if (match == null) return base;
+        String bank = text(match.get("accountName"));
+        String productLine = text(match.get("productLine"));
+        base.put("roomId", roomId);
+        base.put("pursuitRoomId", roomId);
+        Map<String, Object> home = copy(map(base.get("home")));
+        home.put("id", roomId);
+        home.put("bank", bank);
+        home.put("title", bank + " — " + (productLine.isBlank() ? "Digital Platform Evaluation" : productLine));
+        base.put("home", home);
+        Map<String, Object> brand = copy(map(base.get("brand")));
+        brand.put("bankName", bank);
+        brand.put("logoText", bank);
+        if (match.get("primaryColor") != null) brand.put("primaryColor", match.get("primaryColor"));
+        if (match.get("accentColor") != null) brand.put("accentColor", match.get("accentColor"));
+        base.put("brand", brand);
+        base.put("questions", new ArrayList<>());
+        return base;
+    }
+
+    private void recordTelemetry(Map<String, Object> guest, String kind, String label) {
+        String pursuitRoomId = text(guest.get("pursuitRoomId"));
+        if (pursuitRoomId.isBlank()) pursuitRoomId = DEFAULT_PURSUIT_ROOM_ID;
+        String at = clock.instant().toString();
+        Map<String, Object> telemetry = store.read(TELEMETRY_DOC, () -> map("byRoom", new LinkedHashMap<>()));
+        Map<String, Object> byRoom = map(telemetry.get("byRoom"));
+        List<Map<String, Object>> list = new ArrayList<>(records(byRoom.get(pursuitRoomId)));
+        list.add(0, map("id", "EV-LIVE-" + (list.size() + 1) + "-" + clock.millis(),
+                "kind", kind, "label", label, "occurredAt", at, "person", text(guest.get("name"))));
+        if (list.size() > 50) list = new ArrayList<>(list.subList(0, 50));
+        byRoom.put(pursuitRoomId, list);
+        telemetry.put("byRoom", byRoom);
+        store.save(TELEMETRY_DOC, telemetry);
+
+        // Also update the guest's lastVisitAt in pursuit so Studio's buying committee reflects live visits.
+        String guestId = text(guest.get("guestId"));
+        if (!guestId.isBlank()) {
+            Map<String, Object> pursuit = store.read(PURSUIT_DOC, () -> store.fixture("pursuit"));
+            String targetId = pursuitRoomId;
+            boolean touched = false;
+            for (Map<String, Object> room : records(pursuit.get("rooms"))) {
+                if (!targetId.equals(room.get("id"))) continue;
+                for (Map<String, Object> g : records(room.get("guests"))) {
+                    if (guestId.equals(g.get("id"))) {
+                        g.put("lastVisitAt", at);
+                        touched = true;
+                        break;
+                    }
+                }
+            }
+            if (touched) store.save(PURSUIT_DOC, pursuit);
+        }
+    }
+
+    private void save(String roomId, Map<String, Object> d, Map<String, Object> guest, String action, Map<String, ?> detail) {
+        store.save(docKey(roomId), d);
         Map<String, Object> auditDetail = new LinkedHashMap<>();
         auditDetail.putAll(detail);
         auditDetail.put("guestId", guest.get("guestId"));

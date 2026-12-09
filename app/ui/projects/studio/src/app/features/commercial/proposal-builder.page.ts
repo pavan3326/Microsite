@@ -3,9 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CommercialApi } from '@wc/api/lib/domains/commercial/commercial.api';
 import type { CommercialProposal } from '@wc/api/lib/domains/commercial/commercial.models';
-import {
-  ROOM_BASE_WEEKS, ROOM_FEATURES, ROOM_FEATURE_GROUPS, ROOM_HOME, ROOM_INFRA_DEFAULT, ROOM_SELECTION, ROOM_SNAPSHOT,
-} from '@wc/api/lib/domains/room/room.seed';
 import type { FeatureBoard, InfrastructurePlan, Room } from '@wc/api/lib/domains/room/room.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
@@ -55,36 +52,14 @@ export class ProposalBuilderPage {
     this.state.set('loading');
     this.error.set('');
     try {
-      const list = await firstValueFrom(this.api.listProposals());
-      const room: Room = { ...ROOM_HOME, id: 'RM-AH-2027', snapshot: ROOM_SNAPSHOT };
-      const pickedFeatures = ROOM_FEATURES.filter((f) => f.kind === 'platform' || ROOM_SELECTION.featureIds.includes(f.id));
-      const board: FeatureBoard = {
-        snapshot: ROOM_SNAPSHOT,
-        groups: ROOM_FEATURE_GROUPS,
-        items: ROOM_FEATURES,
-        selection: ROOM_SELECTION,
-        scope: {
-          features: ROOM_FEATURES.length,
-          picked: pickedFeatures.length,
-          weeks: ROOM_BASE_WEEKS + ROOM_FEATURES.filter((f) => ROOM_SELECTION.featureIds.includes(f.id)).reduce((s, f) => s + f.weeks, 0),
-          covered: 40,
-          shared: 40,
-        },
-        access: { selection: 'read' },
-      };
-      const infra: InfrastructurePlan = {
-        ...ROOM_INFRA_DEFAULT,
-        pickedFeatureIds: ROOM_SELECTION.featureIds,
-        estimate: {
-          currency: 'GBP', monthlyHosting: 28000, annualPlatform: 185000, implementationOnce: 57600, yearOneTotal: 578600,
-          rto: '1 hour', rpo: '15 minutes', residencyOk: true, residencyNote: 'UK London dedicated cloud meets UK data residency.',
-        },
-        access: { infrastructure: 'read' },
-      };
+      const [list, scope] = await Promise.all([
+        firstValueFrom(this.api.listProposals()),
+        firstValueFrom(this.api.roomScope('RM-AH-2027')),
+      ]);
       this.proposals.set(list.items);
-      this.room.set(room);
-      this.board.set(board);
-      this.infrastructure.set(infra);
+      this.room.set(scope.room);
+      this.board.set(scope.board);
+      this.infrastructure.set(scope.infrastructure);
       this.selectedId.set(list.items[0]?.id ?? '');
       if (list.items[0]) this.fill(list.items[0]);
       this.state.set('ready');
