@@ -28,10 +28,61 @@ export interface AssistedRoomUpdate {
   readonly note?: string;
 }
 
+export interface PriceBookTier {
+  readonly tier: string;
+  readonly multiplier: number;
+}
+
+export interface PriceBookRecord {
+  readonly id: string;
+  readonly version: number;
+  readonly productLine: string;
+  readonly currency: string;
+  readonly pricingModel: string;
+  readonly basePlatformAnnual: number;
+  readonly optionalFeatureAnnual: number;
+  readonly standardLimitPct: number;
+  readonly businessUnitLimitPct: number;
+  readonly executiveLimitPct: number;
+  readonly marginFloorPct: number;
+  readonly limitsStatus: 'approved' | 'pending_buh_approval';
+  readonly updatedBy: string;
+  readonly updatedAt: string;
+  readonly approvedBy?: string;
+  readonly approvedAt?: string;
+  readonly approvalNote?: string;
+  readonly tiers: readonly PriceBookTier[];
+  readonly access: { readonly edit: boolean; readonly approveLimits: boolean };
+}
+
+export interface PriceBookList {
+  readonly items: readonly PriceBookRecord[];
+}
+
+export interface PriceBookUpdate {
+  readonly pricingModel: string;
+  readonly basePlatformAnnual: number;
+  readonly optionalFeatureAnnual: number;
+  readonly standardLimitPct: number;
+  readonly businessUnitLimitPct: number;
+  readonly executiveLimitPct: number;
+  readonly marginFloorPct: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CommercialApi {
   private readonly http = inject(HttpClient);
   private readonly url = injectApiUrl('commercial');
+
+  listPriceBooks(): Observable<PriceBookList> {
+    return this.http.get<PriceBookList>(this.url('price-books'));
+  }
+  updatePriceBook(bookId: string, version: number, body: PriceBookUpdate): Observable<PriceBookRecord> {
+    return this.http.put<PriceBookRecord>(this.url(`price-books/${encodeURIComponent(bookId)}`), body, { headers: ifMatch(version) });
+  }
+  approvePriceBookLimits(bookId: string, version: number, note: string): Observable<PriceBookRecord> {
+    return this.http.post<PriceBookRecord>(this.url(`price-books/${encodeURIComponent(bookId)}/actions/approve-limits`), { note }, { headers: ifMatch(version) });
+  }
 
   roomScope(roomId: string): Observable<StaffRoomScope> {
     return this.http.get<StaffRoomScope>(this.url(`room-scope/${encodeURIComponent(roomId)}`));

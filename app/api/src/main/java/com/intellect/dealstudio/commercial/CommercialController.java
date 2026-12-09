@@ -38,6 +38,25 @@ public class CommercialController {
         return rooms.assistedUpdate(caller, roomId, body);
     }
 
+    @GetMapping("/price-books")
+    public Map<String, Object> listPriceBooks(Caller caller) {
+        return service.listPriceBooks(caller);
+    }
+
+    @PutMapping("/price-books/{bookId}")
+    public ResponseEntity<Map<String, Object>> updatePriceBook(Caller caller, @PathVariable String bookId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody Map<String, Object> body) {
+        return withEtag(service.updatePriceBook(caller, bookId, ifMatch, body));
+    }
+
+    @PostMapping("/price-books/{bookId}/actions/approve-limits")
+    public ResponseEntity<Map<String, Object>> approvePriceBookLimits(Caller caller, @PathVariable String bookId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody(required = false) Map<String, Object> body) {
+        return withEtag(service.approvePriceBookLimits(caller, bookId, ifMatch, body == null ? Map.of() : body));
+    }
+
     @GetMapping("/proposals")
     public Map<String, Object> list(Caller caller) { return service.list(caller); }
 

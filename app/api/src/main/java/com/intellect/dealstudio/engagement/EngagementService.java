@@ -443,6 +443,62 @@ public class EngagementService {
         return map("id", id, "kind", kind, "label", label, "occurredAt", at, "person", person);
     }
 
+    // --------------------------------------------------------------------- DS-LDR-03 Pilot Measures & Baselines
+    public Map<String, Object> pilotMeasures(Caller caller) {
+        Set<String> roles = gate.require(caller, "DS-LDR-03");
+        List<Map<String, Object>> items = loadPilotMeasures().stream().map(m -> {
+            Map<String, Object> out = new LinkedHashMap<>(m);
+            out.put("access", map("edit", roles.contains("SOP")));
+            return out;
+        }).toList();
+        return map("items", items, "access", map("edit", roles.contains("SOP")));
+    }
+
+    @Transactional
+    public Map<String, Object> updatePilotMeasure(Caller caller, String measureId, String ifMatch, Map<String, Object> body) {
+        gate.require(caller, "DS-LDR-03");
+        gate.role(caller, "SOP");
+        List<Map<String, Object>> items = new ArrayList<>(loadPilotMeasures());
+        Map<String, Object> target = items.stream().filter(m -> measureId.equals(m.get("id"))).findFirst()
+                .orElseThrow(() -> notFound("Pilot measure not found."));
+        gate.version(ifMatch, target);
+        Map<String, Object> updated = new LinkedHashMap<>(target);
+        if (body.get("baseline") instanceof Number b) updated.put("baseline", b.doubleValue());
+        if (body.get("target") instanceof Number t) updated.put("target", t.doubleValue());
+        if (body.get("actual") instanceof Number a) updated.put("actual", a.doubleValue());
+        if (body.containsKey("notes")) updated.put("notes", String.valueOf(body.get("notes")).trim());
+        int nextVersion = (target.get("version") instanceof Number n ? n.intValue() : 1) + 1;
+        updated.put("version", nextVersion);
+        updated.put("updatedBy", caller.displayName());
+        updated.put("updatedAt", clock.instant().toString());
+        items.replaceAll(m -> measureId.equals(m.get("id")) ? updated : m);
+        store.save("pilot-measures", map("items", items));
+        store.changed(caller, "engagement.pilot_measure.updated", "PILOT_MEASURE", measureId, map("version", nextVersion));
+        updated.put("access", map("edit", true));
+        return updated;
+    }
+
+    private List<Map<String, Object>> loadPilotMeasures() {
+        return maps(store.read("pilot-measures", () -> map("items", List.of(
+                map("id", "PM-1", "version", 1, "name", "Deal Room Setup Time", "unit", "hours",
+                        "baseline", 16.0, "target", 2.0, "actual", 1.8, "direction", "lower_is_better",
+                        "notes", "Intake wizard + automated brand extraction cut setup from 2 days to under 2 hours.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-2", "version", 1, "name", "RFP First-Draft Turnaround", "unit", "days",
+                        "baseline", 12.0, "target", 4.0, "actual", 4.5, "direction", "lower_is_better",
+                        "notes", "Library auto-matching covers 74% of functional lines on first import.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-3", "version", 1, "name", "Buyer Engagement to Proposal Conversion", "unit", "%",
+                        "baseline", 34.0, "target", 55.0, "actual", 58.0, "direction", "higher_is_better",
+                        "notes", "Rooms with >=3 active buying-team personas convert above pilot target.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z"),
+                map("id", "PM-4", "version", 1, "name", "Discount Approval Cycle Time", "unit", "hours",
+                        "baseline", 72.0, "target", 24.0, "actual", 19.0, "direction", "lower_is_better",
+                        "notes", "Automated margin-floor checks eliminate back-and-forth with BU heads.",
+                        "updatedBy", "Sales Ops", "updatedAt", "2027-01-10T09:00:00Z")
+        ))).get("items"));
+    }
+
     private static ApiException notFound(String detail) {
         return new ApiException(ErrorCode.NOT_FOUND, detail);
     }

@@ -144,6 +144,25 @@ export function commercialMockHandlersFor(apiBasePath: string, access: Commercia
         },
       });
     }) },
+    { method: 'GET', path: `${base}/price-books`, operationId: 'listPriceBooks', handle: wrap((req, ctx) => {
+      const me = getCaller(req, access, 'DS-DSK-01', ['CMO', 'COM', 'BUH']);
+      const books = ctx.store.getDoc('commercial.priceBooks', () => [
+        {
+          id: 'PB-WEALTH-UK', version: 1, productLine: 'iGCB / Wealth', currency: 'GBP',
+          pricingModel: 'AUM & Adviser Tiered', basePlatformAnnual: 180000, optionalFeatureAnnual: 18000,
+          standardLimitPct: 5, businessUnitLimitPct: 12, executiveLimitPct: 18, marginFloorPct: 28,
+          limitsStatus: 'approved', updatedBy: 'Commercial Ops', updatedAt: '2027-01-05T09:00:00Z',
+          tiers: [
+            { tier: 'Up to 150 advisers / £15B AUM', multiplier: 1.0 },
+            { tier: '151–400 advisers / £40B AUM', multiplier: 1.25 },
+            { tier: '400+ advisers / Enterprise', multiplier: 1.55 },
+          ],
+        },
+      ]);
+      return new MockResponse(200, {
+        items: books.map((b) => ({ ...b, access: { edit: me.roles.includes('CMO'), approveLimits: me.roles.includes('BUH') } })),
+      });
+    }) },
     { method: 'GET', path: `${base}/proposals`, operationId: 'listCommercialProposals', handle: wrap((req, ctx) => {
       const me = access.caller(req);
       if (!me) throw new Refusal(401, 'AUTH-INVALID', 'Sign in first.');

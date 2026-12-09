@@ -184,7 +184,11 @@ export class AssistedModePage {
     this.selectedRoomId.set(roomId);
     this.notice.set('');
     this.saveError.set('');
-    await this.loadScope(roomId);
+    try {
+      await this.loadScope(roomId);
+    } catch (e) {
+      this.saveError.set(commercialProblemText(e, 'Could not load room scope.'));
+    }
   }
 
   private async loadScope(roomId: string): Promise<void> {

@@ -194,6 +194,7 @@ export class HandoverPage {
         notes: this.notes(),
         checklist: this.checklist(),
       }));
+      this.items.set(this.items().map((i) => (i.opportunityRef === saved.opportunityRef ? saved : i)));
       const baselined = await firstValueFrom(this.pursuit.baselineHandover(saved.opportunityRef, saved.version));
       this.replace(baselined);
       this.notice.set('Scope and commercial terms baselined for delivery.');
