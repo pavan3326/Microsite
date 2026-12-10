@@ -382,6 +382,15 @@ class BidSetupApiTest {
         assertThat(asha.has("columns")).isFalse();
         assertThat(code(fail(post(path + "/rows/actions/merge").header("If-Match", "\"" + i.get("version").asText() + "\"")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"rows\":[1,2]}"), "asha.rao", 403))).isEqualTo("ACCESS-NO-PERMISSION");
+        // 10 Dec 2026: one part changes only the reference and keeps the bank's words; changed words are still refused.
+        assertThat(code(fail(post(path + "/rows/" + b06.get("id").asText() + "/actions/split")
+                .header("If-Match", "\"" + i.get("version").asText() + "\"").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"parts\":[{\"ref\":\"B.6A\",\"text\":\"Something else.\"}]}"), "tom.hale", 422))).isEqualTo("VAL-RANGE");
+        String words = b06.get("requirement").asText();
+        JsonNode renamed = postStep(bid, i, "rows/" + b06.get("id").asText() + "/actions/split",
+                Map.of("parts", List.of(Map.of("ref", "B.6A", "text", words))));
+        assertThat(find(renamed.get("rows"), "ref", "B.6A").get("requirement").asText()).isEqualTo(words);
+        assertThat(renamed.get("rows").size()).isEqualTo(i.get("rows").size());
     }
 
     @Test

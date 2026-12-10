@@ -1114,7 +1114,8 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     const idx = rows.findIndex((r) => r.key === rowId);
     if (idx < 0) throw new Refusal('NOT-FOUND', `There is no line ${req.params['rowId']} in this import.`);
     const raw = bodyOf(req)['parts'];
-    if (!Array.isArray(raw) || raw.length < 2) throw new Refusal('VAL-REQ', 'Split a line into two or more parts.', 'parts');
+    // 10 Dec 2026: one part changes the line's reference only (same as RfpImportService.split).
+    if (!Array.isArray(raw) || raw.length < 1) throw new Refusal('VAL-REQ', 'Give the line at least one part.', 'parts');
     if (raw.length > MAX_PARTS) throw new Refusal('VAL-RANGE', 'A line can be split into up to 10 parts.', 'parts');
     const r = rows[idx];
     const refs: (string | null)[] = [], texts: string[] = [];

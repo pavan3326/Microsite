@@ -344,8 +344,10 @@ public class RfpImportService {
         if (idx < 0) {
             throw new ApiException(ErrorCode.NOT_FOUND, "There is no line " + rowId + " in this import.");
         }
-        if (!(body.get("parts") instanceof List<?> raw) || raw.size() < 2) {
-            throw new ApiException(ErrorCode.VAL_REQ, "Split a line into two or more parts.", "parts");
+        // 10 Dec 2026: one part is allowed. It keeps the bank's words and changes only the line's reference, which
+        // is how a reference the bank used twice (Excel turns 2.10 into 2.1) or left blank gets fixed.
+        if (!(body.get("parts") instanceof List<?> raw) || raw.isEmpty()) {
+            throw new ApiException(ErrorCode.VAL_REQ, "Give the line at least one part.", "parts");
         }
         if (raw.size() > MAX_PARTS) {
             throw new ApiException(ErrorCode.VAL_RANGE, "A line can be split into up to 10 parts.", "parts");

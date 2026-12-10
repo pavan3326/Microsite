@@ -207,9 +207,9 @@
                         }
 
                         @if (split()?.rowId === r.id) {
-                          <div class="ds-im__split" role="group" [attr.aria-label]="'bidSetup.import.splitLine' | transloco" data-testid="DS-BID-02__split">
-                            <h3 class="ds-bs__h3">{{ 'bidSetup.import.splitLine' | transloco }}</h3>
-                            <p class="ds-bs__muted">{{ 'bidSetup.import.splitHint' | transloco }}</p>
+                          <div class="ds-im__split" role="group" [attr.aria-label]="(split()!.parts.length === 1 ? 'bidSetup.import.renameLine' : 'bidSetup.import.splitLine') | transloco" data-testid="DS-BID-02__split">
+                            <h3 class="ds-bs__h3">{{ (split()!.parts.length === 1 ? 'bidSetup.import.renameLine' : 'bidSetup.import.splitLine') | transloco }}</h3>
+                            <p class="ds-bs__muted">{{ (split()!.parts.length === 1 ? 'bidSetup.import.renameHint' : 'bidSetup.import.splitHint') | transloco }}</p>
                             @for (p of split()!.parts; track $index; let k = $index) {
                               <div class="ds-im__part">
                                 <wc-field class="ds-im__part-ref" [label]="'bidSetup.import.partRef' | transloco">
@@ -227,7 +227,7 @@
                               <button wcButton variant="ghost" size="small" [icon]="icons.add" [disabledReason]="split()!.parts.length >= 10 ? ('bidSetup.import.maxParts' | transloco) : ''" (click)="addPart()">{{ 'bidSetup.import.addPart' | transloco }}</button>
                               <span class="ds-im__split-go">
                                 <button wcButton variant="ghost" (click)="split.set(null)">{{ 'bidSetup.cancel' | transloco }}</button>
-                                <button wcButton variant="primary" [loading]="busy() === 'split'" (click)="doSplit()" data-testid="DS-BID-02__split-save">{{ 'bidSetup.import.doSplit' | transloco: { n: split()!.parts.length } }}</button>
+                                <button wcButton variant="primary" [loading]="busy() === 'split'" (click)="doSplit()" data-testid="DS-BID-02__split-save">{{ split()!.parts.length === 1 ? ('bidSetup.import.doRename' | transloco) : ('bidSetup.import.doSplit' | transloco: { n: split()!.parts.length }) }}</button>
                               </span>
                             </div>
                           </div>
@@ -235,6 +235,9 @@
                           <div class="ds-im__actions">
                             @if (r.suggestion?.kind === 'merge' || (!r.ref && !$first)) {
                               <button wcButton variant="tertiary" size="small" [icon]="icons.merge" [loading]="busy() === 'merge'" (click)="join(r)" [attr.data-testid]="'DS-BID-02__join-' + r.id">{{ 'bidSetup.import.join' | transloco }}</button>
+                            }
+                            @if (canRename(r)) {
+                              <button wcButton variant="tertiary" size="small" [icon]="icons.edit" (click)="startRename(r)" [attr.data-testid]="'DS-BID-02__rename-' + r.id">{{ 'bidSetup.import.changeRef' | transloco }}</button>
                             }
                             <button wcButton [variant]="r.suggestion?.kind === 'split' ? 'tertiary' : 'ghost'" size="small" [icon]="icons.split" (click)="startSplit(r)" [attr.data-testid]="'DS-BID-02__split-' + (r.ref ?? r.id)">{{ 'bidSetup.import.split' | transloco }}</button>
                           </div>
