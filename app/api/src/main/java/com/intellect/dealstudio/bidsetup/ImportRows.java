@@ -19,7 +19,8 @@ import com.intellect.dealstudio.bidsetup.SheetReader.GridRow;
  *
  * <p>10 Dec 2026: columns that hold our own answer (Intellect, vendor, response, fitment, SPOC, notes, remarks) are
  * never guessed as the bank's; "objective", "scope", "functional", "feature", "specification" and "capability"
- * headings now suggest the requirement; and a reference such as "A1" finds section A without a separator.
+ * headings now suggest the requirement; a reference such as "A1" finds section A without a separator; and a row
+ * with no requirement whose reference reads as a heading ("A. Client & party records") is skipped, not flagged.
  *
  * <p>The web app's stand-in carries the same rules (bid-setup/import-rules.ts). When one changes, change both.
  */
@@ -96,7 +97,8 @@ public final class ImportRows {
                 || h.endsWith(" no.") || h.endsWith(" number"));
         Integer section = pick(headers, taken, h -> h.contains("section") || h.contains("area") || h.contains("module")
                 || h.contains("category") || h.contains("chapter") || h.contains("domain"));
-        Integer priority = pick(headers, taken, h -> h.contains("priority") || h.contains("moscow") || h.contains("importance"));
+        Integer priority = pick(headers, taken, h -> h.contains("priority") || h.contains("moscow") || h.contains("importance")
+                || h.contains("mandatory") || h.contains("criticality"));
         Integer requirement = pick(headers, taken, h -> h.contains("requirement") || h.contains("description")
                 || h.contains("detail") || h.contains("question") || h.contains("objective") || h.contains("scope")
                 || h.contains("functional") || h.contains("feature") || h.contains("specification")
@@ -142,11 +144,22 @@ public final class ImportRows {
             if (ref.isEmpty() && sec.isEmpty() && req.isEmpty() && pri.isEmpty()) {
                 continue;
             }
+            if (req.isBlank() && pri.isEmpty() && (isHeading(ref) || ref.isEmpty() && isHeading(sec))) {
+                // The bank's own section heading ("A. Client & party records"): it groups lines, it is not one.
+                continue;
+            }
             out.add(new Row(key, key, String.valueOf(r.rowNo()), blankToNull(ref), blankToNull(sec),
                     resolveSection(sec, ref, sections), blankToNull(pri), blankToNull(req), "FILE"));
             key++;
         }
         return out;
+    }
+
+    private static final Pattern HEADING = Pattern.compile("^([A-Za-z]{1,3}|[0-9]{1,2}(\\.[0-9]{1,2})?)[.)]?\\s+\\p{L}.{2,}$");
+
+    /** A section heading as banks write them: a short code, then words ("A. Client records", "4 Reporting"). */
+    static boolean isHeading(String s) {
+        return s != null && HEADING.matcher(s.strip()).matches();
     }
 
     private static String cap(String s) {

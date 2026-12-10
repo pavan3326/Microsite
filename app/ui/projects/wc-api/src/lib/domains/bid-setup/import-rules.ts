@@ -98,7 +98,7 @@ export function suggest(g: Grid, headerRow: number): Mapping {
   const reference = pick((h) => h.includes('ref') || h === 'id' || h === 'no' || h === 'no.' || h === '#' || h === 'item' || h === 'number'
     || h.endsWith(' id') || h.endsWith(' no') || h.endsWith(' no.') || h.endsWith(' number'));
   const section = pick((h) => ['section', 'area', 'module', 'category', 'chapter', 'domain'].some((w) => h.includes(w)));
-  const priority = pick((h) => ['priority', 'moscow', 'importance'].some((w) => h.includes(w)));
+  const priority = pick((h) => ['priority', 'moscow', 'importance', 'mandatory', 'criticality'].some((w) => h.includes(w)));
   const requirement = pick((h) => ['requirement', 'description', 'detail', 'question', 'objective', 'scope', 'functional',
     'feature', 'specification', 'capabilit'].some((w) => h.includes(w)));
   return { headerRow, reference, section, requirement, priority };
@@ -114,6 +114,11 @@ function ours(h: string): boolean {
   return ['intellect', 'vendor', 'response', 'fitment', 'spoc', 'notes', 'remark', 'presales', 'pre-sales'].some((w) => h.includes(w));
 }
 
+/** A section heading as banks write them: a short code, then words (same rule as ImportRows.isHeading). */
+export function isHeading(s: string | null): boolean {
+  return !!s && /^([A-Za-z]{1,3}|[0-9]{1,2}(\.[0-9]{1,2})?)[.)]?\s+\p{L}.{2,}$/u.test(s.trim());
+}
+
 export function build(g: Grid, m: Mapping, sections: readonly Section[]): Row[] {
   const hi = headerIndex(g, m.headerRow);
   const out: Row[] = [];
@@ -122,6 +127,8 @@ export function build(g: Grid, m: Mapping, sections: readonly Section[]): Row[] 
     const r = g.rows[i];
     const ref = cap(cell(r, m.reference)), sec = cap(cell(r, m.section)), req = cell(r, m.requirement), pri = cap(cell(r, m.priority));
     if (!ref && !sec && !req && !pri) continue;
+    // 10 Dec 2026: the bank's own section heading ("A. Client & party records") groups lines; it is not one.
+    if (!req.trim() && !pri && (isHeading(ref) || (!ref && isHeading(sec)))) continue;
     out.push({
       key, sort: key, sourceRows: String(r.rowNo), ref: blankToNull(ref), sectionText: blankToNull(sec),
       sectionCode: resolveSection(sec, ref, sections), priority: blankToNull(pri), requirement: blankToNull(req), origin: 'FILE',
