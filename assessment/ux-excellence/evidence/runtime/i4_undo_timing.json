@@ -1,0 +1,98 @@
+{
+  "scenario": "hover toast then press Undo at ~14s",
+  "events": [
+    {
+      "t": 1796908026248,
+      "req": "POST /session/actions/demo-sign-in"
+    },
+    {
+      "t": 1796908026362,
+      "res": "200 /session/actions/demo-sign-in"
+    },
+    {
+      "t": 354,
+      "toast": "Accepted 4 lines under policy. 2 held back.\n\nUndo"
+    },
+    {
+      "t": 693,
+      "note": "hovering toast"
+    },
+    {
+      "t": 1702,
+      "undoVisible": 1
+    },
+    {
+      "t": 2717,
+      "undoVisible": 1
+    },
+    {
+      "t": 3732,
+      "undoVisible": 1
+    },
+    {
+      "t": 4746,
+      "undoVisible": 1
+    },
+    {
+      "t": 5760,
+      "undoVisible": 1
+    },
+    {
+      "t": 6783,
+      "undoVisible": 1
+    },
+    {
+      "t": 7828,
+      "undoVisible": 1
+    },
+    {
+      "t": 8844,
+      "undoVisible": 1
+    },
+    {
+      "t": 9852,
+      "undoVisible": 1
+    },
+    {
+      "t": 10139,
+      "req": "POST /bids/BID-2027-002/lines/actions/bulk-approve"
+    },
+    {
+      "t": 10235,
+      "res": "200 /bids/BID-2027-002/lines/actions/bulk-approve"
+    },
+    {
+      "t": 10867,
+      "undoVisible": 1
+    },
+    {
+      "t": 11879,
+      "undoVisible": 1
+    },
+    {
+      "t": 12892,
+      "undoVisible": 1
+    },
+    {
+      "t": 13906,
+      "undoVisible": 1
+    },
+    {
+      "t": 14915,
+      "undoVisible": 1
+    },
+    {
+      "t": 14938,
+      "undoVisibleBeforeClick": 1
+    },
+    {
+      "t": 15007,
+      "note": "clicked Undo"
+    },
+    {
+      "t": 15854,
+      "toastsAfter": []
+    }
+  ],
+  "dialog": "Accept confident lines\nOur policy for this bid\nStrong match from the library for the current release.\nOur fit is Standard or Configure, so the bank sees A.\nNever priced, dated, partner, flagged, changed or no-source lines. Those stay with a person.\nOnly lines you can approve yourself. Lines already approved are left alone.\n4\nlines approved in one step you can undo\n2\nheld back: 0 need a person, 0 carry a cost, date or partner\n\nR.01, R.02, R.03, R.04\n\nRecorded as accepted under this policy by Asha Rao.\n\nCancel\nAccept 4 lines"
+}

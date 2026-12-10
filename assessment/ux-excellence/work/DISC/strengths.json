@@ -1,0 +1,90 @@
+[
+ {
+  "id": "S-DISC-001",
+  "title": "One generated screen policy, identical across scope, both apps and the database",
+  "evidence": [
+   "app/db/migration/common/R__screen_policy.sql",
+   "app/ui/projects/studio/src/app/policy/policy.generated.ts",
+   "app/ui/projects/deal-room/src/app/policy/policy.generated.ts",
+   "work/seed_policy_screens.csv (84 screens, 0 differences)"
+  ],
+  "why_keep": "Menus, route guards and server checks read the same persona and mode table, so access cannot drift between layers."
+ },
+ {
+  "id": "S-DISC-002",
+  "title": "The server enforces screen policy and versions on almost every endpoint",
+  "evidence": [
+   "work/DISC/api_inventory.csv (240 endpoints; 90 take If-Match; creates take Idempotency-Key; only sign-in, session, health, lists and guest session lack a traced screen or permission check)"
+  ],
+  "why_keep": "The UI hides what a role cannot do, and the service refuses it anyway. Stale writes get 412 instead of silent overwrites."
+ },
+ {
+  "id": "S-DISC-003",
+  "title": "The deal room never offers a page that is not built",
+  "evidence": [
+   "app/ui/projects/deal-room/src/app/core/built-screens.ts",
+   "app/ui/projects/deal-room/src/app/core/consoles.ts"
+  ],
+  "why_keep": "One list drives the menu, home cards and tabs, so a prospect never meets a placeholder."
+ },
+ {
+  "id": "S-DISC-004",
+  "title": "Bid line lifecycle with four eyes and a locked submission",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidService.java",
+   "app/api/src/main/java/com/intellect/dealstudio/submission/SubmissionDao.java",
+   "app/DECISIONS.md D1, D4"
+  ],
+  "why_keep": "Sign-off, change after approval and lock are enforced in the database update itself, with the version read."
+ },
+ {
+  "id": "S-DISC-005",
+  "title": "Single sign-on and demo sign-in fail honestly",
+  "evidence": [
+   "app/ui/projects/studio/src/app/core/auth/arx-auth.provider.ts",
+   "app/api/src/main/java/com/intellect/dealstudio/iam/OidcAuthProvider.java"
+  ],
+  "why_keep": "No silent fallback to an unsigned demo token in a real environment."
+ },
+ {
+  "id": "S-DISC-006",
+  "title": "Readiness check is computed, with a fix link per gap",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java"
+  ],
+  "why_keep": "Right pattern: worked out, not typed, and each gap names the screen that fixes it. Only its data sources need correcting (F-DISC-002)."
+ },
+ {
+  "id": "S-DISC-007",
+  "title": "Audit trail screen reads the real insert-only audit table",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminGovernanceService.java",
+   "app/db/migration/h2/V4__audit_insert_only.sql"
+  ],
+  "why_keep": "Evidence export comes from the record the services write, not a copy."
+ },
+ {
+  "id": "S-DISC-008",
+  "title": "Sandbox operations says plainly that no cloud is provisioned",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-operations.page.html (sandbox.operations.noCloudClaim)"
+  ],
+  "why_keep": "An honest stand-in note; the model for other placeholders."
+ },
+ {
+  "id": "S-DISC-009",
+  "title": "Website brand read is guarded against private addresses and redirects",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:79-130"
+  ],
+  "why_keep": "Useful intake help with sensible limits and a fallback palette."
+ },
+ {
+  "id": "S-DISC-010",
+  "title": "Business date is configurable, not the machine clock",
+  "evidence": [
+   "dealstudio.business-date setting (2027-01-11 in the demo)"
+  ],
+  "why_keep": "Demo and test runs are repeatable; due dates and expiries behave the same every time."
+ }
+]

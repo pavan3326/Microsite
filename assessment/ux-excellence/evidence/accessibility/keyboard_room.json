@@ -1,0 +1,3605 @@
+[
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "firstTab": {
+   "text": "",
+   "href": null
+  },
+  "afterSkip": {
+   "tag": "BUTTON",
+   "id": "",
+   "inMain": false,
+   "label": ""
+  },
+  "nextAfterSkip": {
+   "tag": "A",
+   "inMain": false,
+   "label": "eMACH.ai\nDeal Room"
+  },
+  "stops": [
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 234
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 286
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "See the plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 416
+   },
+   {
+    "tag": "a",
+    "label": "Ask us a question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 730
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements See each of your requirements wi",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "How it works See how it works for a business like ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "Choose features Pick features and see the scope ch",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Our plan See what comes next",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Questions Ask us anything For you to do",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox Use the sandbox the way your team ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Your sandbox Watch your sandbox being built",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Your brand Set your brand colours or logo For you ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Capability map Explore what the platform covers",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1085
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 315
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 311
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 321
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 312
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 313
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 429
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 481
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 533
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 585
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 1119
+   },
+   {
+    "tag": "a",
+    "label": "See the plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 416
+   },
+   {
+    "tag": "a",
+    "label": "Ask us a question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 730
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements See each of your requirements wi",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "How it works See how it works for a business like ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "Choose features Pick features and see the scope ch",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Our plan See what comes next",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Questions Ask us anything For you to do",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox Use the sandbox the way your team ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Your sandbox Watch your sandbox being built",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Your brand Set your brand colours or logo For you ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Capability map Explore what the platform covers",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1085
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 315
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 311
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 321
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 312
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 313
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 429
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 481
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 533
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 585
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 1119
+   },
+   {
+    "tag": "a",
+    "label": "See the plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 416
+   },
+   {
+    "tag": "a",
+    "label": "Ask us a question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 730
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements See each of your requirements wi",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "How it works See how it works for a business like ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 669
+   },
+   {
+    "tag": "a",
+    "label": "Choose features Pick features and see the scope ch",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Our plan See what comes next",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 773
+   },
+   {
+    "tag": "a",
+    "label": "Questions Ask us anything For you to do",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox Use the sandbox the way your team ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 877
+   },
+   {
+    "tag": "a",
+    "label": "Your sandbox Watch your sandbox being built",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Your brand Set your brand colours or logo For you ",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 981
+   },
+   {
+    "tag": "a",
+    "label": "Capability map Explore what the platform covers",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1085
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 315
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 311
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 321
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 312
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 313
+   }
+  ],
+  "stopsCount": 67,
+  "noRingCount": 0,
+  "noRing": [],
+  "dialog": {
+   "inside": {
+    "tag": "H1",
+    "label": "Welcome, Harriet",
+    "inPanel": false
+   },
+   "roles": [
+    "WC-RIGHT-PANEL role=complementary modal=null"
+   ],
+   "afterEscape": {
+    "tag": "H1",
+    "label": "Welcome, Harriet",
+    "panelOpen": true
+   }
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "firstTab": {
+   "text": "",
+   "href": null
+  },
+  "afterSkip": {
+   "tag": "BUTTON",
+   "id": "",
+   "inMain": false,
+   "label": ""
+  },
+  "nextAfterSkip": {
+   "tag": "A",
+   "inMain": false,
+   "label": "eMACH.ai\nDeal Room"
+  },
+  "stops": [
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 276
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 330
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 382
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 668
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 668
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 812
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 956
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 956
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 1076
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 301
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 297
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 307
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 298
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 299
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 415
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 467
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 523
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 561
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 615
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 667
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 1105
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 668
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 668
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 812
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 956
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 956
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 1076
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 301
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 297
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 307
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 298
+   },
+   {
+    "tag": "button",
+    "label": "Harriet Cole Business evaluator · 11 Jan 2027, use",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 299
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 415
+   },
+   {
+    "tag": "a",
+    "label": "Fit and scope",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 467
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 523
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 561
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 615
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 667
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 1105
+   },
+   {
+    "tag": "a",
+    "label": "Your requirements",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Choose features",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Your brand",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 432
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 570
+   }
+  ],
+  "stopsCount": 68,
+  "noRingCount": 0,
+  "noRing": [],
+  "dialog": {
+   "inside": {
+    "tag": "H1",
+    "label": "Choose features",
+    "inPanel": false
+   },
+   "roles": [
+    "WC-RIGHT-PANEL role=complementary modal=null"
+   ],
+   "afterEscape": {
+    "tag": "H1",
+    "label": "Choose features",
+    "panelOpen": true
+   }
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "firstTab": {
+   "text": "",
+   "href": null
+  },
+  "afterSkip": {
+   "tag": "BUTTON",
+   "id": "",
+   "inMain": false,
+   "label": ""
+  },
+  "nextAfterSkip": {
+   "tag": "A",
+   "inMain": false,
+   "label": "eMACH.ai\nDeal Room"
+  },
+  "stops": [
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Priyanka Shah IT and security · 11 Jan 2027, user ",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Hosting",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Documents",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 276
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 314
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 368
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Hosting",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Documents",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Your sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Managed SaaS Shared cloud control plane with logic",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "Dedicated UK cloud Dedicated compute and storage i",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "Private VPC in your cloud Deployed inside your own",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "UK London UK data residency aligned with FCA and U",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "EU Frankfurt European Union hosting in Frankfurt.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "Switzerland Zurich Swiss hosting in Zurich.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "Managed high-availability Automated failover acros",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "button",
+    "label": "Dedicated Oracle cluster Dedicated Oracle enterpri",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "button",
+    "label": "Multi-region replicated Cross-region replication f",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 887
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 945
+   },
+   {
+    "tag": "button",
+    "label": "Standard (99.5%) RTO 4 hours, RPO 1 hour.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "High availability (99.9%) RTO 30 mins, RPO 5 mins.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "Active-active (99.99%) RTO under 2 mins, zero data",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT Two environments for release acceptance",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT + SIT Adds a dedicated integration test",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT + SIT + DR Adds a full warm disaster re",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Save hosting choices",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 887
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 491
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 487
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 497
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 488
+   },
+   {
+    "tag": "button",
+    "label": "Priyanka Shah IT and security · 11 Jan 2027, user ",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 489
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 605
+   },
+   {
+    "tag": "a",
+    "label": "Technical and sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 657
+   },
+   {
+    "tag": "a",
+    "label": "Hosting",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 713
+   },
+   {
+    "tag": "a",
+    "label": "Documents",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 751
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 789
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 843
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 1295
+   },
+   {
+    "tag": "a",
+    "label": "Hosting",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Documents",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Your sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Try the sandbox",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Managed SaaS Shared cloud control plane with logic",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "Dedicated UK cloud Dedicated compute and storage i",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "Private VPC in your cloud Deployed inside your own",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 300
+   },
+   {
+    "tag": "button",
+    "label": "UK London UK data residency aligned with FCA and U",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "EU Frankfurt European Union hosting in Frankfurt.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "Switzerland Zurich Swiss hosting in Zurich.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 485
+   },
+   {
+    "tag": "button",
+    "label": "Managed high-availability Automated failover acros",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "button",
+    "label": "Dedicated Oracle cluster Dedicated Oracle enterpri",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "button",
+    "label": "Multi-region replicated Cross-region replication f",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 670
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 887
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 945
+   },
+   {
+    "tag": "button",
+    "label": "Standard (99.5%) RTO 4 hours, RPO 1 hour.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "High availability (99.9%) RTO 30 mins, RPO 5 mins.",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "Active-active (99.99%) RTO under 2 mins, zero data",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1062
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT Two environments for release acceptance",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT + SIT Adds a dedicated integration test",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px 0px 0px 2px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Live + UAT + SIT + DR Adds a full warm disaster re",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(227, 230, 232) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 1229
+   },
+   {
+    "tag": "button",
+    "label": "Save hosting choices",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 887
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 491
+   }
+  ],
+  "stopsCount": 68,
+  "noRingCount": 0,
+  "noRing": [],
+  "dialog": {
+   "inside": {
+    "tag": "H1",
+    "label": "Hosting and estimate",
+    "inPanel": false
+   },
+   "roles": [
+    "ASIDE role=null modal=null",
+    "WC-RIGHT-PANEL role=complementary modal=null"
+   ],
+   "afterEscape": {
+    "tag": "H1",
+    "label": "Hosting and estimate",
+    "panelOpen": true
+   }
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "firstTab": {
+   "text": "",
+   "href": null
+  },
+  "afterSkip": {
+   "tag": "BUTTON",
+   "id": "",
+   "inMain": false,
+   "label": ""
+  },
+  "nextAfterSkip": {
+   "tag": "A",
+   "inMain": false,
+   "label": "eMACH.ai\nDeal Room"
+  },
+  "stops": [
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 234
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 290
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 328
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Product",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(130, 142, 148) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 306
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "button",
+    "label": "Send question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 512
+   },
+   {
+    "tag": "button",
+    "label": "All (3)",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.16) 0px 1px 4px 0p",
+    "region": "main",
+    "visible": true,
+    "y": 593
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 234
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 290
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 328
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Product",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(130, 142, 148) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 306
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "button",
+    "label": "Send question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 512
+   },
+   {
+    "tag": "button",
+    "label": "All (3)",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.16) 0px 1px 4px 0p",
+    "region": "main",
+    "visible": true,
+    "y": 593
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 234
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 290
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 328
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Product",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(130, 142, 148) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 306
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "button",
+    "label": "Send question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 512
+   },
+   {
+    "tag": "button",
+    "label": "All (3)",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.16) 0px 1px 4px 0p",
+    "region": "main",
+    "visible": true,
+    "y": 593
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 234
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 290
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 328
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "a",
+    "label": "Questions",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(174, 127, 46) 0px -2px 0px 0px inset",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "a",
+    "label": "Our plan",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 166
+   },
+   {
+    "tag": "button",
+    "label": "Product",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "rgb(130, 142, 148) 0px 0px 0px 1px inset",
+    "region": "main",
+    "visible": true,
+    "y": 306
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "button",
+    "label": "Send question",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 512
+   },
+   {
+    "tag": "button",
+    "label": "All (3)",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.16) 0px 1px 4px 0p",
+    "region": "main",
+    "visible": true,
+    "y": 593
+   }
+  ],
+  "stopsCount": 67,
+  "noRingCount": 4,
+  "noRing": [
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   },
+   {
+    "tag": "textarea",
+    "label": "",
+    "ring": false,
+    "outline": "none 3px rgb(6, 30, 41)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 390
+   }
+  ],
+  "dialog": {
+   "inside": {
+    "tag": "H1",
+    "label": "Questions",
+    "inPanel": false
+   },
+   "roles": [
+    "WC-RIGHT-PANEL role=complementary modal=null"
+   ],
+   "afterEscape": {
+    "tag": "H1",
+    "label": "Questions",
+    "panelOpen": true
+   }
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "firstTab": {
+   "text": "",
+   "href": null
+  },
+  "afterSkip": {
+   "tag": "BUTTON",
+   "id": "",
+   "inMain": false,
+   "label": ""
+  },
+  "nextAfterSkip": {
+   "tag": "A",
+   "inMain": false,
+   "label": "eMACH.ai\nDeal Room"
+  },
+  "stops": [
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 292
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 268
+   },
+   {
+    "tag": "button",
+    "label": "Accept proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 320
+   },
+   {
+    "tag": "textarea",
+    "label": "For example, payment milestones or optional module",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 417
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 292
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 268
+   },
+   {
+    "tag": "button",
+    "label": "Accept proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 320
+   },
+   {
+    "tag": "textarea",
+    "label": "For example, payment milestones or optional module",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 417
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 292
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 268
+   },
+   {
+    "tag": "button",
+    "label": "Accept proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 320
+   },
+   {
+    "tag": "textarea",
+    "label": "For example, payment milestones or optional module",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 417
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 292
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 268
+   },
+   {
+    "tag": "button",
+    "label": "Accept proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 320
+   },
+   {
+    "tag": "textarea",
+    "label": "For example, payment milestones or optional module",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 417
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 12
+   },
+   {
+    "tag": "a",
+    "label": "eMACH.ai Deal Room",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 22
+   },
+   {
+    "tag": "button",
+    "label": "Help",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 13
+   },
+   {
+    "tag": "button",
+    "label": "Jonathan Reeve Sponsor · 11 Jan 2027, user menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 14
+   },
+   {
+    "tag": "a",
+    "label": "Room home",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 130
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 182
+   },
+   {
+    "tag": "a",
+    "label": "Proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 238
+   },
+   {
+    "tag": "a",
+    "label": "Questions and plan",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "nav",
+    "visible": true,
+    "y": 292
+   },
+   {
+    "tag": "button",
+    "label": "Collapse menu",
+    "ring": true,
+    "outline": "solid 2px rgb(243, 217, 157)",
+    "shadow": "none",
+    "region": "other",
+    "visible": true,
+    "y": 820
+   },
+   {
+    "tag": "input",
+    "label": "",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 268
+   },
+   {
+    "tag": "button",
+    "label": "Accept proposal",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 320
+   },
+   {
+    "tag": "textarea",
+    "label": "For example, payment milestones or optional module",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "none",
+    "region": "main",
+    "visible": true,
+    "y": 417
+   },
+   null,
+   {
+    "tag": "a",
+    "label": "Skip to main content",
+    "ring": true,
+    "outline": "solid 2px rgb(174, 127, 46)",
+    "shadow": "color(srgb 0.219608 0.294118 0.329412 / 0.2) 0px 2px 8px 0px",
+    "region": "other",
+    "visible": true,
+    "y": 16
+   }
+  ],
+  "stopsCount": 65,
+  "noRingCount": 0,
+  "noRing": [],
+  "dialog": {
+   "inside": {
+    "tag": "H1",
+    "label": "Proposal",
+    "inPanel": false
+   },
+   "roles": [
+    "ASIDE role=null modal=null",
+    "WC-RIGHT-PANEL role=complementary modal=null"
+   ],
+   "afterEscape": {
+    "tag": "H1",
+    "label": "Proposal",
+    "panelOpen": true
+   }
+  }
+ }
+]

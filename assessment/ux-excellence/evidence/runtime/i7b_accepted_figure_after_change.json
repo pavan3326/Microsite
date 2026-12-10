@@ -1,0 +1,18 @@
+{
+  "welshCheckedBefore": false,
+  "welshCheckedAfter": true,
+  "scopeAfter": "9\nFeatures in scope\n+1 since your last change\n5 of 5\nYour requirements covered\n23\nWeeks to go live (indicative)\n+1 since your last change\n\nSaved",
+  "status": "Saved",
+  "toasts": [
+    "Saved"
+  ],
+  "proposalAfter": "\nProposal\nYour scope, hosting, commercials and delivery plan, updated live from your choices in this room.\nAccepted by Jonathan Reeve on 10 Dec 2026, 1:37pm.\nReference: PROP-AH-2027-02\nValid until 31 Mar 2027\nAccepted\n1. Executive summary\nA UK-hosted wealth platform for Ashcombe & Hale Private Bank covering family onboarding, discretionary portfolios, broker routing and branded client reporting, delivered in three structured phases.\n2. Scope and timeline\nFeatures in scope\n9\nWeeks to go live\n23\nOptional features included: Suitability and risk profile, Client mobile app, Statements in Welsh\n3. Hosting and architecture\nDedicated UK cloud in UK London, Managed high-availability database, 140 advisers\n4. Commercial summary\nMonthly hosting\n£13,700\nAnnual platform fee\n£259,200\nImplementation (one-time)\n£187,000\nYear 1 total\n£610,600\n5. Delivery plan\nPhase 1: Foundation and brand\nWeeks 1 to 6\nUK environments, single sign-on, your brand and sample portfolio migration\nPhase 2: Core journeys and integration\nWeeks 7 to 16\nOnboarding, discretionary rebalancing, broker routing and client statements\nPhase 3: Acceptance and go-live\nWeeks 17 to go-live\nParallel run, regulatory checks, adviser training and live cut-over\n6. Assumptions\nPrices are in GBP, exclude VAT and remain valid until 31 March 2027.\nHosting and platform fees adjust automatically if you change your feature or hosting choices i",
+  "shot": "evidence/screenshots/run-confirm/i7_room11_after_change_psp_1440_light.png",
+  "net": [
+    "PBE 200 GET /guest-session",
+    "PBE 200 GET /rooms/ROOM-1001/features",
+    "PBE 200 PUT /rooms/ROOM-1001/features/selection {\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"groups\":[{\"id\":\"onboarding\",\"name\":\"Onboarding\"},{\"id\":\"advice\",\"name\":\"Advice and portfolios\"},{\"id\":\"orders\",\"name\":\"Orders\"},{\"id\":\"reporting\",\"name\":\"Reporting\"},{\"id\":\"digital\",\"name\":\"Digital and integration\"}],\"items\":[{\"id\":\"F-O",
+    "PSP 200 GET /guest-session",
+    "PSP 200 GET /rooms/ROOM-1001/proposal"
+  ]
+}

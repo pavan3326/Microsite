@@ -1,0 +1,120 @@
+DS-SBX-04 OPS true 3948 /sandbox/ds-sbx-04?demoUser=ops h1= Developer kit cons 0 fail 0 {"moderate":1} ovf false
+control light rgb(238, 240, 241) ["Casey Morgan","Platform administrator · Business date 11 Jan 2027","Theme","Display density","Single-key shortcuts","On","Keyboard shortcuts","?","Development only"]
+dark DS-ADM-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-ADM-04 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-KNW-06 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-KNW-07 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-DSK-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-SBX-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-KNW-13 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-STU-01 dark rgb(6, 30, 41) islands 0 contrast 1
+dark DS-STU-02 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-SEL-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-BID-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-BID-04 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-BID-11 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-DSK-02 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-SBX-02 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-LDR-01 dark rgb(6, 30, 41) islands 0 contrast 4
+dark DS-ENB-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-MTG-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-PTR-01 dark rgb(6, 30, 41) islands 0 contrast 0
+dark DS-HOM-01 dark rgb(6, 30, 41) islands 0 contrast 0
+system DS-KNW-06 system rgb(6, 30, 41) islands 0 contrast 3
+system DS-KNW-07 system rgb(6, 30, 41) islands 0 contrast 1
+system DS-KNW-13 system rgb(6, 30, 41) islands 0 contrast 0
+system DS-BID-04 system rgb(6, 30, 41) islands 0 contrast 0
+system DS-BID-11 system rgb(6, 30, 41) islands 0 contrast 0
+DS-HOM-01 {"visible":25,"noRing":[],"body":0,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":3,"firstMainStop":11,"offscreen":0}
+DS-SEL-01 {"visible":25,"noRing":[],"body":0,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":3,"firstMainStop":23,"offscreen":0}
+DS-BID-04 {"visible":25,"noRing":[],"body":0,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":5,"firstMainStop":15,"offscreen":0}
+DS-DSK-02 {"visible":24,"noRing":[],"body":1,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":6,"firstMainStop":13,"offscreen":1}
+DS-KNW-06 {"visible":25,"noRing":[],"body":0,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":3,"firstMainStop":21,"offscreen":0}
+DS-ADM-01 {"visible":24,"noRing":["Search by name, job title or role"],"body":0,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":3,"firstMainStop":16,"offscreen":1}
+DS-LDR-01 {"visible":24,"noRing":[],"body":1,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":6,"firstMainStop":9,"offscreen":1}
+DS-STU-02 {"visible":24,"noRing":[],"body":1,"firstStop":"Collapse menu","backwardJumps":0,"backNotes":[],"regionChanges":5,"firstMainStop":14,"offscreen":1}
+overlay person-panel {"p":1,"inside":true,"esc":0,"closed":0,"ret":true}
+overlay line-panel {"p":1,"inside":true,"esc":0,"closed":0,"ret":true}
+overlay user-menu {"p":1,"inside":true,"esc":30,"closed":0,"ret":false}
+overlay nav-drawer {"err":"TimeoutError: locator.focus: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"PP-GLB-01__hamburger\"]').first()\u001b[22m\n"}
+DS-SEL-01 1440 {"names":24,"nums":0} ovf false -> false 1440 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-SEL-01 390 {"names":29,"nums":0} ovf false -> true 560 cells {"clipped":21,"ellipsis":0,"sample":["spill: Priyanka Shah Northwind Transcontinental Wealth an","spill: Priyanka Shah Northwind Transcontinental Wealth an","spill: Priyanka Shah Northwind Transcontinental Wealth an","spill: Owen Pritchard\nowen.pritchard@ashcombehale.example"]}
+DS-ADM-01 1440 {"names":74,"nums":0} ovf false -> false 1440 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-ADM-01 390 {"names":99,"nums":0} ovf false -> false 390 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-KNW-06 1440 {"names":0,"nums":0} ovf false -> false 1440 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-KNW-06 390 {"names":0,"nums":0} ovf false -> false 390 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-LDR-01 1440 {"names":9,"nums":16} ovf false -> true 1457 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-LDR-01 390 {"names":9,"nums":16} ovf false -> true 431 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-BID-04 1440 {"names":1,"nums":2} ovf false -> false 1440 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-BID-04 390 {"names":1,"nums":2} ovf false -> false 390 cells {"clipped":0,"ellipsis":0,"sample":[]}
+DS-ADM-01 1 0 0 null 
+DS-ADM-02 0 0 0 null 
+DS-ADM-03 0 0 0 null 
+DS-ADM-04 3 3 0 1.25 
+DS-ADM-05 3 3 0 1.25 
+DS-ADM-06 3 3 0 1.25 
+DS-ADM-07 2 2 0 1.25 
+DS-ADM-08 3 3 0 1.25 
+DS-ADM-09 3 3 0 1.25 
+DS-ADM-10 1 1 0 1.25 
+DS-KNW-01 4 2 0 1.25 
+DS-ADM-11 0 0 0 null 
+DS-KNW-02 4 3 0 1.25 
+DS-KNW-03 1 0 0 1.25 
+DS-KNW-04 4 2 0 1.25 
+DS-KNW-05 4 2 0 1.25 
+DS-KNW-06 1 0 0 null 
+DS-KNW-07 1 0 0 null 
+DS-KNW-08 4 3 0 1.25 
+DS-DSK-01 7 0 0 1.25 
+DS-KNW-09 3 2 0 1.25 
+DS-SBX-01 10 10 0 1.25 
+DS-KNW-10 4 3 0 1.25 
+DS-KNW-11 1 0 0 1.25 
+DS-KNW-12 1 0 0 1.25 
+DS-KNW-13 0 0 0 null 
+DS-KNW-14 1 0 0 1.25 
+DS-STU-01 4 0 0 1.25 
+DS-STU-02 1 0 0 1.1 
+DS-STU-03 2 0 0 1.1 
+DS-STU-04 5 0 0 1.25 
+DS-SEL-01 0 0 0 null 
+DS-SEL-02 1 0 37 1.25 
+DS-SEL-03 7 0 0 1.25 
+DS-SEL-04 14 0 0 1.25 
+DS-SEL-05 7 0 0 1.1 
+DS-SEL-06 5 0 0 1.25 
+DS-SEL-07 4 0 6 1.25 
+DS-SEL-08 3 0 0 1.25 
+DS-SEL-09 0 0 134 null 
+DS-BID-01 0 0 0 null 
+DS-BID-02 0 0 0 null 
+DS-BID-03 0 0 0 null 
+DS-BID-04 1 0 3 1.85 
+DS-BID-05 1 0 3 1.85 
+DS-BID-06 3 0 0 1.25 
+DS-BID-07 1 0 3 1.85 
+DS-BID-08 2 0 0 1.25 
+DS-BID-09 5 0 0 1.25 
+DS-BID-10 2 0 0 1.25 
+DS-BID-11 1 0 0 1.1 
+DS-BID-12 0 0 0 null 
+DS-BID-13 2 0 0 1.25 
+DS-DSK-02 0 0 3 null 
+DS-DSK-03 0 0 5 null 
+DS-DSK-04 0 0 0 null 
+DS-SBX-02 0 0 1 null 
+DS-SBX-03 0 0 0 null 
+DS-SBX-04 1 0 23 null 
+DS-LDR-01 0 0 32 null 
+DS-LDR-02 2 0 15 1.25 
+DS-LDR-03 8 0 0 1.25 
+DS-ENB-01 3 2 0 1.25 
+DS-ENB-02 2 2 0 1.25 
+DS-MTG-01 0 0 0 null 
+DS-MTG-02 0 0 0 null 
+DS-MTG-03 0 0 0 null 
+DS-MTG-04 0 0 0 null 
+DS-PTR-01 3 3 0 1.25 
+DS-HOM-01 0 0 0 null 
+DS-GLB-12 0 0 0 null 

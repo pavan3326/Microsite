@@ -1,0 +1,54 @@
+{
+  "log": [
+    {
+      "journey_ms": 6508,
+      "step": "PLA readiness screen ready",
+      "clicks": 0,
+      "fields": 0,
+      "screens": 1
+    },
+    {
+      "journey_ms": 6664,
+      "step": "PLA check run: 6 of 6 checks passed",
+      "clicks": 1,
+      "fields": 0,
+      "screens": 1
+    },
+    {
+      "journey_ms": 11889,
+      "step": "PLP publish panel ready",
+      "clicks": 1,
+      "fields": 0,
+      "screens": 2
+    },
+    {
+      "journey_ms": 12077,
+      "step": "publish clicked, confirm dialogs: 0",
+      "clicks": 2,
+      "fields": 1,
+      "screens": 2
+    },
+    {
+      "journey_ms": 13601,
+      "step": "publish response received",
+      "clicks": 2,
+      "fields": 1,
+      "screens": 2
+    }
+  ],
+  "after": "Readiness check & publish line version\n\nVerify product-line completeness and publish a versioned snapshot to sales and presales teams.\n\nPRODUCT LINE\niGCB / Wealth\niGTB / Corporate Liquidity\neMACH.ai Core\nReadiness of iGCB / Wealth (v2027.7)\n6 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nIn place\n2 canonical answers, and the latest upload is validated.\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nIn place\n2 features mapped to the sandbox.\nStatus: Published · Last published by Samuel Osei\nPublish line version\n\nProduct-line version published.",
+  "toast": "(no toast host)",
+  "live": [
+    "Readiness, page loaded"
+  ],
+  "net": [
+    {
+      "ms": 6653,
+      "r": "200 POST /knowledge/readiness/actions/check?productLine=iGCB%20/%20Wealth {\"version\":6,\"publishedTag\":\"v2027.5\",\"status\":\"published\",\"checksPassed\":6,\"checksTotal\":6,\"note\":\"RC test release note\",\"publishedBy\":\"Samuel Osei\",\"publishedAt\":\"2026-12-10T14:12:38.397072100Z\",\"checks\":[{\"code\":\"regi"
+    },
+    {
+      "ms": 12090,
+      "r": "200 POST /knowledge/readiness/actions/publish?productLine=iGCB%20/%20Wealth {\"version\":7,\"publishedTag\":\"v2027.7\",\"status\":\"published\",\"checksPassed\":6,\"checksTotal\":6,\"note\":\"RC test release note\",\"publishedBy\":\"Samuel Osei\",\"publishedAt\":\"2026-12-10T14:13:41.964962500Z\",\"checks\":[{\"code\":\"regi"
+    }
+  ]
+}

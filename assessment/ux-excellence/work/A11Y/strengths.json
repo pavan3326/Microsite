@@ -1,0 +1,101 @@
+[
+ {
+  "id": "S-A11Y-001",
+  "title": "Shell gives skip link, one main landmark, heading focus and route announcement",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/lib/shell/skip-link.component.ts:5-22",
+   "app/ui/projects/wc-ui/src/lib/shell/app-shell.component.ts:33-45",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.ts:140-146",
+   "app/ui/projects/wc-ui/src/lib/shell/page-header.component.ts:42"
+  ],
+  "why_keep": "Every page gets WCAG 2.4.1 and route-change focus for free. Keep pages on wc-page-header so the h1 stays focusable."
+ },
+ {
+  "id": "S-A11Y-002",
+  "title": "Dialogs, panels and drawers trap and restore focus",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/lib/overlays/dialog.ts:86-88",
+   "app/ui/projects/wc-ui/src/lib/overlays/dialog.ts:115-119",
+   "app/ui/projects/wc-ui/src/lib/overlays/side-panel.ts:117-147",
+   "app/ui/projects/wc-ui/src/lib/shell/right-panel.component.ts:26-31",
+   "app/ui/projects/wc-ui/src/lib/shell/nav-drawer.component.ts:23-30"
+  ],
+  "why_keep": "MatDialog and CDK focus traps with restoreFocus and alertdialog confirms. No feature builds its own modal."
+ },
+ {
+  "id": "S-A11Y-003",
+  "title": "Icon buttons cannot ship without a name and meet target sizes",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/lib/actions/icon-button.component.ts:28-45",
+   "app/ui/projects/wc-ui/src/lib/actions/icon-button.component.ts:110-117",
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:224-250"
+  ],
+  "why_keep": "label is required and throws in dev; the tooltip mirrors the name. 24 px minimum (WCAG 2.5.8), 44 px on coarse pointers."
+ },
+ {
+  "id": "S-A11Y-004",
+  "title": "Light theme token pairs pass AA, with ratios recorded in the tokens",
+  "evidence": [
+   "work/A11Y/contrast_pairs.csv",
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:79",
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:103-112"
+  ],
+  "why_keep": "All light text and status pairs we computed pass 4.5:1 (lowest 4.56:1 for placeholder) and the focus ring is 3.13 to 3.57:1. The comments record the ratio behind each choice."
+ },
+ {
+  "id": "S-A11Y-005",
+  "title": "Reduced motion handled at token level",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:285-296",
+   "app/ui/projects/wc-ui/src/lib/domain/highcharts-setup.ts:72",
+   "app/ui/projects/deal-room/src/app/shell/invite/invite.page.scss:26"
+  ],
+  "why_keep": "One media query zeroes every motion token, so components inherit it."
+ },
+ {
+  "id": "S-A11Y-006",
+  "title": "Core pages: complete text keys and a clean heading outline",
+  "evidence": [
+   "work/A11Y/a11y_checks.csv rows I18N-02 and A11Y-04"
+  ],
+  "why_keep": "About 3,000 literal key uses across both apps resolve with 0 missing. Every routed page has one h1 from wc-page-header and h2/h3 below it, with no skipped levels."
+ },
+ {
+  "id": "S-A11Y-007",
+  "title": "Single-key shortcuts can be turned off and never fire in text fields",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:804-820",
+   "app/ui/projects/wc-core/src/lib/preferences/preferences.service.ts:13"
+  ],
+  "why_keep": "Meets WCAG 2.1.4 while keeping the expert-speed keyboard model from design/04_design_rationale.md line 29."
+ },
+ {
+  "id": "S-A11Y-008",
+  "title": "Room fit summary never relies on colour; section tabs use the right pattern",
+  "evidence": [
+   "app/ui/projects/deal-room/src/app/features/room/fit.page.html:28-40",
+   "app/ui/projects/deal-room/src/room-tokens.scss:1-6",
+   "app/ui/projects/deal-room/src/app/features/room/section-tabs.component.ts:16-22"
+  ],
+  "why_keep": "Code letter, label and count sit beside each swatch; the bar is aria-hidden. Section tabs are a nav of links with aria-current, right for page switching."
+ },
+ {
+  "id": "S-A11Y-009",
+  "title": "No click-only custom controls in feature code",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/lib/table/data-table.component.html:169-178",
+   "app/ui/projects/wc-ui/src/lib/table/data-table.component.html:372-383",
+   "app/ui/projects/wc-ui/src/lib/forms/segmented.component.ts:14"
+  ],
+  "why_keep": "Only backdrops and the field box carry click handlers outside buttons and links. Table rows use roving tabindex with key handling."
+ },
+ {
+  "id": "S-A11Y-010",
+  "title": "Sign-in forms use wc-field and autocomplete tokens",
+  "evidence": [
+   "app/ui/projects/studio/src/app/shell/login/login.page.html:65-67",
+   "app/ui/projects/deal-room/src/app/shell/login/login.page.html:60-65"
+  ],
+  "why_keep": "Meets WCAG 1.3.5 and lets password managers work."
+ }
+]

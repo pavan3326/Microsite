@@ -1,0 +1,67 @@
+{
+  "drafts": 150,
+  "absorbed_by_merge": 40,
+  "refuted": 0,
+  "final": 110,
+  "by_severity": {
+    "UX-BLOCKER": 1,
+    "UX-HIGH": 16,
+    "UX-MEDIUM": 49,
+    "UX-LOW": 42,
+    "UX-FUTURE": 2
+  },
+  "by_class": {
+    "Business requirement gap": 22,
+    "Implementation inconsistency": 22,
+    "Security or privacy concern": 5,
+    "Confirmed usability friction": 18,
+    "Accessibility issue": 14,
+    "Confirmed defect": 11,
+    "Design system debt": 7,
+    "Enhancement opportunity": 2,
+    "Unable to verify": 3,
+    "Documentation discrepancy": 4,
+    "Future capability": 2
+  },
+  "by_env": {
+    "H2 only": 33,
+    "Static analysis": 73,
+    "Environment-dependent": 4
+  },
+  "by_workstream": {
+    "DISC": 8,
+    "BIZ": 8,
+    "PER": 8,
+    "ROOM": 15,
+    "INT": 11,
+    "A11Y": 11,
+    "TECH": 10,
+    "AI": 8,
+    "DSY": 9,
+    "RUN-CONFIRM": 5,
+    "RUN-VISUAL": 10,
+    "RUN-ROOM": 7
+  },
+  "runtime_checked": 34,
+  "strengths": 102,
+  "themes": {
+    "TH-01 Two stores per object": [
+      "UXF-001",
+      "UXF-009",
+      "UXF-018",
+      "UXF-004",
+      "UXF-002",
+      "UXF-005",
+      "UXF-010",
+      "UXF-067"
+    ],
+    "TH-02 Legacy page kits bypass shared components": [
+      "UXF-043",
+      "UXF-015",
+      "UXF-046",
+      "UXF-047",
+      "UXF-044",
+      "UXF-042"
+    ]
+  }
+}

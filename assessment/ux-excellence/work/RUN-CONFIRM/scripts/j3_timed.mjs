@@ -1,0 +1,18 @@
+import {launch,ctx,shot,S,save} from './lib.mjs';
+const b=await launch(); const log=[]; let clicks=0, fields=0, screens=0; const J0=Date.now(); const jm=s=>log.push({journey_ms:Date.now()-J0,step:s,clicks,fields,screens});
+const net=[]; const hook=p=>p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push({ms:Date.now()-J0,r:r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,220)}); });
+let c=await ctx(b); let p=await c.newPage(); p.setDefaultTimeout(15000); hook(p);
+await p.goto(S+'/knowledge/ds-knw-11?demoUser=pla',{waitUntil:'domcontentloaded'}); screens++;
+await p.getByTestId('DS-KNW-11__run').waitFor(); jm('PLA readiness screen ready');
+const resp=p.waitForResponse(r=>r.url().includes('/readiness/actions/check')); await p.getByTestId('DS-KNW-11__run').click(); clicks++; await resp; jm('PLA check run: '+(await p.getByTestId('DS-KNW-11__count').innerText()));
+await c.close(); c=await ctx(b); p=await c.newPage(); p.setDefaultTimeout(15000); hook(p);
+await p.goto(S+'/knowledge/ds-knw-11?demoUser=plp',{waitUntil:'domcontentloaded'}); screens++;
+await p.getByTestId('DS-KNW-11__publish').waitFor(); jm('PLP publish panel ready');
+await p.locator('main input').first().fill('RC test release note'); fields++;
+const pr=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/knowledge/'),{timeout:15000});
+await p.getByTestId('DS-KNW-11__publish').click(); clicks++;
+const dlg=await p.locator('[role=dialog],[role=alertdialog]').count(); jm('publish clicked, confirm dialogs: '+dlg);
+await pr.catch(()=>null); await p.waitForTimeout(1500); jm('publish response received');
+const after=(await p.locator('main').innerText()).slice(0,1500); const toast=await p.locator('wc-toast-host').innerText({timeout:2000}).catch(()=>'(no toast host)'); const live=await p.locator('[aria-live]').allInnerTexts();
+await shot(p,'j3_knw11_published_plp_1440_light');
+const r={log,after,toast,live,net}; console.log(JSON.stringify(r,null,1)); save('j3_timed',r); await b.close();

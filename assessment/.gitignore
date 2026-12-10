@@ -1,0 +1,4 @@
+# The review ZIP repackages files already committed here; rebuild with: python -I ux-excellence/tools/build_zip.py
+*.zip
+_zip_stage/
+__pycache__/

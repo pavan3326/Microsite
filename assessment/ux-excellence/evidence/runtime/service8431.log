@@ -1,0 +1,78 @@
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-10T11:04:50.871Z  INFO 20764 --- [deal-studio-api] [           main] c.i.dealstudio.DealStudioApplication     : Starting DealStudioApplication v0.1.0 using Java 21.0.4 with PID 20764 (D:\Microsite\Deal_Studio\app\api\target\deal-studio-api-0.1.0.jar started by pavan1.kallur in D:\Microsite\Deal_Studio\app\api)
+2026-12-10T11:04:50.876Z  INFO 20764 --- [deal-studio-api] [           main] c.i.dealstudio.DealStudioApplication     : The following 1 profile is active: "local"
+2026-12-10T11:04:56.212Z  INFO 20764 --- [deal-studio-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8431 (http)
+2026-12-10T11:04:56.240Z  INFO 20764 --- [deal-studio-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T11:04:56.241Z  INFO 20764 --- [deal-studio-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-10T11:04:56.442Z  INFO 20764 --- [deal-studio-api] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T11:04:56.444Z  INFO 20764 --- [deal-studio-api] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5423 ms
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+2026-12-10T11:04:57.871Z  INFO 20764 --- [deal-studio-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-10T11:04:59.010Z  INFO 20764 --- [deal-studio-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:dealstudio user=SA
+2026-12-10T11:04:59.014Z  INFO 20764 --- [deal-studio-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-10T11:04:59.244Z  INFO 20764 --- [deal-studio-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:dealstudio (H2 2.2)
+2026-12-10T11:04:59.287Z  WARN 20764 --- [deal-studio-api] [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: H2 2.2.224 is newer than this version of Flyway and support has not been tested. The latest supported version of H2 is 2.2.220.
+2026-12-10T11:04:59.566Z  INFO 20764 --- [deal-studio-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-10T11:04:59.580Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 43 migrations (execution time 00:00.250s)
+2026-12-10T11:04:59.597Z  INFO 20764 --- [deal-studio-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-10T11:04:59.729Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-10T11:04:59.769Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - foundation"
+2026-12-10T11:05:00.282Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - bid"
+2026-12-10T11:05:00.428Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "3 - seed access"
+2026-12-10T11:05:00.581Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "4 - audit insert only"
+2026-12-10T11:05:00.705Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "5 - seed policy"
+2026-12-10T11:05:01.301Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "100 - demo bid"
+2026-12-10T11:05:01.503Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "101 - line signed kinds"
+2026-12-10T11:05:01.567Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "102 - four eyes"
+2026-12-10T11:05:01.668Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "103 - meetings"
+2026-12-10T11:05:01.798Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "104 - seed meetings"
+2026-12-10T11:05:01.824Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "105 - demo meetings"
+2026-12-10T11:05:01.857Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "106 - session sign out"
+2026-12-10T11:05:01.893Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "107 - demo people"
+2026-12-10T11:05:01.911Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "110 - bid setup"
+2026-12-10T11:05:01.988Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "111 - seed bid templates"
+2026-12-10T11:05:02.021Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "112 - demo opportunities"
+2026-12-10T11:05:02.037Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "120 - submission decision"
+2026-12-10T11:05:02.066Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "121 - demo bid ready"
+2026-12-10T11:05:02.195Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "125 - workflow documents"
+2026-12-10T11:05:02.252Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "130 - admin"
+2026-12-10T11:05:02.461Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "131 - demo admin"
+2026-12-10T11:05:02.486Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "140 - library"
+2026-12-10T11:05:02.554Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "141 - demo library"
+2026-12-10T11:05:02.598Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "150 - room"
+2026-12-10T11:05:02.672Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "151 - demo room"
+2026-12-10T11:05:02.720Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "160 - demo bid complete"
+2026-12-10T11:05:02.840Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "161 - demo meetings story"
+2026-12-10T11:05:02.847Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "162 - demo release words"
+2026-12-10T11:05:02.857Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "163 - demo partner"
+2026-12-10T11:05:02.904Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "170 - pursuit"
+2026-12-10T11:05:02.981Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "171 - demo pursuit"
+2026-12-10T11:05:03.040Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "172 - engagement"
+2026-12-10T11:05:03.074Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "173 - demo engagement"
+2026-12-10T11:05:03.241Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "190 - knowledge"
+2026-12-10T11:05:03.406Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "191 - demo knowledge"
+2026-12-10T11:05:03.427Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "200 - enablement partner"
+2026-12-10T11:05:03.462Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "201 - demo enablement partner"
+2026-12-10T11:05:03.528Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "202 - admin governance"
+2026-12-10T11:05:03.559Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "203 - demo admin governance"
+2026-12-10T11:05:03.615Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "210 - bid workbench extras"
+2026-12-10T11:05:03.772Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "211 - demo bid workbench extras"
+2026-12-10T11:05:03.855Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "212 - role name sales lead"
+2026-12-10T11:05:04.065Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" with repeatable migration "screen policy"
+2026-12-10T11:05:04.298Z  INFO 20764 --- [deal-studio-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 43 migrations to schema "PUBLIC", now at version v212 (execution time 00:03.005s)
+2026-12-10T11:05:07.396Z  INFO 20764 --- [deal-studio-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8431 (http) with context path '/'
+2026-12-10T11:05:07.411Z  INFO 20764 --- [deal-studio-api] [           main] c.i.dealstudio.DealStudioApplication     : Started DealStudioApplication in 17.844 seconds (process running for 20.02)
+2026-12-10T11:05:07.871Z  INFO 20764 --- [deal-studio-api] [           main] c.i.dealstudio.room.RoomPublisher        : Room ROOM-1001 version 3 built and live (5 requirements shared)
+2026-12-10T11:05:15.975Z  INFO 20764 --- [deal-studio-api] [nio-8431-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T11:05:15.976Z  INFO 20764 --- [deal-studio-api] [nio-8431-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T11:05:15.978Z  INFO 20764 --- [deal-studio-api] [nio-8431-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms

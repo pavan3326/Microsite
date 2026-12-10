@@ -1,0 +1,1442 @@
+[
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 2989,
+  "networkIdleMs": 4617,
+  "navTiming": {
+   "dcl": 2972,
+   "load": 2973
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 2964,
+  "networkIdleMs": 3736,
+  "navTiming": {
+   "dcl": 2959,
+   "load": 2961
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3085,
+  "networkIdleMs": 3849,
+  "navTiming": {
+   "dcl": 3079,
+   "load": 3081
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 2597,
+  "networkIdleMs": 3358,
+  "navTiming": {
+   "dcl": 2591,
+   "load": 2593
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3009,
+  "networkIdleMs": 3773,
+  "navTiming": {
+   "dcl": 3002,
+   "load": 3005
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 2637,
+  "networkIdleMs": 3403,
+  "navTiming": {
+   "dcl": 2630,
+   "load": 2632
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3316,
+  "networkIdleMs": 4089,
+  "navTiming": {
+   "dcl": 3311,
+   "load": 3313
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3108,
+  "networkIdleMs": 3884,
+  "navTiming": {
+   "dcl": 3103,
+   "load": 3106
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3368,
+  "networkIdleMs": 4129,
+  "navTiming": {
+   "dcl": 3343,
+   "load": 3344
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3743,
+  "networkIdleMs": 4516,
+  "navTiming": {
+   "dcl": 3737,
+   "load": 3739
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3660,
+  "networkIdleMs": 4515,
+  "navTiming": {
+   "dcl": 3655,
+   "load": 3657
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3862,
+  "networkIdleMs": 4639,
+  "navTiming": {
+   "dcl": 3857,
+   "load": 3860
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3522,
+  "networkIdleMs": 4295,
+  "navTiming": {
+   "dcl": 3516,
+   "load": 3519
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3806,
+  "networkIdleMs": 4646,
+  "navTiming": {
+   "dcl": 3799,
+   "load": 3801
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3009,
+  "networkIdleMs": 3786,
+  "navTiming": {
+   "dcl": 3004,
+   "load": 3005
+  }
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3188,
+  "networkIdleMs": 3949,
+  "navTiming": {
+   "dcl": 3184,
+   "load": 3186
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3180,
+  "networkIdleMs": 3956,
+  "navTiming": {
+   "dcl": 3167,
+   "load": 3169
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3822,
+  "networkIdleMs": 4642,
+  "navTiming": {
+   "dcl": 3818,
+   "load": 3820
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4540,
+  "networkIdleMs": 5323,
+  "navTiming": {
+   "dcl": 4534,
+   "load": 4536
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4628,
+  "networkIdleMs": 5396,
+  "navTiming": {
+   "dcl": 4600,
+   "load": 4602
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3814,
+  "networkIdleMs": 4686,
+  "navTiming": {
+   "dcl": 3802,
+   "load": 3806
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3615,
+  "networkIdleMs": 4406,
+  "navTiming": {
+   "dcl": 3608,
+   "load": 3610
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3238,
+  "networkIdleMs": 4016,
+  "navTiming": {
+   "dcl": 3231,
+   "load": 3233
+  }
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 2656,
+  "networkIdleMs": 3423,
+  "navTiming": {
+   "dcl": 2646,
+   "load": 2647
+  }
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3220,
+  "networkIdleMs": 3995,
+  "navTiming": {
+   "dcl": 3212,
+   "load": 3214
+  }
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3486,
+  "networkIdleMs": 4225,
+  "navTiming": {
+   "dcl": 3417,
+   "load": 3432
+  }
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3840,
+  "networkIdleMs": 4680,
+  "navTiming": {
+   "dcl": 3833,
+   "load": 3837
+  }
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3824,
+  "networkIdleMs": 4646,
+  "navTiming": {
+   "dcl": 3815,
+   "load": 3817
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4820,
+  "networkIdleMs": 7587,
+  "navTiming": {
+   "dcl": 4808,
+   "load": 4810
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3434,
+  "networkIdleMs": 4226,
+  "navTiming": {
+   "dcl": 3411,
+   "load": 3413
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3338,
+  "networkIdleMs": 4128,
+  "navTiming": {
+   "dcl": 3334,
+   "load": 3336
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3461,
+  "networkIdleMs": 4273,
+  "navTiming": {
+   "dcl": 3455,
+   "load": 3457
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3779,
+  "networkIdleMs": 4586,
+  "navTiming": {
+   "dcl": 3773,
+   "load": 3775
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3928,
+  "networkIdleMs": 4742,
+  "navTiming": {
+   "dcl": 3868,
+   "load": 3869
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3783,
+  "networkIdleMs": 4593,
+  "navTiming": {
+   "dcl": 3778,
+   "load": 3780
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3971,
+  "networkIdleMs": 4779,
+  "navTiming": {
+   "dcl": 3953,
+   "load": 3954
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3237,
+  "networkIdleMs": 4016,
+  "navTiming": {
+   "dcl": 3229,
+   "load": 3231
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3638,
+  "networkIdleMs": 4596,
+  "navTiming": {
+   "dcl": 3565,
+   "load": 3567
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4882,
+  "networkIdleMs": 5939,
+  "navTiming": {
+   "dcl": 4817,
+   "load": 4819
+  }
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 6187,
+  "networkIdleMs": 7199,
+  "navTiming": {
+   "dcl": 6168,
+   "load": 6170
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4308,
+  "networkIdleMs": 5575,
+  "navTiming": {
+   "dcl": 4304,
+   "load": 4306
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 5211,
+  "networkIdleMs": 6112,
+  "navTiming": {
+   "dcl": 5200,
+   "load": 5206
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3825,
+  "networkIdleMs": 4589,
+  "navTiming": {
+   "dcl": 3817,
+   "load": 3819
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4659,
+  "networkIdleMs": 5796,
+  "navTiming": {
+   "dcl": 4606,
+   "load": 4607
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4313,
+  "networkIdleMs": 5220,
+  "navTiming": {
+   "dcl": 4250,
+   "load": 4252
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 6165,
+  "networkIdleMs": 7609,
+  "navTiming": {
+   "dcl": 6162,
+   "load": 6163
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 5238,
+  "networkIdleMs": 6141,
+  "navTiming": {
+   "dcl": 5175,
+   "load": 5176
+  }
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 5382,
+  "networkIdleMs": 6249,
+  "navTiming": {
+   "dcl": 5373,
+   "load": 5375
+  }
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4364,
+  "networkIdleMs": 5781,
+  "navTiming": {
+   "dcl": 4335,
+   "load": 4336
+  }
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4953,
+  "networkIdleMs": 9448,
+  "navTiming": {
+   "dcl": 4926,
+   "load": 4928
+  }
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3947,
+  "networkIdleMs": 4819,
+  "navTiming": {
+   "dcl": 3944,
+   "load": 3946
+  }
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4504,
+  "networkIdleMs": 5361,
+  "navTiming": {
+   "dcl": 4492,
+   "load": 4494
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4499,
+  "networkIdleMs": 5492,
+  "navTiming": {
+   "dcl": 4493,
+   "load": 4495
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4902,
+  "networkIdleMs": 5862,
+  "navTiming": {
+   "dcl": 4897,
+   "load": 4899
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3397,
+  "networkIdleMs": 4450,
+  "navTiming": {
+   "dcl": 3354,
+   "load": 3355
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4791,
+  "networkIdleMs": 5795,
+  "navTiming": {
+   "dcl": 4761,
+   "load": 4765
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4875,
+  "networkIdleMs": 5777,
+  "navTiming": {
+   "dcl": 4868,
+   "load": 4874
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4226,
+  "networkIdleMs": 5189,
+  "navTiming": {
+   "dcl": 4195,
+   "load": 4197
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3838,
+  "networkIdleMs": 4911,
+  "navTiming": {
+   "dcl": 3826,
+   "load": 3829
+  }
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3752,
+  "networkIdleMs": 4575,
+  "navTiming": {
+   "dcl": 3734,
+   "load": 3736
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4586,
+  "networkIdleMs": 5560,
+  "navTiming": {
+   "dcl": 4579,
+   "load": 4581
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4980,
+  "networkIdleMs": 5870,
+  "navTiming": {
+   "dcl": 4975,
+   "load": 4977
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 6292,
+  "networkIdleMs": 7189,
+  "navTiming": {
+   "dcl": 6285,
+   "load": 6289
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 6271,
+  "networkIdleMs": 7398,
+  "navTiming": {
+   "dcl": 6222,
+   "load": 6224
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 5148,
+  "networkIdleMs": 6117,
+  "navTiming": {
+   "dcl": 5141,
+   "load": 5144
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4638,
+  "networkIdleMs": 5541,
+  "navTiming": {
+   "dcl": 4627,
+   "load": 4629
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4552,
+  "networkIdleMs": 5432,
+  "navTiming": {
+   "dcl": 4522,
+   "load": 4525
+  }
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4054,
+  "networkIdleMs": 4864,
+  "navTiming": {
+   "dcl": 4048,
+   "load": 4050
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4341,
+  "networkIdleMs": 5522,
+  "navTiming": {
+   "dcl": 4308,
+   "load": 4310
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3337,
+  "networkIdleMs": 4311,
+  "navTiming": {
+   "dcl": 3324,
+   "load": 3327
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3259,
+  "networkIdleMs": 4180,
+  "navTiming": {
+   "dcl": 3252,
+   "load": 3255
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4026,
+  "networkIdleMs": 4939,
+  "navTiming": {
+   "dcl": 4021,
+   "load": 4023
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3467,
+  "networkIdleMs": 4377,
+  "navTiming": {
+   "dcl": 3448,
+   "load": 3450
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3622,
+  "networkIdleMs": 4542,
+  "navTiming": {
+   "dcl": 3594,
+   "load": 3596
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3365,
+  "networkIdleMs": 4341,
+  "navTiming": {
+   "dcl": 3332,
+   "load": 3334
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3791,
+  "networkIdleMs": 4724,
+  "navTiming": {
+   "dcl": 3772,
+   "load": 3774
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3179,
+  "networkIdleMs": 4123,
+  "navTiming": {
+   "dcl": 3122,
+   "load": 3125
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3112,
+  "networkIdleMs": 3994,
+  "navTiming": {
+   "dcl": 3104,
+   "load": 3106
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3115,
+  "networkIdleMs": 3999,
+  "navTiming": {
+   "dcl": 3088,
+   "load": 3090
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3445,
+  "networkIdleMs": 4361,
+  "navTiming": {
+   "dcl": 3434,
+   "load": 3436
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3276,
+  "networkIdleMs": 4118,
+  "navTiming": {
+   "dcl": 3269,
+   "load": 3271
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3425,
+  "networkIdleMs": 4307,
+  "navTiming": {
+   "dcl": 3422,
+   "load": 3425
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3309,
+  "networkIdleMs": 4166,
+  "navTiming": {
+   "dcl": 3291,
+   "load": 3293
+  }
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3167,
+  "networkIdleMs": 4032,
+  "navTiming": {
+   "dcl": 3161,
+   "load": 3163
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3069,
+  "networkIdleMs": 3912,
+  "navTiming": {
+   "dcl": 3065,
+   "load": 3067
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3151,
+  "networkIdleMs": 3941,
+  "navTiming": {
+   "dcl": 3146,
+   "load": 3148
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3535,
+  "networkIdleMs": 4324,
+  "navTiming": {
+   "dcl": 3532,
+   "load": 3533
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3388,
+  "networkIdleMs": 4156,
+  "navTiming": {
+   "dcl": 3384,
+   "load": 3385
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4005,
+  "networkIdleMs": 4781,
+  "navTiming": {
+   "dcl": 3997,
+   "load": 3999
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3507,
+  "networkIdleMs": 4307,
+  "navTiming": {
+   "dcl": 3503,
+   "load": 3505
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3437,
+  "networkIdleMs": 4268,
+  "navTiming": {
+   "dcl": 3432,
+   "load": 3434
+  }
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3241,
+  "networkIdleMs": 4001,
+  "navTiming": {
+   "dcl": 3237,
+   "load": 3239
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3520,
+  "networkIdleMs": 4311,
+  "navTiming": {
+   "dcl": 3515,
+   "load": 3516
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3634,
+  "networkIdleMs": 4543,
+  "navTiming": {
+   "dcl": 3630,
+   "load": 3631
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3599,
+  "networkIdleMs": 4347,
+  "navTiming": {
+   "dcl": 3557,
+   "load": 3559
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3963,
+  "networkIdleMs": 4745,
+  "navTiming": {
+   "dcl": 3958,
+   "load": 3960
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3110,
+  "networkIdleMs": 3878,
+  "navTiming": {
+   "dcl": 3107,
+   "load": 3109
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3610,
+  "networkIdleMs": 4321,
+  "navTiming": {
+   "dcl": 3530,
+   "load": 3531
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3071,
+  "networkIdleMs": 3835,
+  "navTiming": {
+   "dcl": 3058,
+   "load": 3060
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3918,
+  "networkIdleMs": 4706,
+  "navTiming": {
+   "dcl": 3903,
+   "load": 3904
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4815,
+  "networkIdleMs": 5730,
+  "navTiming": {
+   "dcl": 4810,
+   "load": 4812
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3702,
+  "networkIdleMs": 4573,
+  "navTiming": {
+   "dcl": 3691,
+   "load": 3692
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3180,
+  "networkIdleMs": 4004,
+  "navTiming": {
+   "dcl": 3164,
+   "load": 3166
+  }
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4082,
+  "networkIdleMs": 4950,
+  "navTiming": {
+   "dcl": 4077,
+   "load": 4079
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4348,
+  "networkIdleMs": 5196,
+  "navTiming": {
+   "dcl": 4323,
+   "load": 4324
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4669,
+  "networkIdleMs": 5492,
+  "navTiming": {
+   "dcl": 4645,
+   "load": 4647
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 5831,
+  "networkIdleMs": 6727,
+  "navTiming": {
+   "dcl": 5826,
+   "load": 5828
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 5850,
+  "networkIdleMs": 6662,
+  "navTiming": {
+   "dcl": 5847,
+   "load": 5849
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3891,
+  "networkIdleMs": 4761,
+  "navTiming": {
+   "dcl": 3887,
+   "load": 3888
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4564,
+  "networkIdleMs": 5368,
+  "navTiming": {
+   "dcl": 4556,
+   "load": 4558
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 4689,
+  "networkIdleMs": 5575,
+  "navTiming": {
+   "dcl": 4683,
+   "load": 4685
+  }
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 4890,
+  "networkIdleMs": 5900,
+  "navTiming": {
+   "dcl": 4855,
+   "load": 4857
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3423,
+  "networkIdleMs": 4248,
+  "navTiming": {
+   "dcl": 3393,
+   "load": 3394
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3919,
+  "networkIdleMs": 4780,
+  "navTiming": {
+   "dcl": 3896,
+   "load": 3897
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3503,
+  "networkIdleMs": 4325,
+  "navTiming": {
+   "dcl": 3494,
+   "load": 3496
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3505,
+  "networkIdleMs": 4491,
+  "navTiming": {
+   "dcl": 3501,
+   "load": 3503
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3141,
+  "networkIdleMs": 3995,
+  "navTiming": {
+   "dcl": 3120,
+   "load": 3122
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 6156,
+  "networkIdleMs": 7143,
+  "navTiming": {
+   "dcl": 6152,
+   "load": 6154
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "gotoDomContentLoadedMs": 3677,
+  "networkIdleMs": 4491,
+  "navTiming": {
+   "dcl": 3662,
+   "load": 3664
+  }
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "gotoDomContentLoadedMs": 3428,
+  "networkIdleMs": 4356,
+  "navTiming": {
+   "dcl": 3422,
+   "load": 3424
+  }
+ }
+]

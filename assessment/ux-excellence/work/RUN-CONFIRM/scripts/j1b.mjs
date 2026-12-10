@@ -1,0 +1,17 @@
+import {launch,ctx,go,shot,text,S,save} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage();
+const net=[]; p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,300)); });
+await go(p,S+'/presales/ds-bid-01?demoUser=bid',4000);
+const m=p.locator('main');
+const pick=async(trigger,optRe)=>{ await m.locator('mat-select').filter({hasText:trigger}).first().click(); await p.waitForTimeout(500); const o=p.locator('[role=option]'); const all=await o.allInnerTexts(); await o.filter({hasText:optRe}).first().click(); await p.waitForTimeout(400); return all; };
+await pick('Choose an opportunity',/Harrowgate/);
+const t=m.locator('input'); await t.nth(0).fill('29/01/2027'); await t.nth(0).blur(); await t.nth(1).fill('17:00'); await t.nth(1).blur();
+const tz=await pick('Select',/London/).catch(e=>'tzfail'); console.log('tz opts', Array.isArray(tz)?tz.slice(0,8):tz);
+const sc=await pick('Select',/./).catch(e=>'scfail'); console.log('scale opts',sc);
+console.log('VALUES',await t.nth(0).inputValue(), await t.nth(1).inputValue());
+console.log((await m.innerText()).slice(0,1500));
+await p.getByTestId('DS-BID-01__next').click(); await p.waitForTimeout(1500);
+console.log('STEP2\n',(await m.innerText()).slice(0,2500));
+console.log((await m.locator('input,button,mat-select').evaluateAll(es=>es.map(e=>e.tagName+'|'+(e.getAttribute('data-testid')||'')+'|'+(e.getAttribute('aria-label')||e.innerText||e.value||'').slice(0,40).replace(/\n/g,' ')))).join('\n'));
+await shot(p,'j1_bid01_step2_bid_1440_light');
+console.log(net.join('\n')); await b.close();

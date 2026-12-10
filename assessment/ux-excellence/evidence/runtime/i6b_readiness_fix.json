@@ -1,0 +1,53 @@
+{
+  "fixUrl": "http://127.0.0.1:4320/knowledge/ds-knw-02?productLine=iGCB%20%2F%20Wealth",
+  "pickerValue": "iGCB / Wealth",
+  "afterUpload": "\nStandard upload template (non-MSOCK)\nUpload structured knowledge batches for product lines without an MSOCK feed and fix rejected rows.\nPRODUCT LINE\niGCB / Wealth\niGTB / Corporate Liquidity\neMACH.ai Core\nUpload standard knowledge template\nRecord upload batch\nUpload history (2)\nWealth-corrected-batch-RC.xlsx\nvalidated\n50 accepted · 0 rejected · Uploaded by Omar Haddad\niGCB---Wealth-Template.xlsx\nneeds_fix\n48 accepted · 2 rejected · Uploaded by Product Line Admin\nUpload batch recorded.\nKnowledge upload, page loaded",
+  "uploadShot": "evidence/screenshots/run-confirm/i6_knw02_corrected_pla_1440_light.png",
+  "backUrl": "http://127.0.0.1:4320/knowledge/ds-knw-11",
+  "selectedLine": "iGCB / Wealth",
+  "beforeRerun": "Readiness of iGCB / Wealth (v2027.1)\n6 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nIn place\n2 canonical answers, and the latest upload is validated.\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nIn place\n2 features mapped to the sandbox.\nStatus: Ready to publish\nRun readiness check",
+  "afterRerun": "Readiness of iGCB / Wealth (v2027.1)\n6 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nIn place\n2 canonical answers, and the latest upload is validated.\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nIn place\n2 features mapped to the sandbox.\nStatus: Ready to publish\nRun readiness check",
+  "rerunShot": "evidence/screenshots/run-confirm/i6_knw11_after_fix_pla_1440_light.png",
+  "adm11": "\nProduct lines\nThe lines we sell, where they sell and what the studio needs to answer for them.\nAn administrator registers a line. The line's own administrator then adds the summary, the release we quote against and where its knowledge comes from.\nProduct lines, 3 lines\nLine\tRegions\tOpportunity types\tDetails\t\nActions\neMACH.ai Custody\nCapital Markets business unit\n\tAsia Pacific\tPrivate banking\t\nDetails to add\nMissing: 3 of 3\n\t\neMACH.ai Lending\nWealth business unit\n\tUnited Kingdom\tRetail\t\nDetails to add\nMissing: 3 of 3\n\t\neMACH.ai Wealth\nWealth business unit · yours\n\tMiddle East, United Kingdom\tIslamic, Private banking, Retail, Trust\t\nReady\n\t\nProduct lines, page loaded",
+  "adm11controls": [
+    {
+      "tag": "WC-DATA-TABLE",
+      "tid": "DS-ADM-11__lines",
+      "name": "Product lines, 3 lines\nLine\tRegions\tOpportunity types\tDetail",
+      "href": null
+    },
+    {
+      "tag": "BUTTON",
+      "tid": "DS-ADM-11__open-EMACH_CUSTODY",
+      "name": "eMACH.ai Custody",
+      "href": null,
+      "type": "button"
+    },
+    {
+      "tag": "BUTTON",
+      "tid": "DS-ADM-11__open-EMACH_LENDING",
+      "name": "eMACH.ai Lending",
+      "href": null,
+      "type": "button"
+    },
+    {
+      "tag": "BUTTON",
+      "tid": "DS-ADM-11__open-EMACH_WEALTH",
+      "name": "eMACH.ai Wealth",
+      "href": null,
+      "type": "button"
+    },
+    {
+      "tag": "BUTTON",
+      "tid": null,
+      "name": "More actions for eMACH.ai Wealth",
+      "href": null,
+      "type": "button"
+    }
+  ],
+  "adm11shot": "evidence/screenshots/run-confirm/i6_adm11_pla_1440_light.png",
+  "net": [
+    "201 POST /knowledge/uploads?productLine=iGCB%20/%20Wealth {\"id\":\"UPL-2\",\"version\":1,\"fileName\":\"Wealth-corrected-batch-RC.xlsx\",\"rowsAccepted\":50,\"rowsRejected\":0,\"status\":\"validated\",\"uploadedBy\":\"Omar Haddad\",\"uploadedAt\":\"2026-12-10T13:31:41.245173800Z\"}",
+    "200 POST /knowledge/readiness/actions/check?productLine=iGCB%20/%20Wealth {\"version\":3,\"publishedTag\":\"v2027.1\",\"status\":\"ready_to_publish\",\"checksPassed\":6,\"checksTotal\":6,\"note\":\"All mandatory journeys, features, security answers, and proof consents verified.\",\"checks\":[{\"code\":\"registration\",\"label\":\"Registration\",\"passed\":true,\"detail\":\"The line is registered in the s"
+  ]
+}

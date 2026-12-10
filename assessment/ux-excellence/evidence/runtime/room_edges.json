@@ -1,0 +1,1286 @@
+[
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-missing",
+  "route": "/invite",
+  "persona": null,
+  "width": 1440,
+  "url": "/invite",
+  "h1": "Open the room from your email",
+  "text": "eMACH.ai\nDeal Room\nOpen the room from your email\n\nYour invitation email holds a personal link. Open it on this device to come in.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 3285,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-missing_NONE_1440_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-invalid",
+  "route": "/invite?token=not-a-real-token-123",
+  "persona": null,
+  "width": 1440,
+  "url": "/invite",
+  "h1": "We cannot open the room from this link",
+  "text": "eMACH.ai\nDeal Room\nWe cannot open the room from this link\n\nWe do not recognise this link. Open the room from the latest email we sent you.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed": [
+   "404 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "404 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"We do not recognise this link. Open the room from the latest email we sent you.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"NOT-FOUND\",\"message\":\"We do not recognise this link. O"
+  ],
+  "axe": [],
+  "dclMs": 2645,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-invalid_NONE_1440_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-expired",
+  "route": "/invite?token=demo-invite-owen",
+  "persona": null,
+  "width": 1440,
+  "url": "/invite",
+  "h1": "You need a new link",
+  "text": "eMACH.ai\nDeal Room\nYou need a new link\n\nThis link expired on 6 Jan 2027. Ask Sam Okafor for a new one.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "failed": [
+   "403 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "403 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:room-invite-expired\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"This link expired on 6 Jan 2027. Ask Sam Okafor for a new one.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"ROOM-INVITE-EXPIRED\",\"message\":\"This link expired on 6 Jan 20"
+  ],
+  "axe": [],
+  "dclMs": 3862,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-expired_NONE_1440_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-revoked",
+  "route": "/invite?token=demo-invite-martin-old",
+  "persona": null,
+  "width": 1440,
+  "url": "/invite",
+  "h1": "You need a new link",
+  "text": "eMACH.ai\nDeal Room\nYou need a new link\n\nThis link no longer opens the room. Ask Sam Okafor for a new one.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "failed": [
+   "403 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "403 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:room-invite-revoked\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"This link no longer opens the room. Ask Sam Okafor for a new one.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"ROOM-INVITE-REVOKED\",\"message\":\"This link no longer opens "
+  ],
+  "axe": [],
+  "dclMs": 3827,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-revoked_NONE_1440_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-expiredjwt",
+  "route": "/invite?token=[REDACTED]",
+  "persona": null,
+  "width": 1440,
+  "url": "/invite",
+  "h1": "We cannot open the room from this link",
+  "text": "eMACH.ai\nDeal Room\nWe cannot open the room from this link\n\nWe do not recognise this link. Open the room from the latest email we sent you.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed": [
+   "404 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "404 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"We do not recognise this link. Open the room from the latest email we sent you.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"NOT-FOUND\",\"message\":\"We do not recognise this link. O"
+  ],
+  "axe": [],
+  "dclMs": 3281,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-expiredjwt_NONE_1440_light.png"
+ },
+ {
+  "id": "DR-GLB-00",
+  "name": "login",
+  "route": "/login",
+  "persona": null,
+  "width": 1440,
+  "url": "/login",
+  "h1": "Sign in to the deal room",
+  "text": "eMACH.ai\nDeal Room\nSign in to the deal room\n\nDemo sign-in. Guests arrive by their invite link\n\nThis page lets you see the room as each member of your team does. It is not real security: nothing you enter here is checked against a real account.\n\nChoose who you are\n\nEach card opens the same demo room as one member of the bank's evaluation team.\n\nThe bank's evaluation team\nHC\nHarriet Cole\nBusiness evaluator\nYou check the fit, pick features and try the sandbox\nharriet.cole\nJR\nJonathan Reeve\nSponsor\nYou read the summary, the plan and the proposal, and decide\njonathan.reeve\nPS\nPriyanka Shah\nIT and security\nYou choose the hosting and check security and data residency\npriyanka.shah\nMD\nMartin Doyle\nProcurement\nYou check the submission is complete and on time\nmartin.doyle\nOr sign in with a username\nUsername *\nFor example harriet.cole. Each card shows the username.\nPassword *\n\nDemo password: [demo password redacted] (the same for every demo person)\n\nSign in",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "HC\nHarriet Cole\nBusiness evaluator\nYou check the f",
+   "JR\nJonathan Reeve\nSponsor\nYou read the summary, th",
+   "PS\nPriyanka Shah\nIT and security\nYou choose the ho",
+   "MD\nMartin Doyle\nProcurement\nYou check the submissi",
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 3534,
+  "screenshot": "evidence/screenshots/room/DR-GLB-00_login_NONE_1440_light.png"
+ },
+ {
+  "id": "DR-GLB-00",
+  "name": "unsigned-home",
+  "route": "/home",
+  "persona": null,
+  "width": 1440,
+  "url": "/login?returnUrl=%2Fhome",
+  "h1": "Sign in to the deal room",
+  "text": "eMACH.ai\nDeal Room\nSign in to the deal room\n\nDemo sign-in. Guests arrive by their invite link\n\nThis page lets you see the room as each member of your team does. It is not real security: nothing you enter here is checked against a real account.\n\nSign in to open the page you asked for.\n\nChoose who you are\n\nEach card opens the same demo room as one member of the bank's evaluation team.\n\nThe bank's evaluation team\nHC\nHarriet Cole\nBusiness evaluator\nYou check the fit, pick features and try the sandbox\nharriet.cole\nJR\nJonathan Reeve\nSponsor\nYou read the summary, the plan and the proposal, and decide\njonathan.reeve\nPS\nPriyanka Shah\nIT and security\nYou choose the hosting and check security and data residency\npriyanka.shah\nMD\nMartin Doyle\nProcurement\nYou check the submission is complete and on time\nmartin.doyle\nOr sign in with a username\nUsername *\nFor example harriet.cole. Each card shows the username.\nPassword *\n\nDemo password: [demo password redacted] (the same for every demo person)\n\nSign in",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "HC\nHarriet Cole\nBusiness evaluator\nYou check the f",
+   "JR\nJonathan Reeve\nSponsor\nYou read the summary, th",
+   "PS\nPriyanka Shah\nIT and security\nYou choose the ho",
+   "MD\nMartin Doyle\nProcurement\nYou check the submissi",
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 4956,
+  "screenshot": "evidence/screenshots/room/DR-GLB-00_unsigned-home_NONE_1440_light.png"
+ },
+ {
+  "id": "DR-GLB-13",
+  "name": "signed-out",
+  "route": "/signed-out",
+  "persona": null,
+  "width": 1440,
+  "url": "/signed-out",
+  "h1": "You have been signed out",
+  "text": "SESSION ENDED\nYou have been signed out\n\nSign in again to continue where you left off.\n\nSign in",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:\n  Document does not have a main landmark"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 3,
+    "targets": [
+     "h1",
+     "p",
+     ".wc-shell-errpage__actions"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3483,
+  "screenshot": "evidence/screenshots/room/DR-GLB-13_signed-out_NONE_1440_light.png"
+ },
+ {
+  "id": "DR-GLB-12",
+  "name": "no-access",
+  "route": "/no-access",
+  "persona": "ppr",
+  "width": 1440,
+  "url": "/no-access?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMartin Doyle\nProcurement · 11 Jan 2027\nMD\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /no-access?demoUser=ppr\n\nGo to the start page\n\nReference REF-WH77B8\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Martin Doyle\nProcurement · 11 Jan 2027\nMD",
+   "Room home",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3261,
+  "screenshot": "evidence/screenshots/room/DR-GLB-12_no-access_PPR_1440_light.png"
+ },
+ {
+  "id": "DR-GLB-12",
+  "name": "unknown-route",
+  "route": "/nowhere/at-all",
+  "persona": "pbe",
+  "width": 1440,
+  "url": "/nowhere/at-all?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /nowhere/at-all?demoUser=pbe\n\nGo to the start page\n\nReference REF-N8QKKW\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Harriet Cole\nBusiness evaluator · 11 Jan 2027\nHC",
+   "Room home",
+   "Fit and scope",
+   "Technical and sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3244,
+  "screenshot": "evidence/screenshots/room/DR-GLB-12_unknown-route_PBE_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-03",
+  "name": "notgranted-ppr",
+  "route": "/home/dr-room-03",
+  "persona": "ppr",
+  "width": 1440,
+  "url": "/home/dr-room-03?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMartin Doyle\nProcurement · 11 Jan 2027\nMD\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /home/dr-room-03?demoUser=ppr\n\nGo to the start page\n\nReference REF-5M3AK2\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Martin Doyle\nProcurement · 11 Jan 2027\nMD",
+   "Room home",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3414,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-03_notgranted-ppr_PPR_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-06",
+  "name": "notgranted-pit",
+  "route": "/fit/dr-room-06",
+  "persona": "pit",
+  "width": 1440,
+  "url": "/fit/dr-room-06?demoUser=pit",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nPriyanka Shah\nIT and security · 11 Jan 2027\nPS\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /fit/dr-room-06?demoUser=pit\n\nGo to the start page\n\nReference REF-T78VPY\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Priyanka Shah\nIT and security · 11 Jan 2027\nPS",
+   "Room home",
+   "Technical and sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 2887,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-06_notgranted-pit_PIT_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-06",
+  "name": "notgranted-psp",
+  "route": "/fit/dr-room-06",
+  "persona": "psp",
+  "width": 1440,
+  "url": "/fit/dr-room-06?demoUser=psp",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nJonathan Reeve\nSponsor · 11 Jan 2027\nJR\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nProposal\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /fit/dr-room-06?demoUser=psp\n\nGo to the start page\n\nReference REF-P8MS4M\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Jonathan Reeve\nSponsor · 11 Jan 2027\nJR",
+   "Room home",
+   "Proposal",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:2\",\"name\":\"Jonathan Reeve\",\"email\":\"jonathan.reeve@ashcombehale.example\"},\"role\":\"PSP\",\"roleTitle\":\"Sponsor\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:2\",\"name\":\"Jonathan Reeve\",\"email\":\"jonathan.reeve@ashcombehale.example\"},\"role\":\"PSP\",\"roleTitle\":\"Sponsor\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 2830,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-06_notgranted-psp_PSP_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-07",
+  "name": "notgranted-pbe",
+  "route": "/technical/dr-room-07",
+  "persona": "pbe",
+  "width": 1440,
+  "url": "/technical/dr-room-07?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nTry the sandbox\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /technical/dr-room-07?demoUser=pbe\n\nGo to the start page\n\nReference REF-Z51JFS\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Harriet Cole\nBusiness evaluator · 11 Jan 2027\nHC",
+   "Room home",
+   "Fit and scope",
+   "Technical and sandbox",
+   "Try the sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3273,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-07_notgranted-pbe_PBE_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-13",
+  "name": "notgranted-ppr",
+  "route": "/technical/dr-room-13",
+  "persona": "ppr",
+  "width": 1440,
+  "url": "/technical/dr-room-13?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMartin Doyle\nProcurement · 11 Jan 2027\nMD\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /technical/dr-room-13?demoUser=ppr\n\nGo to the start page\n\nReference REF-T44GT2\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Martin Doyle\nProcurement · 11 Jan 2027\nMD",
+   "Room home",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3438,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-13_notgranted-ppr_PPR_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-11",
+  "name": "notgranted-pbe",
+  "route": "/proposal/dr-room-11",
+  "persona": "pbe",
+  "width": 1440,
+  "url": "/proposal/dr-room-11?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /proposal/dr-room-11?demoUser=pbe\n\nGo to the start page\n\nReference REF-JI1H31\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Harriet Cole\nBusiness evaluator · 11 Jan 2027\nHC",
+   "Room home",
+   "Fit and scope",
+   "Technical and sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3655,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-11_notgranted-pbe_PBE_1440_light.png"
+ },
+ {
+  "id": "DR-ROOM-14",
+  "name": "unbuilt",
+  "route": "/home/dr-room-14",
+  "persona": "pbe",
+  "width": 1440,
+  "url": "/home/dr-room-14?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /home/dr-room-14?demoUser=pbe\n\nGo to the start page\n\nReference REF-2J5ONV\n\nPage not available, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Harriet Cole\nBusiness evaluator · 11 Jan 2027\nHC",
+   "Room home",
+   "Fit and scope",
+   "Technical and sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "Go to the start page"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3334,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-14_unbuilt_PBE_1440_light.png"
+ },
+ {
+  "id": "AREA",
+  "name": "area-technical-ppr",
+  "route": "/technical",
+  "persona": "ppr",
+  "width": 1440,
+  "url": "/technical/dr-room-08",
+  "h1": "Documents",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMartin Doyle\nProcurement · 11 Jan 2027\nMD\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nQuestions and plan\nCollapse menu\nDocuments\n\nYour submission documents, reference architecture and security pack in one place.\n\nMutual confidentiality agreement\n\nMutual confidentiality covering our security architecture, independent test summaries and commercial terms.\n\nAll architecture, security and commercial documents shared in this room are confidential to Ashcombe & Hale Private Bank and Intellect.\nDocuments may be shared only with members of your evaluation team and professional advisers bound by equivalent confidentiality.\nAccess is logged by person and date for your compliance records.\n\nYour IT and security lead signs the confidentiality agreement to unlock the security pack.\n\nAll\nSubmission\nTechnical\nSecurity pack\nExecutive summary and platform overview\n\nOverview of the platform, delivery approach and team for your wealth replacement programme.\n\n1.4 MB · Last updated 8 Jan 2027 · 2 downloads\n\nDownload\nCompleted requirements response pack\n\nSigned answers mapped to your scoring scale and section numbering.\n\n2.8 MB · Last updated 8 Jan 2027 · 1 downloads\n\nDownload\nUK cloud reference architecture\n\nNetwork topology, UK London residency, key management and single sign-on integration guide.\n\n3.2 MB · Last updated 8 Jan 2027 · 1 downloads\n\nDownload\nISO 27001 and SOC 2 Type II attestation pack\nRequires agreement\n\nCurrent independent audit certificates and scope statements for UK-hosted operations.\n\n4.1 MB · Last updated 5 Jan 2027 · 0 downloads\n\nDownload\nIndependent penetration test summary\nRequires agreement\n\nLatest CREST-accredited application and cloud security test summary with remediation status.\n\n1.9 MB · Last updated 5 Jan 2027 · 0 downloads\n\nDownload\nData protection and UK GDPR schedule\nRequires agreement\n\nSub-processor register, encryption standards and breach notification commitments.\n\n1.1 MB · Last updated 6 Jan 2027 · 0 downloads\n\nDownload\nDocuments, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Martin Doyle\nProcurement · 11 Jan 2027\nMD",
+   "Room home",
+   "Questions and plan",
+   "Collapse menu",
+   "All",
+   "Submission",
+   "Technical",
+   "Security pack",
+   "Download",
+   "Download",
+   "Download",
+   "Download",
+   "Download",
+   "Download"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod",
+   "200 GET /api/ds/v1/rooms/ROOM-1001/documents {\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"nda\":{\"version\":1,\"accepted\":false,\"summary\":\"Mutual confidentiality covering our security architecture, independent test summaries and commercial terms.\",\"terms\":[\"All architecture, security and commercial documents shared in this room"
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3215,
+  "screenshot": "evidence/screenshots/room/AREA_area-technical-ppr_PPR_1440_light.png"
+ },
+ {
+  "id": "AREA",
+  "name": "area-fit-pit",
+  "route": "/fit",
+  "persona": "pit",
+  "width": 1440,
+  "url": "/fit/dr-room-04",
+  "h1": "Your requirements and our fit",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nPriyanka Shah\nIT and security · 11 Jan 2027\nPS\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nYour requirements and our fit\n\nOur answers, scored on your own scale.\n\n2\ntechnical requirements answered\nA\nAvailable · scores 5\n2\nP\nPartial or alternative · scores 1\n0\nC\nCustomisation · scores 3\n0\nE\nEnhancement · scores 3\n0\nN\nNot available · scores 0\n0\n\nYou see the technical requirements.\n\nYour code\nAll\nA · Available\n\n2 of 2 shown\n\nE.12 · Integration and data · Must\n\nA\nAvailable\n· scores 5\n\nThe solution shall expose documented REST APIs for the bank's own digital channels.\n\nOur answer\n+\n\nF.03 · Security and access · Must\n\nA\nAvailable\n· scores 5\n\nAll users shall sign in through the bank's single sign-on using SAML 2.0 or OpenID Connect, with multi-factor authentication.\n\nOur answer\n+\nYour requirements, page loaded",
+  "docScroll": 1440,
+  "iw": 1440,
+  "buttons": [
+   "Collapse menu",
+   "eMACH.ai\nDeal Room",
+   "Help",
+   "Priyanka Shah\nIT and security · 11 Jan 2027\nPS",
+   "Room home",
+   "Technical and sandbox",
+   "Questions and plan",
+   "Collapse menu",
+   "All",
+   "A · Available",
+   "Our answer\n+",
+   "Our answer\n+"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01",
+   "200 GET /api/ds/v1/rooms/ROOM-1001/requirements {\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"scale\":[{\"code\":\"A\",\"label\":\"Available\",\"score\":5},{\"code\":\"P\",\"label\":\"Partial or alternative\",\"score\":1},{\"code\":\"C\",\"label\":\"Customisation\",\"score\":3},{\"code\":\"E\",\"label\":\"Enhancement\",\"score\":3},{\"code\":\"N\",\"label\":\"Not available\",\""
+  ],
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 3093,
+  "screenshot": "evidence/screenshots/room/AREA_area-fit-pit_PIT_1440_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-missing",
+  "route": "/invite",
+  "persona": null,
+  "width": 390,
+  "url": "/invite",
+  "h1": "Open the room from your email",
+  "text": "eMACH.ai\nDeal Room\nOpen the room from your email\n\nYour invitation email holds a personal link. Open it on this device to come in.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 2863,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-missing_NONE_390_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-invalid",
+  "route": "/invite?token=not-a-real-token-123",
+  "persona": null,
+  "width": 390,
+  "url": "/invite",
+  "h1": "We cannot open the room from this link",
+  "text": "eMACH.ai\nDeal Room\nWe cannot open the room from this link\n\nWe do not recognise this link. Open the room from the latest email we sent you.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed": [
+   "404 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "404 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"We do not recognise this link. Open the room from the latest email we sent you.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"NOT-FOUND\",\"message\":\"We do not recognise this link. O"
+  ],
+  "axe": [],
+  "dclMs": 2980,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-invalid_NONE_390_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-expired",
+  "route": "/invite?token=demo-invite-owen",
+  "persona": null,
+  "width": 390,
+  "url": "/invite",
+  "h1": "You need a new link",
+  "text": "eMACH.ai\nDeal Room\nYou need a new link\n\nThis link expired on 6 Jan 2027. Ask Sam Okafor for a new one.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "failed": [
+   "403 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "403 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:room-invite-expired\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"This link expired on 6 Jan 2027. Ask Sam Okafor for a new one.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"ROOM-INVITE-EXPIRED\",\"message\":\"This link expired on 6 Jan 20"
+  ],
+  "axe": [],
+  "dclMs": 3311,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-expired_NONE_390_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-revoked",
+  "route": "/invite?token=demo-invite-martin-old",
+  "persona": null,
+  "width": 390,
+  "url": "/invite",
+  "h1": "You need a new link",
+  "text": "eMACH.ai\nDeal Room\nYou need a new link\n\nThis link no longer opens the room. Ask Sam Okafor for a new one.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "failed": [
+   "403 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "403 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:room-invite-revoked\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"This link no longer opens the room. Ask Sam Okafor for a new one.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"ROOM-INVITE-REVOKED\",\"message\":\"This link no longer opens "
+  ],
+  "axe": [],
+  "dclMs": 3281,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-revoked_NONE_390_light.png"
+ },
+ {
+  "id": "AS-SCR-001",
+  "name": "invite-expiredjwt",
+  "route": "/invite?token=[REDACTED]",
+  "persona": null,
+  "width": 390,
+  "url": "/invite",
+  "h1": "We cannot open the room from this link",
+  "text": "eMACH.ai\nDeal Room\nWe cannot open the room from this link\n\nWe do not recognise this link. Open the room from the latest email we sent you.\n\nYour link is personal to you. Please do not forward it.",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [],
+  "overflow": false,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed": [
+   "404 http://127.0.0.1:4321/api/ds/v1/guest-session/actions/accept-invite"
+  ],
+  "api": [
+   "404 POST /api/ds/v1/guest-session/actions/accept-invite {\"type\":\"urn:dealstudio:problem:not-found\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"We do not recognise this link. Open the room from the latest email we sent you.\",\"instance\":\"/api/ds/v1/guest-session/actions/accept-invite\",\"errors\":[{\"code\":\"NOT-FOUND\",\"message\":\"We do not recognise this link. O"
+  ],
+  "axe": [],
+  "dclMs": 2825,
+  "screenshot": "evidence/screenshots/room/AS-SCR-001_invite-expiredjwt_NONE_390_light.png"
+ },
+ {
+  "id": "DR-GLB-00",
+  "name": "login",
+  "route": "/login",
+  "persona": null,
+  "width": 390,
+  "url": "/login",
+  "h1": "Sign in to the deal room",
+  "text": "eMACH.ai\nDeal Room\nSign in to the deal room\n\nDemo sign-in. Guests arrive by their invite link\n\nThis page lets you see the room as each member of your team does. It is not real security: nothing you enter here is checked against a real account.\n\nChoose who you are\n\nEach card opens the same demo room as one member of the bank's evaluation team.\n\nThe bank's evaluation team\nHC\nHarriet Cole\nBusiness evaluator\nYou check the fit, pick features and try the sandbox\nharriet.cole\nJR\nJonathan Reeve\nSponsor\nYou read the summary, the plan and the proposal, and decide\njonathan.reeve\nPS\nPriyanka Shah\nIT and security\nYou choose the hosting and check security and data residency\npriyanka.shah\nMD\nMartin Doyle\nProcurement\nYou check the submission is complete and on time\nmartin.doyle\nOr sign in with a username\nUsername *\nFor example harriet.cole. Each card shows the username.\nPassword *\n\nDemo password: [demo password redacted] (the same for every demo person)\n\nSign in",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "HC\nHarriet Cole\nBusiness evaluator\nYou check the f",
+   "JR\nJonathan Reeve\nSponsor\nYou read the summary, th",
+   "PS\nPriyanka Shah\nIT and security\nYou choose the ho",
+   "MD\nMartin Doyle\nProcurement\nYou check the submissi",
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 2820,
+  "screenshot": "evidence/screenshots/room/DR-GLB-00_login_NONE_390_light.png"
+ },
+ {
+  "id": "DR-GLB-00",
+  "name": "unsigned-home",
+  "route": "/home",
+  "persona": null,
+  "width": 390,
+  "url": "/login?returnUrl=%2Fhome",
+  "h1": "Sign in to the deal room",
+  "text": "eMACH.ai\nDeal Room\nSign in to the deal room\n\nDemo sign-in. Guests arrive by their invite link\n\nThis page lets you see the room as each member of your team does. It is not real security: nothing you enter here is checked against a real account.\n\nSign in to open the page you asked for.\n\nChoose who you are\n\nEach card opens the same demo room as one member of the bank's evaluation team.\n\nThe bank's evaluation team\nHC\nHarriet Cole\nBusiness evaluator\nYou check the fit, pick features and try the sandbox\nharriet.cole\nJR\nJonathan Reeve\nSponsor\nYou read the summary, the plan and the proposal, and decide\njonathan.reeve\nPS\nPriyanka Shah\nIT and security\nYou choose the hosting and check security and data residency\npriyanka.shah\nMD\nMartin Doyle\nProcurement\nYou check the submission is complete and on time\nmartin.doyle\nOr sign in with a username\nUsername *\nFor example harriet.cole. Each card shows the username.\nPassword *\n\nDemo password: [demo password redacted] (the same for every demo person)\n\nSign in",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "HC\nHarriet Cole\nBusiness evaluator\nYou check the f",
+   "JR\nJonathan Reeve\nSponsor\nYou read the summary, th",
+   "PS\nPriyanka Shah\nIT and security\nYou choose the ho",
+   "MD\nMartin Doyle\nProcurement\nYou check the submissi",
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [],
+  "dclMs": 3423,
+  "screenshot": "evidence/screenshots/room/DR-GLB-00_unsigned-home_NONE_390_light.png"
+ },
+ {
+  "id": "DR-GLB-13",
+  "name": "signed-out",
+  "route": "/signed-out",
+  "persona": null,
+  "width": 390,
+  "url": "/signed-out",
+  "h1": "You have been signed out",
+  "text": "SESSION ENDED\nYou have been signed out\n\nSign in again to continue where you left off.\n\nSign in",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "Sign in"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [],
+  "axe": [
+   {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "nodes": 1,
+    "targets": [
+     "html"
+    ],
+    "summary": "Fix all of the following:\n  Document does not have a main landmark"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "nodes": 3,
+    "targets": [
+     "h1",
+     "p",
+     ".wc-shell-errpage__actions"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ],
+  "dclMs": 2870,
+  "screenshot": "evidence/screenshots/room/DR-GLB-13_signed-out_NONE_390_light.png"
+ },
+ {
+  "id": "DR-GLB-12",
+  "name": "no-access",
+  "route": "/no-access",
+  "persona": "ppr",
+  "width": 390,
+  "url": "/no-access?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMD\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /no-access?demoUser=ppr\n\nGo to the start page\n\nReference REF-CX1QJC\n\nHome\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "MD",
+   "Go to the start page",
+   "Home",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [],
+  "dclMs": 2739,
+  "screenshot": "evidence/screenshots/room/DR-GLB-12_no-access_PPR_390_light.png"
+ },
+ {
+  "id": "DR-GLB-12",
+  "name": "unknown-route",
+  "route": "/nowhere/at-all",
+  "persona": "pbe",
+  "width": 390,
+  "url": "/nowhere/at-all?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHC\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /nowhere/at-all?demoUser=pbe\n\nGo to the start page\n\nReference REF-TU7CDF\n\nHome\nFit\nTechnical\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "HC",
+   "Go to the start page",
+   "Home",
+   "Fit",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [
+   "GET http://127.0.0.1:4321/api/ds/v1/guest-session net::ERR_ABORTED"
+  ],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session "
+  ],
+  "axe": [],
+  "dclMs": 3017,
+  "screenshot": "evidence/screenshots/room/DR-GLB-12_unknown-route_PBE_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-03",
+  "name": "notgranted-ppr",
+  "route": "/home/dr-room-03",
+  "persona": "ppr",
+  "width": 390,
+  "url": "/home/dr-room-03?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMD\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /home/dr-room-03?demoUser=ppr\n\nGo to the start page\n\nReference REF-OVV04P\n\nHome\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "MD",
+   "Go to the start page",
+   "Home",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [],
+  "dclMs": 2940,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-03_notgranted-ppr_PPR_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-06",
+  "name": "notgranted-pit",
+  "route": "/fit/dr-room-06",
+  "persona": "pit",
+  "width": 390,
+  "url": "/fit/dr-room-06?demoUser=pit",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nPS\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /fit/dr-room-06?demoUser=pit\n\nGo to the start page\n\nReference REF-CSTI6V\n\nHome\nTechnical\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "PS",
+   "Go to the start page",
+   "Home",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01"
+  ],
+  "axe": [],
+  "dclMs": 3304,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-06_notgranted-pit_PIT_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-06",
+  "name": "notgranted-psp",
+  "route": "/fit/dr-room-06",
+  "persona": "psp",
+  "width": 390,
+  "url": "/fit/dr-room-06?demoUser=psp",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nJR\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /fit/dr-room-06?demoUser=psp\n\nGo to the start page\n\nReference REF-QCO7VD\n\nHome\nProposal\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "JR",
+   "Go to the start page",
+   "Home",
+   "Proposal",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:2\",\"name\":\"Jonathan Reeve\",\"email\":\"jonathan.reeve@ashcombehale.example\"},\"role\":\"PSP\",\"roleTitle\":\"Sponsor\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:2\",\"name\":\"Jonathan Reeve\",\"email\":\"jonathan.reeve@ashcombehale.example\"},\"role\":\"PSP\",\"roleTitle\":\"Sponsor\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [],
+  "dclMs": 3849,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-06_notgranted-psp_PSP_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-07",
+  "name": "notgranted-pbe",
+  "route": "/technical/dr-room-07",
+  "persona": "pbe",
+  "width": 390,
+  "url": "/technical/dr-room-07?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHC\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /technical/dr-room-07?demoUser=pbe\n\nGo to the start page\n\nReference REF-QDRE9D\n\nHome\nFit\nTechnical\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "HC",
+   "Go to the start page",
+   "Home",
+   "Fit",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [],
+  "dclMs": 3071,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-07_notgranted-pbe_PBE_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-13",
+  "name": "notgranted-ppr",
+  "route": "/technical/dr-room-13",
+  "persona": "ppr",
+  "width": 390,
+  "url": "/technical/dr-room-13?demoUser=ppr",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMD\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /technical/dr-room-13?demoUser=ppr\n\nGo to the start page\n\nReference REF-VUINCB\n\nHome\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "MD",
+   "Go to the start page",
+   "Home",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod"
+  ],
+  "axe": [],
+  "dclMs": 3412,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-13_notgranted-ppr_PPR_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-11",
+  "name": "notgranted-pbe",
+  "route": "/proposal/dr-room-11",
+  "persona": "pbe",
+  "width": 390,
+  "url": "/proposal/dr-room-11?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHC\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /proposal/dr-room-11?demoUser=pbe\n\nGo to the start page\n\nReference REF-N3KO81\n\nHome\nFit\nTechnical\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "HC",
+   "Go to the start page",
+   "Home",
+   "Fit",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [],
+  "dclMs": 3347,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-11_notgranted-pbe_PBE_390_light.png"
+ },
+ {
+  "id": "DR-ROOM-14",
+  "name": "unbuilt",
+  "route": "/home/dr-room-14",
+  "persona": "pbe",
+  "width": 390,
+  "url": "/home/dr-room-14?demoUser=pbe",
+  "h1": "This page isn't available to you",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nHC\nNO ACCESS\nThis page isn't available to you\n\nIt may have moved, or it may be outside the data your role and scope let you see.\n\nRequested address: /home/dr-room-14?demoUser=pbe\n\nGo to the start page\n\nReference REF-7HU1UM\n\nHome\nFit\nTechnical\nQuestions\nPage not available, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "HC",
+   "Go to the start page",
+   "Home",
+   "Fit",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Ban",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:1\",\"name\":\"Harriet Cole\",\"email\":\"harriet.cole@ashcombehale.example\"},\"role\":\"PBE\",\"roleTitle\":\"Business evaluator\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-0"
+  ],
+  "axe": [],
+  "dclMs": 3761,
+  "screenshot": "evidence/screenshots/room/DR-ROOM-14_unbuilt_PBE_390_light.png"
+ },
+ {
+  "id": "AREA",
+  "name": "area-technical-ppr",
+  "route": "/technical",
+  "persona": "ppr",
+  "width": 390,
+  "url": "/technical/dr-room-08",
+  "h1": "Documents",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nMD\nDocuments\n\nYour submission documents, reference architecture and security pack in one place.\n\nMutual confidentiality agreement\n\nMutual confidentiality covering our security architecture, independent test summaries and commercial terms.\n\nAll architecture, security and commercial documents shared in this room are confidential to Ashcombe & Hale Private Bank and Intellect.\nDocuments may be shared only with members of your evaluation team and professional advisers bound by equivalent confidentiality.\nAccess is logged by person and date for your compliance records.\n\nYour IT and security lead signs the confidentiality agreement to unlock the security pack.\n\nAll\nSubmission\nTechnical\nSecurity pack\nExecutive summary and platform overview\n\nOverview of the platform, delivery approach and team for your wealth replacement programme.\n\n1.4 MB · Last updated 8 Jan 2027 · 2 downloads\n\nDownload\nCompleted requirements response pack\n\nSigned answers mapped to your scoring scale and section numbering.\n\n2.8 MB · Last updated 8 Jan 2027 · 1 downloads\n\nDownload\nUK cloud reference architecture\n\nNetwork topology, UK London residency, key management and single sign-on integration guide.\n\n3.2 MB · Last updated 8 Jan 2027 · 1 downloads\n\nDownload\nISO 27001 and SOC 2 Type II attestation pack\nRequires agreement\n\nCurrent independent audit certificates and scope statements for UK-hosted operations.\n\n4.1 MB · Last updated 5 Jan 2027 · 0 downloads\n\nDownload\nIndependent penetration test summary\nRequires agreement\n\nLatest CREST-accredited application and cloud security test summary with remediation status.\n\n1.9 MB · Last updated 5 Jan 2027 · 0 downloads\n\nDownload\nData protection and UK GDPR schedule\nRequires agreement\n\nSub-processor register, encryption standards and breach notification commitments.\n\n1.1 MB · Last updated 6 Jan 2027 · 0 downloads\n\nDownload\nHome\nQuestions\nDocuments, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "MD",
+   "All",
+   "Submission",
+   "Technical",
+   "Security pack",
+   "Download",
+   "Download",
+   "Download",
+   "Download",
+   "Download",
+   "Download",
+   "Home",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"bu",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:4\",\"name\":\"Martin Doyle\",\"email\":\"martin.doyle@ashcombehale.example\"},\"role\":\"PPR\",\"roleTitle\":\"Procurement\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01\",\"mod",
+   "200 GET /api/ds/v1/rooms/ROOM-1001/documents {\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"nda\":{\"version\":1,\"accepted\":false,\"summary\":\"Mutual confidentiality covering our security architecture, independent test summaries and commercial terms.\",\"terms\":[\"All architecture, security and commercial documents shared in this room"
+  ],
+  "axe": [],
+  "dclMs": 3251,
+  "screenshot": "evidence/screenshots/room/AREA_area-technical-ppr_PPR_390_light.png"
+ },
+ {
+  "id": "AREA",
+  "name": "area-fit-pit",
+  "route": "/fit",
+  "persona": "pit",
+  "width": 390,
+  "url": "/fit/dr-room-04",
+  "h1": "Your requirements and our fit",
+  "text": "Skip to main content\neMACH.ai\nDeal Room\nPS\nYour requirements and our fit\n\nOur answers, scored on your own scale.\n\n2\ntechnical requirements answered\nA\nAvailable · scores 5\n2\nP\nPartial or alternative · scores 1\n0\nC\nCustomisation · scores 3\n0\nE\nEnhancement · scores 3\n0\nN\nNot available · scores 0\n0\n\nYou see the technical requirements.\n\nYour code\nAll\nA · Available\n\n2 of 2 shown\n\nE.12 · Integration and data · Must\n\nA\nAvailable\n· scores 5\n\nThe solution shall expose documented REST APIs for the bank's own digital channels.\n\nOur answer\n+\n\nF.03 · Security and access · Must\n\nA\nAvailable\n· scores 5\n\nAll users shall sign in through the bank's single sign-on using SAML 2.0 or OpenID Connect, with multi-factor authentication.\n\nOur answer\n+\nHome\nTechnical\nQuestions\nYour requirements, page loaded",
+  "docScroll": 390,
+  "iw": 390,
+  "buttons": [
+   "eMACH.ai\nDeal Room",
+   "PS",
+   "All",
+   "A · Available",
+   "Our answer\n+",
+   "Our answer\n+",
+   "Home",
+   "Technical",
+   "Questions"
+  ],
+  "overflow": false,
+  "console": [],
+  "failed": [],
+  "api": [
+   "200 POST /api/ds/v1/guest-session/actions/demo-sign-in {\"token\":\"[REDACTED]\",\"session\":{\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank",
+   "200 GET /api/ds/v1/guest-session {\"user\":{\"id\":\"guest:3\",\"name\":\"Priyanka Shah\",\"email\":\"priyanka.shah@ashcombehale.example\"},\"role\":\"PIT\",\"roleTitle\":\"IT and security\",\"room\":{\"id\":\"ROOM-1001\",\"title\":\"Wealth platform replacement\",\"bank\":\"Ashcombe & Hale Private Bank\"},\"businessDate\":\"2027-01-11\",\"screens\":[{\"screenId\":\"DR-ROOM-01",
+   "200 GET /api/ds/v1/rooms/ROOM-1001/requirements {\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"scale\":[{\"code\":\"A\",\"label\":\"Available\",\"score\":5},{\"code\":\"P\",\"label\":\"Partial or alternative\",\"score\":1},{\"code\":\"C\",\"label\":\"Customisation\",\"score\":3},{\"code\":\"E\",\"label\":\"Enhancement\",\"score\":3},{\"code\":\"N\",\"label\":\"Not available\",\""
+  ],
+  "axe": [],
+  "dclMs": 3098,
+  "screenshot": "evidence/screenshots/room/AREA_area-fit-pit_PIT_390_light.png"
+ },
+ {
+  "id": "THEME",
+  "name": "os-dark-no-saved-theme",
+  "dataTheme": "light",
+  "bg": "rgb(238, 240, 241)",
+  "themeMenu": "menu not opened: TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('header "
+ },
+ {
+  "id": "DR-GLB-06",
+  "name": "help-panel-home-pbe",
+  "help": "help not opened: TimeoutError: locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('header "
+ }
+]

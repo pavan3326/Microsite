@@ -1,0 +1,1946 @@
+[
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-01",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-02",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 10,
+    "targets": [
+     ".dr-action-link",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(1) > .dr-cap-tile__top > .dr-cov--standard.dr-cov",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(2) > .dr-cap-tile__top > .dr-cov--standard.dr-cov",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(3) > .dr-cap-tile__top > .dr-cov--configured.dr-cov"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-03",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 10,
+    "targets": [
+     ".dr-action-link",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(1) > .dr-cap-tile__top > .dr-cov--standard.dr-cov",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(2) > .dr-cap-tile__top > .dr-cov--standard.dr-cov",
+     "article:nth-child(1) > .dr-cap-grid > .dr-cap-tile:nth-child(3) > .dr-cap-tile__top > .dr-cov--configured.dr-cov"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-04",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-05",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-preview-btn"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.71 (foreground color: #ffffff, background color: #bf9659, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-preview-btn"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.71 (foreground color: #ffffff, background color: #bf9659, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-preview-btn"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.71 (foreground color: #ffffff, background color: #bf9659, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-06",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-preview-btn"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.71 (foreground color: #ffffff, background color: #bf9659, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-sum-total > span"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.12 (foreground color: #fcfdfd, background color: #eef0f1, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-sum-total > span"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.12 (foreground color: #fcfdfd, background color: #eef0f1, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-07",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-08",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-09",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-10",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PSP",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PPR",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-11",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "landmark-complementary-is-top-level",
+    "impact": "moderate",
+    "help": "Aside should not be contained in another landmark",
+    "nodes": 1,
+    "targets": [
+     "aside"
+    ],
+    "summary": "Fix any of the following:\n  The null landmark is contained in another landmark."
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-12",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "targets": [
+     ".dr-action-link"
+    ],
+    "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.57 (foreground color: #ffffff, background color: #ae7f2e, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PBE",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "light",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 1440,
+  "theme": "dark",
+  "violations": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "nodes": 1,
+    "targets": [
+     ".wc-shell-rail__ctx"
+    ],
+    "summary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+   }
+  ]
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "light",
+  "violations": []
+ },
+ {
+  "screen": "DR-ROOM-13",
+  "persona": "PIT",
+  "width": 390,
+  "theme": "dark",
+  "violations": []
+ }
+]

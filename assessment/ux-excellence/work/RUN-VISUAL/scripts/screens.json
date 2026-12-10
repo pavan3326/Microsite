@@ -1,0 +1,732 @@
+[
+ {
+  "screen": "DS-ADM-01",
+  "console": "C11",
+  "route": "/admin/ds-adm-01",
+  "url": "/admin/ds-adm-01?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-ADM-02",
+  "console": "C11",
+  "route": "/admin/ds-adm-02",
+  "url": "/admin/ds-adm-02?demoUser=pla",
+  "persona": "PLA",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-ADM-03",
+  "console": "C11",
+  "route": "/admin/ds-adm-03",
+  "url": "/admin/ds-adm-03?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-ADM-04",
+  "console": "C11",
+  "route": "/admin/ds-adm-04",
+  "url": "/admin/ds-adm-04?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-05",
+  "console": "C11",
+  "route": "/admin/ds-adm-05",
+  "url": "/admin/ds-adm-05?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-06",
+  "console": "C11",
+  "route": "/admin/ds-adm-06",
+  "url": "/admin/ds-adm-06?demoUser=mkt",
+  "persona": "MKT",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-07",
+  "console": "C11",
+  "route": "/admin/ds-adm-07",
+  "url": "/admin/ds-adm-07?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-08",
+  "console": "C11",
+  "route": "/admin/ds-adm-08",
+  "url": "/admin/ds-adm-08?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-09",
+  "console": "C11",
+  "route": "/admin/ds-adm-09",
+  "url": "/admin/ds-adm-09?demoUser=sop",
+  "persona": "SOP",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-10",
+  "console": "C11",
+  "route": "/admin/ds-adm-10",
+  "url": "/admin/ds-adm-10?demoUser=sec",
+  "persona": "SEC",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-01",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-01",
+  "url": "/knowledge/ds-knw-01?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-ADM-11",
+  "console": "C11",
+  "route": "/admin/ds-adm-11",
+  "url": "/admin/ds-adm-11?demoUser=adm",
+  "persona": "ADM",
+  "mode": "Work",
+  "area": "admin",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-02",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-02",
+  "url": "/knowledge/ds-knw-02?demoUser=pla",
+  "persona": "PLA",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-03",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-03",
+  "url": "/knowledge/ds-knw-03?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-04",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-04",
+  "url": "/knowledge/ds-knw-04?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-05",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-05",
+  "url": "/knowledge/ds-knw-05?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-06",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-06",
+  "url": "/knowledge/ds-knw-06?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-07",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-07",
+  "url": "/knowledge/ds-knw-07?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-08",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-08",
+  "url": "/knowledge/ds-knw-08?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-DSK-01",
+  "console": "C05",
+  "route": "/deal-desk/ds-dsk-01",
+  "url": "/deal-desk/ds-dsk-01?demoUser=cmo",
+  "persona": "CMO",
+  "mode": "Work",
+  "area": "deal-desk",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-09",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-09",
+  "url": "/knowledge/ds-knw-09?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-SBX-01",
+  "console": "C07",
+  "route": "/sandbox/ds-sbx-01",
+  "url": "/sandbox/ds-sbx-01?demoUser=sbo",
+  "persona": "SBO",
+  "mode": "Work",
+  "area": "sandbox",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-10",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-10",
+  "url": "/knowledge/ds-knw-10?demoUser=rgo",
+  "persona": "RGO",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-11",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-11",
+  "url": "/knowledge/ds-knw-11?demoUser=pla",
+  "persona": "PLA",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-12",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-12",
+  "url": "/knowledge/ds-knw-12?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-KNW-13",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-13",
+  "url": "/knowledge/ds-knw-13?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-KNW-14",
+  "console": "C08",
+  "route": "/knowledge/ds-knw-14",
+  "url": "/knowledge/ds-knw-14?demoUser=ced",
+  "persona": "CED",
+  "mode": "Work",
+  "area": "knowledge",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-STU-01",
+  "console": "C03",
+  "route": "/deal-studio/ds-stu-01",
+  "url": "/deal-studio/ds-stu-01?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "deal-studio",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-STU-02",
+  "console": "C03",
+  "route": "/deal-studio/ds-stu-02",
+  "url": "/deal-studio/ds-stu-02?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "deal-studio",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-STU-03",
+  "console": "C03",
+  "route": "/deal-studio/ds-stu-03",
+  "url": "/deal-studio/ds-stu-03?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "deal-studio",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-STU-04",
+  "console": "C03",
+  "route": "/deal-studio/ds-stu-04",
+  "url": "/deal-studio/ds-stu-04?demoUser=mkt",
+  "persona": "MKT",
+  "mode": "Work",
+  "area": "deal-studio",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-01",
+  "console": "C02",
+  "route": "/sales/ds-sel-01",
+  "url": "/sales/ds-sel-01?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-02",
+  "console": "C02",
+  "route": "/sales/ds-sel-02",
+  "url": "/sales/ds-sel-02?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-SEL-03",
+  "console": "C02",
+  "route": "/sales/ds-sel-03",
+  "url": "/sales/ds-sel-03?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-04",
+  "console": "C02",
+  "route": "/sales/ds-sel-04",
+  "url": "/sales/ds-sel-04?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-05",
+  "console": "C02",
+  "route": "/sales/ds-sel-05",
+  "url": "/sales/ds-sel-05?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-06",
+  "console": "C02",
+  "route": "/sales/ds-sel-06",
+  "url": "/sales/ds-sel-06?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-07",
+  "console": "C02",
+  "route": "/sales/ds-sel-07",
+  "url": "/sales/ds-sel-07?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-SEL-08",
+  "console": "C02",
+  "route": "/sales/ds-sel-08",
+  "url": "/sales/ds-sel-08?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-SEL-09",
+  "console": "C02",
+  "route": "/sales/ds-sel-09",
+  "url": "/sales/ds-sel-09?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-01",
+  "console": "C04",
+  "route": "/presales/ds-bid-01",
+  "url": "/presales/ds-bid-01?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-02",
+  "console": "C04",
+  "route": "/presales/ds-bid-02",
+  "url": "/presales/ds-bid-02?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-03",
+  "console": "C04",
+  "route": "/presales/ds-bid-03",
+  "url": "/presales/ds-bid-03?demoUser=fnl&bid=BID-2027-002",
+  "persona": "FNL",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-04",
+  "console": "C04",
+  "route": "/presales/ds-bid-04",
+  "url": "/presales/ds-bid-04?demoUser=fnl&bid=BID-2027-002",
+  "persona": "FNL",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-05",
+  "console": "C04",
+  "route": "/presales/ds-bid-05",
+  "url": "/presales/ds-bid-05?demoUser=fnl&bid=BID-2027-002",
+  "persona": "FNL",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-06",
+  "console": "C04",
+  "route": "/presales/ds-bid-06",
+  "url": "/presales/ds-bid-06?demoUser=fnl&bid=BID-2027-002",
+  "persona": "FNL",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-07",
+  "console": "C04",
+  "route": "/presales/ds-bid-07",
+  "url": "/presales/ds-bid-07?demoUser=com&bid=BID-2027-002",
+  "persona": "COM",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-08",
+  "console": "C04",
+  "route": "/presales/ds-bid-08",
+  "url": "/presales/ds-bid-08?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-09",
+  "console": "C04",
+  "route": "/presales/ds-bid-09",
+  "url": "/presales/ds-bid-09?demoUser=tec&bid=BID-2027-002",
+  "persona": "TEC",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-10",
+  "console": "C04",
+  "route": "/presales/ds-bid-10",
+  "url": "/presales/ds-bid-10?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-11",
+  "console": "C04",
+  "route": "/presales/ds-bid-11",
+  "url": "/presales/ds-bid-11?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-BID-12",
+  "console": "C04",
+  "route": "/presales/ds-bid-12",
+  "url": "/presales/ds-bid-12?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-BID-13",
+  "console": "C04",
+  "route": "/presales/ds-bid-13",
+  "url": "/presales/ds-bid-13?demoUser=bid&bid=BID-2027-002",
+  "persona": "BID",
+  "mode": "Work",
+  "area": "presales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-DSK-02",
+  "console": "C05",
+  "route": "/deal-desk/ds-dsk-02",
+  "url": "/deal-desk/ds-dsk-02?demoUser=com",
+  "persona": "COM",
+  "mode": "Work",
+  "area": "deal-desk",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-DSK-03",
+  "console": "C05",
+  "route": "/deal-desk/ds-dsk-03",
+  "url": "/deal-desk/ds-dsk-03?demoUser=com",
+  "persona": "COM",
+  "mode": "Work",
+  "area": "deal-desk",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-DSK-04",
+  "console": "C05",
+  "route": "/deal-desk/ds-dsk-04",
+  "url": "/deal-desk/ds-dsk-04?demoUser=leg",
+  "persona": "LEG",
+  "mode": "Work",
+  "area": "deal-desk",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-SBX-02",
+  "console": "C07",
+  "route": "/sandbox/ds-sbx-02",
+  "url": "/sandbox/ds-sbx-02?demoUser=ops",
+  "persona": "OPS",
+  "mode": "Work",
+  "area": "sandbox",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-SBX-03",
+  "console": "C07",
+  "route": "/sandbox/ds-sbx-03",
+  "url": "/sandbox/ds-sbx-03?demoUser=ops",
+  "persona": "OPS",
+  "mode": "Work",
+  "area": "sandbox",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-SBX-04",
+  "console": "C07",
+  "route": "/sandbox/ds-sbx-04",
+  "url": "/sandbox/ds-sbx-04?demoUser=pit",
+  "persona": "PIT",
+  "mode": "Work",
+  "area": "sandbox",
+  "maturity": "Partially implemented"
+ },
+ {
+  "screen": "DS-LDR-01",
+  "console": "C06",
+  "route": "/leadership/ds-ldr-01",
+  "url": "/leadership/ds-ldr-01?demoUser=buh",
+  "persona": "BUH",
+  "mode": "Read",
+  "area": "leadership",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-LDR-02",
+  "console": "C06",
+  "route": "/leadership/ds-ldr-02",
+  "url": "/leadership/ds-ldr-02?demoUser=sop",
+  "persona": "SOP",
+  "mode": "Work",
+  "area": "leadership",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-LDR-03",
+  "console": "C06",
+  "route": "/leadership/ds-ldr-03",
+  "url": "/leadership/ds-ldr-03?demoUser=sop",
+  "persona": "SOP",
+  "mode": "Work",
+  "area": "leadership",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-ENB-01",
+  "console": "C09",
+  "route": "/enablement/ds-enb-01",
+  "url": "/enablement/ds-enb-01?demoUser=enb",
+  "persona": "ENB",
+  "mode": "Work",
+  "area": "enablement",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-ENB-02",
+  "console": "C09",
+  "route": "/enablement/ds-enb-02",
+  "url": "/enablement/ds-enb-02?demoUser=enb",
+  "persona": "ENB",
+  "mode": "Work",
+  "area": "enablement",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-MTG-01",
+  "console": "C02",
+  "route": "/sales/ds-mtg-01",
+  "url": "/sales/ds-mtg-01?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-MTG-02",
+  "console": "C02",
+  "route": "/sales/ds-mtg-02",
+  "url": "/sales/ds-mtg-02?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-MTG-03",
+  "console": "C02",
+  "route": "/sales/ds-mtg-03",
+  "url": "/sales/ds-mtg-03?demoUser=sel",
+  "persona": "SEL",
+  "mode": "Work",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-MTG-04",
+  "console": "C02",
+  "route": "/sales/ds-mtg-04",
+  "url": "/sales/ds-mtg-04?demoUser=buh",
+  "persona": "BUH",
+  "mode": "Read",
+  "area": "sales",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-PTR-01",
+  "console": "C10",
+  "route": "/partner/ds-ptr-01",
+  "url": "/partner/ds-ptr-01?demoUser=par",
+  "persona": "PAR",
+  "mode": "Work",
+  "area": "partner",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-HOM-01",
+  "console": "none",
+  "route": "/home",
+  "url": "/home?demoUser=sel",
+  "persona": "SEL",
+  "mode": "signed-in",
+  "area": "global",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-GLB-00",
+  "console": "none",
+  "route": "/login",
+  "url": "/login",
+  "persona": "",
+  "mode": "signed-out",
+  "area": "global",
+  "maturity": "Implemented using mock or simulated data"
+ },
+ {
+  "screen": "DS-GLB-12",
+  "console": "none",
+  "route": "/no-access",
+  "url": "/no-access?demoUser=sel",
+  "persona": "SEL",
+  "mode": "signed-in",
+  "area": "global",
+  "maturity": "Implemented in code but not runtime verified"
+ },
+ {
+  "screen": "DS-GLB-13",
+  "console": "none",
+  "route": "/signed-out",
+  "url": "/signed-out",
+  "persona": "",
+  "mode": "signed-out",
+  "area": "global",
+  "maturity": "Implemented in code but not runtime verified"
+ }
+]

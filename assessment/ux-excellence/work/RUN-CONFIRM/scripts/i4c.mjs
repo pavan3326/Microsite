@@ -1,0 +1,11 @@
+import {launch,ctx,go,shot,text,S,R,save} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage(); const ev=[]; let T0=Date.now(); const now=()=>Date.now()-T0;
+p.on('request',r=>{ if(r.url().includes('/api/')&&r.method()!=='GET') ev.push({t:now(),req:r.method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')}); });
+p.on('response',r=>{ if(r.url().includes('bulk')) ev.push({t:now(),res:r.status()}); });
+await go(p,S+'/presales/ds-bid-04?bid=BID-2027-001&demoUser=fnl',4500);
+await p.getByText('Confident',{exact:true}).first().click(); await p.waitForTimeout(1200);
+await p.getByTestId('DS-BID-05__open').click(); await p.waitForTimeout(1000);
+T0=Date.now(); await p.locator('[role=dialog]').last().getByRole('button',{name:/accept/i}).last().click(); await p.waitForTimeout(3000);
+ev.push({t:now(),note:'click rail Home'}); await p.getByTestId('PP-GLB-01__rail-home').click(); await p.waitForTimeout(3000);
+ev.push({t:now(),toasts:(await p.locator('wc-toast,[role=status]').allInnerTexts()).filter(x=>x.trim())});
+console.log(JSON.stringify(ev,null,1)); save('i4c_inapp_leave_undo_window',ev); await b.close();

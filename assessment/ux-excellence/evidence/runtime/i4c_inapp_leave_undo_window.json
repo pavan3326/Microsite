@@ -1,0 +1,30 @@
+[
+  {
+    "t": 4385,
+    "req": "POST /session/actions/demo-sign-in"
+  },
+  {
+    "t": 5002,
+    "res": 200
+  },
+  {
+    "t": 5003,
+    "res": 200
+  },
+  {
+    "t": 3074,
+    "note": "click rail Home"
+  },
+  {
+    "t": 3166,
+    "req": "POST /bids/BID-2027-001/lines/actions/bulk-approve"
+  },
+  {
+    "t": 3234,
+    "res": 200
+  },
+  {
+    "t": 6150,
+    "toasts": []
+  }
+]

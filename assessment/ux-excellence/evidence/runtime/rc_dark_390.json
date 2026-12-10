@@ -1,0 +1,20 @@
+{
+  "stu02": {
+    "bodyBg": "rgb(238, 240, 241)",
+    "scrollWidth": 390,
+    "shot": "evidence/screenshots/run-confirm/rc_stu02_sel_390_dark.png",
+    "userMenu": "Sam Okafor\nSales lead · Business date 11 Jan 2027\nTheme\nSystem\nLight\nDark (beta)\nDisplay density\nComfortable\nCompact\nSingle-key shortcuts\nOn\nKeyboard shortcuts\n?\nHelp\nReset demo data\nDevelopment only\nSwitch user\nSign out"
+  },
+  "room11": {
+    "bodyBg": "rgb(238, 240, 241)",
+    "scrollWidth": 390,
+    "shot": "evidence/screenshots/run-confirm/rc_room11_psp_390_dark.png",
+    "userMenu": "Jonathan Reeve\nSponsor · Business date 11 Jan 2027\nTheme\nSystem\nLight\nDark (beta)\nDisplay density\nComfortable\nCompact\nSingle-key shortcuts\nOn\nKeyboard shortcuts\n?\nHelp\nReset demo data\nDevelopment only\nSwitch user\nSign out"
+  },
+  "bid04": {
+    "bodyBg": "rgb(238, 240, 241)",
+    "scrollWidth": 390,
+    "shot": "evidence/screenshots/run-confirm/rc_bid04_fnl_390_dark.png",
+    "userMenu": "Asha Rao\nFunctional lead (presales) · Business date 11 Jan 2027\nTheme\nSystem\nLight\nDark (beta)\nDisplay density\nComfortable\nCompact\nSingle-key shortcuts\nOn\nKeyboard shortcuts\n?\nHelp\nReset demo data\nDevelopment only\nSwitch user\nSign out"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "B_seenAt800ms": {
+    "toasts": [],
+    "status": "",
+    "rmdashChecked": false
+  },
+  "B_shot1": "evidence/screenshots/run-confirm/i8_conflict_room05_b_pbe_1440_light.png",
+  "toastTimeline": [
+    {
+      "s": 2,
+      "toasts": []
+    },
+    {
+      "s": 3,
+      "toasts": []
+    },
+    {
+      "s": 4,
+      "toasts": []
+    },
+    {
+      "s": 5,
+      "toasts": []
+    },
+    {
+      "s": 6,
+      "toasts": []
+    },
+    {
+      "s": 7,
+      "toasts": []
+    },
+    {
+      "s": 9,
+      "toasts": []
+    },
+    {
+      "s": 10,
+      "toasts": []
+    },
+    {
+      "s": 11,
+      "toasts": []
+    },
+    {
+      "s": 12,
+      "toasts": []
+    },
+    {
+      "s": 13,
+      "toasts": []
+    },
+    {
+      "s": 14,
+      "toasts": []
+    }
+  ],
+  "B_afterText": "\nChoose features\nPick what you want. The scope updates as you go.\nYour requirements\nChoose features\nYour brand\n8\nFeatures in scope\n5 of 5\nYour requirements covered\n22\nWeeks to go live (indicative)\nLast changed by Harriet Cole, 11 Jan 2027, 1:39pm\nOnboarding\nDigital onboarding\nIndividual, joint and minor accounts, checks per holder.\nIncluded\nCorporate and trust clients\nBeneficial owners traced through every layer.\nAutomatic ID checks\nDocuments read and checked in seconds.\nAdvice and portfolios\nPortfolio management\nMandates, models and holdings at tax-lot level.\nIncluded\nSuitability and risk pro",
+  "B_shot2": "evidence/screenshots/run-confirm/i8_conflict_room05_b_after12s_pbe_1440_light.png",
+  "net": [
+    {
+      "w": "A-PBE",
+      "t": 1796909997899,
+      "s": 200,
+      "u": "PUT /rooms/ROOM-1001/features/selection",
+      "ifMatch": "\"3\"",
+      "body": "{\"snapshot\":{\"version\":3,\"publishedAt\":\"2027-01-08T16:30:00Z\"},\"groups\":[{\"id\":\"onboarding\",\"name\":\"Onboarding\"},{\"id\":\"advice\",\"name\":\"Advice and portfolios\"},{\"id\":\"orders\",\"name\":\"Orders\"},{\"id\":\"reporting\",\"name\":\"Reporting\"},{\"id\":\"digital\",\"name\":\"Digital and integration\"}],\"items\":[{\"id\":\"F-ONB\",\"name\":\"Digital onboarding\",\"summary\":\"Individual, joint and minor accounts, checks per holder.\""
+    },
+    {
+      "w": "B-PBE",
+      "t": 1796910000544,
+      "s": 412,
+      "u": "PUT /rooms/ROOM-1001/features/selection",
+      "ifMatch": "\"3\"",
+      "body": "{\"type\":\"urn:dealstudio:problem:version-stale\",\"title\":\"Precondition Failed\",\"status\":412,\"detail\":\"A colleague changed this a moment ago. We have loaded the latest.\",\"instance\":\"/api/ds/v1/rooms/ROOM-1001/features/selection\",\"errors\":[{\"code\":\"VERSION-STALE\",\"message\":\"A colleague changed this a moment ago. We have loaded the latest.\"}]}"
+    }
+  ]
+}

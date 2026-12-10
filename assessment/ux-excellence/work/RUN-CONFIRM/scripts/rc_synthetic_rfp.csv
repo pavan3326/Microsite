@@ -1,0 +1,4 @@
+Ref,Section,Requirement,Priority
+A.01,A,The system shall support digital onboarding of individual clients.,Must
+D.01,D,The system shall produce quarterly client statements.,Must
+F.01,F,Staff shall sign in through single sign-on with multi-factor authentication.,Should

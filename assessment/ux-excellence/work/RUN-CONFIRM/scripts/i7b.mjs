@@ -1,0 +1,16 @@
+import {launch,ctx,go,shot,text,R,save} from './lib.mjs';
+const b=await launch(); const out={}; const net=[];
+const hook=(p,w)=>p.on('response',async r=>{ if(r.url().includes('/api/')&&!r.url().includes('demo-sign')) net.push(w+' '+r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+(r.request().method()!=='GET'?' '+(await r.text().catch(()=>'')).slice(0,300):'')); });
+const body=async p=>(await text(p)).split('Collapse menu').slice(-1)[0];
+let c=await ctx(b); let p=await c.newPage(); hook(p,'PBE');
+await go(p,R+'/fit/dr-room-05?demoUser=pbe',4000);
+out.welshCheckedBefore=await p.getByTestId('DR-ROOM-05__pick-O-WELSH').isChecked();
+await p.getByTestId('DR-ROOM-05__feature-O-WELSH').click(); await p.waitForTimeout(2500);
+out.welshCheckedAfter=await p.getByTestId('DR-ROOM-05__pick-O-WELSH').isChecked();
+out.scopeAfter=await p.getByTestId('DR-ROOM-05__scope').innerText(); out.status=await p.getByTestId('DR-ROOM-05__status').innerText().catch(()=>null);
+out.toasts=(await p.locator('wc-toast,[role=status],[role=alert]').allInnerTexts()).filter(x=>x.trim());
+await shot(p,'i7_room05_after_change_pbe_1440_light'); await c.close();
+c=await ctx(b); p=await c.newPage(); hook(p,'PSP');
+await go(p,R+'/proposal/dr-room-11?demoUser=psp',4000);
+const t=await body(p); out.proposalAfter=t.slice(0,1400); out.shot=await shot(p,'i7_room11_after_change_psp_1440_light');
+out.net=net; console.log(JSON.stringify(out,null,1)); save('i7b_accepted_figure_after_change',out); await b.close();

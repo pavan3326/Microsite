@@ -1,0 +1,469 @@
+[
+ {
+  "id": "F-RUN-VISUAL-001",
+  "title": "The 'Open leads' button on My day is white on a light page and cannot be seen",
+  "class": "Confirmed defect",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Sales lead workspace",
+  "screens": [
+   "DS-SEL-02"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [],
+  "actual": "At 1440 and 390 the header button 'Open leads' renders white text on the light page (axe color-contrast 1.14:1, white on #eef0f1). In the screenshots it reads as an empty box.",
+  "expected": "Text and controls meet 4.5:1 (WCAG 1.4.3). The quiet button style is meant for the dark hero band.",
+  "source_requirement": "WCAG 2.1 AA 1.4.3; Symphony contrast rule in the house design system",
+  "ux_principle": "Visibility of system controls",
+  "user_impact": "A sales lead does not see the main route from My day to their leads.",
+  "business_impact": "The first screen a sales lead opens looks broken.",
+  "repro": "Open /sales/ds-sel-02?demoUser=sel at 1440. Look top right of the page header.",
+  "evidence": [
+   "evidence/screenshots/sales/DS-SEL-02_sel_1440_light.png",
+   "evidence/screenshots/sales/DS-SEL-02_sel_390_light.png",
+   "evidence/accessibility/axe_studio.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/engagement/seller-workspace.page.html:3",
+   "app/ui/projects/studio/src/app/features/engagement/_engagement-shared.scss:93"
+  ],
+  "root_cause": "The header link uses eng-button--quiet (transparent, white text), a variant written for the dark hero.",
+  "remediation": "Use the default eng-button or the shared wc secondary button in the page header.",
+  "alternatives": "Move the link into the dark hero, where the quiet style was designed to sit.",
+  "shared_component": "wcButton secondary",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "'Open leads' passes 4.5:1 in light and dark; axe color-contrast reports 0 on DS-SEL-02.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-002",
+  "title": "Three studio screens scroll sideways at 390 px; on Actions the All and Overdue filter is squashed and overlaps",
+  "class": "Confirmed defect",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Sales lead workspace and meetings",
+  "screens": [
+   "DS-SEL-02",
+   "DS-SEL-09",
+   "DS-MTG-03"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [],
+  "actual": "At 390x844 the page is wider than the screen: My day 786 px (the pursuit table, table.eng-table ends at 877 px), Prospect brief 652 px, Actions 432 px. On Actions the two-option filter (All, Overdue) is pushed past the right edge and the labels overlap (\"Allerdue\"). The other 70 studio screens fit at 390 px.",
+  "expected": "No horizontal scroll at 390 px and no clipped controls (WCAG 1.4.10 Reflow). The house standard asks every page to hold at 390 px.",
+  "source_requirement": "WCAG 2.1 AA 1.4.10; house HTML standard item 8 (holds at 390 px)",
+  "ux_principle": "Responsive layout, reflow",
+  "user_impact": "On a phone the sales lead pans sideways to read the pursuit table and cannot read or reliably tap the Actions filter.",
+  "business_impact": "Sales leads check My day and actions on the move; these are the mobile moments.",
+  "repro": "Open each route as sel at 390x844 and compare document.scrollWidth with innerWidth.",
+  "evidence": [
+   "evidence/screenshots/sales/DS-SEL-02_sel_390_light.png",
+   "evidence/screenshots/sales/DS-SEL-09_sel_390_light.png",
+   "evidence/screenshots/sales/DS-MTG-03_sel_390_light.png",
+   "work/RUN-VISUAL/screen_runtime.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/engagement/_engagement-shared.scss"
+  ],
+  "root_cause": "Engagement tables have fixed column widths with no mobile card layout or scroll container; the segmented control has no wrap rule beside a long intro line.",
+  "remediation": "Wrap the pursuit table in a scroll container or switch to cards under 600 px; let the segmented control drop under the intro text.",
+  "alternatives": "Use the shared wc-table, which other studio screens use and which fits at 390 px.",
+  "shared_component": "wc-table, wc-seg",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "At 390 px scrollWidth equals innerWidth on DS-SEL-02, DS-SEL-09 and DS-MTG-03, and the All and Overdue options are fully visible.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUN-VISUAL-003",
+  "title": "Knowledge screens and the enablement hub have a product-line selector with no accessible name",
+  "class": "Accessibility issue",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Knowledge and content studio",
+  "screens": [
+   "DS-KNW-01",
+   "DS-KNW-02",
+   "DS-KNW-03",
+   "DS-KNW-04",
+   "DS-KNW-05",
+   "DS-KNW-08",
+   "DS-KNW-09",
+   "DS-KNW-10",
+   "DS-KNW-11",
+   "DS-KNW-12",
+   "DS-KNW-14",
+   "DS-ENB-01"
+  ],
+  "personas": [
+   "CED",
+   "PLA",
+   "RGO",
+   "ENB"
+  ],
+  "journeys": [],
+  "actual": "axe reports select-name (critical) on 12 screens, 14 nodes. The product-line select at the top of the shared knowledge page has no label, aria-label or title; on KNW-04 and KNW-05 a second select in the form is also unnamed. KNW-01 also has an unnamed date input (axe label, critical). Separately, on first view 18 screens show 1 to 10 fields named only by placeholder (axe accepts a placeholder as a name, so it does not flag those).",
+  "expected": "Every form control has a programmatic name (WCAG 1.3.1, 4.1.2).",
+  "source_requirement": "WCAG 2.1 A 4.1.2 and 1.3.1",
+  "ux_principle": "Accessible forms",
+  "user_impact": "A screen reader user hears \"combo box\" with no idea it switches the product line, which changes every record on the page.",
+  "business_impact": "Content owners using assistive technology cannot tell which line they are editing.",
+  "repro": "Open /knowledge/ds-knw-02?demoUser=pla and run axe.",
+  "evidence": [
+   "evidence/accessibility/axe_studio.json",
+   "evidence/screenshots/knowledge/DS-KNW-02_pla_1440_light.png"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:49",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:126"
+  ],
+  "root_cause": "Raw select elements in a page-level kit, outside wc-ui form fields.",
+  "remediation": "Give the selector a visible label (\"Product line\") or aria-label; move the forms onto wc form fields.",
+  "alternatives": "Fold into the F-A11Y-001 fix, which already targets these components.",
+  "shared_component": "wc-select / wc form field",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe select-name and label report 0 on all knowledge and enablement screens.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUN-VISUAL-004",
+  "title": "In Dark theme the leadership pipeline loses four elements to near-invisible contrast",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Leadership command centre",
+  "screens": [
+   "DS-LDR-01"
+  ],
+  "personas": [
+   "BUH"
+  ],
+  "journeys": [],
+  "actual": "With Dark (beta) selected, axe finds 4 contrast failures on DS-LDR-01, the worst 1.91:1 (#74511b on #12341d): the 'Leadership, weekly review' kicker, the 'Current book' tag and the two 'Open sales lead workspace' links in Pursuits to review. In the screenshot those links are almost invisible. 17 of the other 19 dark screens we ran have no contrast failures.",
+  "expected": "Dark theme meets AA like light. The theme code says Dark stays beta until every screen passes AA in dark.",
+  "source_requirement": "WCAG 1.4.3; theme.ts comment (light stays default until every screen passes AA in dark)",
+  "ux_principle": "Contrast, theme parity",
+  "user_impact": "A BU head who picks Dark cannot see the links to act on flagged pursuits.",
+  "business_impact": "Low today because Dark is marked beta and light is the default.",
+  "repro": "Open /leadership/ds-ldr-01?demoUser=buh with localStorage ds.theme.v1='dark'.",
+  "evidence": [
+   "evidence/screenshots/leadership/DS-LDR-01_buh_1440_dark.png",
+   "evidence/accessibility/axe_studio.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/engagement/_engagement-shared.scss"
+  ],
+  "root_cause": "Engagement styles use literal Aurum and Forest values with no dark override.",
+  "remediation": "Map the kicker, tag and inline link to theme tokens.",
+  "alternatives": "Keep Dark labelled beta and list known gaps.",
+  "shared_component": "theme tokens",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe color-contrast reports 0 on DS-LDR-01 in Dark.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-005",
+  "title": "Long names and large values break two list layouts",
+  "class": "Confirmed usability friction",
+  "severity": "UX-LOW",
+  "confidence": "Medium",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Sales lead workspace and leadership",
+  "screens": [
+   "DS-SEL-01",
+   "DS-LDR-01"
+  ],
+  "personas": [
+   "SEL",
+   "BUH"
+  ],
+  "journeys": [],
+  "actual": "We injected long synthetic names and 9,876,543,210.99 into the page text (client side only). On Buying-team access at 390 px the name column collapsed to one letter wide and the page grew to 560 px; our snippet also lengthened the status text, which overstates it, but the name column has no minimum width. On the pipeline command centre at 1440 the open pipeline value ran past the edge of the hero card (page 1457 px) and the engagement mix counts spilled outside their card. People and access, the workbench and the answer library held up.",
+  "expected": "Text wraps or truncates with a tooltip, and figures fit their tile at realistic maxima.",
+  "source_requirement": "ui-ux-master stress check; house standard item 9 (verify at 1440 and 390)",
+  "ux_principle": "Robustness to real data",
+  "user_impact": "A bank with a long legal name, or a large pipeline, gets an unreadable layout.",
+  "business_impact": "Real GCC and UK bank names are long; pipeline totals in the billions are plausible.",
+  "repro": "Run scripts/stress.mjs.",
+  "evidence": [
+   "evidence/screenshots/sales/DS-SEL-01_stress_sel_390_light.png",
+   "evidence/screenshots/leadership/DS-LDR-01_stress_buh_1440_light.png",
+   "evidence/runtime/keyboard_stress_studio.json"
+  ],
+  "code_refs": [],
+  "root_cause": "No min-width on the name cell; hero value has a fixed large size and no compact money format.",
+  "remediation": "Give name cells min-width and word-break; use compact money (for example 9.9bn) in hero tiles.",
+  "alternatives": "Clamp font size on the hero figure.",
+  "shared_component": "wc-table, money formatter",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "With the same snippet, both screens keep scrollWidth equal to innerWidth and names stay readable.",
+  "disposition": "Valuable enhancement",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-006",
+  "title": "Workbench uses ARIA that is not allowed: aria-readonly on a heading and a block, and a progress bar inside a definition list",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Presales workbench",
+  "screens": [
+   "DS-BID-04",
+   "DS-BID-05",
+   "DS-BID-07"
+  ],
+  "personas": [
+   "FNL",
+   "COM"
+  ],
+  "journeys": [],
+  "actual": "axe: aria-allowed-attr (critical, 2 nodes: h2 and .wb-cons carry aria-readonly=\"true\") on BID-04 and BID-05; definition-list (serious) and aria-allowed-role (minor) because .wb-stats (a dl) holds div role=progressbar on BID-04, 05 and 07.",
+  "expected": "ARIA attributes only where the role allows them; dl holds only dt and dd groups.",
+  "source_requirement": "WCAG 4.1.2; WAI-ARIA 1.2",
+  "ux_principle": "Robust markup",
+  "user_impact": "Screen readers may ignore or misreport these parts of the workbench.",
+  "business_impact": "Low; the visible screen works.",
+  "repro": "Run axe on /presales/ds-bid-04?demoUser=fnl&bid=BID-2027-002.",
+  "evidence": [
+   "evidence/accessibility/axe_studio.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.html:309",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.html:299"
+  ],
+  "root_cause": "The wcFieldPolicy directive adds aria-readonly to whatever element it sits on; the stats strip mixes dl semantics with progress bars.",
+  "remediation": "Only set aria-readonly on form roles; make the stats strip a list or move the progress bar into a dd.",
+  "alternatives": "",
+  "shared_component": "wcFieldPolicy directive",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe reports 0 critical and 0 serious on BID-04, 05 and 07.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-007",
+  "title": "Landmark structure is off on most screens: content outside landmarks everywhere, and a second main on four engagement pages",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Shell and engagement pages",
+  "screens": [
+   "DS-SEL-02",
+   "DS-SEL-09",
+   "DS-LDR-01",
+   "DS-LDR-02",
+   "DS-STU-01",
+   "DS-STU-02",
+   "DS-STU-03",
+   "DS-DSK-02",
+   "DS-DSK-03",
+   "DS-SEL-06",
+   "DS-SEL-07",
+   "DS-GLB-13"
+  ],
+  "personas": [
+   "SEL",
+   "BUH",
+   "SOP",
+   "COM"
+  ],
+  "journeys": [],
+  "actual": "axe region (moderate) on 71 of 73 screens: the rail context block .wc-shell-rail__ctx sits outside any landmark. Four engagement pages nest a second main (#main inside main, landmark-no-duplicate-main and landmark-main-is-top-level). Nine screens nest an aside inside main. The signed-out page has no main.",
+  "expected": "One main per page, every block inside a landmark.",
+  "source_requirement": "axe best practice; WCAG 1.3.1 (supporting)",
+  "ux_principle": "Navigable structure",
+  "user_impact": "Screen reader landmark lists show two mains on those pages and miss the rail context.",
+  "business_impact": "Low.",
+  "repro": "Run axe on any studio screen.",
+  "evidence": [
+   "evidence/accessibility/axe_studio.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Engagement pages wrap content in their own main; the shell rail context is a div outside nav.",
+  "remediation": "Render the rail context inside the nav landmark; change the engagement wrapper to a div or section.",
+  "alternatives": "",
+  "shared_component": "wc shell",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe region and landmark rules report 0 across the studio sweep.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUN-VISUAL-008",
+  "title": "White initials on the aurum monogram fail contrast on Quick microsite intake",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Deal studio",
+  "screens": [
+   "DS-STU-01"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [],
+  "actual": "axe color-contrast: .ps-monogram is white 14 px bold on #bf9659, 2.71:1, in light and dark.",
+  "expected": "4.5:1 for 14 px text (3:1 only from 18.66 px bold).",
+  "source_requirement": "WCAG 1.4.3",
+  "ux_principle": "Contrast",
+  "user_impact": "Minor; the monogram is decorative but carries text.",
+  "business_impact": "Low.",
+  "repro": "Run axe on /deal-studio/ds-stu-01?demoUser=sel.",
+  "evidence": [
+   "evidence/accessibility/axe_studio.json",
+   "evidence/screenshots/deal-studio/DS-STU-01_sel_1440_light.png"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/pursuit/pursuit.scss"
+  ],
+  "root_cause": "Literal aurum fill with white text.",
+  "remediation": "Use Forest text on Aurum, or the darker aurum token.",
+  "alternatives": "Mark it aria-hidden if purely decorative.",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe color-contrast 0 on DS-STU-01.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-009",
+  "title": "The BU head reaches the leadership screens only by typed address; the rail shows no Leadership entry",
+  "class": "Confirmed usability friction",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Leadership command centre",
+  "screens": [
+   "DS-LDR-01",
+   "DS-MTG-04"
+  ],
+  "personas": [
+   "BUH"
+  ],
+  "journeys": [],
+  "actual": "Signed in as BUH, the direct URL /leadership/ds-ldr-01 loads the pipeline command centre with no redirect, and /sales/ds-mtg-04 loads Decisions. The rail on that page lists Home, Sales lead workspace and Deal desk only. This narrows F-PER-001: the typed address does not land on no-access, but there is still no way in from the navigation.",
+  "expected": "A BU head sees the leadership console in the navigation (persona responsibility: sees the pipeline).",
+  "source_requirement": "seed_personas.csv BUH; F-PER-001",
+  "ux_principle": "Recognition over recall; findability",
+  "user_impact": "The BU head cannot find the pipeline view without being sent a link.",
+  "business_impact": "The leadership console is the BU head view of value.",
+  "repro": "Open /leadership/ds-ldr-01?demoUser=buh and read the rail.",
+  "evidence": [
+   "evidence/screenshots/leadership/DS-LDR-01_buh_1440_light.png",
+   "evidence/screenshots/leadership/DS-LDR-01_buh_1440_dark.png"
+  ],
+  "code_refs": [],
+  "root_cause": "Menu is built from Work and Review grants only (per F-PER-001).",
+  "remediation": "Show Read-only areas in the rail for roles whose main job is reading them.",
+  "alternatives": "Add leadership tiles to BUH Home.",
+  "shared_component": "shell nav",
+  "complexity": "S",
+  "regression_risk": "M",
+  "acceptance_criteria": "BUH sees Leadership in the rail and can open DS-LDR-01 to 03 by clicking.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-010",
+  "title": "Inventory lists the prospect IT evaluator as the Work persona for the studio Developer kit, but the studio sends that code to staff sign-in",
+  "class": "Documentation discrepancy",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Sandbox console",
+  "screens": [
+   "DS-SBX-04"
+  ],
+  "personas": [
+   "PIT",
+   "OPS"
+  ],
+  "journeys": [],
+  "actual": "Opening /sandbox/ds-sbx-04?demoUser=pit redirects to /login?returnUrl=... (Sign in to Deal Studio). As OPS (Read) the page loads with the heading Developer kit.",
+  "expected": "The inventory mode PIT:Work implies a prospect works this screen. Prospects use the Deal Room, where sandbox access keys are a known placeholder.",
+  "source_requirement": "work/DISC/screen_inventory.csv DS-SBX-04; METHOD known placeholders",
+  "ux_principle": "Match between system and model",
+  "user_impact": "None for real users; it misleads planning and coverage.",
+  "business_impact": "Coverage counts treat a prospect journey as built in the studio.",
+  "repro": "Open the URL as pit, then as ops.",
+  "evidence": [
+   "evidence/screenshots/sandbox/DS-SBX-04_pit_1440_light.png",
+   "evidence/screenshots/sandbox/DS-SBX-04_ops_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "Persona mode copied from the policy, where the studio screen backs a room capability.",
+  "remediation": "Record DS-SBX-04 as staff-facing (OPS) and the prospect capability as the room placeholder.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Inventory and policy agree on who works DS-SBX-04.",
+  "disposition": "Not applicable",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-VISUAL-011",
+  "title": "Load times on this stack are a dev-server measure and cannot stand for production",
+  "class": "Unable to verify",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "All studio",
+  "screens": [],
+  "personas": [],
+  "journeys": [],
+  "actual": "Fresh context per screen, cold cache, demo sign-in on each load. Navigation to network idle: median 4,638 ms, p90 6,522 ms, min 3,655 ms, max 10,130 ms (DS-DSK-04, where demo sign-in took 1,923 ms). DOMContentLoaded median about 3.6 s. Each cold load transfers about 62 MB because the Angular dev server serves unminified bundles. API calls themselves were fast: apart from demo sign-in, the slowest call we saw was under 100 ms.",
+  "expected": "Production budgets need a production build.",
+  "source_requirement": "METHOD evidence rules (no fabricated timings)",
+  "ux_principle": "Performance",
+  "user_impact": "Unknown for production.",
+  "business_impact": "We cannot score the performance weight from this stack beyond \"API fast, dev bundle heavy\".",
+  "repro": "See evidence/performance/load_studio.json.",
+  "evidence": [
+   "evidence/performance/load_studio.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Dev server, watch mode.",
+  "remediation": "Repeat the sweep against a production build with cache warm and cold.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A production-build run reports LCP and network-idle per screen.",
+  "disposition": "Not applicable",
+  "action": "Defer"
+ }
+]

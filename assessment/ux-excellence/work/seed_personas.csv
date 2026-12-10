@@ -1,0 +1,30 @@
+persona_id,name,application,group,responsibility,source_refs
+SEL,Sales lead,Studio,Pursuit,"Creates rooms, works deals, runs the strategy call, decides bid or no bid","CP, ST, RB"
+FNL,Functional lead (presales),Studio,Pursuit,"Answers functional lines, sets fit, sharpens the RFP analysis","ST, WB"
+TEC,Technical and security lead,Studio,Pursuit,Answers technical and security lines from the security library,"ST, WB"
+PRV,Product reviewer,Studio,Pursuit,"Signs off dated promises, unsourced answers and fit downgrades","ST, WB"
+BID,Bid manager,Studio,Pursuit,"Creates the bid, imports the RFP, assigns sections, runs the submission check, assembles the kit","ST, WB"
+COM,Commercial and deal desk,Studio,Pursuit,"Prices, approves discounts, signs off priced builds and partner costs","ST, CP, WB"
+SIZ,Sizing engineer,Studio,Pursuit,Turns the bank's volumes into the sizing workbook,ST
+LEG,Legal,Studio,Pursuit,"Deviations list, NDA, contract and redlines","ST, CP"
+FAP,Final approver,Studio,Pursuit,Signs off the submission and room publishing,ST
+BUH,BU or regional head,Studio,Leadership,"Sees the pipeline, approves exceptions","CP, PJ, RB"
+PLA,Product line admin,Studio,Product line owner group,"Owns a product line's setup, its owner group and readiness",PJ
+CED,Content editor or library owner,Studio,Product line owner group,"Curates journeys, features, answers, proof and media for a line","PJ, ST"
+PLP,Product line approver,Studio,Product line owner group,Publishes new versions of a line's content to sales leads,PJ
+CMO,Commercial owner for a line,Studio,Product line owner group,"Price book, licence models, discount limits for a line","PJ, CP"
+SBO,Sandbox owner,Studio,Product line owner group,"Maps features to sandbox flags, personas and data packs",PJ
+RGO,Regional owner,Studio,Product line owner group,"Team by region, region-only content and rules",PJ
+SOP,Sales operations,Studio,Platform owners,"Stage ladder, gates, engagement rules, measures",CP
+OPS,Platform operations,Studio,Platform owners,"Runs sandboxes, infrastructure packs and environments","CP, PJ"
+ADM,Platform administrator,Studio,Platform owners,"Users, roles, metadata, workflows, integrations, configuration releases",CP
+SEC,Security and AI governance,Studio,Platform owners,"Access policies, privacy, AI thresholds, audit",CP
+ENB,Enablement team,Studio,Platform owners,"Playbooks, battle cards, courses and certification",CP
+MKT,Marketing operations,Studio,Platform owners,"Campaign rooms, communication templates and digests",CP
+PBE,Prospect business evaluator,Prospect,Prospect team,"Checks the fit, picks features, tries the sandbox","ST, PJ, RB"
+PSP,Prospect sponsor,Prospect,Prospect team,"Reads the summary, the plan and the proposal, and decides","ST, PJ"
+PIT,Prospect IT and security evaluator,Prospect,Prospect team,"Chooses infrastructure, checks security and residency","ST, PJ"
+PPR,Prospect procurement,Prospect,Prospect team,Checks the submission is complete and on time,ST
+EXC,Existing client,Client,After the win,"Uses the same room to onboard, grow and renew",CP
+PAR,Partner or SI,Partner,Co-sell,Registers deals and co-sells in co-branded rooms,CP
+SYS,Deal Studio (system and AI agents),System,Automation,"Drafts, matches, checks, scores and provisions; never publishes alone",CP

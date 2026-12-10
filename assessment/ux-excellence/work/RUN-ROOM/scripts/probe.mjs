@@ -1,0 +1,16 @@
+import { createRequire } from 'module';
+const require = createRequire('D:/WealthForce-Local/workbench/package.json');
+const { chromium } = require('playwright');
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const p = await ctx.newPage();
+p.on('console', m => { if (m.type()==='error'||m.type()==='warning') console.log('CONSOLE', m.type(), m.text().slice(0,200)); });
+p.on('response', r => { if (r.url().includes('/api/')) console.log('RESP', r.status(), r.request().method(), r.url()); });
+p.on('requestfailed', r => console.log('FAILED', r.url(), r.failure()?.errorText));
+const t0 = Date.now();
+await p.goto('http://127.0.0.1:4321/home?demoUser=pbe', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(4000);
+console.log('URL', p.url(), Date.now()-t0);
+console.log((await p.innerText('body')).slice(0,3000));
+await p.screenshot({ path: 'C:/Users/pavan1.kallur/AppData/Local/Temp/claude/s/814314584756/scratchpad/probe.png', fullPage: true });
+await b.close();

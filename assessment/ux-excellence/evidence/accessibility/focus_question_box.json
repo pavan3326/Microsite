@@ -1,0 +1,44 @@
+{
+ "seq_light": [
+  "NAV http://127.0.0.1:4321/conversation/dr-room-09?demoUser=psp",
+  "REQ POST /guest-session/actions/demo-sign-in",
+  "REQ GET /guest-session",
+  "NAV http://127.0.0.1:4321/conversation/dr-room-09?demoUser=psp",
+  "REQ GET /rooms/ROOM-1001/questions"
+ ],
+ "textarea_light": {
+  "before": {
+   "border": "rgb(6, 30, 41) 0px",
+   "outline": "none 3px",
+   "shadow": "none",
+   "label": "Your question"
+  },
+  "after": {
+   "border": "rgb(6, 30, 41) 0px",
+   "outline": "none 3px",
+   "shadow": "none",
+   "focusVisible": true
+  }
+ },
+ "seq_dark": [
+  "NAV http://127.0.0.1:4321/conversation/dr-room-09?demoUser=psp",
+  "REQ POST /guest-session/actions/demo-sign-in",
+  "REQ GET /guest-session",
+  "NAV http://127.0.0.1:4321/conversation/dr-room-09?demoUser=psp",
+  "REQ GET /rooms/ROOM-1001/questions"
+ ],
+ "textarea_dark": {
+  "before": {
+   "border": "rgb(247, 247, 248) 0px",
+   "outline": "none 3px",
+   "shadow": "none",
+   "label": "Your question"
+  },
+  "after": {
+   "border": "rgb(247, 247, 248) 0px",
+   "outline": "none 3px",
+   "shadow": "none",
+   "focusVisible": true
+  }
+ }
+}

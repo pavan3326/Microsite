@@ -1,0 +1,64 @@
+[
+ {
+  "id": "S-DSY-001",
+  "title": "Symphony token layer is faithful and documented, with every departure justified by measured contrast",
+  "evidence": [
+   "app/ui/projects/wc-ui/src/styles/_primitives.scss",
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:14-26,57-66",
+   "app/ui/projects/wc-ui/src/styles/_theme.scss"
+  ],
+  "why_keep": "Primitives are byte-for-byte Symphony; usage tokens carry the Symphony codes; departures (hover Aurum 800, links Aurum 800, placeholder Slate 600, field border Slate 500) each name the ratio they fix. Material is themed only through overrides pinned to tokens. This is the right foundation to build on."
+ },
+ {
+  "id": "S-DSY-002",
+  "title": "Every routed page uses wc-page-header",
+  "evidence": [
+   "54 of 55 studio page components and 14 of 16 room page components; the exceptions are login and invite, by design"
+  ],
+  "why_keep": "Title, purpose and actions sit in one place on every screen. Keep it as the rule."
+ },
+ {
+  "id": "S-DSY-003",
+  "title": "Loading and empty states go through wc-skeleton and wc-state",
+  "evidence": [
+   "wc-state: 78 uses in studio, 18 in the room; wc-skeleton: 57 and 22"
+  ],
+  "why_keep": "Consistent loading, empty and error states across both apps; only 24 local empty blocks remain."
+ },
+ {
+  "id": "S-DSY-004",
+  "title": "Destructive admin actions ask for a reason in a shared dialog and handle stale versions",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/admin/owner-group.page.ts:190-210",
+   "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:245-300",
+   "app/ui/projects/studio/src/app/features/admin/person.panel.ts:212-232"
+  ],
+  "why_keep": "Reject, revoke and remove use a danger confirm with a required note and a stale-version reload. This is the pattern to reuse elsewhere."
+ },
+ {
+  "id": "S-DSY-005",
+  "title": "Icons are Lucide throughout",
+  "evidence": [
+   "21 files import @lucide/angular; no mat-icon or icon font; exceptions: one arrow glyph (seller-workspace.page.html:147) and two inline SVGs (room-access.page.html:130, invite.page.html:14)"
+  ],
+  "why_keep": "Matches the Symphony icon mandate with almost no exceptions."
+ },
+ {
+  "id": "S-DSY-006",
+  "title": "Dark theme is derived from Symphony ramps with contrast notes and is honest about being beta",
+  "evidence": [
+   "app/ui/projects/studio/src/theme-dark.scss",
+   "app/ui/projects/deal-room/src/room-tokens.scss",
+   "app/ui/projects/studio/src/app/core/theme/theme.ts:4-9"
+  ],
+  "why_keep": "Light stays the default until every screen passes AA in dark; the room fit ramp turns round in dark so the best score stays most prominent. Keep the method; move the file to the library (F-DSY-009)."
+ },
+ {
+  "id": "S-DSY-007",
+  "title": "Application stylesheets almost never use hex colours",
+  "evidence": [
+   "Outside the two theme files and boot frames: 3 mask blacks in room.scss:34-36, the default brand colours twice, one login fallback"
+  ],
+  "why_keep": "Colour discipline is already good; the debt is in components and type, not palette."
+ }
+]

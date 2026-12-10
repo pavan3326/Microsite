@@ -1,0 +1,676 @@
+[
+ {
+  "id": "F-AI-001",
+  "title": "A room created in the studio never becomes a room the prospect can open",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Both",
+  "module": "Pursuit and room publishing",
+  "screens": [
+   "DS-STU-01",
+   "DS-STU-02",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "SEL",
+   "FAP",
+   "PBE",
+   "PSP"
+  ],
+  "journeys": [
+   "UJ-C01"
+  ],
+  "actual": "New room writes DS_PUR_ROOM and guard rows only. No code inserts DS_ROOM, DS_ROOM_PART or a snapshot, which is what the deal room reads. Approve sets status 'published' and a placeholder share URL on demo.deal-studio.example. Room activity is linked to a studio room only for the one fixture pair (ROOM-1001 and RM-AH-2027).",
+  "expected": "The SEL enters a prospect and a private branded microsite is generated; the SEL approves; credentials go out.",
+  "source_requirement": "design/03_persona_journeys.md:16 (brief item 1) and :53 (S1 'Create a room in minutes'); UJ-C01 outcome; SC-C01 W1 Foundation.",
+  "ux_principle": "Match between system and the real world; system status must be truthful.",
+  "user_impact": "The SEL sees 'published' and a link, but a prospect cannot use it. Only the seeded demo room works end to end.",
+  "business_impact": "The brief's opening move (Track 1 quick room) cannot run for a real prospect.",
+  "repro": "Static: grep for 'INSERT INTO DS_ROOM' and 'DS_ROOM_PART' in app/api/src/main; only snapshot, question and invite inserts exist. Create a room on DS-STU-01, approve on DS-STU-02, and compare with the room app's room list.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:149-187",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:212-225",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitDao.java:269-271",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomTelemetry.java:46-75",
+   "app/db/migration/demo/V151__demo_room.sql:10-19"
+  ],
+  "root_cause": "Two room models (the pursuit room from the Replit merge and the relational room) with no publish bridge between them.",
+  "remediation": "On FAP approval, materialise the relational room from the pursuit room and its template, then publish through RoomPublisher. Until then, label the share URL as a placeholder.",
+  "alternatives": "Keep one room model and let the studio compose DS_ROOM parts directly.",
+  "shared_component": "RoomPublisher",
+  "complexity": "L",
+  "regression_risk": "M",
+  "acceptance_criteria": "A room created and approved in the studio opens in the deal room for an invited guest, with its own brand and content, and its visits show on the SEL's day.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability"
+ },
+ {
+  "id": "F-AI-002",
+  "title": "The prospect can accept a proposal that no one approved, and its figures move afterwards",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Both",
+  "module": "Commercials and room proposal",
+  "screens": [
+   "DR-ROOM-11",
+   "DR-ROOM-05",
+   "DS-DSK-02",
+   "DS-DSK-03"
+  ],
+  "personas": [
+   "PSP",
+   "PPR",
+   "COM",
+   "BUH",
+   "FAP"
+  ],
+  "journeys": [
+   "UJ-E01",
+   "UJ-E02"
+  ],
+  "actual": "The room's proposal is recomputed on every read from the live selection and a formula. Accept stores only who and when. Version 2 in the history is overwritten with today's total and weeks. The selection can still change after acceptance. The studio proposal (with its approved discount and versions) is a separate record the room never reads.",
+  "expected": "Proposal with scope, infrastructure, commercials, plan and assumptions; ask, request changes, accept. Deal desk approves the proposal. Changes go through a new version.",
+  "source_requirement": "design/03_persona_journeys.md:70 (P7) and :92 (D1 'Price book, discount rules, approve the proposal'); seed policy DS-DSK-02 'Price from the selection or bid'; SC-E07.",
+  "ux_principle": "Error prevention; a commitment should be a snapshot.",
+  "user_impact": "The sponsor accepts a figure that may differ next time they look. COM and BUH approve a discount the prospect never sees.",
+  "business_impact": "An accepted price with no internal approval and no stored figures is a commercial and audit risk.",
+  "repro": "Static: RoomWorkspaceService.acceptProposal stores accepted.by and accepted.at only; proposalView rewrites version 2; RoomService.select has no proposal-status check.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:225-242",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:319-352",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:242-268",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:71-122"
+  ],
+  "root_cause": "Room proposal is a projection, not a versioned record linked to the commercial proposal.",
+  "remediation": "Share a COM-approved proposal version to the room; accept freezes that version and the selection; any later change opens a new version.",
+  "alternatives": "Label the room figure 'Indicative estimate' and make accept 'agree in principle', with the binding proposal shared separately.",
+  "shared_component": "Commercial proposal record",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "After accept, the stored figures, selection and version never change; the accepted version id is the one COM approved; audit detail carries the totals.",
+  "disposition": "Genuine current-release gap",
+  "action": "Redesign interaction"
+ },
+ {
+  "id": "F-AI-003",
+  "title": "The prospect's sandbox page always says ready, whatever the request state",
+  "class": "Implementation inconsistency",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Deal Room",
+  "module": "Sandbox",
+  "screens": [
+   "DR-ROOM-12",
+   "DR-ROOM-13",
+   "DS-SEL-07",
+   "DS-SBX-02"
+  ],
+  "personas": [
+   "PBE",
+   "PIT",
+   "SEL",
+   "OPS"
+  ],
+  "journeys": [
+   "UJ-F01",
+   "UJ-F02"
+  ],
+  "actual": "sandboxView returns status 'ready', progress 100, target date 2027-01-20, a fixed environment URL and a fixed data pack for every room. The studio's request and OPS lifecycle state is never read.",
+  "expected": "Prospect sees the sandbox being built; ready only once OPS marks it so after the Day-0 checklist.",
+  "source_requirement": "Seed policy DR-ROOM-12 'See your sandbox being built'; design/03_persona_journeys.md:18 (brief item 3) and :55 (S3 'get ready with the URL'); SC-F05.",
+  "ux_principle": "Visibility of system status; do not create misleading expectations.",
+  "user_impact": "A prospect may try a URL that does not exist, or believe a sandbox was built for them.",
+  "business_impact": "Trust damage in front of the prospect.",
+  "repro": "Static: RoomWorkspaceService.sandboxView hard-codes the values; SandboxService has no reference from the room services.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:355-371",
+   "app/api/src/main/java/com/intellect/dealstudio/sandbox/SandboxService.java:24,143-155"
+  ],
+  "root_cause": "Room sandbox pages were built against fixture content before the sandbox request existed.",
+  "remediation": "Drive the room's stages and status from the request linked to the room; show 'not requested yet' honestly; hide the URL until ready.",
+  "alternatives": "Hide DR-ROOM-12 and 13 until a request exists.",
+  "shared_component": "Sandbox request state",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "With no request, the room shows 'not requested'; with a claimed request it shows in progress; only after the Day-0 checklist passes does it show ready and the URL.",
+  "disposition": "Genuine current-release gap",
+  "action": "Redesign interaction"
+ },
+ {
+  "id": "F-AI-004",
+  "title": "Readiness counts a different answer store from the one people edit and the matcher reads, and it does not gate room creation",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Knowledge and readiness",
+  "screens": [
+   "DS-KNW-11",
+   "DS-KNW-06",
+   "DS-KNW-02",
+   "DS-STU-01"
+  ],
+  "personas": [
+   "PLA",
+   "PLP",
+   "CED",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-B13",
+   "UJ-B02",
+   "UJ-C01"
+  ],
+  "actual": "ReadinessCheck counts DS_KNW_ANSWER (the knowledge workspace copy). The routed DS-KNW-06 page and the LibraryMatcher use DS_LIB_ANSWER. The knowledge check's fix screen is DS-KNW-06, so fixing there does not clear the gap. Upload validity is self-declared counts. createRoom never checks that the line is ready or published.",
+  "expected": "'The line shows a readiness check, and sellers can only generate rooms for it once the minimum set is in place (registration, knowledge, journeys, features, commercials, sandbox mapping).'",
+  "source_requirement": "design/03_persona_journeys.md:135; ReadinessCheck.java:16-19 quotes the same; EV-KNW-05.",
+  "ux_principle": "Consistency; a fix link must fix the thing it points at.",
+  "user_impact": "The PLA follows the fix link, adds approved answers, and the check still fails; or a line passes with an empty library and every imported line comes back 'No source'.",
+  "business_impact": "The readiness gate gives false assurance and the quick room ignores it.",
+  "repro": "Static: compare ReadinessCheck.java:48 (DS_KNW_ANSWER) with LibraryMatcher.java:88-93 and LibraryDao (DS_LIB_ANSWER); app.routes.ts:66 routes DS-KNW-06 to the library page.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:45-56",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:84-104",
+   "app/ui/projects/studio/src/app/app.routes.ts:66-67",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:100-113",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:149-153",
+   "app/db/migration/common/V190__knowledge.sql:145-147"
+  ],
+  "root_cause": "Two parallel knowledge stores from separate build streams; readiness wired to the one the routes no longer use.",
+  "remediation": "Point the knowledge check at approved DS_LIB_ANSWER rows for the line and release; refuse room creation for a line without a published readiness version.",
+  "alternatives": "Retire the knowledge workspace copies of DS-KNW-06 and DS-KNW-13.",
+  "shared_component": "ReadinessCheck",
+  "complexity": "S",
+  "regression_risk": "M",
+  "acceptance_criteria": "Adding an approved answer on DS-KNW-06 turns the knowledge check green; a room cannot be created for a line that has not passed and published.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-005",
+  "title": "Proposal builder and sandbox request work only for the demo room",
+  "class": "Confirmed defect",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Commercials and sandbox",
+  "screens": [
+   "DS-DSK-02",
+   "DS-SEL-07",
+   "DS-SEL-03"
+  ],
+  "personas": [
+   "COM",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-E02",
+   "UJ-F01"
+  ],
+  "actual": "Both pages load roomScope('RM-AH-2027') with no room picker. The sandbox page defaults the entity to the demo bank's name. Assisted mode defaults to the same room.",
+  "expected": "'COM: Price from the selection or bid'; 'SEL: Request a sandbox from the selection' for the SEL's own room.",
+  "source_requirement": "Seed policy DS-DSK-02 and DS-SEL-07; SC-E01 and SC-F01.",
+  "ux_principle": "User control; context should come from the deal the user is on.",
+  "user_impact": "COM and SEL cannot price or request a sandbox for any other pursuit.",
+  "business_impact": "The commercial and sandbox links of the chain run for one deal only.",
+  "repro": "Static: grep 'RM-AH-2027' under studio features.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/commercial/proposal-builder.page.ts:58",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-request.page.ts:34,44",
+   "app/ui/projects/studio/src/app/features/pursuit/assisted-mode.page.ts:151,173"
+  ],
+  "root_cause": "Pages built against the fixture room during the Replit merge.",
+  "remediation": "Use the room picker pattern assisted mode already has, scoped to rooms the caller can see.",
+  "alternatives": "Open these pages from the room or opportunity, passing its id.",
+  "shared_component": "Room picker",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A SEL on another deal team sees and uses their own room; the demo room is not hard-coded anywhere in studio features.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-AI-006",
+  "title": "Three unconnected cost models price the same deal, with a hard-coded UK residency claim",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Both",
+  "module": "Sizing and commercials",
+  "screens": [
+   "DR-ROOM-07",
+   "DS-BID-09",
+   "DS-DSK-01",
+   "DS-DSK-02"
+  ],
+  "personas": [
+   "PIT",
+   "SIZ",
+   "CMO",
+   "COM"
+  ],
+  "journeys": [
+   "UJ-C09",
+   "UJ-D09",
+   "UJ-E02"
+  ],
+  "actual": "Room estimate: constants in RoomWorkspaceService (and a copy in the client mock). Bid sizing: a different formula in BidWorkbenchExtService. Commercial: margin 46.8, discount bands and floor as constants, price check against the first price book. None reads the line's price book or a sizing template. Residency note says 'UK London satisfies your FCA and UK GDPR residency requirement' for every room.",
+  "expected": "Commercial owner maintains price book, models and discount limits; infrastructure and sizing come from the line's sizing template and cost rules.",
+  "source_requirement": "design/03_persona_journeys.md:126-127 (areas 7 and 8); seed policy DS-DSK-01; SC-B12, SC-B14; platform rule 12 in the project instructions (no region content in logic).",
+  "ux_principle": "Consistency and trust in numbers.",
+  "user_impact": "Prospect IT, the sizing engineer and COM can quote different hosting costs for one deal. A GCC or Malaysian prospect would see a UK regulatory claim.",
+  "business_impact": "Quotes that disagree undermine the proposal; the regulatory claim is not ours to make generically.",
+  "repro": "Static: compare RoomWorkspaceService.java:385-404 with BidWorkbenchExtService.java:194-195 and CommercialService.java:34-35,111.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:385-404",
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtService.java:185-200",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:34-35,92,111,407-408",
+   "app/ui/projects/wc-api/src/lib/domains/room/room.mock.ts:138"
+  ],
+  "root_cause": "Each slice shipped its own stand-in formula.",
+  "remediation": "One estimate service reading the line's price book and sizing rules; residency text from the region pack; label the room figure as indicative until COM approves.",
+  "alternatives": "Keep formulas but move every constant into the line's configuration with a shown basis.",
+  "shared_component": "Estimate service",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Room estimate, bid sizing and commercial proposal give the same hosting cost for the same inputs; changing the price book changes all three; no regulator name is hard-coded.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate"
+ },
+ {
+  "id": "F-AI-007",
+  "title": "Fitment explains its band only in general terms, and some wording claims more than the matcher does",
+  "class": "Confirmed usability friction",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Fit workbench and RFP import",
+  "screens": [
+   "DS-BID-04",
+   "DS-BID-02",
+   "DS-BID-05"
+  ],
+  "personas": [
+   "FNL",
+   "TEC",
+   "PRV",
+   "BID"
+  ],
+  "journeys": [
+   "UJ-D05",
+   "UJ-D06"
+  ],
+  "actual": "The matcher knows why a line is Check (another release, past review date, two close answers, partial coverage) and its score, but stores neither (applyMatch writes band and source only). The UI shows one generic sentence: 'Written by AI, or the source only partly covers the requirement.' 'No source' says 'We searched the product library and the release notes'; the matcher reads only approved library answers. 'Written by AI' appears on demo seed lines though no AI drafting exists. The import's band counts go to audit only; the bid manager is not told 'N strong, M check, K no source' after commit.",
+  "expected": "'Until they are backed by evidence ... we should show the basis (matched approved answer or AI-written) rather than imply a level.'",
+  "source_requirement": "design/04_design_rationale.md:40 (point 2) and principle rows on confidence and source; design/02_architecture.md decision 5.",
+  "ux_principle": "Explainability; recognition rather than recall; honesty about automation.",
+  "user_impact": "Authors re-read every Check line for every reason; a reviewer cannot tell a stale answer from a partial one. Users may expect AI drafting that is not there.",
+  "business_impact": "Slower triage under the 3 to 7 day deadline; risk of misplaced trust.",
+  "repro": "Static: LibraryMatcher.Match has no reason field; BidSetupDao.applyMatch; workbench.json bandWhy and source.noneBody.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:46-48,129-138",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupDao.java:391-397",
+   "app/ui/projects/studio/public/i18n/_root/workbench.json",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/RfpImportService.java:472-473",
+   "app/db/migration/demo/V100__demo_bid.sql"
+  ],
+  "root_cause": "Match result trimmed to the fields the first design needed.",
+  "remediation": "Store a reason code per Check line and show it ('answer is for release X', 'past review date', 'two answers equally close', 'covers part of the ask'); fix the No source wording; show the band counts on the import result; mark seeded AI lines as samples.",
+  "alternatives": "Keep the score internal and show reasons only.",
+  "shared_component": "Band chip and source panel",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every Check line shows one specific reason; No source wording matches what was searched; the import result screen lists band counts.",
+  "disposition": "Partially satisfied",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-008",
+  "title": "The brand guard passes itself and names colours the room may not use",
+  "class": "Confirmed defect",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Room intake and check",
+  "screens": [
+   "DS-STU-01",
+   "DS-STU-02"
+  ],
+  "personas": [
+   "SEL",
+   "FAP"
+  ],
+  "journeys": [
+   "UJ-C01"
+  ],
+  "actual": "G-BRAND 'Brand colours & AA contrast' is created with status pass. No contrast is computed. Its detail names the hash palette colours 'extracted from' the domain, even when the SEL chose other colours that the room actually uses.",
+  "expected": "Guard items check what they say before FAP approval; colours and AA contrast pass on the colours shown.",
+  "source_requirement": "Seed policy DS-STU-02 'Fix what the guard found'; global instructions (AA contrast) and design/02_architecture.md decision 7 (declared brand layer).",
+  "ux_principle": "Trust and governance clarity.",
+  "user_impact": "FAP approves on a check that never ran and reads colour codes that differ from the preview.",
+  "business_impact": "A room could go out in a brand that fails contrast for the prospect.",
+  "repro": "Static: PursuitService.java:176 builds the guard from brand(), not from the chosen primary and accent.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:160-176",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:693-707"
+  ],
+  "root_cause": "Guard list written as fixture content.",
+  "remediation": "Compute contrast on the room's actual colours; set pass or attention from the result; say 'chosen' or 'suggested', not 'extracted'.",
+  "alternatives": "Drop the AA claim from the label until it is computed.",
+  "shared_component": "Contrast check (design tokens)",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A low-contrast pair yields attention with the ratio shown; detail names the colours the room uses.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-009",
+  "title": "Brand preview fetches the prospect's website while the page says we do not crawl",
+  "class": "Security or privacy concern",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Room intake",
+  "screens": [
+   "DS-STU-01"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-C01"
+  ],
+  "actual": "extract() calls enrichLiveMetadata, which makes an HTTPS GET to a public prospect site (User-Agent DealStudio-BrandCheck/1.0) and reads theme-color and title. The intake page states 'Demo preview only: we do not crawl websites ... The preview is generated locally from the details you enter.' The guards against private addresses and redirects are good.",
+  "expected": "Wording that matches behaviour; a deliberate decision on contacting a prospect's site during a pursuit.",
+  "source_requirement": "Studio i18n pursuit.intake.demoNotice; SC-C02 'Research agent and website reading' is W3 Concept.",
+  "ux_principle": "Honesty about what the system does.",
+  "user_impact": "The SEL believes nothing leaves the studio; the prospect's server logs a visit from a named bot.",
+  "business_impact": "Discreet pursuits can be exposed; mismatch between stated and actual behaviour.",
+  "repro": "Static: PursuitService.java:69-117 against studio/public/i18n/en-GB.json pursuit.intake.demoNotice.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:69-117",
+   "app/ui/projects/studio/public/i18n/en-GB.json"
+  ],
+  "root_cause": "Live fetch added in a later merge; notice text kept from the stand-in.",
+  "remediation": "Either remove the fetch until SC-C02, or change the notice to say we read the public home page once for its colour and title, and make it a setting.",
+  "alternatives": "Neutral User-Agent and an opt-in tick box.",
+  "shared_component": null,
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Notice and behaviour agree; the choice is a configuration setting with a stated default.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-010",
+  "title": "Engagement scores, triggers and signals shown to sales leads and leaders are fixtures",
+  "class": "Implementation inconsistency",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Engagement and leadership",
+  "screens": [
+   "DS-SEL-02",
+   "DS-SEL-09",
+   "DS-LDR-01"
+  ],
+  "personas": [
+   "SEL",
+   "BUH",
+   "SOP"
+  ],
+  "journeys": [
+   "UJ-C13",
+   "UJ-H01"
+  ],
+  "actual": "Scores: 82 or 34 for the two demo rooms plus a small boost; otherwise 22 plus 8 per guest who visited. 'Signals to explore' chosen by whether the name contains 'Meridian'. One section gets 2 extra visits. Questions and actions are constants in code. The prospect brief shows '82/100' with no basis. No mail-scanner filter, no consent, no topic-and-role view.",
+  "expected": "Leadership sees who is engaged so sales leads know who to call; scoring filters scanners, shows interest by topic and role, and records consent.",
+  "source_requirement": "design/03_persona_journeys.md:19 (brief item 4) and :35 ('Added, with a caution'); EV-ENG-05 score.updated.",
+  "ux_principle": "Explainability of scores; do not imply precision without basis.",
+  "user_impact": "SEL and BUH prioritise calls on numbers that do not move with real behaviour.",
+  "business_impact": "Wrong prioritisation; privacy exposure once real tracking starts without consent rules.",
+  "repro": "Static: EngagementService.java:262-274 and :238.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:34-52",
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:216-245",
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:262-274",
+   "app/ui/projects/studio/src/app/features/engagement/prospect-intelligence.page.html:30-36"
+  ],
+  "root_cause": "Demo signals kept in the service after the visit log moved to tables.",
+  "remediation": "Score only from recorded room events, as bands with a 'because' line (sections, roles, recency); mark seeded signals as samples; add scanner filtering and consent before any pilot.",
+  "alternatives": "Show activity counts only, no score.",
+  "shared_component": "Score chip",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "No room id or account name appears in scoring code; each score shows its basis; seeded items are labelled.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-011",
+  "title": "Handover baselines a checklist, not the accepted scope, and the checklist can be emptied",
+  "class": "Confirmed defect",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Handover",
+  "screens": [
+   "DS-SEL-08"
+  ],
+  "personas": [
+   "SEL",
+   "COM"
+  ],
+  "journeys": [
+   "UJ-G01"
+  ],
+  "actual": "For won deals the default checklist pre-ticks 'Accepted feature selection & delivery weeks locked' and 'Commercial proposal & discount approvals signed off' without checking either. updateHandover replaces the checklist with whatever the request sends, so an empty list passes the 'every item done' test. The baseline stores delivery lead, date and notes, not the selection, proposal version or sandbox.",
+  "expected": "'Accepted scope becomes the Day 0 baseline'; delivery starts from the scope the client accepted and the same capability map.",
+  "source_requirement": "design/03_persona_journeys.md:59 (S7); scope/data/scope_items.py:384; SC-G01; EV-COM-08.",
+  "ux_principle": "Error prevention; labels must reflect real checks.",
+  "user_impact": "SEL and COM read 'signed off' when nothing was checked.",
+  "business_impact": "Delivery inherits no verified baseline.",
+  "repro": "Static: PursuitService.java:475-482 (checklist replaced) and :501-502 (anyMatch on an empty list is false).",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:464-528"
+  ],
+  "root_cause": "Handover modelled as a form, not as a snapshot of upstream records.",
+  "remediation": "Derive the scope and commercial items from the accepted proposal version and locked selection; keep checklist ids fixed server-side; store the snapshot ids in the baseline.",
+  "alternatives": "Keep the checklist but forbid removing items and drop the pre-ticks.",
+  "shared_component": null,
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "Baseline refused unless an accepted proposal version exists; the baseline record holds its id and selection; sending an empty checklist is refused.",
+  "disposition": "Partially satisfied",
+  "action": "Refine"
+ },
+ {
+  "id": "F-AI-012",
+  "title": "Audit export is not itself audited, and managers have no deal-level decision trail",
+  "class": "Enhancement opportunity",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Audit",
+  "screens": [
+   "DS-ADM-10",
+   "DS-MTG-04"
+  ],
+  "personas": [
+   "SEC",
+   "ADM",
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-A14"
+  ],
+  "actual": "Export builds a JSON file in the browser from the 100 rows on screen; no server call, no audit row, no evidence.exported event. Workflow-store entries carry no business unit. BUH has meeting decisions (DS-MTG-04) but no per-deal timeline of approvals, fit changes and discounts.",
+  "expected": "'SEC: Search the audit trail and export evidence'; EV-AUD-02 evidence.exported.",
+  "source_requirement": "Seed policy DS-ADM-10; seed events EV-AUD-02; UJ-A14.",
+  "ux_principle": "Accountability; evidence must be evidenced.",
+  "user_impact": "SEC cannot prove who exported what; managers piece decisions together from raw codes.",
+  "business_impact": "Weaker compliance story in a regulated sale.",
+  "repro": "Static: admin-workspace.page.ts:377-388.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:377-388",
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminGovernanceService.java:264-275",
+   "app/api/src/main/java/com/intellect/dealstudio/workflow/WorkflowStore.java:52-53"
+  ],
+  "root_cause": "Export written as a client convenience.",
+  "remediation": "Server-side export with filters, row count and an audit entry; a read-only deal timeline view over existing audit rows.",
+  "alternatives": "Keep client export, but post an audit event with the filter and count.",
+  "shared_component": "Audit service",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every export writes one audit row with filter and count; BUH can open one deal's decision timeline.",
+  "disposition": "Valuable enhancement",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-AI-013",
+  "title": "Quick rooms have no requirement mapping: the prospect cannot share an RFP",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "Static analysis",
+  "application": "Both",
+  "module": "Requirement mapping",
+  "screens": [
+   "DS-STU-01",
+   "DR-ROOM-04"
+  ],
+  "personas": [
+   "SEL",
+   "PBE",
+   "PIT"
+  ],
+  "journeys": [
+   "UJ-C06"
+  ],
+  "actual": "Intake records an RFP file name only. The room's requirements page is read only and fills only from a formal bid's approved lines through a seeded room-to-bid link.",
+  "expected": "'Upload the RFP, see it analysed: requirements, fit, and what goes beyond it' in slice 1, as a light version of the fit view.",
+  "source_requirement": "design/03_persona_journeys.md:44 (Track 2 fit view becomes the Track 1 RFP block) and :66 (P3, slice 1); SC-C14 W2.",
+  "ux_principle": "Match the user's job; the prospect as an active participant.",
+  "user_impact": "Track 1 prospects see no fit for their own requirements unless a full bid is run.",
+  "business_impact": "The small and mid segment the brief centres on loses the fit story.",
+  "repro": "Static: no upload endpoint under RoomController or RoomWorkspaceController; PursuitService stores rfpFileName as text.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomController.java:47-135",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:172",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:147-176"
+  ],
+  "root_cause": "First build followed the formal-bid track (noted as drift in the design doc).",
+  "remediation": "Let the intake RFP run through the same import and matcher into a light bid, reviewed by FNL before the room shows it.",
+  "alternatives": "SEL uploads; prospect never uploads.",
+  "shared_component": "RfpImportService and LibraryMatcher",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "An RFP given at intake produces banded lines that FNL can approve and the room shows in the bank's codes.",
+  "disposition": "Partially satisfied",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-AI-014",
+  "title": "MSOCK and Spatial Graph are not wired; the UI offers MSOCK as if it were",
+  "class": "Future capability",
+  "severity": "UX-FUTURE",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Both",
+  "module": "Product knowledge",
+  "screens": [
+   "DS-ADM-11",
+   "DS-ADM-07",
+   "DS-KNW-03",
+   "DR-ROOM-03"
+  ],
+  "personas": [
+   "PLA",
+   "ADM",
+   "PBE"
+  ],
+  "journeys": [
+   "UJ-B02",
+   "UJ-B03",
+   "UJ-C05"
+  ],
+  "actual": "Knowledge source 'MSOCK' is a selectable value with no adapter; release diffs are seeded rows; DS-ADM-07 describes 'connected CRM, identity, and MSOCK feeds' over a hand-maintained list. Spatial Graph views are not routed. The technical page says plainly 'Not wired'.",
+  "expected": "Product knowledge connected to the line's MSOCK and refreshed each release; spatial-graph views in the room (W3).",
+  "source_requirement": "design/03_persona_journeys.md:121; SC-B02 (W1 Foundation, Concept); SC-C13 (W3); docs/build_technical.py:704-705.",
+  "ux_principle": "Honest status in the UI.",
+  "user_impact": "An admin may pick MSOCK and expect refresh to happen.",
+  "business_impact": "Knowledge goes stale silently; the library lookup stands in.",
+  "repro": "Static: ProductLineAdminService.java:44; admin-workspace.page.ts:19.",
+  "evidence": [
+   "work/AI/value_chain.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/admin/ProductLineAdminService.java:44",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:19",
+   "app/ui/projects/deal-room/src/app/core/guest-copy.ts:4-6"
+  ],
+  "root_cause": "Planned integration, seam not built yet.",
+  "remediation": "Mark MSOCK as 'not connected yet' in the line and connected-systems screens until the adapter ships.",
+  "alternatives": null,
+  "shared_component": "Knowledge adapter",
+  "complexity": "L",
+  "regression_risk": "L",
+  "acceptance_criteria": "No screen implies a live MSOCK feed before one exists.",
+  "disposition": "Future evolution",
+  "action": "Defer"
+ }
+]

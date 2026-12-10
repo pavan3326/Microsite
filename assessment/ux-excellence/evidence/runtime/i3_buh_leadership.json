@@ -1,0 +1,30 @@
+{
+  "rail": [
+    "Home",
+    "Sales lead workspace",
+    "Deal desk",
+    "Collapse menu"
+  ],
+  "homeShot": "evidence/screenshots/run-confirm/i3_home_buh_1440_light.png",
+  "home": "\nHello, Elena\nYou act as BU or regional head for Wealth business unit.\nThis is the work you do here. Pick a job to start. Anything you only need to read opens from its deal or bid.\nSales lead workspace\nBid or no bid\nAgree bid or no bid\nYou review here\nDeal desk console\nPrice book\nApprove discount limits for your business unit\nYou review here\nDiscounts\nApprove or reject with a reason\nYou review here\nHome, page loaded",
+  "/leadership": {
+    "url": "http://127.0.0.1:4320/leadership/ds-ldr-01",
+    "text": "\nPipeline command centre\nA weekly view of opportunity value, prospect engagement and pursuits that need a hand.\nSales lead workspace\nLEADERSHIP · WEEKLY REVIEW\nWhere the pipeline has energy\nStart with value by stage, then make room for the pursuits where momentum is changing.\nOpen pipeline value\n£918,600\n2 live prospect rooms\nOpen pursuits\n3\nAcross the current book\nLive rooms\n2\nPublished and within access dates\nNeed a hand\n2\nOpen questions, room holds or quiet signals\nEngagement signals\n3\nActive pursuits with a scored signal\nVALUE DISTRIBUTION\nPipeline by stage\nCurrent book\nP0\nDiscovery\n1 pursuits\n£0\nP1\nDemonstration\n0 pursuits\n£0\nP2\nQualified\n1 pursuits\n£340,000\nP3\nProposal\n1 pursuits\n£578,",
+    "shot": "evidence/screenshots/run-confirm/i3_leadership_buh_1440_light.png"
+  },
+  "/leadership/ds-ldr-01": {
+    "url": "http://127.0.0.1:4320/leadership/ds-ldr-01",
+    "text": "\nPipeline command centre\nA weekly view of opportunity value, prospect engagement and pursuits that need a hand.\nSales lead workspace\nLEADERSHIP · WEEKLY REVIEW\nWhere the pipeline has energy\nStart with value by stage, then make room for the pursuits where momentum is changing.\nOpen pipeline value\n£918,600\n2 live prospect rooms\nOpen pursuits\n3\nAcross the current book\nLive rooms\n2\nPublished and within access dates\nNeed a hand\n2\nOpen questions, room holds or quiet signals\nEngagement signals\n3\nActive pursuits with a scored signal\nVALUE DISTRIBUTION\nPipeline by stage\nCurrent book\nP0\nDiscovery\n1 pursuits\n£0\nP1\nDemonstration\n0 pursuits\n£0\nP2\nQualified\n1 pursuits\n£340,000\nP3\nProposal\n1 pursuits\n£578,",
+    "shot": "evidence/screenshots/run-confirm/i3_leadership_ds-ldr-01_buh_1440_light.png"
+  },
+  "/leadership/ds-ldr-02": {
+    "url": "http://127.0.0.1:4320/leadership/ds-ldr-02",
+    "text": "\nWin and loss learning\nKeep the reason, evidence and next change together so useful lessons travel into our sales materials.\nSALES OPERATIONS · OUTCOME REVIEW\nWhat our outcomes are teaching us\nUse the evidence to strengthen the way we qualify, demonstrate and shape each proposal.\nWon\n1\nLost\n1\nWin rate\n50%\nEVIDENCE FROM CLOSED PURSUITS\nLessons worth keeping\nEach lesson should lead to one practical change in a template, answer or playbook.\nW\nWON\nP5 · 15 DEC 2026\nThames Valley Private Bank\nAction recorded\nRECORDED REASON\nInteractive evaluation\nOTHER PROVIDER\nAvaloq\nA guided sandbox with a named business sponsor moved the evaluation forward before the formal RFP.\nFeedback destinationSales playbo",
+    "shot": "evidence/screenshots/run-confirm/i3_leadership_ds-ldr-02_buh_1440_light.png"
+  },
+  "/leadership/ds-ldr-03": {
+    "url": "http://127.0.0.1:4320/leadership/ds-ldr-03",
+    "text": "\nPilot measures & baselines\nTrack Deal Studio pilot outcomes against pre-pilot baselines and target thresholds.\nPilot scorecard (4 measures)\nDeal Room Setup Time\nOn target\nBaseline\n16 hours\nTarget\n2 hours\nCurrent actual\n1.8 hours\nIntake wizard + automated brand extraction cut setup from 2 days to under 2 hours.\nRFP First-Draft Turnaround\nTracking\nBaseline\n12 days\nTarget\n4 days\nCurrent actual\n4.5 days\nLibrary auto-matching covers 74% of functional lines on first import.\nBuyer Engagement to Proposal Conversion\nOn target\nBaseline\n34 %\nTarget\n55 %\nCurrent actual\n58 %\nRooms with >=3 active buying-team personas convert above pilot target.\nDiscount Approval Cycle Time\nOn target\nBaseline\n72 hours\nTa",
+    "shot": "evidence/screenshots/run-confirm/i3_leadership_ds-ldr-03_buh_1440_light.png"
+  }
+}

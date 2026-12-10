@@ -1,0 +1,782 @@
+[
+ {
+  "id": "F-DISC-001",
+  "title": "A room approved in the studio never becomes a room a prospect can open, yet the studio shows a live link",
+  "class": "Business requirement gap",
+  "severity": "UX-BLOCKER",
+  "confidence": "High",
+  "application": "Both",
+  "module": "Pursuit and deal room",
+  "screens": [
+   "DS-STU-01",
+   "DS-STU-02",
+   "DS-SEL-01",
+   "DR-ROOM-01",
+   "AS-SCR-001"
+  ],
+  "personas": [
+   "SEL",
+   "FAP",
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [
+   "UJ-C01",
+   "UJ-C02",
+   "UJ-C03",
+   "UJ-C04"
+  ],
+  "actual": "Intake creates a pursuit room record (DS_PUR_ROOM). Approval sets status published and a shareUrl of https://demo.deal-studio.example/rooms/<slug>, which DS-STU-02 shows as the live link with a Copy link button. No code creates a guest room (DS_ROOM_ROOM); the only one comes from demo migration V151. DS-SEL-01 invites work only for that seeded room. Room workspace pages also start every room from the one demo fixture.",
+  "expected": "The sales lead enters the prospect, the studio drafts the room, the sales lead reviews, approves and sends expiring credentials; the prospect then visits (design 03, S1 and P1; section 5 makes these the first slice).",
+  "source_requirement": "design/03_persona_journeys.md section 4 S1, P1 and section 5 item 1; policy DS-STU-02 FAP \"Approve or return the room\"; seed UJ-C02, UJ-C03",
+  "ux_principle": "Match between system and the real world; never present a link that does not work",
+  "user_impact": "A sales lead can copy and send a dead link. The quick-room journey cannot be completed for any new prospect.",
+  "business_impact": "The promise of a branded room in minutes only works for the seeded demo bank.",
+  "repro": "Static: create a room on DS-STU-01, submit and approve on DS-STU-02, read shareUrl; grep shows no insert into DS_ROOM_ROOM outside db/migration/demo/V151__demo_room.sql.",
+  "evidence": [
+   "work/DISC/state_machines.md",
+   "work/DISC/placeholders.csv#PH-08",
+   "work/DISC/placeholders.csv#PH-14"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:212-224",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:41-51",
+   "app/db/migration/demo/V151__demo_room.sql:7",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:509-560"
+  ],
+  "root_cause": "Two room models (pursuit room and guest room) were built in separate slices and never joined; the demo pair is bridged by a fixture.",
+  "remediation": "On approval, create or link the guest room and its first snapshot, and point to the real invite route (DS-SEL-01) instead of a made-up URL. Until then, label the link as a preview placeholder and send the sales lead to Room access.",
+  "alternatives": "Interim: hide the live-link card and show \"Invite the prospect team from Room access\" for the demo room only.",
+  "shared_component": "Room publish step shared by DS-STU-02 and DS-STU-03",
+  "complexity": "L",
+  "regression_risk": "H",
+  "acceptance_criteria": "Approving a new room on DS-STU-02 yields a room that a guest invited from DS-SEL-01 can open at /home; no demo.deal-studio.example URL appears anywhere.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-002",
+  "title": "The readiness check counts tables that its own fix links cannot change",
+  "class": "Confirmed defect",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Knowledge and admin",
+  "screens": [
+   "DS-KNW-11",
+   "DS-ADM-11",
+   "DS-KNW-06"
+  ],
+  "personas": [
+   "PLA",
+   "PLP",
+   "CED",
+   "ADM"
+  ],
+  "journeys": [
+   "UJ-B13",
+   "UJ-B01",
+   "UJ-B06"
+  ],
+  "actual": "Registration passes on rows in DS_KNW_LINE and knowledge passes on rows in DS_KNW_ANSWER. The \"Fix on\" links send people to DS-ADM-11 and DS-KNW-06, whose routed pages write DS_CFG_PRODUCT_LINE and DS_LIB_ANSWER. A line registered on DS-ADM-11 never appears in the knowledge line picker, and its registration check cannot pass.",
+  "expected": "Readiness is worked out from what is loaded for the line, and each gap is one click from its fix (ReadinessCheck class comment; design 03 rules for every area).",
+  "source_requirement": "design/03_persona_journeys.md product line set-up readiness; seed UJ-B13",
+  "ux_principle": "Error recovery: the fix offered must fix the problem",
+  "user_impact": "A product line admin follows the fix link, does the work, and the check stays red with no explanation.",
+  "business_impact": "New product lines cannot be shown as ready to sales leads.",
+  "repro": "Static: register a line on DS-ADM-11 (POST /admin/product-lines writes DS_CFG_PRODUCT_LINE); run readiness for it (ReadinessCheck counts DS_KNW_LINE).",
+  "evidence": [
+   "work/DISC/state_machines.md"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:40-56",
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminDao.java:512",
+   "app/api/src/main/java/com/intellect/dealstudio/library/LibraryDao.java:96",
+   "app/db/migration/common/V190__knowledge.sql:21-33"
+  ],
+  "root_cause": "The knowledge workspace (V190) kept its own copies of lines and answers after the dedicated admin and library slices shipped.",
+  "remediation": "Point the readiness checks at the canonical tables (DS_CFG_PRODUCT_LINE, approved DS_LIB_ANSWER rows), or make the knowledge workspace read them; retire the duplicate tables.",
+  "alternatives": "Short term: send the fix link to the knowledge workspace case that does feed the check.",
+  "shared_component": "ReadinessCheck",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Register a new line on DS-ADM-11 and approve one library answer on DS-KNW-06: both readiness checks turn green on DS-KNW-11 with no other step.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-003",
+  "title": "The room sandbox page always says ready, with a fixed demo URL, whatever the studio did",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "application": "Deal Room",
+  "module": "Room and sandbox",
+  "screens": [
+   "DR-ROOM-12",
+   "DR-ROOM-13",
+   "DS-SEL-07",
+   "DS-SBX-02"
+  ],
+  "personas": [
+   "PBE",
+   "PIT",
+   "SEL",
+   "OPS"
+  ],
+  "journeys": [
+   "UJ-C11",
+   "UJ-F01",
+   "UJ-F02"
+  ],
+  "actual": "sandboxView returns status ready, 100 percent, environmentUrl https://ashcombe-eval.sandbox.emach.example, a fixed target date and a fixed data pack for every room. Launch records lastLaunch only. The studio request queue (DS-SEL-07, DS-SBX-02/03) is a separate document the room never reads.",
+  "expected": "The sales lead approves, a request goes to the sandbox team, and a sandbox comes up with only the chosen features (design 03 section 1 item 3; O1). Policy DR-ROOM-12 PBE \"See your sandbox being built\".",
+  "source_requirement": "design/03_persona_journeys.md section 1 item 3 and O1; policy DR-ROOM-12, DR-ROOM-13",
+  "ux_principle": "Visibility of system status",
+  "user_impact": "A prospect is told the sandbox is ready before anyone asked for it; the staff queue and the room disagree.",
+  "business_impact": "Credibility with a prospect IT evaluator; support load when the URL does not open.",
+  "repro": "Static: RoomWorkspaceService.sandboxView; compare with SandboxService request states.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-10",
+   "work/DISC/placeholders.csv#PH-11"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:252-265",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:355-370",
+   "app/api/src/main/java/com/intellect/dealstudio/sandbox/SandboxService.java:100-163"
+  ],
+  "root_cause": "Room pages were built against a fixture document; the sandbox workflow was built later on its own document.",
+  "remediation": "Drive DR-ROOM-12 from the latest sandbox request for the room (requested, in progress, ready, expired) and show \"not requested yet\" when none exists. Keep launch honest when the sandbox is not live.",
+  "alternatives": "Show a neutral \"your deal lead will arrange a sandbox\" state until a link exists.",
+  "shared_component": "Status chip and timeline in wc-ui",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "With no request, DR-ROOM-12 shows a not-requested state; claiming on DS-SBX-02 moves it to in progress; ready shows the URL from the request.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-004",
+  "title": "A desk proposal never reaches the room proposal the sponsor accepts",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "application": "Both",
+  "module": "Commercial and room",
+  "screens": [
+   "DS-DSK-02",
+   "DS-DSK-04",
+   "DR-ROOM-11"
+  ],
+  "personas": [
+   "COM",
+   "SEL",
+   "PSP",
+   "PPR"
+  ],
+  "journeys": [
+   "UJ-E01",
+   "UJ-E02",
+   "UJ-E05"
+  ],
+  "actual": "Desk proposals live in the commercial workflow document; nothing sets status shared (CommercialService only checks for it). The room proposal is part of the room fixture document, with its own change_requested and accepted states. Accepting in the room does not touch the desk record, and pricing on the desk does not change what the sponsor sees.",
+  "expected": "Proposal with scope, infrastructure, commercials, plan and assumptions; the prospect can ask, request changes and accept (design 03 P7, D1). Policy DR-ROOM-11 PIT \"See infrastructure and its cost once shared\".",
+  "source_requirement": "design/03_persona_journeys.md P7 and D1; policy DR-ROOM-11; seed UJ-E01, UJ-E02",
+  "ux_principle": "Consistency; one source of truth",
+  "user_impact": "The commercial lead and the sponsor can be looking at different numbers. A change request from the sponsor never reaches the desk.",
+  "business_impact": "Price and discount approvals do not govern what is offered.",
+  "repro": "Static: no code sets a desk proposal to shared; RoomWorkspaceService change request and accept write the room document only.",
+  "evidence": [
+   "work/DISC/state_machines.md"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:106-216",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:207-240"
+  ],
+  "root_cause": "Two proposal models in two document stores, built in separate slices.",
+  "remediation": "Add a share action on DS-DSK-04 that publishes a proposal version to the room, make DR-ROOM-11 read the shared version, and send change requests and acceptance back to the desk record.",
+  "alternatives": "Read-only link: the room shows the latest approved desk version without a share step.",
+  "shared_component": "Proposal version model",
+  "complexity": "L",
+  "regression_risk": "H",
+  "acceptance_criteria": "Sharing version 2 on DS-DSK-04 changes the DR-ROOM-11 totals; a sponsor change request appears on DS-DSK-04; a shared version cannot be edited.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-005",
+  "title": "My day shows fixed demo questions and actions, not what prospects asked or what meetings assigned",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Engagement",
+  "screens": [
+   "DS-SEL-02",
+   "DS-SEL-09",
+   "DR-ROOM-09",
+   "DS-MTG-03"
+  ],
+  "personas": [
+   "SEL",
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-C13",
+   "UJ-C12"
+  ],
+  "actual": "EngagementService builds the questions and actions lists from code constants (QUESTION_SEEDS, ACTION_SEEDS) tied to demo room ids. Real guest questions and meeting actions are not read. Pipeline and visits do read live tables.",
+  "expected": "Start the day: who is engaged, what needs a reply, next steps (policy DS-SEL-02 SEL purpose; design 03 S2).",
+  "source_requirement": "Policy DS-SEL-02; design/03_persona_journeys.md S2",
+  "ux_principle": "Visibility of system status; relevance",
+  "user_impact": "A question a prospect just asked in DR-ROOM-09 does not appear in the sales lead day view; the demo questions never go away.",
+  "business_impact": "Slow replies to prospects; the main reason to open the studio each morning is undermined.",
+  "repro": "Static: EngagementService.java:41-50 and 166-211.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-15"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:23-50",
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:166-211"
+  ],
+  "root_cause": "Engagement moved to tables, but questions and actions were left as fixed demo signals (class comment).",
+  "remediation": "Read open questions from the room question store and open actions from meeting actions for the caller deals; keep seeds only in demo data.",
+  "alternatives": "",
+  "shared_component": "Queue row in wc-ui",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Asking a question as PBE in DR-ROOM-09 adds it to DS-SEL-02 for the room sales lead on refresh; answering it removes it.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-006",
+  "title": "The studio dev and static demo builds cannot run 49 of 69 studio screens",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Front-end configuration",
+  "screens": [
+   "DS-STU-01",
+   "DS-SEL-02",
+   "DS-DSK-02",
+   "DS-SBX-02",
+   "DS-KNW-11",
+   "DS-ADM-01"
+  ],
+  "personas": [
+   "SEL",
+   "COM",
+   "OPS",
+   "PLA",
+   "ADM"
+  ],
+  "journeys": [
+   "UJ-C01",
+   "UJ-E02",
+   "UJ-F02"
+  ],
+  "actual": "The development and demo environments switch on only session, reference-data, bids, meetings and rooms. Library and admin are declared but off; pursuit, commercial, engagement, sandbox, knowledge and studio-ext belong to no declared domain, so calls go to the network. Bid workbench extras sit under the mocked bids domain with no handler and get a mock 404. Only the live build (proxy to the service) serves them.",
+  "expected": "environment.demo.ts says the workspace can be hosted on any static web server before the backend exists.",
+  "source_requirement": "app/ui/projects/studio/src/environments/environment.demo.ts header comment",
+  "ux_principle": "Consistency between build modes",
+  "user_impact": "Anyone opening the static demo or dev build sees error states on most consoles.",
+  "business_impact": "Demo hosting is not self-contained as claimed; developers may chase false defects.",
+  "repro": "Static: compare the mock domain list with API roots; see screen_inventory.csv column mock_dev_demo.",
+  "evidence": [
+   "work/DISC/screen_inventory.csv",
+   "work/DISC/placeholders.csv#PH-05",
+   "work/DISC/placeholders.csv#PH-06"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/environments/environment.demo.ts",
+   "app/ui/projects/studio/src/environments/environment.development.ts",
+   "app/ui/projects/wc-api/src/lib/mock/mock-engine.ts:132-169"
+  ],
+  "root_cause": "New domains were added to the service and live build without updating the mock domain list or mocks.",
+  "remediation": "Either declare and switch on every domain that has a mock and add the missing handlers, or state that the demo build covers the bid and meeting slice only.",
+  "alternatives": "Retire the static demo build and use the live build.",
+  "shared_component": "Mock domain registry",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every studio screen loads without a network call in the demo build, or the build notes list the covered screens.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-007",
+  "title": "The bid decision on DS-SEL-05 does not reach bid set-up on DS-BID-01",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Pursuit and bid",
+  "screens": [
+   "DS-SEL-05",
+   "DS-BID-01"
+  ],
+  "personas": [
+   "SEL",
+   "BUH",
+   "BID"
+  ],
+  "journeys": [
+   "UJ-D01",
+   "UJ-D02"
+  ],
+  "actual": "Pursuit opportunities (DS_PUR_OPPORTUNITY, P0 to P5 with verdict) and bid opportunities (DS_BID_OPPORTUNITY) are separate registers. Bid set-up lists bid opportunities and never reads the verdict.",
+  "expected": "Policy DS-SEL-05 BID \"See the decision and due date before set-up\"; UJ-D01 decide to bid, then UJ-D02 set up the bid.",
+  "source_requirement": "Policy DS-SEL-05; seed UJ-D01, UJ-D02",
+  "ux_principle": "Consistency; continuity between steps",
+  "user_impact": "A bid manager can set up a bid for a deal the BU head decided not to bid, or fail to find the deal just agreed.",
+  "business_impact": "Governance gap between the stage gate and the bid team.",
+  "repro": "Static: no reference to DS_PUR tables in the bid set-up package.",
+  "evidence": [
+   "work/DISC/state_machines.md"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupDao.java:80-97",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitDao.java:470-493"
+  ],
+  "root_cause": "The formal-bid slice and the pursuit slice each brought their own opportunity table.",
+  "remediation": "Keep one opportunity register; show the verdict and decision date on DS-BID-01 and refuse set-up for a no-bid deal.",
+  "alternatives": "",
+  "shared_component": "Opportunity picker",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "A deal marked no-bid on DS-SEL-05 cannot be picked on DS-BID-01; a bid deal shows its decision date there.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-008",
+  "title": "The developer kit (DS-SBX-04) cannot be used by its working persona",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Sandbox",
+  "screens": [
+   "DS-SBX-04"
+  ],
+  "personas": [
+   "PIT",
+   "OPS"
+  ],
+  "journeys": [
+   "UJ-F04"
+  ],
+  "actual": "Policy gives PIT Work and OPS Read. PIT is a guest of the deal room app; the studio has no PIT sign-in and the room has no keys page. Only OPS can open the screen, read only.",
+  "expected": "PIT: get keys and the API collection for your sandbox (policy DS-SBX-04).",
+  "source_requirement": "Policy DS-SBX-04; seed UJ-F04; METHOD.md known placeholders",
+  "ux_principle": "Match between system and the real world",
+  "user_impact": "The IT evaluator cannot self-serve keys; OPS sees a page whose purpose belongs to someone else.",
+  "business_impact": "Technical evaluation slows down.",
+  "repro": "Static: studio persona list; deal room areas.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-03"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/policy/policy.generated.ts",
+   "app/ui/projects/deal-room/src/app/core/consoles.ts:20-26"
+  ],
+  "root_cause": "Screen placed in a staff console while its persona is a guest.",
+  "remediation": "Decide the home: a technical-area page in the room for PIT, or an OPS-issued flow. Until then, tell OPS on the page that keys are issued on request.",
+  "alternatives": "",
+  "shared_component": "Developer kit page",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "Signed in as PIT in the room, the person can see and request keys; or the policy no longer lists PIT Work.",
+  "disposition": "Genuine current-release gap",
+  "action": "Defer",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-009",
+  "title": "Six governance screens save records that nothing else uses, and do not say so",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Admin",
+  "screens": [
+   "DS-ADM-04",
+   "DS-ADM-05",
+   "DS-ADM-06",
+   "DS-ADM-07",
+   "DS-ADM-08",
+   "DS-ADM-09"
+  ],
+  "personas": [
+   "ADM",
+   "SEC",
+   "MKT",
+   "SOP",
+   "COM",
+   "PLP"
+  ],
+  "journeys": [
+   "UJ-A04",
+   "UJ-A07",
+   "UJ-A08",
+   "UJ-A09",
+   "UJ-A10",
+   "UJ-A12"
+  ],
+  "actual": "Approval chains, terms, message templates, integrations, releases and scales are stored in DS_ADMG_* tables. No other package reads them: discount routing uses literals, UI text comes from bundles, invite email text is in code, bid scales come from DS_BID_SCALE. Integration health is typed in, not probed.",
+  "expected": "Approvals route by rule (UJ-A04); releases bundle and promote changes (UJ-A10); lists change as data with scope, version and owner.",
+  "source_requirement": "Seed UJ-A04, UJ-A08, UJ-A10, UJ-A12; policy DS-ADM-04..09 purposes",
+  "ux_principle": "Honest system status",
+  "user_impact": "An admin who edits a chain or promotes a release believes behaviour changed. It did not.",
+  "business_impact": "Audit and governance claims rest on records with no effect.",
+  "repro": "Static: DS_ADMG_ tables are referenced only by the admin governance service.",
+  "evidence": [
+   "work/DISC/screen_inventory.csv"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminGovernanceService.java",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:116-260",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:135-138"
+  ],
+  "root_cause": "Concept-level screens were built as record keepers ahead of the engines that would read them.",
+  "remediation": "Mark each as \"recorded, not yet applied\" on screen, or wire the one that matters first (approval chains into discount routing).",
+  "alternatives": "Hide the six screens behind a switch until wired.",
+  "shared_component": "Admin workspace page",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Each screen either changes behaviour elsewhere (tested) or carries a visible note that it records intent only.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-010",
+  "title": "Discount limits set on the price book are ignored by pricing",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Commercial",
+  "screens": [
+   "DS-DSK-01",
+   "DS-DSK-02",
+   "DS-DSK-03"
+  ],
+  "personas": [
+   "CMO",
+   "BUH",
+   "COM"
+  ],
+  "journeys": [
+   "UJ-B08",
+   "UJ-E03"
+  ],
+  "actual": "Pricing refuses anything over 18 percent and asks for approval over 5 percent, as literals. The price book discount limits that CMO maintains and BUH approves are not read.",
+  "expected": "CMO: maintain the price book, models and discount limits; BUH: approve discount limits for your business unit (policy DS-DSK-01).",
+  "source_requirement": "Policy DS-DSK-01; seed UJ-B08, UJ-E03",
+  "ux_principle": "Consistency; user control",
+  "user_impact": "Limits approved by the BU head have no effect; COM sees a refusal that does not match the book.",
+  "business_impact": "The approval matrix cannot vary by line or unit.",
+  "repro": "Static: CommercialService.java:135-138.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-23"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:135-138"
+  ],
+  "root_cause": "Rule hard-coded before the price book slice existed.",
+  "remediation": "Read the approved limits for the proposal line and unit; fall back to defaults only when none is approved, and say which limit applied.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "M",
+  "acceptance_criteria": "Raising the approved limit to 8 percent on DS-DSK-01 lets COM apply 7 percent without a request.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-011",
+  "title": "Knowledge and admin workspace screens are thin record forms that break the house patterns",
+  "class": "Design system debt",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Knowledge and admin",
+  "screens": [
+   "DS-KNW-01",
+   "DS-KNW-02",
+   "DS-KNW-03",
+   "DS-KNW-04",
+   "DS-KNW-05",
+   "DS-KNW-08",
+   "DS-KNW-09",
+   "DS-KNW-10",
+   "DS-KNW-12",
+   "DS-KNW-14",
+   "DS-ADM-04",
+   "DS-ADM-05",
+   "DS-ADM-06",
+   "DS-ADM-07",
+   "DS-ADM-08",
+   "DS-ADM-09",
+   "DS-ADM-10"
+  ],
+  "personas": [
+   "CED",
+   "PLA",
+   "PLP",
+   "RGO",
+   "ADM",
+   "SEC",
+   "MKT",
+   "SOP"
+  ],
+  "journeys": [
+   "UJ-B02",
+   "UJ-B04",
+   "UJ-B05",
+   "UJ-B10",
+   "UJ-B12",
+   "UJ-B14"
+  ],
+  "actual": "Two shared pages serve 18 screens with a switch on screen id. Inputs use placeholder text as the only label, coded values are free text, copy is hard-coded English, page titles differ from the policy menu label, and internal terms appear. Cases for routed screens with their own pages (DS-KNW-06/07/13, DS-ADM-01/02/03) are dead code. KNW-02 has no real file upload. The dedicated pages use translation bundles, wc-ui form fields and specs; these do not.",
+  "expected": "House pattern of the dedicated pages (wc-ui field, translation bundles, policy menu label as title).",
+  "source_requirement": "Policy menu labels (seed_policy_screens.csv)",
+  "ux_principle": "Consistency and standards; labelled inputs",
+  "user_impact": "Content editors and admins meet a different, rougher product in two consoles; screen readers lose the field names.",
+  "business_impact": "Inconsistent quality; these screens cannot be translated.",
+  "repro": "Static: knowledge-workspace.page.ts and admin-workspace.page.ts templates.",
+  "evidence": [
+   "work/DISC/screen_inventory.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:14-29",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:42-120"
+  ],
+  "root_cause": "Built quickly in a later wave as generic record forms around one overview endpoint.",
+  "remediation": "Rebuild on wc-ui form fields with labels and choice controls, move copy to bundles, use the policy menu label as the title, delete the dead cases.",
+  "alternatives": "",
+  "shared_component": "wc-ui field, select, chip select",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every input on these screens has a visible label; no hard-coded English; titles equal the menu label; no unreachable case blocks.",
+  "disposition": "Partially satisfied",
+  "action": "Extend shared component",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-012",
+  "title": "Room guard checks are self-attested but read as verified results",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Pursuit",
+  "screens": [
+   "DS-STU-02"
+  ],
+  "personas": [
+   "SEL",
+   "FAP"
+  ],
+  "journeys": [
+   "UJ-C02"
+  ],
+  "actual": "Every new room gets four canned guards: brand colours and contrast pass, NDA gate pass, link expiry pass, wording check needs attention. Resolve sets pass and appends \"Verified by <name>\". Nothing measures contrast or scans wording.",
+  "expected": "SEL: fix what the guard found, preview as each prospect role, send for approval (policy DS-STU-02); named approval before anything reaches a prospect (design 03 section 2).",
+  "source_requirement": "Policy DS-STU-02; design/03_persona_journeys.md section 2",
+  "ux_principle": "Trust and governance clarity",
+  "user_impact": "The final approver may rely on a contrast pass that was never checked.",
+  "business_impact": "Weakens the governance story told to prospects and auditors.",
+  "repro": "Static: PursuitService.java:176-197.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-09"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:176-197"
+  ],
+  "root_cause": "Guards modelled as a checklist without checks behind them.",
+  "remediation": "Word the items as a reviewer checklist until real checks exist; run the brand contrast check for real, since the palette is known.",
+  "alternatives": "",
+  "shared_component": "wc-ui completion component",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "No guard says pass unless a check ran or a person confirmed it, and the wording shows which.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-013",
+  "title": "Bid pages disagree on what opens without a bid in the address",
+  "class": "Implementation inconsistency",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "application": "Studio",
+  "module": "Bid and meetings",
+  "screens": [
+   "DS-BID-04",
+   "DS-BID-05",
+   "DS-BID-07",
+   "DS-BID-11",
+   "DS-MTG-01",
+   "DS-MTG-02",
+   "DS-MTG-03",
+   "DS-MTG-04",
+   "DS-BID-06",
+   "DS-BID-08",
+   "DS-BID-09",
+   "DS-BID-10",
+   "DS-BID-12",
+   "DS-BID-13",
+   "DS-SEL-03"
+  ],
+  "personas": [
+   "BID",
+   "FNL",
+   "TEC",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-D06",
+   "UJ-D08",
+   "UJ-E07"
+  ],
+  "actual": "Workbench, submission and the four meeting pages silently open the demo bid. Six bid workbench extras show a bid picker. Assisted mode opens the first room or falls back to RM-AH-2027.",
+  "expected": "Read screens open from the record they belong to (studio route comment on console matching).",
+  "source_requirement": "app/ui/projects/studio/src/app/app.routes.ts:22-25",
+  "ux_principle": "Consistency; recognition over recall",
+  "user_impact": "With a second bid, users of half the pages land on the wrong bid without noticing.",
+  "business_impact": "Mistaken edits on the wrong bid.",
+  "repro": "Static: meeting-context.ts:24; workbench.page.ts:106; assisted-mode.page.ts:173.",
+  "evidence": [
+   "work/DISC/placeholders.csv#PH-24"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/meetings/meeting-context.ts:24",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:106",
+   "app/ui/projects/studio/src/app/features/pursuit/assisted-mode.page.ts:173"
+  ],
+  "root_cause": "Demo-era default kept after the picker pattern arrived.",
+  "remediation": "Use the bid picker everywhere when no bid is given, and show the bid name in the header.",
+  "alternatives": "",
+  "shared_component": "Bid picker",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Opening any bid page without ?bid= shows the picker; no page names a demo id in code.",
+  "disposition": "Partially satisfied",
+  "action": "Consolidate",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-014",
+  "title": "An unrouted team page and a second guest model remain in the code",
+  "class": "Implementation inconsistency",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "application": "Both",
+  "module": "Pursuit",
+  "screens": [
+   "AS-SCR-002",
+   "DS-SEL-01"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-C03"
+  ],
+  "actual": "buying-team.page.ts is imported by no route. It uses /pursuit/rooms/{id}/guests (DS_PUR_ROOM_GUEST), while the routed DS-SEL-01 uses /deal-rooms/{id}/guests. The pursuit guest endpoints have no other caller.",
+  "expected": "One room, one guest list (design 03 S5 manage access).",
+  "source_requirement": "design/03_persona_journeys.md S5",
+  "ux_principle": "One source of truth",
+  "user_impact": "None today; risk of someone wiring the wrong page or list later.",
+  "business_impact": "Maintenance cost; two audit trails for access.",
+  "repro": "Static: no import of buying-team.page.",
+  "evidence": [
+   "work/DISC/screen_inventory.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/pursuit/buying-team.page.ts",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitController.java:83-95"
+  ],
+  "root_cause": "Superseded slice left in place.",
+  "remediation": "Remove the orphan page and the pursuit guest endpoints once no caller is confirmed (needs approval).",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "One guest model and one access page remain.",
+  "disposition": "Not justified",
+  "action": "Remove complexity (needs approval)",
+  "env": "Static analysis"
+ },
+ {
+  "id": "F-DISC-015",
+  "title": "The seed and the code disagree on room screens and journeys, which can hide gaps",
+  "class": "Documentation discrepancy",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "application": "Both",
+  "module": "Scope and routing",
+  "screens": [
+   "DR-ROOM-02",
+   "DR-ROOM-14",
+   "DR-ROOM-15",
+   "AS-SCR-001"
+  ],
+  "personas": [
+   "EXC",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-A01",
+   "UJ-A05",
+   "UJ-A06",
+   "UJ-A11",
+   "UJ-B09",
+   "UJ-C16",
+   "UJ-E05",
+   "UJ-F05",
+   "UJ-F06",
+   "UJ-I02"
+  ],
+  "actual": "The seed reported DR-ROOM-02..15 as unrouted; in fact 02..13 are routed from built-screens.ts and only 14 and 15 are not. Ten documented journeys have no screen that carries them. The invite page shares screen id DR-GLB-00 with sign-in. The brief journeys BJ-01..36 named in METHOD.md are not in the seed.",
+  "expected": "METHOD.md common ids; seed_summary.json",
+  "source_requirement": "assessment/ux-excellence/METHOD.md; work/seed_summary.json",
+  "ux_principle": "Traceability",
+  "user_impact": "Reviewers could score built room pages as missing, or miss that some journeys have no page.",
+  "business_impact": "Coverage reporting accuracy.",
+  "repro": "See notes.md reconciliation.",
+  "evidence": [
+   "work/DISC/notes.md",
+   "work/DISC/coverage_seed.csv"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/core/built-screens.ts:7-20",
+   "app/ui/projects/deal-room/src/app/core/consoles.ts:5-8",
+   "app/ui/projects/deal-room/src/app/app.routes.ts"
+  ],
+  "root_cause": "The seed parser read route files by pattern only.",
+  "remediation": "Use screen_inventory.csv as the screen master for later stages; give the invite page its own policy id.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Later workstreams reference screen_inventory.csv ids; DR-ROOM-14/15 are reported as not implemented.",
+  "disposition": "Already satisfied",
+  "action": "Retain",
+  "env": "Static analysis"
+ }
+]

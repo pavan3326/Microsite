@@ -1,0 +1,24 @@
+[
+  {
+    "t": 4481,
+    "req": "POST /session/actions/demo-sign-in"
+  },
+  {
+    "t": 10435,
+    "bulkOffered": 1,
+    "label": "Accept 2 under policy"
+  },
+  {
+    "t": 3094,
+    "note": "closing tab at ~3 s, runBeforeUnload true"
+  },
+  {
+    "t": 21325,
+    "req": "POST /session/actions/demo-sign-in"
+  },
+  {
+    "t": 25911,
+    "afterReopen": "Confident\n2\nDone\n4",
+    "beforeUnloadDialog": false
+  }
+]

@@ -1,0 +1,79 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                    |  Raw size
+chunk-NT6RVV2C.js   | -                        | 303.87 kB | 
+styles.css          | styles                   | 134.78 kB | 
+chunk-DXGCPCIO.js   | -                        |  81.33 kB | 
+main.js             | main                     |  69.77 kB | 
+chunk-LX4ODOPQ.js   | -                        |  42.73 kB | 
+chunk-ZTZABXQI.js   | -                        |  19.56 kB | 
+chunk-HFSEOG5M.js   | -                        |  13.63 kB | 
+chunk-CKPHCLJO.js   | -                        |  10.48 kB | 
+chunk-436X34ZK.js   | -                        |   9.10 kB | 
+chunk-GJSWK325.js   | -                        |   6.15 kB | 
+chunk-2FQQFZHI.js   | -                        |   3.74 kB | 
+chunk-4DT2SNSO.js   | -                        |   2.94 kB | 
+chunk-YDLLNPXO.js   | -                        |   2.79 kB | 
+chunk-M3WYBJUO.js   | -                        |   1.99 kB | 
+chunk-TY6H4B5B.js   | -                        |   1.85 kB | 
+chunk-GOMI4DH3.js   | -                        |   1.42 kB | 
+chunk-3MNEIMGL.js   | -                        |   1.31 kB | 
+chunk-IYKZI56B.js   | -                        | 425 bytes | 
+
+                    | Initial total            | 707.87 kB
+
+Lazy chunk files    | Names                    |  Raw size
+chunk-4VCBYGL7.js   | mock-runtime             | 531.06 kB | 
+chunk-2XUPYWCQ.js   | workbench-page           | 335.36 kB | 
+chunk-ZT2PREEH.js   | -                        | 326.02 kB | 
+chunk-FE422E3X.js   | -                        | 251.75 kB | 
+chunk-QZHCEEVK.js   | submission-page          | 188.79 kB | 
+chunk-ZCMBOCKI.js   | people-access-page       | 182.44 kB | 
+chunk-E3NYTTKI.js   | room-access-page         | 125.29 kB | 
+chunk-A6C4PHAD.js   | rfp-import-page          | 125.11 kB | 
+chunk-7ERLS2D4.js   | bid-setup-page           | 125.07 kB | 
+chunk-PGXAL4NA.js   | minutes-check-page       | 124.40 kB | 
+chunk-4AWURGLU.js   | knowledge-workspace-page | 124.30 kB | 
+chunk-4EN3VETK.js   | answers-page             | 117.24 kB | 
+chunk-GVDDDTPA.js   | proof-page               | 115.89 kB | 
+chunk-7RQSHJI5.js   | admin-workspace-page     | 112.01 kB | 
+chunk-JNTYGK4V.js   | opportunity-page         |  92.85 kB | 
+...and 82 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [74.022 seconds] - 2026-12-10T12:34:02.917Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4320[22m/[39m
+[2m6:28:42 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[WealthConnect] The sign-in token was not accepted. Sign in again. (correlation 80de43a7-4bea-4d3a-9e2f-52659c96196f) ApiError: The sign-in token was not accepted. Sign in again.
+    at _ApiError.fromHttp (http://127.0.0.1:4320/chunk-DXGCPCIO.js:283:12)
+    at http://127.0.0.1:4320/chunk-DXGCPCIO.js:1648:106
+    at http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:3102:30
+    at OperatorSubscriber._this._error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:767:5)
+    at Subscriber.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:497:9)
+    at Object.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:673:15)
+    at FetchBackend.doRequest (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:799:19)
+[2m6:28:42 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mApiError: The sign-in token was not accepted. Sign in again.
+    at _ApiError.fromHttp (http://127.0.0.1:4320/chunk-DXGCPCIO.js:283:12)
+    at http://127.0.0.1:4320/chunk-DXGCPCIO.js:1648:106
+    at http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:3102:30
+    at OperatorSubscriber._this._error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:767:5)
+    at Subscriber.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:497:9)
+    at Object.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:673:15)
+    at FetchBackend.doRequest (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:799:19)
+[2m6:31:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[WealthConnect] The sign-in token was not accepted. Sign in again. (correlation cce0f18a-71e1-41c5-8924-edc6e38ad7bc) ApiError: The sign-in token was not accepted. Sign in again.
+    at _ApiError.fromHttp (http://127.0.0.1:4320/chunk-DXGCPCIO.js:283:12)
+    at http://127.0.0.1:4320/chunk-DXGCPCIO.js:1648:106
+    at http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:3102:30
+    at OperatorSubscriber._this._error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:767:5)
+    at Subscriber.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:497:9)
+    at Object.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:673:15)
+    at FetchBackend.doRequest (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:799:19)
+[2m6:31:25 pm[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22mApiError: The sign-in token was not accepted. Sign in again.
+    at _ApiError.fromHttp (http://127.0.0.1:4320/chunk-DXGCPCIO.js:283:12)
+    at http://127.0.0.1:4320/chunk-DXGCPCIO.js:1648:106
+    at http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:3102:30
+    at OperatorSubscriber._this._error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:767:5)
+    at Subscriber.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/esm5-DYNb5pjm.js?v=42c15184:497:9)
+    at Object.error (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:673:15)
+    at FetchBackend.doRequest (http://127.0.0.1:4320/@fs/D:/Microsite/Deal_Studio/app/ui/.angular/cache/22.2.0/studio/vite/deps/http-C_EE0GSr.js?v=42c15184:799:19)

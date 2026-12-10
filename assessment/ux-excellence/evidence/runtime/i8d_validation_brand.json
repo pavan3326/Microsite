@@ -1,0 +1,107 @@
+{
+  "emptyName": {
+    "label": "empty_name",
+    "saveAriaDisabled": null,
+    "toast": "Enter a short display name under 60 characters.\n\nEnter a short display name under 60 characters.",
+    "ariaInvalid": null,
+    "inlineErr": [],
+    "shot": "evidence/screenshots/run-confirm/i8_validation_room06_empty_name_pbe_1440_light.png",
+    "timeline": [
+      {
+        "s": 2,
+        "toast": "Enter a short display name under 60 characters.\n\nEnter a short display name under 60 characters."
+      },
+      {
+        "s": 3,
+        "toast": "Enter a short display name under 60 characters.\n\nEnter a short display name under 60 characters."
+      },
+      {
+        "s": 4,
+        "toast": "Enter a short display name under 60 characters.\n\nEnter a short display name under 60 characters."
+      },
+      {
+        "s": 5.1,
+        "toast": "Enter a short display name under 60 characters.\n\nEnter a short display name under 60 characters."
+      },
+      {
+        "s": 6.1,
+        "toast": ""
+      },
+      {
+        "s": 7.1,
+        "toast": ""
+      },
+      {
+        "s": 8.1,
+        "toast": ""
+      },
+      {
+        "s": 9.1,
+        "toast": ""
+      }
+    ]
+  },
+  "badColour": {
+    "label": "bad_colour",
+    "saveAriaDisabled": null,
+    "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour.",
+    "ariaInvalid": null,
+    "inlineErr": [],
+    "shot": "evidence/screenshots/run-confirm/i8_validation_room06_bad_colour_pbe_1440_light.png",
+    "timeline": [
+      {
+        "s": 1.9,
+        "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour."
+      },
+      {
+        "s": 2.9,
+        "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour."
+      },
+      {
+        "s": 3.9,
+        "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour."
+      },
+      {
+        "s": 5,
+        "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour."
+      },
+      {
+        "s": 6,
+        "toast": "Choose a valid primary hex colour.\n\nChoose a valid primary hex colour."
+      },
+      {
+        "s": 7,
+        "toast": ""
+      },
+      {
+        "s": 8,
+        "toast": ""
+      },
+      {
+        "s": 9,
+        "toast": ""
+      }
+    ]
+  },
+  "restoreToast": "Your brand colours are saved and applied.\n\nYour brand colours are saved and applied.",
+  "net": [
+    {
+      "w": "PBE",
+      "s": 422,
+      "u": "PUT /rooms/ROOM-1001/brand",
+      "body": "{\"type\":\"urn:dealstudio:problem:val-len\",\"title\":\"Unprocessable Entity\",\"status\":422,\"detail\":\"Enter a short display name under 60 characters.\",\"instance\":\"/api/ds/v1/rooms/ROOM-1001/brand\",\"errors\":[{\"code\":\"VAL-LEN\",\"message\":\"Enter a short display name under 60 characters.\",\"field\":\"logoText\"}]}"
+    },
+    {
+      "w": "PBE",
+      "s": 422,
+      "u": "PUT /rooms/ROOM-1001/brand",
+      "body": "{\"type\":\"urn:dealstudio:problem:val-range\",\"title\":\"Unprocessable Entity\",\"status\":422,\"detail\":\"Choose a valid primary hex colour.\",\"instance\":\"/api/ds/v1/rooms/ROOM-1001/brand\",\"errors\":[{\"code\":\"VAL-RANGE\",\"message\":\"Choose a valid primary hex colour.\",\"field\":\"primaryColor\"}]}"
+    },
+    {
+      "w": "PBE",
+      "s": 200,
+      "u": "PUT /rooms/ROOM-1001/brand",
+      "body": "{\"version\":4,\"bankName\":\"Ashcombe & Hale Private Bank\",\"primaryColor\":\"#1D4A33\",\"accentColor\":\"#BF9659\",\"paletteId\":\"custom\",\"logoText\":\"Ashcombe & Hale\",\"updatedBy\":\"Harriet Cole\",\"updatedAt\":\"2026-12-10T13:48:50.540254600Z\",\"palettes\":[{\"id\":\"forest-gold\",\"name\":\"Forest and gold\",\"primaryColor\":\"#"
+    }
+  ]
+}

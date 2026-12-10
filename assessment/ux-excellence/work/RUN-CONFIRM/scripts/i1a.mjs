@@ -1,0 +1,15 @@
+import {launch,ctx,go,shot,text,controls,S,R,save} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage();
+const net=[]; p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET') net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,400)); });
+const t0=Date.now();
+await go(p,S+'/deal-studio/ds-stu-01?demoUser=sel',4000);
+const sec=p.locator('[data-testid=DS-STU-01]');
+await sec.locator('input').nth(0).fill('Northwind Test Bank');
+await sec.locator('input').nth(1).fill('https://www.northwind-test.example');
+await p.getByRole('button',{name:'Extract brand preview'}).click(); await p.waitForTimeout(1500);
+await shot(p,'i1_stu01_step1_sel_1440_light');
+await p.getByRole('button',{name:'Continue'}).click(); await p.waitForTimeout(1500);
+console.log('STEP2\n',await text(p)); console.log(JSON.stringify(await controls(p)));
+await shot(p,'i1_stu01_step2_sel_1440_light');
+console.log(net.join('\n'));
+await b.close();

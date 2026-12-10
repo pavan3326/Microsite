@@ -1,0 +1,13 @@
+{
+  "opt0": "Capital Markets business unit",
+  "beforeSubmit": "(closed by escape)",
+  "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=",
+  "afterText": "\nProduct lines\nThe lines we sell, where they sell and what the studio needs to answer for them.\nRegister a line\nAn administrator registers a line. The line's own administrator then adds the summary, the release we quote against and where its knowledge comes from.\nLines you can finish: 2. Each needs its summary, release and knowledge source.\nProduct lines, 3 lines\nLine\tRegions\tOpportunity types\tDetails\t\nActions\neMACH.ai Custody\nCapital Markets business unit\n\tAsia Pacific\tPrivate banking\t\nDetails to add\nMissing: 3 of 3\n\t\neMACH.ai Lending\nWealth business unit\n\tUnited Kingdom\tRetail\t\nDetails to add\nMissing: 3 of 3\n\t\neMACH.ai Wealth\nWealth business unit\n\tMiddle East, United Kingdom\tIslamic, Private banking, Retail, Trust\t\nReady\n\t\nProduct lines, page loaded",
+  "readinessPicker": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+  ],
+  "readinessDirect": "Readiness of iGCB / Wealth (v2027.1)\n6 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nIn place\n2 canonical answers, and the latest upload is validated.\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nIn place\n2 features mapped to the sandbox.\nStatus: Ready to publish\nRun readiness check",
+  "net": []
+}

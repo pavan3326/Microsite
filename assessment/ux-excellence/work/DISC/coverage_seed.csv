@@ -1,0 +1,180 @@
+kind,id,app,name,screens,maturity_or_label,coverage_tier,why
+screen,DS-ADM-01,Studio,People and access,DS-ADM-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-ADM-02,Studio,Owner groups,DS-ADM-02,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-ADM-03,Studio,Lists,DS-ADM-03,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-ADM-04,Studio,Approval chains,DS-ADM-04,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-05,Studio,Languages and terms,DS-ADM-05,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-06,Studio,Messages,DS-ADM-06,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-07,Studio,Connected systems,DS-ADM-07,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-08,Studio,Releases,DS-ADM-08,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-09,Studio,Response scales,DS-ADM-09,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-10,Studio,Audit trail,DS-ADM-10,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-01,Studio,Company documents,DS-KNW-01,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ADM-11,Studio,Product lines,DS-ADM-11,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-02,Studio,Knowledge upload,DS-KNW-02,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-03,Studio,Release changes,DS-KNW-03,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-04,Studio,Journeys,DS-KNW-04,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-05,Studio,Features,DS-KNW-05,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-06,Studio,Answer library,DS-KNW-06,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-07,Studio,Proof,DS-KNW-07,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-08,Studio,Media,DS-KNW-08,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-DSK-01,Studio,Price book,DS-DSK-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-09,Studio,Templates,DS-KNW-09,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-SBX-01,Studio,Sandbox setup,DS-SBX-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-10,Studio,Regional teams,DS-KNW-10,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-11,Studio,Readiness,DS-KNW-11,Partially implemented,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-KNW-12,Studio,Content health,DS-KNW-12,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-KNW-13,Studio,Promote answers,DS-KNW-13,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-KNW-14,Studio,Content insight,DS-KNW-14,Partially implemented,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-STU-01,Studio,New room,DS-STU-01,Partially implemented,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-STU-02,Studio,Check and send,DS-STU-02,Partially implemented,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-STU-03,Studio,Room changes,DS-STU-03,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-STU-04,Studio,Campaigns,DS-STU-04,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-01,Studio,Room access,DS-SEL-01,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-SEL-02,Studio,My day,DS-SEL-02,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-03,Studio,Assisted mode,DS-SEL-03,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-04,Studio,Leads,DS-SEL-04,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-05,Studio,Bid or no bid,DS-SEL-05,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-06,Studio,Won or lost,DS-SEL-06,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-07,Studio,Sandbox request,DS-SEL-07,Implemented using mock or simulated data,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-SEL-08,Studio,Handover,DS-SEL-08,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SEL-09,Studio,Prospect brief,DS-SEL-09,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-01,Studio,Set up a bid,DS-BID-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-02,Studio,Import the RFP,DS-BID-02,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-BID-03,Studio,Scale,DS-BID-03,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-04,Studio,Workbench,DS-BID-04,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-BID-05,Studio,Bulk accept,DS-BID-05,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-06,Studio,Ask an expert,DS-BID-06,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-07,Studio,Money check,DS-BID-07,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-08,Studio,Bid cockpit,DS-BID-08,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-09,Studio,Proposal writing,DS-BID-09,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-10,Studio,Pre-bid questions,DS-BID-10,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-11,Studio,Submission,DS-BID-11,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-BID-12,Studio,Kit,DS-BID-12,Partially implemented,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-BID-13,Studio,Clarifications,DS-BID-13,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-DSK-02,Studio,Pricing,DS-DSK-02,Implemented using mock or simulated data,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-DSK-03,Studio,Discounts,DS-DSK-03,Implemented using mock or simulated data,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-DSK-04,Studio,Contract papers,DS-DSK-04,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SBX-02,Studio,Sandbox queue,DS-SBX-02,Implemented using mock or simulated data,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-SBX-03,Studio,Sandbox lifetime,DS-SBX-03,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-SBX-04,Studio,Sandbox keys,DS-SBX-04,Partially implemented,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-LDR-01,Studio,Pipeline,DS-LDR-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-LDR-02,Studio,Win and loss,DS-LDR-02,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-LDR-03,Studio,Pilot measures,DS-LDR-03,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-ENB-01,Studio,Playbooks,DS-ENB-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-ENB-02,Studio,Practice rooms,DS-ENB-02,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-MTG-01,Studio,Meetings,DS-MTG-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-MTG-02,Studio,Upload minutes,DS-MTG-02,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DS-MTG-03,Studio,Actions,DS-MTG-03,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-MTG-04,Studio,Decisions,DS-MTG-04,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DS-PTR-01,Studio,Partner deals,DS-PTR-01,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-01,Deal Room,Home,DR-ROOM-01,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-02,Deal Room,How it works,DR-ROOM-02,Implemented in code but not runtime verified,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-03,Deal Room,Capability map,DR-ROOM-03,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-04,Deal Room,Your requirements,DR-ROOM-04,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-05,Deal Room,Choose features,DR-ROOM-05,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-06,Deal Room,Your brand,DR-ROOM-06,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-07,Deal Room,Hosting,DR-ROOM-07,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-08,Deal Room,Documents,DR-ROOM-08,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-09,Deal Room,Questions,DR-ROOM-09,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-10,Deal Room,Our plan,DR-ROOM-10,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-11,Deal Room,Proposal,DR-ROOM-11,Implemented using mock or simulated data,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-ROOM-12,Deal Room,Your sandbox,DR-ROOM-12,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-13,Deal Room,Try the sandbox,DR-ROOM-13,Implemented using mock or simulated data,deep runtime,Dedicated page with transitions; exercise main actions for its Work persona and one Read persona.
+screen,DR-ROOM-14,Deal Room,Deployment,DR-ROOM-14,Documented but not implemented,static only (no runtime target),Not routed; nothing to render. Confirm absence and record.
+screen,DR-ROOM-15,Deal Room,Your account,DR-ROOM-15,Documented but not implemented,static only (no runtime target),Not routed; nothing to render. Confirm absence and record.
+screen,DS-HOM-01,Studio,Home,DS-HOM-01,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-GLB-00,Studio,Sign in,DS-GLB-00,Implemented using mock or simulated data,deep runtime,"Demo sign-in gates every runtime test; check refusal, return URL and role switch."
+screen,DS-GLB-12,Studio,Not available,DS-GLB-12,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DS-GLB-13,Studio,Signed out,DS-GLB-13,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DR-GLB-00,Deal Room,Sign in (demo guest picker),DR-GLB-00,Implemented using mock or simulated data,deep runtime,"Demo sign-in gates every runtime test; check refusal, return URL and role switch."
+screen,AS-SCR-001,Deal Room,Open invitation,AS-SCR-001,Implemented in code but not runtime verified,full,"Sits on a critical journey with writes and a state change; drive every Work and Review persona, error and stale-version paths, 1440 and 390 px."
+screen,DR-GLB-12,Deal Room,Not available,DR-GLB-12,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,DR-GLB-13,Deal Room,Signed out,DR-GLB-13,Implemented in code but not runtime verified,representative visual,"Read-only or record-only page; one persona per mode, empty, loading and error states, check copy and labels."
+screen,AS-SCR-002,Studio,Buying team (orphan),AS-SCR-002,Placeholder or concept only,static only (no runtime target),Not routed; nothing to render. Confirm absence and record.
+journey,UJ-A01,,Stand up the organisation and scope ladder,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-A02,,"Manage users, roles and access",DS-ADM-01 DS-ADM-02,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-A03,,Maintain metadata and lists of values,DS-ADM-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-A04,,Design workflows and approval chains,DS-ADM-04,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A05,,"Set security, privacy and retention policies",,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-A06,,Set AI governance,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-A07,,Maintain languages and terminology,DS-ADM-05,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A08,,Maintain notification and communication templates,DS-ADM-06,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A09,,Connect and monitor integrations,DS-ADM-07,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A10,,Release configuration safely,DS-ADM-08,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A11,,Set the sales stage ladder and gates,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-A12,,Maintain bank response scales,DS-ADM-09,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-A13,,Set engagement rules and measures,DS-LDR-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-A14,,Review audit and export evidence,DS-ADM-10,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-A15,,Maintain shared corporate content,DS-KNW-01,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B01,,Register a product line and its owner group,DS-ADM-02 DS-ADM-11,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-B02,,Connect the line's knowledge source,DS-KNW-02,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B03,,Take in a new release,DS-KNW-03 DS-KNW-11,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B04,,Curate journeys by opportunity type,DS-KNW-04 DS-KNW-08,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B05,,Curate the feature catalogue,DS-KNW-05,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B06,,Build and curate the answer and security library,DS-KNW-06,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-B07,,Maintain the proof library,DS-KNW-07 DS-KNW-08,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-B08,,Maintain commercials for the line,DS-DSK-01,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-B09,,Maintain infrastructure and sizing,,Journey,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-B10,,Manage templates,DS-KNW-09,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B11,,Map the line to its sandbox,DS-SBX-01,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-B12,,Set the team shown by region,DS-KNW-10,Journey,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-B13,,"Check readiness, preview and open the line",DS-KNW-11,Journey,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-B14,,Keep content fresh,DS-KNW-06 DS-KNW-12,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C01,,Create a room from intake,DS-SEL-04 DS-STU-01,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C02,,"Review, approve and publish the room",DS-STU-02,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C03,,Manage the prospect team's access,AS-SCR-001 AS-SCR-002 DS-SEL-01,Journey,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C04,,First visit to the room,DR-ROOM-01,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C05,,Explore journeys for our business,DR-ROOM-02 DR-ROOM-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C06,,Share our RFP and see the fit,DR-ROOM-04,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C07,,Pick features and try them,DR-ROOM-05,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C08,,See it in our brand,DR-ROOM-06,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C09,,Choose the infrastructure,DR-ROOM-07,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C10,,Check it is safe,DR-ROOM-08,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C11,,Use the sandbox,DR-ROOM-12 DR-ROOM-13,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C12,,Ask and answer questions,DR-ROOM-09,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-C13,,Work the deal,DS-SEL-02 DS-SEL-09,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C14,,Run a session on the prospect's behalf,DS-SEL-03,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C15,,Update the room,DS-STU-02 DS-STU-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-C16,,Learn without waiting on an architect,,Journey,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-C17,,Run a mutual action plan,DR-ROOM-10,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D01,,Decide to bid,DS-SEL-04 DS-SEL-05 DS-SEL-09,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D02,,Set up the bid,DS-BID-01,Journey,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D03,,Import the RFP and split it into lines,DS-BID-02,Journey,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D04,,Map the bank's scale,DS-ADM-09 DS-BID-03,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D05,,"First pass: match, draft and band",DS-BID-02 DS-BID-04,Prototype,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D06,,Work the lines,DS-BID-04 DS-BID-05 DS-BID-06,Prototype,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D07,,Sign off what binds us,DS-BID-07,Prototype,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D08,,Track the bid and chase,DS-BID-07 DS-BID-08,Prototype,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D09,,Answer non-line parts of the bid,DS-BID-09,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D10,,Raise pre-bid questions,DS-BID-10,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D11,,Check and assemble the kit,DS-BID-11 DS-BID-12,Prototype,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D12,,Submit and lock,DS-BID-11,Journey,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-D13,,Handle clarifications after submission,DS-BID-13,New,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-D14,,Feed the library back,DS-KNW-13 DS-LDR-02,Journey,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-E01,,Review the proposal and decide,DR-ROOM-11 DS-DSK-04,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-E02,,Price the deal,DS-DSK-02,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-E03,,Approve a discount over the limit,DS-DSK-03,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-E04,,Generate the BRDs and contract papers,DS-DSK-04,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-E05,,Accept and sign,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-E06,,Close won or lost,DS-SEL-06,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-E07,,Record an internal meeting,DS-MTG-01 DS-MTG-02,Not started,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-E08,,Work and close my actions,DS-MTG-03,Not started,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-E09,,Review decisions and open actions on a deal,DS-MTG-03 DS-MTG-04,Not started,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-F01,,Request a sandbox,DS-SEL-07,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-F02,,Fulfil a sandbox request,DR-ROOM-12 DS-SBX-02,Concept,full,Critical path in design 03 section 5 (Track 1 first slice) or the formal bid core; run end to end across personas and record breaks between screens.
+journey,UJ-F03,,"Extend, expire and reclaim",DS-SBX-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-F04,,Give developers a kit,DS-SBX-04,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-F05,,Build a branded mobile app,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-F06,,Convert a won sandbox to Day 0,,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.
+journey,UJ-G01,,Hand over to delivery,DS-SEL-08,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-G02,,Onboard on the same link,DR-ROOM-14,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-G03,,Grow and renew,DR-ROOM-15,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-H01,,See the pipeline,DS-LDR-01,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-H02,,Learn from wins and losses,DS-LDR-02,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-H03,,See what content works,DS-KNW-12 DS-KNW-14,Concept,representative visual,Every screen on it is partial or record-only; a visual pass and a static gap note are proportionate.
+journey,UJ-H04,,Get sales leads ready,DS-ENB-01 DS-ENB-02,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-H05,,Run a campaign or event room,DS-STU-04,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-H06,,Measure the pilot,DS-LDR-03,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-I01,,Register a partner deal,DS-PTR-01,Concept,deep runtime,Screens exist and are wired; exercise the main path for its personas.
+journey,UJ-I02,,"Two product lines, one room",,Concept,static only (no runtime target),No screen carries this journey in the policy; assess from documents and code.

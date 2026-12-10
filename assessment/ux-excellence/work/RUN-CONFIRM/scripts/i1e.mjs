@@ -1,0 +1,22 @@
+import {launch,ctx,go,shot,text,controls,S,R,save} from './lib.mjs';
+const b=await launch(); const net=[];
+const hook=(p,who)=>p.on('response',async r=>{ if(r.url().includes('/api/')&&!r.url().includes('demo-sign-in')) net.push(who+' '+r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(r.request().method()!=='GET'?(await r.text().catch(()=>'')).slice(0,900):'')); });
+const nf=x=>x.filter(x=>!String(x.tid).startsWith('PP-GLB'));
+const c=await ctx(b); const p=await c.newPage(); hook(p,'FAP');
+await go(p,S+'/deal-studio/ds-stu-02?room=RM-NEW-101&demoUser=fap',4000);
+await p.getByRole('button',{name:'Approve & publish microsite'}).click(); await p.waitForTimeout(500);
+const dlg=await p.locator('[role=dialog],[role=alertdialog]').count(); console.log('dialog after approve click:',dlg);
+if(dlg){ console.log(await p.locator('[role=dialog],[role=alertdialog]').first().innerText()); }
+await p.waitForTimeout(2500);
+console.log('FAP AFTER\n', (await text(p)).split('Collapse menu')[1]); console.log(JSON.stringify(nf(await controls(p))));
+await shot(p,'i1_stu02_approved_fap_1440_light');
+await c.close();
+const c2=await ctx(b); const p2=await c2.newPage(); hook(p2,'SEL');
+await go(p2,S+'/deal-studio/ds-stu-02?room=RM-NEW-101&demoUser=sel',4000);
+console.log('SEL STU02\n', (await text(p2)).split('Collapse menu')[1].slice(0,1500));
+await shot(p2,'i1_stu02_published_sel_1440_light');
+await p2.getByRole('link',{name:'Manage buying-team access'}).click(); await p2.waitForTimeout(3500);
+console.log('SEL-01', p2.url(), '\n', (await text(p2)).split('Collapse menu')[1]); console.log(JSON.stringify(nf(await controls(p2))));
+await shot(p2,'i1_sel01_after_publish_sel_1440_light');
+console.log(net.join('\n'));
+await b.close();

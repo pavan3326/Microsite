@@ -1,0 +1,764 @@
+[
+ {
+  "id": "F-INT-001",
+  "title": "No place that shows what is waiting for me: no My work strip, no notifications",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Shell and Home",
+  "screens": [
+   "DS-HOM-01",
+   "DS-BID-08",
+   "DS-DSK-03",
+   "DS-STU-02",
+   "DS-STU-03",
+   "DS-ADM-01",
+   "DS-KNW-03",
+   "DS-KNW-07"
+  ],
+  "personas": [
+   "FAP",
+   "BUH",
+   "PRV",
+   "COM",
+   "PLP",
+   "SEC",
+   "LEG",
+   "FNL",
+   "TEC"
+  ],
+  "journeys": [
+   "UJ-C02",
+   "UJ-D06",
+   "UJ-D07",
+   "UJ-D08",
+   "UJ-E03",
+   "UJ-A02",
+   "UJ-B03"
+  ],
+  "actual": "Home lists every screen the person may open, grouped by console, with no items or counts. The shell turns notifications, search and quick create off. An approver only finds a waiting room, discount, version, grant or release diff by opening each screen and picking the record.",
+  "expected": "A My work strip on Home gathers a person's lines across bids (02_architecture.md decision 1). line.assigned is consumed by 'Notifications (My work)' (EV-BID-05). A notification engine with in-app delivery is a W1 Foundation scope item (SC-A16).",
+  "source_requirement": "design/02_architecture.md line 75; seed_events EV-BID-05; seed_scope_items SC-A16",
+  "ux_principle": "Visibility of system status; recognition rather than recall",
+  "user_impact": "Approvers are the bottleneck of every flow (room publish, discount, line sign-off, grants). Without a queue they rely on email or chat outside the studio to know something waits.",
+  "business_impact": "Slower turnaround inside a 3 to 7 day bid window (01_strategy.md line 10). Work can sit unseen.",
+  "repro": "Sign in as a final approver. Home shows links only. Open Check and send: the first room is preselected, whether or not it is in review.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/home/home.page.ts:12-16",
+   "app/ui/projects/studio/src/app/features/home/home.page.ts:62-69",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.html:9-12",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.ts:31-35"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/home/home.page.ts",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.html"
+  ],
+  "root_cause": "Home was built as a scaffold menu ('Replaced by the persona's own start page as the consoles are built'). The notification engine is not built.",
+  "remediation": "Start small, without the engine: a 'Waiting for you' block on Home built from what the server already says per record (actions.approve.ok, status in_review, pending grant requests, pending discounts). Each row links to the record with its id in the address. Add in-app notifications when SC-A16 lands.",
+  "alternatives": "A per-console badge count on the rail (cheaper, less useful). A single global approvals page (rejected in people-access.page.ts header for grants because it splits the four-eyes pair; a read-only list that links back does not).",
+  "shared_component": "wc-ui notification centre already exists (notification-centre.component.ts); Home card pattern",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "An approver with one pending item of each kind sees each on Home with the record name, age and a link that opens that record. Zero items shows an honest empty state.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability",
+  "class": "Business requirement gap"
+ },
+ {
+  "id": "F-INT-002",
+  "title": "'Send chase reminder' only writes a log entry; nobody is reminded",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Bid cockpit",
+  "screens": [
+   "DS-BID-08"
+  ],
+  "personas": [
+   "BID",
+   "FNL",
+   "TEC",
+   "SIZ",
+   "LEG"
+  ],
+  "journeys": [
+   "UJ-D08"
+  ],
+  "actual": "The bid manager picks one section, types a note and presses 'Send chase reminder'. The service stores the chase and an audit event. No message reaches the section owner, and the owner has no screen that lists chases addressed to them.",
+  "expected": "DS-BID-08 purpose: 'BID: See readiness by section and chase'. The verb 'send' sets the expectation that the owner is told.",
+  "source_requirement": "seed_policy_screens DS-BID-08; design/01_strategy.md line 27 (bid manager: what is late or unassigned)",
+  "ux_principle": "Match between system and the real world; honest labels",
+  "user_impact": "The bid manager believes the owner was chased. The owner never sees it.",
+  "business_impact": "Late sections stay late close to submission.",
+  "repro": "Open the bid cockpit with ?bid=, send a chase, then sign in as the section owner: nothing is shown.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-workbench/bid-cockpit.page.ts:69-87",
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtService.java:127-137"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtService.java"
+  ],
+  "root_cause": "No notification delivery exists (see F-INT-001).",
+  "remediation": "Until delivery exists, relabel to 'Log a chase' and show the chase on the owner's view (workbench header for that section). When notifications land, deliver it.",
+  "alternatives": "Hide the chase form until notifications exist.",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "The button label says what happens. A section owner can see chases addressed to their section.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine",
+  "class": "Implementation inconsistency"
+ },
+ {
+  "id": "F-INT-003",
+  "title": "Deal and room context is lost between screens: most pursuit, commercial and sandbox screens open on the first record",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Pursuit, commercial, sandbox",
+  "screens": [
+   "DS-STU-02",
+   "DS-STU-03",
+   "DS-SEL-01",
+   "DS-SEL-04",
+   "DS-SEL-05",
+   "DS-SEL-06",
+   "DS-SEL-08",
+   "DS-DSK-02",
+   "DS-DSK-03",
+   "DS-DSK-04",
+   "DS-SBX-02",
+   "DS-SBX-03"
+  ],
+  "personas": [
+   "SEL",
+   "FAP",
+   "COM",
+   "BUH",
+   "OPS"
+  ],
+  "journeys": [
+   "UJ-C02",
+   "UJ-C15",
+   "UJ-C03",
+   "UJ-D01",
+   "UJ-E02",
+   "UJ-E03",
+   "UJ-E06",
+   "UJ-F03"
+  ],
+  "actual": "Room versions, discounts, proposal builder, proposal versions, sandbox queue, sandbox lifetime, buying team, bid decision and handover each load a list and select its first item, with a local picker and no record id in the address. Links between them carry no id: Check and send links to Room changes and Room access with no ?room=, and Opportunity links to Bid decision and Close with no opportunity. A final approver who follows 'versions' from the room in review lands on whichever room is first and can approve that room's draft version.",
+  "expected": "The bid console already does this right: every bid screen follows ?bid= and, opened without one, asks the person to pick ('we never guess'). 02_architecture.md decision 1 makes the record the workspace and rejects views that lose its context.",
+  "source_requirement": "design/02_architecture.md line 75-76; pattern set by expert-queries.page.ts:91-95 and bid-picker.component.ts",
+  "ux_principle": "Error prevention; consistency; preserve context",
+  "user_impact": "The sales lead re-picks the same deal on every screen. An approver can act on the wrong room or proposal.",
+  "business_impact": "Risk of approving or extending the wrong prospect's artefact; slower deal work.",
+  "repro": "Open Check and send with ?room=<second room>, press 'open versions': Room changes shows the first room.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/pursuit/room-versions.page.ts:44",
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.ts:44",
+   "app/ui/projects/studio/src/app/features/commercial/proposal-builder.page.ts:66-67",
+   "app/ui/projects/studio/src/app/features/commercial/proposal-versions.page.ts:42",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-operations.page.ts:40",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-lifetime.page.ts:40",
+   "app/ui/projects/studio/src/app/features/pursuit/buying-team.page.ts:49",
+   "app/ui/projects/studio/src/app/features/pursuit/bid-decision.page.ts:52",
+   "app/ui/projects/studio/src/app/features/pursuit/handover.page.ts:143",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:28-31",
+   "app/ui/projects/studio/src/app/features/pursuit/opportunity.page.html:119-122",
+   "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:91-95"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/pursuit/pursuit-context.ts",
+   "app/ui/projects/studio/src/app/features/commercial/commercial-context.ts"
+  ],
+  "root_cause": "pursuitContext and commercialContext give routeOf(screen) only; there is no shared deal or room context, unlike bid-setup-context and BidPicker.",
+  "remediation": "One deal context for the sales lead workspace: ?room= (or ?deal=) read by every room-scoped screen, a shared picker shown when it is missing, and every cross-link passing it. Reuse the BidPicker shape.",
+  "alternatives": "A deal header bar that holds the chosen deal for the session (less linkable; rejected because links from Home and notifications need ids).",
+  "shared_component": "Generalise BidPicker into a record picker in wc-ui or studio shared",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Every room- or proposal-scoped screen opened with an id shows that record; opened without one shows a picker, never a silent first item. Every cross-link keeps the id.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component",
+  "class": "Confirmed usability friction"
+ },
+ {
+  "id": "F-INT-004",
+  "title": "Discount authority is set in three places and only the hard-coded one is used",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Deal desk and admin",
+  "screens": [
+   "DS-DSK-01",
+   "DS-DSK-03",
+   "DS-ADM-04"
+  ],
+  "personas": [
+   "CMO",
+   "BUH",
+   "COM",
+   "ADM",
+   "SEC"
+  ],
+  "journeys": [
+   "UJ-B08",
+   "UJ-E03",
+   "UJ-A04"
+  ],
+  "actual": "Routing uses constants: 5 percent standard, 12 percent business unit, 18 percent executive, 28 percent margin floor, GBP. The price book lets the line's commercial owner set different limits per line and the BU head approve them (the seeded corporate book has 10, 15 and 30), but routing never reads them. The approval chain designer stores the trigger and steps as free text that no service reads. The screen text and the input range repeat the 28, 18 and GBP values.",
+  "expected": "DS-DSK-01: 'CMO: Maintain the price book, models and discount limits | BUH: Approve discount limits for your business unit'. DS-ADM-04: 'Design approval chains, thresholds and escalation'. SC-E03 'Discount approval matrix in action'.",
+  "source_requirement": "seed_policy_screens DS-DSK-01, DS-ADM-04; seed_scope_items SC-E03",
+  "ux_principle": "Consistency; trust and governance clarity",
+  "user_impact": "A BU head approves limits that change nothing. A commercial user on a line with a 10 percent standard limit is still routed to the BU head above 5 percent.",
+  "business_impact": "Governance looks configurable but is not. Audit would show approved limits that were never applied.",
+  "repro": "Approve new limits on the corporate price book, then raise an 8 percent discount on a corporate proposal: it routes to business unit level.",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:34-35",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:169",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:263-296",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:322-325",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:407",
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminGovernanceService.java:146-148",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:116-136",
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:32",
+   "app/ui/projects/studio/public/i18n/_root/commercial.json:47,61,62"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java"
+  ],
+  "root_cause": "Discount routing was built before the price book limits and the chain designer, and was not wired to either.",
+  "remediation": "One source: the approved price book limits of the proposal's line drive routing, the matrix on DS-DSK-03 and the input range. Drop the free-text chain for discounts, or make it a structured chain that the router reads.",
+  "alternatives": "Keep one global matrix and remove the limit fields from the price book (simpler, but loses per-line pricing the design asks for).",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Changing and approving a line's limits changes the band a new request lands in, and DS-DSK-03 shows that line's numbers and currency.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate",
+  "class": "Implementation inconsistency"
+ },
+ {
+  "id": "F-INT-005",
+  "title": "Discounts above the business-unit limit stay pending with no way forward",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Discount approvals",
+  "screens": [
+   "DS-DSK-03"
+  ],
+  "personas": [
+   "COM",
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-E03"
+  ],
+  "actual": "An executive-band request shows 'stays pending until an executive approval chain is configured'. Approve is disabled. The requester cannot raise another request while one is pending and has no withdraw action. The only exit is the BU head rejecting it.",
+  "expected": "UJ-E03 approve a discount over the limit. The UI is honest about the gap, which is good, but the flow has a dead end.",
+  "source_requirement": "seed_journeys UJ-E03; commercial.json executiveWait",
+  "ux_principle": "User control and freedom; no dead ends",
+  "user_impact": "The deal desk is blocked on that proposal until someone else acts.",
+  "business_impact": "Proposals over 12 percent cannot progress in the tool.",
+  "repro": "As COM request 15 percent; as BUH try to approve.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:35",
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:45-46",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:200-201",
+   "app/ui/projects/studio/public/i18n/_root/commercial.json:72"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java"
+  ],
+  "root_cause": "No executive persona in the role catalogue; the chain designer is not wired (F-INT-004).",
+  "remediation": "Let the requester withdraw a pending request. Then either name an escalation role per business unit or cap requests at the BU limit for this release and say so.",
+  "alternatives": "BU head can 'escalate' with a note that records the out-of-tool approval.",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A pending executive-band request can be withdrawn by its requester and a revised one raised.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine",
+  "class": "Confirmed usability friction"
+ },
+ {
+  "id": "F-INT-006",
+  "title": "Nine approval points, at least five different approve and return patterns",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Cross-cutting approvals",
+  "screens": [
+   "DS-BID-04",
+   "DS-ADM-01",
+   "DS-DSK-03",
+   "DS-DSK-01",
+   "DS-STU-02",
+   "DS-STU-03",
+   "DS-KNW-03",
+   "DS-KNW-07",
+   "DS-BID-11",
+   "DS-PTR-01"
+  ],
+  "personas": [
+   "PRV",
+   "COM",
+   "SEC",
+   "BUH",
+   "FAP",
+   "PLP",
+   "LEG",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-D07",
+   "UJ-A02",
+   "UJ-E03",
+   "UJ-C02",
+   "UJ-C15",
+   "UJ-B03",
+   "UJ-B07",
+   "UJ-D12"
+  ],
+  "actual": "Line sign-off: approve with no note, return with an inline note, four-eyes explained, disabled buttons say why. Grant requests: a dialog, note optional to approve and required to reject. Discounts: one inline textarea, a note of four characters required for both approve and reject, raw status and level values shown. Room publish: approve with no note, return needs a note, disabled buttons give no reason. Room versions: approve only, no return (the API has no version return). Release diffs: one click, no note, no confirm, no view of what changed. Submission uses the shared decision panel; nothing else does.",
+  "expected": "One approval rule and its reasons (SC-D11). A named person approves and the author cannot approve their own work (04_design_rationale.md line 126). Every setting change goes draft, approved, published (EV-CFG-01 to 03).",
+  "source_requirement": "seed_scope_items SC-D11; design/04_design_rationale.md line 126-128",
+  "ux_principle": "Consistency and standards; error prevention",
+  "user_impact": "Approvers such as the BU head and final approver act on several of these. Each behaves differently, so they cannot build a habit and may miss that a note is mandatory or that a return is impossible.",
+  "business_impact": "Uneven audit quality: some approvals carry a rationale, some never can.",
+  "repro": "Compare the controls on the screens listed.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.html:388-395",
+   "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:223-265",
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:40-46",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:101-118",
+   "app/ui/projects/studio/src/app/features/pursuit/room-versions.page.html:46-48",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitController.java:56-80",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:102-117",
+   "app/ui/projects/wc-ui/src/lib/domain/decision-panel.component.ts:16-55",
+   "app/ui/projects/studio/src/app/features/submission/submission.page.ts:255-263"
+  ],
+  "code_refs": [
+   "app/ui/projects/wc-ui/src/lib/domain/decision-panel.component.ts",
+   "app/ui/projects/studio/src/app/features/admin/note.dialog.ts"
+  ],
+  "root_cause": "Screens were built in separate slices; the shared decision panel came with submission and was not adopted elsewhere.",
+  "remediation": "One approval pattern: approve and return side by side, return always needs a reason, approve note per policy, four-eyes sentence, disabled reasons, what you are approving shown. Adopt the decision panel (or the admin note dialog) on room publish, room versions (add return), discount, price book limits, release diff and proof consent.",
+  "alternatives": "Keep per-screen markup but share a small 'decision bar' component.",
+  "shared_component": "WcDecisionPanel (wc-ui/src/lib/domain/decision-panel.component.ts)",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "Every approve control in the studio offers return with a reason, shows why it is disabled, and records who decided and when.",
+  "disposition": "Partially satisfied",
+  "action": "Extend shared component",
+  "class": "Implementation inconsistency"
+ },
+ {
+  "id": "F-INT-007",
+  "title": "Bulk accept undo can expire while Undo is still on screen; closing the tab drops the accept silently",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Requirements workbench",
+  "screens": [
+   "DS-BID-05",
+   "DS-BID-04"
+  ],
+  "personas": [
+   "FNL",
+   "TEC"
+  ],
+  "journeys": [
+   "UJ-D06"
+  ],
+  "actual": "Accepted lines are held for a fixed 10 seconds from the moment of accept, then sent. The Undo toast pauses its own countdown while hovered or focused, and waits behind up to three earlier toasts. So a person who moves to the Undo button, or whose toast was queued, can press Undo after the lines were sent and get 'too late'. Closing the tab inside the window sends nothing and gives no warning, so a person who accepted 300 lines and closed the tab finds them unaccepted.",
+  "expected": "Bulk accept 'is one undoable event' (02_architecture.md decision 4); 'Bulk action only within a policy, always undoable' (04_design_rationale.md line 128).",
+  "source_requirement": "design/02_architecture.md line 83; design/04_design_rationale.md line 128",
+  "ux_principle": "User control and freedom; predictable undo",
+  "user_impact": "Undo fails exactly when the person reaches for it. Work can vanish on tab close.",
+  "business_impact": "Lost or unintended approvals in the volume path.",
+  "repro": "Static: workbench.page.ts holds for WC_TOAST_DURATION_WITH_ACTION; toast-queue pauses on hover; BulkHold timer does not pause.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:103-104",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:167-170",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:617-648",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:357-397",
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts:20-27",
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts:50-73",
+   "app/ui/projects/wc-ui/src/lib/feedback/toast.service.ts:98-101"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts",
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts"
+  ],
+  "root_cause": "Two independent timers: the hold and the toast.",
+  "remediation": "Send when the Undo toast closes (by time, dismiss or action), not on a separate timer, and warn before unload while a hold is pending. Keep the z key undo.",
+  "alternatives": "Make the server support taking back a bulk approval for a short time.",
+  "shared_component": "wc-ui toast: expose an onClose callback",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Undo always works while its toast is visible. Closing the tab inside the window asks first.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "class": "Confirmed defect"
+ },
+ {
+  "id": "F-INT-008",
+  "title": "Ask an expert is cut off from the line: retyped entry, no write-back, a promote box that goes nowhere",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Requirements workbench and expert queries",
+  "screens": [
+   "DS-BID-04",
+   "DS-BID-06",
+   "DS-KNW-13"
+  ],
+  "personas": [
+   "FNL",
+   "TEC",
+   "CED"
+  ],
+  "journeys": [
+   "UJ-D06",
+   "UJ-D14"
+  ],
+  "actual": "The workbench has no 'send to an expert' action on a line with no source. On Ask an expert the functional lead types the line reference and the specialist's name as free text. The specialist's answer is stored on the query only and never reaches the line, so the lead copies it across by hand. The 'Promote this answer to the canonical product library' box sets a flag that the promotion queue does not read; promotion candidates come from requirement lines.",
+  "expected": "'A line with no source is left blank and routed to a person' (02_architecture.md decision 5). DS-BID-06: 'FNL: Send a line with no source to the right expert | CED: Answer as the expert, and add it to the library'.",
+  "source_requirement": "design/02_architecture.md line 84; seed_policy_screens DS-BID-06",
+  "ux_principle": "Minimise duplicated entry; no dead ends",
+  "user_impact": "Three manual hops per unsourced line (copy ref, find a name, copy the answer back). Typos in a free-text ref or name are not caught.",
+  "business_impact": "The 'Needs you' lane is the slow, risky part of every bid; this is where time goes.",
+  "repro": "Static: grep finds no 'expert' in the workbench files; answerExpertQuery writes only the query row.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:20-40",
+   "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:58-66",
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtService.java:81-93",
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtDao.java:221-234",
+   "app/api/src/main/java/com/intellect/dealstudio/library/PromotionService.java:60",
+   "app/api/src/main/java/com/intellect/dealstudio/library/LibraryDao.java:214"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/bid/BidWorkbenchExtService.java",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.html"
+  ],
+  "root_cause": "Expert queries were built as a separate log, not as a step in the line's life.",
+  "remediation": "Add 'Ask an expert' to the focus pane for a line with no source; it opens the query prefilled with the line and a suggested expert (the section's library owner). The answer returns to the line as a draft marked 'expert answer' for the lead to accept. Either wire the promote flag into the promotion queue or remove the box.",
+  "alternatives": "Keep the separate page but make line ref a picker of the bid's unsourced lines and expert a picker of people.",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "From a no-source line, one action sends it to an expert with nothing retyped; the answer shows on the line; a promoted answer appears in Promote answers.",
+  "disposition": "Genuine current-release gap",
+  "action": "Redesign interaction",
+  "class": "Business requirement gap"
+ },
+ {
+  "id": "F-INT-009",
+  "title": "Large bids: no find, no section filter, and 'mine' is not kept in the link",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Requirements workbench",
+  "screens": [
+   "DS-BID-04",
+   "DS-BID-07"
+  ],
+  "personas": [
+   "FNL",
+   "TEC",
+   "PRV",
+   "COM"
+  ],
+  "journeys": [
+   "UJ-D06",
+   "UJ-D07"
+  ],
+  "actual": "Lines are worked by lane with an all or mine switch. There is no search by reference or text and no filter by section. The grid shows the whole lane unpaginated with no filter. Lane, line and view are in the address but the all or mine choice is not.",
+  "expected": "Functional lead lands on the 'Fit workbench, filtered to their sections' (01_strategy.md line 24). 'Design for expert speed: keyboard, bulk actions, saved views' (line 15). One response had 2,268 lines (line 12).",
+  "source_requirement": "design/01_strategy.md lines 12, 15, 24",
+  "ux_principle": "Flexibility and efficiency of use",
+  "user_impact": "A reviewer asked about line C.214 has to scroll or step with J and K to find it.",
+  "business_impact": "Slower review on the largest bids.",
+  "repro": "Open the grid on a large bid and try to find one line.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:193-206",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:362-372",
+   "app/ui/projects/studio/src/app/features/workbench/workbench-grid.component.ts:79-96"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts"
+  ],
+  "root_cause": "The triage model (lanes) was built first; the grid toggle carries no filters yet.",
+  "remediation": "Add a section filter and find-by-reference or text over the loaded lines, and keep the scope in the address. Saved views can wait.",
+  "alternatives": "Default the scope to the person's own sections.",
+  "shared_component": "wc-ui data table filter row",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A person can jump to a line by reference in one step and narrow any lane to one section; a copied link keeps the filter.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "class": "Confirmed usability friction"
+ },
+ {
+  "id": "F-INT-010",
+  "title": "Bid cockpit is a dead-end dashboard: nothing drills through",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Bid cockpit",
+  "screens": [
+   "DS-BID-08"
+  ],
+  "personas": [
+   "BID",
+   "SEL",
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-D08"
+  ],
+  "actual": "Readiness, approved lines, open expert queries, open pre-bid questions, kit parts and each section's flagged count are plain text. None link to the workbench lane or section, expert queries, pre-bid questions or the kit. There are no links at all on the bid-workbench extra pages.",
+  "expected": "Bid manager lands on the cockpit to answer 'What is late or unassigned? Are we ready to submit?' (01_strategy.md line 27). Overview first, details on demand (04_design_rationale.md line 132).",
+  "source_requirement": "design/01_strategy.md line 27; design/04_design_rationale.md line 132",
+  "ux_principle": "Overview first, details on demand",
+  "user_impact": "The bid manager reads a number, then navigates by the rail and re-picks the bid to act on it.",
+  "business_impact": "Slower chasing in the last days before submission.",
+  "repro": "Static: no routerLink in features/bid-workbench/*.ts.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-workbench/bid-cockpit.page.ts:30-66"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/bid-workbench/bid-cockpit.page.ts"
+  ],
+  "root_cause": "Cockpit built as a read model only.",
+  "remediation": "Make each metric and section a link carrying ?bid= (and lane or section) to the screen that resolves it.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every count on the cockpit opens the filtered list behind it.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine",
+  "class": "Confirmed usability friction"
+ },
+ {
+  "id": "F-INT-011",
+  "title": "Admin lists and the product line registry do not drive the screens that use them",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Admin and knowledge",
+  "screens": [
+   "DS-ADM-03",
+   "DS-ADM-11",
+   "DS-SEL-06",
+   "DS-KNW-02",
+   "DS-KNW-04",
+   "DS-KNW-11"
+  ],
+  "personas": [
+   "SOP",
+   "ADM",
+   "PLA",
+   "CED",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-A03",
+   "UJ-B01",
+   "UJ-B13",
+   "UJ-E06",
+   "UJ-H02"
+  ],
+  "actual": "Sales operations maintain Outcome reasons on Lists (Won, Deferred, Lost, Our no-go, Qualified out), but Close the deal offers a fixed set in code (Deferred, Customer No-Go, Deal Lost, Intellect No-Go, Qualified Out), the service validates against the same fixed set, and 'Deal Lost' is preselected. The Knowledge Studio offers three product lines fixed in code; a line registered on Product lines never appears there, and an unknown line silently falls back to the first. A second list store exists behind the unreachable generic admin page.",
+  "expected": "DS-ADM-03 SOP: 'Maintain sales lists: stages, outcome reasons, lead sources'. UJ-B01 then UJ-B13: register a line, then curate and open it. 03_persona_journeys.md: 'A room can only be generated for a product line that has been set up'.",
+  "source_requirement": "seed_policy_screens DS-ADM-03, DS-ADM-11; design/03_persona_journeys.md lines 105, 135",
+  "ux_principle": "Consistency; system reflects the user's changes",
+  "user_impact": "Admins change settings that have no effect. A new line cannot be curated after it is registered.",
+  "business_impact": "Onboarding a second product line through the UI is blocked; win and loss reasons skew to the preselected value.",
+  "repro": "Register a new line on DS-ADM-11, open Journeys: it is not in the picker. Retire 'Deferred' on Lists, close a deal: it is still offered.",
+  "evidence": [
+   "app/db/migration/common/V130__admin.sql:119-124",
+   "app/ui/projects/studio/src/app/features/pursuit/close-deal.page.ts:29",
+   "app/ui/projects/studio/src/app/features/pursuit/close-deal.page.ts:37",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:41",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:434",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:32",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:59",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:356",
+   "app/db/migration/demo/V203__demo_admin_governance.sql:11",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:94-114"
+  ],
+  "code_refs": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java"
+  ],
+  "root_cause": "Knowledge and close-deal were built against fixed seeds before the admin registry and lists existed.",
+  "remediation": "Read outcome reasons from the OUTCOME_REASON list (no preselection). Read product lines from the registry. Retire the second list store.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "A value retired on Lists is no longer offered on new closes. A newly registered line appears in every Knowledge Studio picker.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate",
+  "class": "Implementation inconsistency"
+ },
+ {
+  "id": "F-INT-012",
+  "title": "The generic Knowledge and Admin pages are thin forms: placeholder-only fields, hidden defaults, a simulated upload, and the line resets on every screen",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Knowledge studio and admin",
+  "screens": [
+   "DS-KNW-01",
+   "DS-KNW-02",
+   "DS-KNW-03",
+   "DS-KNW-04",
+   "DS-KNW-05",
+   "DS-KNW-08",
+   "DS-KNW-09",
+   "DS-KNW-10",
+   "DS-KNW-11",
+   "DS-KNW-12",
+   "DS-KNW-14",
+   "DS-ADM-04",
+   "DS-ADM-05",
+   "DS-ADM-06",
+   "DS-ADM-07",
+   "DS-ADM-08",
+   "DS-ADM-09",
+   "DS-ADM-10"
+  ],
+  "personas": [
+   "CED",
+   "PLA",
+   "PLP",
+   "RGO",
+   "SBO",
+   "ADM",
+   "SEC",
+   "MKT",
+   "SOP"
+  ],
+  "journeys": [
+   "UJ-B02",
+   "UJ-B03",
+   "UJ-B04",
+   "UJ-B05",
+   "UJ-B10",
+   "UJ-B12",
+   "UJ-B13",
+   "UJ-B14",
+   "UJ-A04",
+   "UJ-A08",
+   "UJ-A10"
+  ],
+  "actual": "Eighteen screens share two generic components. Fields are generic f1, f2, f3 inputs with placeholder text as the only label; codes are typed as free text (chain steps 'COM -> BUH -> FAP'); defaults are applied without being shown (valid until 2027-12-31, release R27.1, fit S, 4 weeks). Knowledge upload records a typed file name and typed row counts; no file is read and no rejected row can be fixed. Switching product line is not kept in the address, so every move between the 11 knowledge screens returns to 'iGCB / Wealth'. Text is English only. Release diff approval shows a summary line only.",
+  "expected": "DS-KNW-02 purpose: 'CED: Fix rows the upload rejected'. DS-KNW-03: 'Review what a release changed and what it affects'. The dedicated admin pages (Lists, People and access) show the house standard these pages fall short of.",
+  "source_requirement": "seed_policy_screens DS-KNW-02, DS-KNW-03, DS-ADM-04",
+  "ux_principle": "Consistency; error prevention; recognition rather than recall",
+  "user_impact": "Content editors and admins re-pick their line on every screen and enter codes from memory.",
+  "business_impact": "Line onboarding (the prerequisite for every room) is slow and error prone; the upload is not real.",
+  "repro": "Pick a non-default line on Journeys, go to Features from the rail: the default line is back.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:46-55",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:80-100",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:102-117",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:388",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:411-414",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:431-437",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:116-136"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts",
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts"
+  ],
+  "root_cause": "Breadth-first build: one generic component per console to cover every screen.",
+  "remediation": "Keep the line in the address (?productLine= is already read on load). Label every field, show defaults, offer pickers for codes. Mark the upload as a record-only stand-in until a real template parser exists. Bring screens to the dedicated-page standard in order of journey weight (readiness, journeys, features first).",
+  "alternatives": "",
+  "shared_component": "wc-ui WcField, WcSelect",
+  "complexity": "L",
+  "regression_risk": "M",
+  "acceptance_criteria": "The chosen line survives navigation; every input has a visible label; no hidden default is written.",
+  "disposition": "Partially satisfied",
+  "action": "Refine",
+  "class": "Confirmed usability friction"
+ },
+ {
+  "id": "F-INT-013",
+  "title": "Read screens are hidden from the menu and almost never linked from the record",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "env": "Static analysis",
+  "application": "Studio",
+  "module": "Navigation",
+  "screens": [
+   "DS-BID-08",
+   "DS-BID-11",
+   "DS-BID-01",
+   "DS-DSK-02",
+   "DS-DSK-03",
+   "DS-DSK-04",
+   "DS-SBX-03",
+   "DS-MTG-04",
+   "DS-LDR-02"
+  ],
+  "personas": [
+   "SEL",
+   "BUH",
+   "BID",
+   "COM",
+   "FNL"
+  ],
+  "journeys": [
+   "UJ-C13",
+   "UJ-D08",
+   "UJ-E03",
+   "UJ-F03",
+   "UJ-E09"
+  ],
+  "actual": "The studio holds 74 Read grants. By design they are left out of the rail and Home and 'open from the record they belong to'. But the sales lead's record screens (My day, Opportunity) link only to the brief, the pipeline, bid decision and close. Nothing links the sales lead to the bid cockpit, the submission check, the discount decision or the sandbox expiry, all of which the policy lists for them as Read.",
+  "expected": "DS-BID-08 SEL: 'See whether the bid is on track'. DS-DSK-03 SEL: 'See the decision'. DS-SBX-03 SEL: 'See when your prospect's sandbox expires'.",
+  "source_requirement": "seed_policy_screens DS-BID-08, DS-DSK-03, DS-SBX-03",
+  "ux_principle": "Discoverability; recognition rather than recall",
+  "user_impact": "The sales lead asks the bid manager or deal desk instead of looking.",
+  "business_impact": "Policy grants that nobody can use; more internal chasing.",
+  "repro": "Sign in as a sales lead: no path to the bid cockpit except typing the address.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/core/consoles.ts:58-69",
+   "app/ui/projects/studio/src/app/app.routes.ts:21-25",
+   "app/ui/projects/studio/src/app/features/engagement/seller-workspace.page.html:3,66,105,127,147,166",
+   "app/ui/projects/studio/src/app/features/pursuit/opportunity.page.html:119-122"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/core/consoles.ts"
+  ],
+  "root_cause": "Read screens rely on record links that were not added as the record screens were built.",
+  "remediation": "Add a 'related' strip to the deal's main screens (My day row, Opportunity) listing the Read screens the person holds for that deal, each with its id. Pairs with F-INT-003.",
+  "alternatives": "Show Read screens in the rail under a 'View' group.",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Every Read grant in the policy has at least one in-app link from its parent record.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine",
+  "class": "Confirmed usability friction"
+ }
+]

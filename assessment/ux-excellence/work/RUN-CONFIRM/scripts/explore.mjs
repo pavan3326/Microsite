@@ -1,0 +1,11 @@
+import {launch,ctx,go,shot,text,controls,S,R} from './lib.mjs';
+const [,, base, path, user, name] = process.argv;
+const b=await launch(); const c=await ctx(b); const p=await c.newPage();
+const errs=[]; p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+const net=[]; p.on('response',r=>{ if(r.url().includes('/api/')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')); });
+const url=(base==='S'?S:R)+path+(path.includes('?')?'&':'?')+'demoUser='+user;
+await go(p,url,4000);
+console.log('URL', p.url()); if(name) console.log('SHOT', await shot(p,name));
+console.log(await text(p)); console.log('---CONTROLS'); console.log(JSON.stringify(await controls(p)));
+console.log('---NET',net.join('\n')); console.log('---ERR',errs.slice(0,5).join('\n'));
+await b.close();

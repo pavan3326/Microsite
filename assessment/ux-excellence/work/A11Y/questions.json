@@ -1,0 +1,30 @@
+[
+ {
+  "id": "Q-A11Y-001",
+  "question": "Is right-to-left and an Arabic room needed in the current release for GCC pursuits, or is the SC-J08 right-to-left part a later wave?",
+  "why": "Decides whether F-A11Y-009 is a current-release gap or future evolution, and how urgent F-A11Y-003 is.",
+  "options": [
+   "Current release: convert app styles to logical properties and add an Arabic bundle for the room",
+   "Later: convert styles as screens are touched, no bundle yet"
+  ]
+ },
+ {
+  "id": "Q-A11Y-002",
+  "question": "Which currency should leadership pipeline totals use when rooms are priced in different currencies?",
+  "why": "DS-LDR-01 shows GBP for every deal today (F-A11Y-007).",
+  "options": [
+   "A reporting currency per BU or region with conversion",
+   "Group totals by currency",
+   "Keep GBP and label it as the reporting currency"
+  ]
+ },
+ {
+  "id": "Q-A11Y-003",
+  "question": "May the staff-only admin and content screens stay English-only?",
+  "why": "If yes, F-A11Y-003 becomes marking them i18n-ok with a reason. Labels (F-A11Y-001) need fixing either way.",
+  "options": [
+   "Yes, English-only for staff screens",
+   "No, every screen goes through the bundles"
+  ]
+ }
+]

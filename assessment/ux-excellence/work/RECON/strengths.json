@@ -1,0 +1,1142 @@
+[
+  {
+    "id": "UXS-001",
+    "title": "One generated screen policy, identical across scope, both apps and the database",
+    "evidence": [
+      "app/db/migration/common/R__screen_policy.sql",
+      "app/ui/projects/studio/src/app/policy/policy.generated.ts",
+      "app/ui/projects/deal-room/src/app/policy/policy.generated.ts",
+      "work/seed_policy_screens.csv (84 screens, 0 differences)"
+    ],
+    "why_keep": "Menus, route guards and server checks read the same persona and mode table, so access cannot drift between layers.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-001"
+  },
+  {
+    "id": "UXS-002",
+    "title": "The server enforces screen policy and versions on almost every endpoint",
+    "evidence": [
+      "work/DISC/api_inventory.csv (240 endpoints; 90 take If-Match; creates take Idempotency-Key; only sign-in, session, health, lists and guest session lack a traced screen or permission check)"
+    ],
+    "why_keep": "The UI hides what a role cannot do, and the service refuses it anyway. Stale writes get 412 instead of silent overwrites.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-002"
+  },
+  {
+    "id": "UXS-003",
+    "title": "The deal room never offers a page that is not built",
+    "evidence": [
+      "app/ui/projects/deal-room/src/app/core/built-screens.ts",
+      "app/ui/projects/deal-room/src/app/core/consoles.ts"
+    ],
+    "why_keep": "One list drives the menu, home cards and tabs, so a prospect never meets a placeholder.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-003"
+  },
+  {
+    "id": "UXS-004",
+    "title": "Bid line lifecycle with four eyes and a locked submission",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/bid/BidService.java",
+      "app/api/src/main/java/com/intellect/dealstudio/submission/SubmissionDao.java",
+      "app/DECISIONS.md D1, D4"
+    ],
+    "why_keep": "Sign-off, change after approval and lock are enforced in the database update itself, with the version read.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-004"
+  },
+  {
+    "id": "UXS-005",
+    "title": "Single sign-on and demo sign-in fail honestly",
+    "evidence": [
+      "app/ui/projects/studio/src/app/core/auth/arx-auth.provider.ts",
+      "app/api/src/main/java/com/intellect/dealstudio/iam/OidcAuthProvider.java"
+    ],
+    "why_keep": "No silent fallback to an unsigned demo token in a real environment.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-005"
+  },
+  {
+    "id": "UXS-006",
+    "title": "Readiness check is computed, with a fix link per gap",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java"
+    ],
+    "why_keep": "Right pattern: worked out, not typed, and each gap names the screen that fixes it. Only its data sources need correcting (F-DISC-002).",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-006"
+  },
+  {
+    "id": "UXS-007",
+    "title": "Audit trail screen reads the real insert-only audit table",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/admin/AdminGovernanceService.java",
+      "app/db/migration/h2/V4__audit_insert_only.sql"
+    ],
+    "why_keep": "Evidence export comes from the record the services write, not a copy.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-007"
+  },
+  {
+    "id": "UXS-008",
+    "title": "Sandbox operations says plainly that no cloud is provisioned",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/commercial/sandbox-operations.page.html (sandbox.operations.noCloudClaim)"
+    ],
+    "why_keep": "An honest stand-in note; the model for other placeholders.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-008"
+  },
+  {
+    "id": "UXS-009",
+    "title": "Website brand read is guarded against private addresses and redirects",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:79-130"
+    ],
+    "why_keep": "Useful intake help with sensible limits and a fallback palette.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-009"
+  },
+  {
+    "id": "UXS-010",
+    "title": "Business date is configurable, not the machine clock",
+    "evidence": [
+      "dealstudio.business-date setting (2027-01-11 in the demo)"
+    ],
+    "why_keep": "Demo and test runs are repeatable; due dates and expiries behave the same every time.",
+    "workstream": "DISC",
+    "draft_id": "S-DISC-010"
+  },
+  {
+    "id": "UXS-011",
+    "title": "Win probability follows the company's own P3 rule exactly",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:343-344",
+      "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:370-376",
+      "P0 to P5 stage definitions.pptx slide 5"
+    ],
+    "why_keep": "Four factors scored 10, 20, 30 or 40, and a deal can start at P3, as the deck says. Sales leads will recognise it.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-001"
+  },
+  {
+    "id": "UXS-012",
+    "title": "Closing a deal asks for the facts the company needs",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:426-440",
+      "P0 to P5 stage definitions.pptx slide 7"
+    ],
+    "why_keep": "Close date, revenue, a short analysis and a lost reason are required. This feeds win and loss learning.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-002"
+  },
+  {
+    "id": "UXS-013",
+    "title": "The room publisher shares only signed-off lines and never our internals",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:26-40"
+    ],
+    "why_keep": "Frozen snapshot, signed text only, other-client names held back, bank codes derived from our fit. This is the governance core and the model the quick room should reuse.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-003"
+  },
+  {
+    "id": "UXS-014",
+    "title": "Bid decision is recommended by the sales lead and confirmed by the BU head",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:397-420"
+    ],
+    "why_keep": "A change to the recommendation clears the confirmation. Four eyes on a costly decision, as the design asked.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-004"
+  },
+  {
+    "id": "UXS-015",
+    "title": "Room rights match each prospect role",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java board, brandView, infrastructureView, planView, documentsView"
+    ],
+    "why_keep": "Business evaluator picks features and brand; IT chooses hosting and accepts the NDA; sponsor ticks the plan and decides. This is the active-prospect model the brief asked for (design/03 section 2 drift note).",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-005"
+  },
+  {
+    "id": "UXS-016",
+    "title": "Studio demo limits are stated plainly",
+    "evidence": [
+      "app/ui/projects/studio/public/i18n/_root/pursuit.json:57",
+      "app/ui/projects/studio/public/i18n/_root/nav-shell.json:38"
+    ],
+    "why_keep": "The review screen says approval makes a reserved demo link, and the sign-in page says it is not real security. Keep this honesty for internal pages.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-006"
+  },
+  {
+    "id": "UXS-017",
+    "title": "Design notes trace the build to the brief and record drift",
+    "evidence": [
+      "design/03_persona_journeys.md section 2",
+      "design/04_design_rationale.md 'What is not proven yet'"
+    ],
+    "why_keep": "Kept, drifted, thin, added: a habit that made this audit possible.",
+    "workstream": "BIZ",
+    "draft_id": "S-BIZ-007"
+  },
+  {
+    "id": "UXS-018",
+    "title": "The room home is a role-aware hub",
+    "evidence": [
+      "app/ui/projects/deal-room/src/app/features/home/home.page.ts:38-69",
+      "app/ui/projects/deal-room/src/app/core/guest-copy.ts:1-80"
+    ],
+    "why_keep": "Every guest lands on one page listing all pages they may open, Read pages included, in order of value, with second-person purpose lines. It is the pattern the studio Home lacks.",
+    "workstream": "PER",
+    "draft_id": "S-PER-001"
+  },
+  {
+    "id": "UXS-019",
+    "title": "The workbench opens on what needs the person",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:190-206"
+    ],
+    "why_keep": "Workers start on Needs you, readers on Held by, and Mine is offered only to someone who holds lines. It matches the triage design (02_architecture.md decision 2).",
+    "workstream": "PER",
+    "draft_id": "S-PER-002"
+  },
+  {
+    "id": "UXS-020",
+    "title": "Readiness checks are derived from data and each gap links to its fix",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:288-297,442-447",
+      "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:38-93"
+    ],
+    "why_keep": "Owners see what is missing and go straight to the screen, on the right line, and only when they may fix it. A model for cross-role hand-offs.",
+    "workstream": "PER",
+    "draft_id": "S-PER-003"
+  },
+  {
+    "id": "UXS-021",
+    "title": "Bid set-up wizard shows each gap under Next and keeps the bank deadline honest",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:117-171"
+    ],
+    "why_keep": "Locked steps, error counts on steps, and the deadline in the bank zone beside the person own time reduce set-up mistakes.",
+    "workstream": "PER",
+    "draft_id": "S-PER-004"
+  },
+  {
+    "id": "UXS-022",
+    "title": "One generated policy drives menu, Home, routes and server checks",
+    "evidence": [
+      "app/ui/projects/studio/src/app/policy/policy.generated.ts:1",
+      "app/ui/projects/studio/src/app/core/consoles.ts:50-89",
+      "app/db/migration/common/R__screen_policy.sql"
+    ],
+    "why_keep": "Access for 29 personas stays consistent across UI and API; fixes like F-PER-001 are a one-line scope change.",
+    "workstream": "PER",
+    "draft_id": "S-PER-005"
+  },
+  {
+    "id": "UXS-023",
+    "title": "Dead ends replaced by a bid picker",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-picker.component.ts:15-20"
+    ],
+    "why_keep": "Opening a bid screen from the menu now offers the bids instead of saying pick a bid first. Worth extending into the shared bid context (F-PER-004).",
+    "workstream": "PER",
+    "draft_id": "S-PER-006"
+  },
+  {
+    "id": "UXS-024",
+    "title": "Honest notes where the chain is not wired",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:45",
+      "app/ui/projects/studio/src/app/features/commercial/sandbox-operations.page.html:26",
+      "app/ui/projects/studio/src/app/shell/login/login.page.ts:20-22"
+    ],
+    "why_keep": "The executive wait, the no-cloud sandbox note and the demo sign-in banner say plainly what is not real yet.",
+    "workstream": "PER",
+    "draft_id": "S-PER-007"
+  },
+  {
+    "id": "UXS-025",
+    "title": "Published requirement content is built from an allowlist: signed text only, other-client names held back, our fit, cost, owners, sources and flags never leave",
+    "evidence": [
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:26-41",
+      "static: RoomPublisher.java:145-177"
+    ],
+    "why_keep": "This is the right governance model for prospect-facing content. It should become the model for the pages that still bypass it (see F-ROOM-007).",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-001"
+  },
+  {
+    "id": "UXS-026",
+    "title": "Guest and staff APIs are separate, and every guest call is checked server-side for session, own room, screen policy and read-only mode",
+    "evidence": [
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:84-120",
+      "static: app/api/src/main/java/com/intellect/dealstudio/config/WebConfig.java:55-60",
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomSellerController.java:30-31"
+    ],
+    "why_keep": "Guests on /rooms with room-issued tokens, staff on /deal-rooms. A room that is not yours answers 404 without disclosing it exists. The UI hides; the server decides.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-002"
+  },
+  {
+    "id": "UXS-027",
+    "title": "A guest-copy layer rewrites every screen and role in the second person, and a test fails if a screen has no guest wording",
+    "evidence": [
+      "static: app/ui/projects/deal-room/src/app/core/guest-copy.ts:3-11,19-94",
+      "static: app/ui/projects/deal-room/src/app/core/guest-copy.spec.ts"
+    ],
+    "why_keep": "Keeps internal scope vocabulary off client pages by construction. The copy reads plainly and warmly.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-003"
+  },
+  {
+    "id": "UXS-028",
+    "title": "The invitation page refuses bad links in one plain sentence that names the inviter, treats expiry as routine, and strips the token from the address bar",
+    "evidence": [
+      "static: app/ui/projects/deal-room/src/app/shell/invite/invite.page.ts:10-19,80-89",
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:488-512",
+      "static: app/ui/projects/deal-room/public/i18n/_root/room.json:134-162"
+    ],
+    "why_keep": "Good first-impression design for the most common failure. Reuse this wording for session end (F-ROOM-005).",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-004"
+  },
+  {
+    "id": "UXS-029",
+    "title": "Concurrent edits are handled kindly: versions and ETags on every write, with 'A colleague changed this. We have loaded the latest' and automatic dependency messages",
+    "evidence": [
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:242-288",
+      "static: app/ui/projects/deal-room/public/i18n/_root/room.json:81-85",
+      "static: RoomWorkspaceService.java:575-581"
+    ],
+    "why_keep": "A prospect team works in parallel; this prevents silent overwrites without blaming anyone.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-005"
+  },
+  {
+    "id": "UXS-030",
+    "title": "Every room page has a loading skeleton, an error state with retry, and meaningful empty states",
+    "evidence": [
+      "static: app/ui/projects/deal-room/src/app/features/room/fit.page.html:5-21",
+      "static: app/ui/projects/deal-room/src/app/features/home/home.page.html:93-105",
+      "static: app/ui/projects/deal-room/public/i18n/_root/room.json:55-56,64-65,110-113"
+    ],
+    "why_keep": "Consistent recovery on every page; empty copy explains what will appear and when ('We add each answer here once we have checked it').",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-006"
+  },
+  {
+    "id": "UXS-031",
+    "title": "Overdue is honest about us and polite to the client: our late steps show 'Overdue', the bank's show a neutral due date",
+    "evidence": [
+      "static: app/ui/projects/deal-room/src/app/features/home/home.page.html:140-146"
+    ],
+    "why_keep": "Small, thoughtful tone choice that builds trust in a mutual action plan.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-007"
+  },
+  {
+    "id": "UXS-032",
+    "title": "Role-based filtering happens on the server: IT sees only technical requirements; the next step is sent only to roles that may open the plan",
+    "evidence": [
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:157-159,179-185"
+    ],
+    "why_keep": "Data minimisation by role is enforced where it cannot be bypassed.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-008"
+  },
+  {
+    "id": "UXS-033",
+    "title": "Questions are transparent and safe to retry: the form says the whole team sees questions and answers, and asks are idempotent",
+    "evidence": [
+      "static: app/ui/projects/deal-room/public/i18n/_root/room.json:97",
+      "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:411-444"
+    ],
+    "why_keep": "Sets expectations about visibility and prevents duplicate questions on a flaky connection.",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-009"
+  },
+  {
+    "id": "UXS-034",
+    "title": "Responsive groundwork: room pages collapse at 959, 899 and 599 px, honour reduced motion, and the phone gets a bottom bar",
+    "evidence": [
+      "static: app/ui/projects/deal-room/src/app/features/room/room.scss:49-56",
+      "static: app/ui/projects/deal-room/src/app/features/room/proposal.page.scss:159-161",
+      "static: app/ui/projects/deal-room/src/app/shell/shell-layout.component.html:46-48"
+    ],
+    "why_keep": "Most pages guard grids with min(100%, X); apply the same to the two that do not (F-ROOM-016).",
+    "workstream": "ROOM",
+    "draft_id": "S-ROOM-010"
+  },
+  {
+    "id": "UXS-035",
+    "title": "Bulk accept is bounded by a stated policy and reports what it held back",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:264-279",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:617-639",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:652-668"
+    ],
+    "why_keep": "Only the person's own strong Standard or Configure lines with no flags; costed and dated never. One call, each line refused on its own. This is the core productivity win for the 92 percent of standard lines.",
+    "workstream": "INT",
+    "draft_id": "S-INT-001"
+  },
+  {
+    "id": "UXS-036",
+    "title": "Four-eyes is explained, not just enforced",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:305-330",
+      "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:21-26"
+    ],
+    "why_keep": "The person is told who signs instead, from the server's own fields. Removes a whole class of 'why is this greyed out' questions.",
+    "workstream": "INT",
+    "draft_id": "S-INT-002"
+  },
+  {
+    "id": "UXS-037",
+    "title": "Bid screens keep the bid in the address and never guess",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:106",
+      "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:91-95",
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-picker.component.ts:41"
+    ],
+    "why_keep": "Links land on the same bid, lane and line. This is the pattern the deal and room screens should copy (F-INT-003).",
+    "workstream": "INT",
+    "draft_id": "S-INT-003"
+  },
+  {
+    "id": "UXS-038",
+    "title": "Bid set-up from the tracker template flows straight into RFP import",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:43-48",
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:223-224",
+      "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:338"
+    ],
+    "why_keep": "Sections come from a template with an owner each, deadline in the bank's time zone, then the next step opens on the new bid. Matches 01_strategy.md line 11.",
+    "workstream": "INT",
+    "draft_id": "S-INT-004"
+  },
+  {
+    "id": "UXS-039",
+    "title": "Readiness gaps link to the screen that fixes them, or name who does",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:288-298",
+      "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:438-443",
+      "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:239-245"
+    ],
+    "why_keep": "Turns a checklist into a to-do list, carries the line, and is computed fresh on every view.",
+    "workstream": "INT",
+    "draft_id": "S-INT-005"
+  },
+  {
+    "id": "UXS-040",
+    "title": "Version clashes reload and say so",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:594-599",
+      "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:238-240"
+    ],
+    "why_keep": "Several people work one bid at once; nobody silently overwrites a colleague.",
+    "workstream": "INT",
+    "draft_id": "S-INT-006"
+  },
+  {
+    "id": "UXS-041",
+    "title": "People and access keeps the four-eyes pair on one page",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:7-26"
+    ],
+    "why_keep": "People, requests and the quarterly review are tabs of one register, with a written rejected alternative. Good model for other admin areas.",
+    "workstream": "INT",
+    "draft_id": "S-INT-007"
+  },
+  {
+    "id": "UXS-042",
+    "title": "Lists explain impact before change",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/admin/lists.page.ts:3-14"
+    ],
+    "why_keep": "Master and detail, a 'used by' count, retired values kept readable on old records, fixed lists say why they cannot grow.",
+    "workstream": "INT",
+    "draft_id": "S-INT-008"
+  },
+  {
+    "id": "UXS-043",
+    "title": "New room flows into Check and send on that room",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/pursuit/intake-wizard.page.ts:97",
+      "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.ts:66-67"
+    ],
+    "why_keep": "The one place in the pursuit console that carries the record id; proves the pattern works there.",
+    "workstream": "INT",
+    "draft_id": "S-INT-009"
+  },
+  {
+    "id": "UXS-044",
+    "title": "Symphony token layer is faithful and documented, with every departure justified by measured contrast",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/styles/_primitives.scss",
+      "app/ui/projects/wc-ui/src/styles/_usage.scss:14-26,57-66",
+      "app/ui/projects/wc-ui/src/styles/_theme.scss"
+    ],
+    "why_keep": "Primitives are byte-for-byte Symphony; usage tokens carry the Symphony codes; departures (hover Aurum 800, links Aurum 800, placeholder Slate 600, field border Slate 500) each name the ratio they fix. Material is themed only through overrides pinned to tokens. This is the right foundation to build on.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-001"
+  },
+  {
+    "id": "UXS-045",
+    "title": "Every routed page uses wc-page-header",
+    "evidence": [
+      "54 of 55 studio page components and 14 of 16 room page components; the exceptions are login and invite, by design"
+    ],
+    "why_keep": "Title, purpose and actions sit in one place on every screen. Keep it as the rule.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-002"
+  },
+  {
+    "id": "UXS-046",
+    "title": "Loading and empty states go through wc-skeleton and wc-state",
+    "evidence": [
+      "wc-state: 78 uses in studio, 18 in the room; wc-skeleton: 57 and 22"
+    ],
+    "why_keep": "Consistent loading, empty and error states across both apps; only 24 local empty blocks remain.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-003"
+  },
+  {
+    "id": "UXS-047",
+    "title": "Destructive admin actions ask for a reason in a shared dialog and handle stale versions",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/admin/owner-group.page.ts:190-210",
+      "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:245-300",
+      "app/ui/projects/studio/src/app/features/admin/person.panel.ts:212-232"
+    ],
+    "why_keep": "Reject, revoke and remove use a danger confirm with a required note and a stale-version reload. This is the pattern to reuse elsewhere.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-004"
+  },
+  {
+    "id": "UXS-048",
+    "title": "Icons are Lucide throughout",
+    "evidence": [
+      "21 files import @lucide/angular; no mat-icon or icon font; exceptions: one arrow glyph (sales lead-workspace.page.html:147) and two inline SVGs (room-access.page.html:130, invite.page.html:14)"
+    ],
+    "why_keep": "Matches the Symphony icon mandate with almost no exceptions.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-005"
+  },
+  {
+    "id": "UXS-049",
+    "title": "Dark theme is derived from Symphony ramps with contrast notes and is honest about being beta",
+    "evidence": [
+      "app/ui/projects/studio/src/theme-dark.scss",
+      "app/ui/projects/deal-room/src/room-tokens.scss",
+      "app/ui/projects/studio/src/app/core/theme/theme.ts:4-9"
+    ],
+    "why_keep": "Light stays the default until every screen passes AA in dark; the room fit ramp turns round in dark so the best score stays most prominent. Keep the method; move the file to the library (F-DSY-009).",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-006"
+  },
+  {
+    "id": "UXS-050",
+    "title": "Application stylesheets almost never use hex colours",
+    "evidence": [
+      "Outside the two theme files and boot frames: 3 mask blacks in room.scss:34-36, the default brand colours twice, one login fallback"
+    ],
+    "why_keep": "Colour discipline is already good; the debt is in components and type, not palette.",
+    "workstream": "DSY",
+    "draft_id": "S-DSY-007"
+  },
+  {
+    "id": "UXS-051",
+    "title": "Shell gives skip link, one main landmark, heading focus and route announcement",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/shell/skip-link.component.ts:5-22",
+      "app/ui/projects/wc-ui/src/lib/shell/app-shell.component.ts:33-45",
+      "app/ui/projects/studio/src/app/shell/shell-layout.component.ts:140-146",
+      "app/ui/projects/wc-ui/src/lib/shell/page-header.component.ts:42"
+    ],
+    "why_keep": "Every page gets WCAG 2.4.1 and route-change focus for free. Keep pages on wc-page-header so the h1 stays focusable.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-001"
+  },
+  {
+    "id": "UXS-052",
+    "title": "Dialogs, panels and drawers trap and restore focus",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/overlays/dialog.ts:86-88",
+      "app/ui/projects/wc-ui/src/lib/overlays/dialog.ts:115-119",
+      "app/ui/projects/wc-ui/src/lib/overlays/side-panel.ts:117-147",
+      "app/ui/projects/wc-ui/src/lib/shell/right-panel.component.ts:26-31",
+      "app/ui/projects/wc-ui/src/lib/shell/nav-drawer.component.ts:23-30"
+    ],
+    "why_keep": "MatDialog and CDK focus traps with restoreFocus and alertdialog confirms. No feature builds its own modal.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-002"
+  },
+  {
+    "id": "UXS-053",
+    "title": "Icon buttons cannot ship without a name and meet target sizes",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/actions/icon-button.component.ts:28-45",
+      "app/ui/projects/wc-ui/src/lib/actions/icon-button.component.ts:110-117",
+      "app/ui/projects/wc-ui/src/styles/_usage.scss:224-250"
+    ],
+    "why_keep": "label is required and throws in dev; the tooltip mirrors the name. 24 px minimum (WCAG 2.5.8), 44 px on coarse pointers.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-003"
+  },
+  {
+    "id": "UXS-054",
+    "title": "Light theme token pairs pass AA, with ratios recorded in the tokens",
+    "evidence": [
+      "work/A11Y/contrast_pairs.csv",
+      "app/ui/projects/wc-ui/src/styles/_usage.scss:79",
+      "app/ui/projects/wc-ui/src/styles/_usage.scss:103-112"
+    ],
+    "why_keep": "All light text and status pairs we computed pass 4.5:1 (lowest 4.56:1 for placeholder) and the focus ring is 3.13 to 3.57:1. The comments record the ratio behind each choice.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-004"
+  },
+  {
+    "id": "UXS-055",
+    "title": "Reduced motion handled at token level",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/styles/_usage.scss:285-296",
+      "app/ui/projects/wc-ui/src/lib/domain/highcharts-setup.ts:72",
+      "app/ui/projects/deal-room/src/app/shell/invite/invite.page.scss:26"
+    ],
+    "why_keep": "One media query zeroes every motion token, so components inherit it.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-005"
+  },
+  {
+    "id": "UXS-056",
+    "title": "Core pages: complete text keys and a clean heading outline",
+    "evidence": [
+      "work/A11Y/a11y_checks.csv rows I18N-02 and A11Y-04"
+    ],
+    "why_keep": "About 3,000 literal key uses across both apps resolve with 0 missing. Every routed page has one h1 from wc-page-header and h2/h3 below it, with no skipped levels.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-006"
+  },
+  {
+    "id": "UXS-057",
+    "title": "Single-key shortcuts can be turned off and never fire in text fields",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:804-820",
+      "app/ui/projects/wc-core/src/lib/preferences/preferences.service.ts:13"
+    ],
+    "why_keep": "Meets WCAG 2.1.4 while keeping the expert-speed keyboard model from design/04_design_rationale.md line 29.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-007"
+  },
+  {
+    "id": "UXS-058",
+    "title": "Room fit summary never relies on colour; section tabs use the right pattern",
+    "evidence": [
+      "app/ui/projects/deal-room/src/app/features/room/fit.page.html:28-40",
+      "app/ui/projects/deal-room/src/room-tokens.scss:1-6",
+      "app/ui/projects/deal-room/src/app/features/room/section-tabs.component.ts:16-22"
+    ],
+    "why_keep": "Code letter, label and count sit beside each swatch; the bar is aria-hidden. Section tabs are a nav of links with aria-current, right for page switching.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-008"
+  },
+  {
+    "id": "UXS-059",
+    "title": "No click-only custom controls in feature code",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/table/data-table.component.html:169-178",
+      "app/ui/projects/wc-ui/src/lib/table/data-table.component.html:372-383",
+      "app/ui/projects/wc-ui/src/lib/forms/segmented.component.ts:14"
+    ],
+    "why_keep": "Only backdrops and the field box carry click handlers outside buttons and links. Table rows use roving tabindex with key handling.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-009"
+  },
+  {
+    "id": "UXS-060",
+    "title": "Sign-in forms use wc-field and autocomplete tokens",
+    "evidence": [
+      "app/ui/projects/studio/src/app/shell/login/login.page.html:65-67",
+      "app/ui/projects/deal-room/src/app/shell/login/login.page.html:60-65"
+    ],
+    "why_keep": "Meets WCAG 1.3.5 and lets password managers work.",
+    "workstream": "A11Y",
+    "draft_id": "S-A11Y-010"
+  },
+  {
+    "id": "UXS-061",
+    "title": "One problem format with codes and plain sentences, and no internals in replies",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/common/ProblemHandler.java:26-123",
+      "app/api/src/main/java/com/intellect/dealstudio/common/ErrorCode.java:9-80",
+      "app/ui/projects/wc-core/src/lib/http/api-error.ts:191-276"
+    ],
+    "why_keep": "Every refusal reaches the UI as a typed ApiError with a code and a sentence written for people (for example 'Remove the other client's name first.'). Stack traces are never sent. Every error fix in this audit builds on it.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-001"
+  },
+  {
+    "id": "UXS-062",
+    "title": "Optimistic concurrency is wired end to end",
+    "evidence": [
+      "app/ui/projects/wc-api/src/lib/common/api-base.ts:36-39",
+      "app/api/docs/DEVIATIONS.md (If-Match required on approve, send, return)",
+      "app/api/src/test/java/com/intellect/dealstudio/bid/BidApiTest.java:291-295,359-363"
+    ],
+    "why_keep": "The API clients send If-Match through one helper, the service answers 412 VERSION-STALE, and eight API suites test stale versions. Approvals cannot act on text that changed under the reviewer.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-002"
+  },
+  {
+    "id": "UXS-063",
+    "title": "Double submits are prevented twice: busy guards in pages and one idempotency key per user action",
+    "evidence": [
+      "app/ui/projects/wc-api/src/lib/common/api-base.ts:41-81",
+      "app/ui/projects/studio/src/app/features/admin/add-person.panel.ts:20,66",
+      "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.ts:51-57",
+      "app/api/src/test/java/com/intellect/dealstudio/admin/AdminApiTest.java (addPersonIsIdempotentAndAudited)"
+    ],
+    "why_keep": "IdempotentAction keeps one key while the same request is retried and the server replays the first answer, so a slow network never adds a person or asks a question twice.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-003"
+  },
+  {
+    "id": "UXS-064",
+    "title": "Bulk accept has an honest undo window",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:355-398",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:617-650",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.spec.ts:193-230"
+    ],
+    "why_keep": "Approvals are held, not sent, during the undo window, flushed when the person leaves the page, and 'too late to undo' is said plainly. Tests cover each branch. Closing the tab inside the window is documented.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-004"
+  },
+  {
+    "id": "UXS-065",
+    "title": "Every screen loads on demand and the first load sits inside the budget",
+    "evidence": [
+      "app/ui/projects/studio/src/app/app.routes.ts:45-112,117-134",
+      "app/ui/angular.json (initial budget: warning 1.1 MB, error 1.5 MB)",
+      "app/ui/dist/studio/browser/index.html (existing 9 Dec build: 0.97 MB initial JS for studio, 0.76 MB for the room, uncompressed; not rebuilt here)"
+    ],
+    "why_keep": "Per-screen loadComponent, a capability CanMatch per screen and a static boot skeleton give a fast first paint. Keep the budget gate.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-005"
+  },
+  {
+    "id": "UXS-066",
+    "title": "A shared state component keeps loading, empty and error visibly different",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/feedback/state.component.ts:24,33-34",
+      "58 error and 13 empty wc-state uses across studio and deal-room"
+    ],
+    "why_keep": "Errors use role=alert, the rest role=status, and the rule is never blank, never 'No data'. Most load-error states sit next to a retry.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-006"
+  },
+  {
+    "id": "UXS-067",
+    "title": "H2 is set up to behave like Oracle where it matters, and byte limits are already handled in import and minutes",
+    "evidence": [
+      "app/api/src/main/resources/application-local.yml (MODE=Oracle, DEFAULT_NULL_ORDERING=HIGH)",
+      "app/api/src/main/java/com/intellect/dealstudio/DealStudioApplication.java:12",
+      "app/api/src/test/java/com/intellect/dealstudio/bidsetup/ImportRowsTest.java:112-117",
+      "app/api/src/main/java/com/intellect/dealstudio/meeting/MeetingService.java:696,970"
+    ],
+    "why_keep": "Shared migrations, identity columns, null ordering, UTC and a byte test with Arabic text show the team designed for Oracle. Extend the same care to the remaining validators.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-007"
+  },
+  {
+    "id": "UXS-068",
+    "title": "The audit trail is insert-only on both databases",
+    "evidence": [
+      "app/db/migration/oracle/V4__audit_insert_only.sql",
+      "app/db/migration/h2/V4__audit_insert_only.sql",
+      "app/api/src/test/java/com/intellect/dealstudio/bid/BidApiTest.java (auditTrailIsInsertOnly)",
+      "app/db/tools/OracleCheck.java (auditguard)"
+    ],
+    "why_keep": "A real trigger on Oracle and a Java twin on H2, tested on H2 and checkable on Oracle without changing data.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-008"
+  },
+  {
+    "id": "UXS-069",
+    "title": "Stand-in versus live parity and refactor replays exist",
+    "evidence": [
+      "app/ui/tools/parity/compare-standin-live.mjs:1-16",
+      "app/api/src/test/resources/db-move/pursuit/replay.py:1-12",
+      "app/_verify/room/_results.txt (236 ok lines, 9 Dec)"
+    ],
+    "why_keep": "They catch drift between the demo stand-in and the service, and proved the move from documents to tables changed no answer. Worth making CI gates.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-009"
+  },
+  {
+    "id": "UXS-070",
+    "title": "Refusals do not disclose what a person may not see",
+    "evidence": [
+      "app/api/docs/DEVIATIONS.md (meetings answer 404, not 403)",
+      "app/ui/projects/studio/src/app/app.routes.ts:28-31,184-193",
+      "app/api/src/test/java/com/intellect/dealstudio/room/RoomApiTest.java (aGuestSeesOnlyTheirOwnRoom)"
+    ],
+    "why_keep": "A guest asking for another room, or a person asking for a meeting they did not attend, gets 'not found'. Unknown and forbidden screens share one neutral page.",
+    "workstream": "TECH",
+    "draft_id": "S-TECH-010"
+  },
+  {
+    "id": "UXS-071",
+    "title": "The matcher is deterministic, states its basis and leaves gaps blank",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:16-36",
+      "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:107-139",
+      "design/02_architecture.md decision 5"
+    ],
+    "why_keep": "Bands rest on an approved library answer, not a fake probability. A strong match is a proposal, never an approval. Thresholds and the default fit are settings. No source stays blank and routes to a person. This is the right base for any later AI drafter.",
+    "workstream": "AI",
+    "draft_id": "S-AI-001"
+  },
+  {
+    "id": "UXS-072",
+    "title": "Publishing to the room shares only signed lines, in the bank's codes, and strips our internals",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:24-36",
+      "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:147-176"
+    ],
+    "why_keep": "Only approved or locked lines with signed text; lines naming another client are held back; our fit, cost, owners and flags never leave; versions are frozen and swapped atomically. This is the strongest hand-off in the chain.",
+    "workstream": "AI",
+    "draft_id": "S-AI-002"
+  },
+  {
+    "id": "UXS-073",
+    "title": "Human-in-charge approval rules: four eyes, approval lost on change, bulk accept only under policy",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/bid/ApprovalRule.java:1-80",
+      "app/api/src/main/java/com/intellect/dealstudio/bid/Fit.java:14",
+      "design/02_architecture.md decision 4",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:262"
+    ],
+    "why_keep": "Costed, dated and partner lines always stay with a person; downgrades from guarded fits need a reason. Matches the automation-bias stance in the design rationale.",
+    "workstream": "AI",
+    "draft_id": "S-AI-003"
+  },
+  {
+    "id": "UXS-074",
+    "title": "The minutes reader is a rules stand-in behind an interface, tied to source lines, and labelled honestly",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/meeting/MinutesReader.java:1-49",
+      "app/api/src/main/java/com/intellect/dealstudio/meeting/RulesMinutesReader.java:1-30",
+      "app/ui/projects/studio/public/i18n/en-GB.json (meetings.minutes.readBy 'Drafted automatically')"
+    ],
+    "why_keep": "Never guesses owners or dates, keeps the source line, records which reader drafted, and refuses confirm until a person fills blanks. The AI reader can replace it without changing the UX.",
+    "workstream": "AI",
+    "draft_id": "S-AI-004"
+  },
+  {
+    "id": "UXS-075",
+    "title": "Insert-only audit of every change and every refusal, with actor kind",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/audit/AuditService.java:13-63",
+      "app/api/src/main/java/com/intellect/dealstudio/workflow/WorkflowStore.java:52-62"
+    ],
+    "why_keep": "Change and audit commit together; refusals are kept; guests and system actors are told apart. A sound base for manager and SEC views.",
+    "workstream": "AI",
+    "draft_id": "S-AI-005"
+  },
+  {
+    "id": "UXS-076",
+    "title": "Readiness check is worked out live and links each gap to its fix",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:38-77",
+      "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:269-298"
+    ],
+    "why_keep": "No typed-in status; publish refused with the missing areas named. Keep the pattern and fix the store it reads (F-AI-004).",
+    "workstream": "AI",
+    "draft_id": "S-AI-006"
+  },
+  {
+    "id": "UXS-077",
+    "title": "RFP import reconciles counts and makes the bid manager confirm any difference",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/bidsetup/RfpImportService.java:408-433"
+    ],
+    "why_keep": "Prevents silently dropped lines, the most expensive import error under deadline.",
+    "workstream": "AI",
+    "draft_id": "S-AI-007"
+  },
+  {
+    "id": "UXS-078",
+    "title": "Submission check is a pure function with the brief's checks and blockers grouped by holder",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/submission/SubmissionCheck.java:1-60"
+    ],
+    "why_keep": "Clear, testable, and tells the bid manager who to chase.",
+    "workstream": "AI",
+    "draft_id": "S-AI-008"
+  },
+  {
+    "id": "UXS-079",
+    "title": "Some screens already state their limits plainly",
+    "evidence": [
+      "app/ui/projects/studio/public/i18n/en-GB.json (engagement.leadership.signalDefinition, pursuit.intake.demoNotice)"
+    ],
+    "why_keep": "'A prompt for a conversation, not a forecast' is the right tone for every stand-in figure; extend it to the prospect brief, room proposal and sandbox.",
+    "workstream": "AI",
+    "draft_id": "S-AI-009"
+  },
+  {
+    "id": "UXS-080",
+    "title": "Bid sign-off is a model decision screen",
+    "evidence": [
+      "evidence/screenshots/run-confirm/i_j2_bid11_fap_1440_light.png",
+      "evidence/screenshots/run-confirm/j2_bid11_after_fap_1440_light.png"
+    ],
+    "why_keep": "Six named checks, 'What happens when you sign off', a confirmation tick, then a locked state with who and when. Reuse it for other binding acts.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-001"
+  },
+  {
+    "id": "UXS-081",
+    "title": "Invite flow previews the email and shows the personal link once",
+    "evidence": [
+      "evidence/screenshots/run-confirm/i1_sel01_invite_preview_sel_1440_light.png",
+      "evidence/screenshots/run-confirm/i1_sel01_invite_sent_sel_1440_light.png",
+      "evidence/screenshots/run-confirm/i1_room_invite_open_testguest_1440_light.png"
+    ],
+    "why_keep": "The Sales lead sees exactly what the prospect gets; the token leaves the address bar on arrival (the guest landed on /home).",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-002"
+  },
+  {
+    "id": "UXS-082",
+    "title": "RFP import guesses columns and reconciles counts per section",
+    "evidence": [
+      "evidence/screenshots/run-confirm/j1_bid02_mapcols_bid_1440_light.png",
+      "evidence/screenshots/run-confirm/j1_bid02_check_bid_1440_light.png",
+      "evidence/runtime/j1_timed.json"
+    ],
+    "why_keep": "Upload to 3 lines created in under 1 s and 4 clicks; the per-section count check catches missed or doubled lines.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-003"
+  },
+  {
+    "id": "UXS-083",
+    "title": "Bulk accept explains the policy and lists every line before acting",
+    "evidence": [
+      "evidence/screenshots/run-confirm/i4_bulk_dialog_fnl_1440_light.png"
+    ],
+    "why_keep": "Clear rule, held-back count and refs; leaving the page in-app sends the decision rather than losing it.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-004"
+  },
+  {
+    "id": "UXS-084",
+    "title": "Stale writes are refused, not overwritten",
+    "evidence": [
+      "evidence/runtime/i8a_conflict_room_features.json"
+    ],
+    "why_keep": "If-Match travels on room saves and the server returns 412 with a plain message; only the presentation needs work.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-005"
+  },
+  {
+    "id": "UXS-085",
+    "title": "Quick room screens are honest about being a demo",
+    "evidence": [
+      "evidence/screenshots/run-confirm/i1_stu01_step1_sel_1440_light.png",
+      "evidence/screenshots/run-confirm/i1_stu02_approved_fap_1440_light.png"
+    ],
+    "why_keep": "'Demo preview only' and 'reserved demo link, not a live external room' set the right expectation.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-006"
+  },
+  {
+    "id": "UXS-086",
+    "title": "Readiness hides Publish until every check passes, and fix links carry the line",
+    "evidence": [
+      "evidence/screenshots/run-confirm/i6_knw11_core_plp_1440_light.png",
+      "evidence/runtime/i6b_readiness_fix.json"
+    ],
+    "why_keep": "The gate itself works. Owners without access see 'Fixed on ..., by the person who owns it' instead of a dead link.",
+    "workstream": "RUN-CONFIRM",
+    "draft_id": "S-RUNC-007"
+  },
+  {
+    "id": "UXS-087",
+    "title": "Clean runtime: 0 console errors and 0 failed calls on 74 studio loads",
+    "evidence": [
+      "work/RUN-VISUAL/screen_runtime.csv",
+      "evidence/performance/load_studio.json"
+    ],
+    "why_keep": "Every studio route loads on H2 without a 4xx, 5xx or script error for its first Work persona.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-001"
+  },
+  {
+    "id": "UXS-088",
+    "title": "Every studio screen has one visible page heading, and it names the task",
+    "evidence": [
+      "work/RUN-VISUAL/screen_runtime.csv"
+    ],
+    "why_keep": "Supports orientation and screen reader heading navigation.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-002"
+  },
+  {
+    "id": "UXS-089",
+    "title": "Skip link is the first Tab stop on all 8 keyboard screens and moves focus into main",
+    "evidence": [
+      "evidence/runtime/keyboard_stress_studio.json",
+      "evidence/screenshots/global/DS-HOM-01_firsttab_sel_1440_light.png"
+    ],
+    "why_keep": "Keyboard users bypass the rail in one key press.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-003"
+  },
+  {
+    "id": "UXS-090",
+    "title": "Focus is visible on 196 of 200 Tab stops and order follows the layout",
+    "evidence": [
+      "evidence/runtime/keyboard_stress_studio.json"
+    ],
+    "why_keep": "No backward jumps in 8 screens x 25 stops. Of the other 4 stops, 3 fell to the page body (short pages ran out of stops) and 1, the People and access search field, showed no computed outline or shadow.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-004"
+  },
+  {
+    "id": "UXS-091",
+    "title": "Side panels, the user menu and the mobile More sheet trap focus and return it on Escape",
+    "evidence": [
+      "evidence/runtime/keyboard_stress_studio.json",
+      "evidence/screenshots/admin/DS-ADM-01_overlay_person-panel_adm_1440_light.png",
+      "evidence/screenshots/sales/DS-SEL-01_overlay_more_sel_390_light.png"
+    ],
+    "why_keep": "Person and product-line panels: focus inside, 0 of 30 Tabs escaped, focus back on the trigger. More sheet at 390 is aria-modal and returns focus.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-005"
+  },
+  {
+    "id": "UXS-092",
+    "title": "70 of 73 studio screens reflow at 390 px with a bottom navigation bar",
+    "evidence": [
+      "work/RUN-VISUAL/screen_runtime.csv"
+    ],
+    "why_keep": "The shell switches to a bottom bar and More sheet on phones.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-006"
+  },
+  {
+    "id": "UXS-093",
+    "title": "Explicit Dark theme is broadly sound: 18 of 20 screens with no contrast failures and no light islands",
+    "evidence": [
+      "evidence/accessibility/axe_studio.json",
+      "evidence/screenshots/admin/DS-ADM-01_adm_1440_dark.png"
+    ],
+    "why_keep": "The user menu offers System, Light and Dark; tokens carry most screens.",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-007"
+  },
+  {
+    "id": "UXS-094",
+    "title": "Empty states explain what will fill them",
+    "evidence": [
+      "evidence/screenshots/sales/DS-MTG-03_sel_390_light.png",
+      "evidence/screenshots/sales/DS-MTG-01_sel_1440_light.png"
+    ],
+    "why_keep": "For example 'No summary yet. It comes from the minutes once they are checked.' and 'You have no actions. Actions appear here once a meeting's minutes are confirmed.'",
+    "workstream": "RUN-VISUAL",
+    "draft_id": "S-RUN-VISUAL-008"
+  },
+  {
+    "id": "UXS-095",
+    "title": "All 13 built room pages load for every granted guest, in both themes and both widths, with zero console errors",
+    "evidence": [
+      "work/RUN-ROOM/room_runtime.csv",
+      "evidence/runtime/room_sweep_all.json"
+    ],
+    "why_keep": "120 of 120 loads rendered the right page and heading. Clean baseline for later changes.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-001"
+  },
+  {
+    "id": "UXS-096",
+    "title": "No horizontal overflow at 390 px on any room page; a bottom tab bar replaces the rail",
+    "evidence": [
+      "evidence/screenshots/room/DR-ROOM-13_PIT_390_light.png",
+      "evidence/screenshots/room/DR-ROOM-01_PBE_390_dark.png"
+    ],
+    "why_keep": "Phone layout holds, including the two grids F-ROOM-016 suspected.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-002"
+  },
+  {
+    "id": "UXS-097",
+    "title": "Read-only guests get disabled controls with a plain reason naming who decides",
+    "evidence": [
+      "evidence/screenshots/room/DR-ROOM-05_PSP_1440_light.png",
+      "evidence/screenshots/room/DR-ROOM-07_PSP_1440_light.png",
+      "evidence/screenshots/room/DR-ROOM-08_PPR_1440_light.png"
+    ],
+    "why_keep": "\"Harriet Cole picks the features\", \"Your IT and security lead sets the hosting choices\", \"...signs the confidentiality agreement\". Exactly the right disclosure.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-003"
+  },
+  {
+    "id": "UXS-098",
+    "title": "One not-available page for unknown, unbuilt and not-granted addresses",
+    "evidence": [
+      "evidence/runtime/room_edges.json"
+    ],
+    "why_keep": "Seven not-granted or unknown routes all give the same page, so a guest cannot probe what exists. Area roots send each guest to their first page.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-004"
+  },
+  {
+    "id": "UXS-099",
+    "title": "Invite refusals read as routine and name the inviter; the token leaves the address bar",
+    "evidence": [
+      "evidence/screenshots/room/AS-SCR-001_invite-expired_NONE_1440_light.png",
+      "evidence/runtime/room_edges.json"
+    ],
+    "why_keep": "Final URL is /invite in every case. Expired and revoked links name Sam Okafor in one sentence.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-005"
+  },
+  {
+    "id": "UXS-100",
+    "title": "Dark theme renders every room page cleanly; light stays the default",
+    "evidence": [
+      "evidence/screenshots/room/DR-ROOM-11_PSP_1440_dark.png"
+    ],
+    "why_keep": "Dark (beta) is a saved choice in the user menu; the OS setting alone does not switch it, matching the stated rule that light stays default until dark passes AA.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-006"
+  },
+  {
+    "id": "UXS-101",
+    "title": "Visible focus on every tab stop and a working skip link on home",
+    "evidence": [
+      "evidence/accessibility/keyboard_room.json",
+      "evidence/accessibility/skiplink_room.json"
+    ],
+    "why_keep": "335 stops walked over five pages, all with a visible ring.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-007"
+  },
+  {
+    "id": "UXS-102",
+    "title": "Prospect-facing language is warm and plain",
+    "evidence": [
+      "evidence/screenshots/room/DR-ROOM-01_PBE_1440_light.png",
+      "evidence/screenshots/room/DR-ROOM-09_PPR_1440_light.png"
+    ],
+    "why_keep": "\"Welcome, Harriet\", \"What we heard\", \"Ask us anything. We reply here.\", \"Your whole team can see questions and answers.\" No internal scores or notes seen in any guest view.",
+    "workstream": "RUN-ROOM",
+    "draft_id": "S-RUN-ROOM-008"
+  }
+]

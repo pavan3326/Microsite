@@ -1,0 +1,17 @@
+import {launch,ctx,go,shot,text,S,R,save} from './lib.mjs';
+const b=await launch(); const key='ds.demo.auth.v1';
+const c=await ctx(b); const p=await c.newPage();
+await go(p,S+'/sales/ds-sel-01?demoUser=sel',4000); await go(p,S+'/sales/ds-sel-01',4000);
+await p.route('**/api/ds/v1/**', r=>r.fulfill({status:401,contentType:'application/problem+json',body:JSON.stringify({type:'urn:dealstudio:problem:auth-required',title:'Unauthorized',status:401,detail:'Sign in first.'})}));
+await p.getByRole('link',{name:'Leads'}).first().click(); await p.waitForTimeout(3000);
+const banner=p.locator('[data-testid$="__session-expired"]'); const bc=await banner.count();
+const bt= bc? await banner.first().innerText():'(no banner)'; const s1=await shot(p,'i2_studio_expired_banner_sel_1440_light');
+console.log('banner',bc,bt, 'page text:', (await text(p)).split('Collapse menu')[1]?.slice(0,300));
+await p.unroute('**/api/ds/v1/**');
+await p.evaluate(k=>{const s=JSON.parse(sessionStorage.getItem(k)); s.token=s.token.slice(0,-6)+'AAAAAA'; sessionStorage.setItem(k,JSON.stringify(s));},key);
+const sib=p.getByRole('button',{name:/sign in again/i}); const n=await sib.count(); if(n) await sib.first().click();
+const t=Date.now(); await p.waitForTimeout(30000);
+const st=await p.evaluate(()=>({url:location.href,busy:document.querySelectorAll('[aria-busy=true]').length,txt:document.body.innerText.slice(0,200)}));
+const s2=await shot(p,'i2_studio_after_signin_again_sel_1440_light');
+const r={bannerCount:bc,bannerText:bt,signInAgainClicked:n>0,after30s:st,shots:[s1,s2]}; console.log(JSON.stringify(r,null,1)); save('i2b_studio_signin_again',r);
+await b.close();

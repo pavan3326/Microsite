@@ -1,0 +1,32 @@
+[
+ {
+  "id": "Q-PER-001",
+  "question": "Should the BU head get the Leadership command centre on the rail, by changing their mode on DS-LDR-01 to Review, or should consoles whose screens are all Read show on the rail?",
+  "why": "F-PER-001. Both fix the gap; the first is a scope-pack change, the second changes the menu rule for every persona."
+ },
+ {
+  "id": "Q-PER-002",
+  "question": "Do we keep the rule that Read screens open only from their record? If yes, which record owns each of the 60 unreachable Read grants; if no, do Read screens join the console menu as a quieter group?",
+  "why": "F-PER-002."
+ },
+ {
+  "id": "Q-PER-003",
+  "question": "Should a bid require an agreed bid decision before it can be set up?",
+  "why": "F-PER-005. Today any open opportunity can get a bid."
+ },
+ {
+  "id": "Q-PER-004",
+  "question": "Until an executive approval chain exists, should commercial requests be capped at BU authority, or should an executive approver be configured now?",
+  "why": "F-PER-011."
+ },
+ {
+  "id": "Q-PER-005",
+  "question": "Should kit readiness be part of the submission check that the final approver signs?",
+  "why": "F-PER-010."
+ },
+ {
+  "id": "Q-PER-006",
+  "question": "Should Home become the role landing with a My work and approvals strip in this release, or stay a link list until each console start page is built?",
+  "why": "F-PER-003; home.page.ts:16 says it is to be replaced."
+ }
+]

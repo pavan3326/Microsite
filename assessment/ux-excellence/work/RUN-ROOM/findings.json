@@ -1,0 +1,450 @@
+[
+ {
+  "id": "F-RUN-ROOM-001",
+  "title": "Prospects see Reset demo data and Switch user in their own user menu",
+  "class": "Security or privacy concern",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Shell",
+  "screens": [
+   "DR-GLB-00",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "Signed in as the business evaluator in the live build, the user menu lists Theme, Display density, shortcuts, then \"Reset demo data (Development only)\", \"Switch user\" and \"Sign out\". We did not press Reset (read-only run). Switch user leads to the demo sign-in page, which lists all four guests, their usernames and a demo password hint.",
+  "expected": "A guest menu holds only what a prospect needs: theme, density, shortcuts, sign out. Staff and development tools are not offered to guests.",
+  "source_requirement": "METHOD hard boundaries and the room design: guests are invited by a personal link and never pick an identity (demo-directory.ts header: the picker stands in for the invite link). F-ROOM-005 notes Switch user statically.",
+  "ux_principle": "Show only what the person can and should use; trust and governance clarity.",
+  "user_impact": "A prospect in a live-build demo can reset the room for everyone or open another team member's view.",
+  "business_impact": "A prospect who resets the shared demo room or browses as a colleague would damage the demo and the trust it is meant to build.",
+  "repro": "Open http://127.0.0.1:4321/fit/dr-room-04?demoUser=pbe, open the user menu (name, top right).",
+  "evidence": [
+   "evidence/screenshots/room/DR-GLB-00_usermenu_PBE_1440_light.png",
+   "evidence/runtime/room_shell.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/shell/shell-layout.component.ts"
+  ],
+  "root_cause": "The demo provider adds its tools to the shared user menu in every build that binds it, including the build shown to prospects.",
+  "remediation": "Hide Reset demo data and Switch user when the session is a guest session, or bind them only to a staff \"presenter\" flag.",
+  "alternatives": "Keep them but require a presenter key in the address.",
+  "shared_component": "Shell user menu",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "As any guest in the live build, the user menu shows no Reset demo data and no Switch user.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-ROOM-002",
+  "title": "The room contradicts its own plan: proposal and sandbox show as ready while the plan says they are still to come",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Proposal, sandbox, plan",
+  "screens": [
+   "DR-ROOM-10",
+   "DR-ROOM-11",
+   "DR-ROOM-12",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "PSP",
+   "PIT",
+   "PBE",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "At business date 11 Jan 2027 the plan lists \"Sandbox ready with your choices, by 20 Jan 2027\" and \"Proposal shared, by 22 Jan 2027\" as not done, and \"Confirm features for the sandbox, by 13 Jan\" as open. Yet Your sandbox says \"Ready to use 100%\" with all milestones dated 8 to 10 Jan, and the proposal page says \"Ready for your review\" with Accept enabled for the sponsor. The IT evaluator's home card says \"See the infrastructure and its cost once we share it\", while the page is already open to them.",
+  "expected": "Pages agree with the plan. A proposal shows only once it is shared; a sandbox shows its real state.",
+  "source_requirement": "Room plan step \"Proposal shared\" and the policy line for PIT on DR-ROOM-11 (\"once shared\"), see CHAL verdict on F-BIZ-010; F-DISC-003 and F-ROOM-001 clusters.",
+  "ux_principle": "Consistency and honesty of system status.",
+  "user_impact": "A sponsor can accept a proposal the plan says has not been shared yet; an evaluator is told the sandbox is ready before their feature choices are confirmed.",
+  "business_impact": "Prospects see the vendor contradicting itself on the two most important dates in the evaluation.",
+  "repro": "As psp open /conversation/dr-room-10 then /proposal/dr-room-11; as pit open /technical/dr-room-12 and /home.",
+  "evidence": [
+   "evidence/screenshots/room/DR-ROOM-10_PSP_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-11_PSP_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-12_PIT_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-01_PIT_1440_light.png",
+   "evidence/runtime/room_sweep_all.json"
+  ],
+  "code_refs": [
+   "RoomWorkspaceService.java:362-368 (sandbox fixture, per DISC)"
+  ],
+  "root_cause": "Proposal and sandbox are fixtures in the room document with no link to the plan steps or a shared state (two stores per object, CHAL).",
+  "remediation": "Drive the proposal and sandbox status from the same state the plan reads: hide or mark \"not shared yet\" until the step is done.",
+  "alternatives": "At minimum, label the proposal and sandbox as preview until the plan step is done.",
+  "shared_component": "Room status model",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "With \"Proposal shared\" not done, the proposal page shows a not-shared state and no Accept; with \"Sandbox ready\" not done, Your sandbox shows its real progress.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate"
+ },
+ {
+  "id": "F-RUN-ROOM-003",
+  "title": "Invite refusals leave the guest with no action: no button, no contact detail",
+  "class": "Confirmed usability friction",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Invite",
+  "screens": [
+   "AS-SCR-001"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "Missing token: \"Open the room from your email\" and one line. Unknown token (also a JWT-looking expired token): \"We cannot open the room from this link\". Seeded expired token: \"This link expired on 6 Jan 2027. Ask Sam Okafor for a new one.\" Revoked: \"This link no longer opens the room. Ask Sam Okafor for a new one.\" None of the four pages has a button, link or contact detail. The browser console logs the expected 404 or 403.",
+  "expected": "The common case (an expired link, EV-ACC-07) offers one step: request a new link, or the inviter's email.",
+  "source_requirement": "invite.page.ts header comment (\"An expired link is the common case (EV-ACC-07), so it reads as routine\"); ROOM review CSV notes \"no one-tap way to ask for a new one\".",
+  "ux_principle": "Error recovery: every dead end offers a way forward.",
+  "user_impact": "The guest must find the original email thread to ask for a new link.",
+  "business_impact": "Lost momentum at the first touch of the room.",
+  "repro": "Open /invite, /invite?token=not-a-real-token-123, /invite?token=demo-invite-owen, /invite?token=demo-invite-martin-old.",
+  "evidence": [
+   "evidence/screenshots/room/AS-SCR-001_invite-missing_NONE_1440_light.png",
+   "evidence/screenshots/room/AS-SCR-001_invite-expired_NONE_1440_light.png",
+   "evidence/screenshots/room/AS-SCR-001_invite-revoked_NONE_1440_light.png",
+   "evidence/screenshots/room/AS-SCR-001_invite-invalid_NONE_1440_light.png",
+   "evidence/runtime/room_edges.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/shell/invite/invite.page.ts"
+  ],
+  "root_cause": "Refusal states render text only.",
+  "remediation": "Add \"Ask for a new link\" (sends a request to the inviter) or a mailto to the inviter on expired and revoked states.",
+  "alternatives": "Show the inviter's email address.",
+  "shared_component": "Invite page",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Expired and revoked states offer one action that reaches the inviter.",
+  "disposition": "Valuable enhancement",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-ROOM-004",
+  "title": "Help lists a \"Go to Proposal\" shortcut to guests who cannot open the proposal; the key does nothing",
+  "class": "Confirmed defect",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Shell",
+  "screens": [
+   "DR-GLB-00",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "PBE"
+  ],
+  "journeys": [],
+  "actual": "The help panel for the business evaluator lists G then H, F, T, P, Q, including \"G then P: Go to Proposal\". The evaluator has no proposal page (it returns not available). Pressing G then P on home leaves the page unchanged with no message.",
+  "expected": "Shortcut lists show only areas the guest can open.",
+  "source_requirement": "Policy: PBE holds no grant on DR-ROOM-11 (screen inventory).",
+  "ux_principle": "Match the menu to the person.",
+  "user_impact": "Small confusion; a shortcut that silently does nothing.",
+  "business_impact": "Minor polish.",
+  "repro": "As pbe on /home, open Help, then click the page and press g then p.",
+  "evidence": [
+   "evidence/screenshots/room/DR-GLB-06_help_PBE_1440_light.png",
+   "evidence/screenshots/room/DR-GLB-12_shortcut-GP_PBE_1440_light.png",
+   "evidence/runtime/room_shell.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/shell/shell-layout.component.ts (shortcutRows)"
+  ],
+  "root_cause": "Shortcut rows built from all areas, not the guest's matched areas.",
+  "remediation": "Build the go-to rows from the same list as the rail.",
+  "alternatives": "",
+  "shared_component": "Shell shortcuts",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "PBE help lists no Proposal shortcut.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-ROOM-005",
+  "title": "Contrast failures on gold actions and dark-mode coverage chips",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Capability map, sandbox, brand",
+  "screens": [
+   "DR-ROOM-03",
+   "DR-ROOM-12",
+   "DR-ROOM-06"
+  ],
+  "personas": [
+   "PBE",
+   "PIT"
+  ],
+  "journeys": [],
+  "actual": "axe 4 reports: white text on gold #ae7f2e at 3.57:1 for the 14 px bold action link (the Choose features link on DR-ROOM-03, Open Try the sandbox on DR-ROOM-12) in light and dark; in dark the capability coverage chips add 9 more failing nodes on DR-ROOM-03; the brand preview button is 2.71:1 (#fff on #bf9659, 12 px) because it previews the saved accent with no guard. One axe hit on DR-ROOM-07 (1.12:1 on the Year 1 total label) is a false positive: the label sits on a dark panel and reads clearly in the screenshot.",
+  "expected": "Text meets 4.5:1 (WCAG 2.2 AA 1.4.3).",
+  "source_requirement": "Design system first: AA contrast in light and dark (CLAUDE standard); DSY F-DSY-006 asks for a preview contrast guard.",
+  "ux_principle": "Perceivable text.",
+  "user_impact": "Low-vision guests may miss the main next-step link on two pages.",
+  "business_impact": "AA claim for the room does not hold yet.",
+  "repro": "Run axe on /home/dr-room-03?demoUser=pbe (light and dark) and /technical/dr-room-12?demoUser=pbe.",
+  "evidence": [
+   "evidence/accessibility/axe_room.json",
+   "evidence/screenshots/room/DR-ROOM-03_PBE_1440_dark.png",
+   "evidence/screenshots/room/DR-ROOM-12_PBE_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-06_PBE_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "Gold used as a fill behind white text at small size; dark tokens for coverage chips not tuned.",
+  "remediation": "Use the darker gold or dark text on gold for action links; retune the chip tokens in dark; add a contrast check to the brand preview.",
+  "alternatives": "",
+  "shared_component": "Room action link, coverage chip",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe shows no color-contrast violations on DR-ROOM-03, 06 and 12 in either theme.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUN-ROOM-006",
+  "title": "Landmark gaps: rail context outside landmarks, side panels nested in main, no main on Signed out",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Shell",
+  "screens": [
+   "DR-ROOM-01",
+   "DR-ROOM-06",
+   "DR-ROOM-07",
+   "DR-ROOM-11",
+   "DR-GLB-13"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "axe \"region\" (moderate) on every built page at 1440: the rail's room name (.wc-shell-rail__ctx) sits outside any landmark. \"landmark-complementary-is-top-level\" on DR-ROOM-06, 07 and 11: the aside (Live preview, Live estimate, Your decision) is inside main. The Signed-out page has no main landmark (landmark-one-main).",
+  "expected": "All content sits in landmarks; one main per page.",
+  "source_requirement": "WCAG 1.3.1 and the axe best-practice rules; A11Y workstream scope.",
+  "ux_principle": "Robust structure for screen readers.",
+  "user_impact": "Screen-reader users navigating by landmark miss the room name and meet odd nesting.",
+  "business_impact": "Minor.",
+  "repro": "Run axe on any room page; on /signed-out.",
+  "evidence": [
+   "evidence/accessibility/axe_room.json",
+   "evidence/runtime/room_edges.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Shell rail markup and page-level aside elements.",
+  "remediation": "Wrap the rail context in the nav landmark; use a section with a heading instead of aside inside main, or move it out; add main to Signed out.",
+  "alternatives": "",
+  "shared_component": "Shell rail",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "axe reports no region, complementary nesting or missing main on room pages.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUN-ROOM-007",
+  "title": "Keyboard: on task pages the first Tab lands on the next section tab, and Help ignores Escape",
+  "class": "Accessibility issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Shell",
+  "screens": [
+   "DR-ROOM-05",
+   "DR-ROOM-07",
+   "DR-ROOM-09",
+   "DR-GLB-00"
+  ],
+  "personas": [
+   "PBE",
+   "PIT",
+   "PSP"
+  ],
+  "journeys": [],
+  "actual": "On a fresh load of home, the first Tab reaches \"Skip to main content\" and Enter moves focus to main. On Choose features, Hosting and Questions, the first Tab lands on the section tab after the current one (Your brand, Documents, Our plan); pressing Enter there opens that page. The help panel opens as a non-modal side panel, focus stays on the page heading, and Escape does not close it (a Close Help button does). Focus rings were visible on all 335 tab stops we walked (the question box shows its ring on the wrapper).",
+  "expected": "The skip link is the first stop on every page; a side panel closes with Escape and focus moves into it when opened by keyboard.",
+  "source_requirement": "WCAG 2.4.1, 2.4.3; house shell conventions.",
+  "ux_principle": "Predictable focus order.",
+  "user_impact": "A keyboard user who presses Tab then Enter can leave the page by accident.",
+  "business_impact": "Minor.",
+  "repro": "Load /fit/dr-room-05?demoUser=pbe, press Tab once, read focus; open Help, press Escape.",
+  "evidence": [
+   "evidence/accessibility/keyboard_room.json",
+   "evidence/accessibility/skiplink_room.json",
+   "evidence/screenshots/room/skiplink_PBE_dr-room-05_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-05_PBE_1440_light_kbd-help.png"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/features/room/section-tabs.component.ts"
+  ],
+  "root_cause": "Sequential focus starting point is left on the active section tab after route activation.",
+  "remediation": "After navigation, move focus to the h1 (tabindex -1) or reset to the document start; close the help panel on Escape and focus its heading on open.",
+  "alternatives": "",
+  "shared_component": "Section tabs, right panel",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "First Tab on any room page reaches the skip link or the first control after the h1; Escape closes Help.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-ROOM-008",
+  "title": "Guests see staff wording: \"Business date\" in the user menu and a raw address with demoUser on the not-available page",
+  "class": "Confirmed usability friction",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Shell",
+  "screens": [
+   "DR-GLB-00",
+   "DR-GLB-12"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "The header shows \"Business evaluator · 11 Jan 2027\" and the user menu \"Business date 11 Jan 2027\". The not-available page prints \"Requested address: /no-access?demoUser=ppr\" and a new random \"Reference REF-WH77B8\" on each load (REF-2J5ONV on the next). Help shows \"Your requirements · DR-ROOM-04\" and \"There is no help article for this page yet.\"",
+  "expected": "Prospect-facing pages carry no internal terms, ids or debug text.",
+  "source_requirement": "Pavan's HTML standard rule 2 (no internals); F-ROOM-012.",
+  "ux_principle": "Speak the audience's language.",
+  "user_impact": "Small but visible signs of a staff tool inside a client space.",
+  "business_impact": "Polish of the client experience.",
+  "repro": "As any guest open the user menu, Help, and /nowhere.",
+  "evidence": [
+   "evidence/screenshots/room/DR-GLB-00_usermenu_PBE_1440_light.png",
+   "evidence/screenshots/room/DR-GLB-06_help_PBE_1440_light.png",
+   "evidence/screenshots/room/DR-GLB-12_no-access_PPR_1440_light.png",
+   "evidence/runtime/room_edges.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Shared shell built for staff, reused for guests without a guest copy profile.",
+  "remediation": "Hide business date and screen id for guests; drop the requested address and REF or log the REF.",
+  "alternatives": "",
+  "shared_component": "Shell copy",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "No screen id, REF, demoUser or \"Business date\" appears in any guest view.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUN-ROOM-009",
+  "title": "Cold loads take 3.4 to 9.4 seconds to settle on the local build",
+  "class": "Performance issue",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "All room pages",
+  "screens": [
+   "DR-ROOM-01",
+   "DR-ROOM-05",
+   "DR-ROOM-06",
+   "DR-ROOM-08",
+   "DR-ROOM-12"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "Measured over 120 fresh-context loads (no cache): domcontentloaded median 3,748 ms (max 6,292); network idle median 4,588 ms (min 3,358, max 9,448). Slowest medians: Choose features 5,954 ms, Documents 5,715, Your brand 5,571, Your sandbox 5,534. 1440 and 390 are the same (4,591 vs 4,582). The server is the Angular development server on localhost (initial bundle 636 kB raw, not minified), so production will differ.",
+  "expected": "A guest page is usable within about 2.5 seconds on a cold load.",
+  "source_requirement": "Core Web Vitals LCP guidance (2.5 s); METHOD performance weight.",
+  "ux_principle": "Speed of first impression.",
+  "user_impact": "First open of the invite feels slow if production is close to these numbers.",
+  "business_impact": "Unknown until measured on a production build.",
+  "repro": "Run work/RUN-ROOM/scripts/sweep.mjs.",
+  "evidence": [
+   "evidence/performance/load_room.json",
+   "evidence/runtime/room4321.log"
+  ],
+  "code_refs": [],
+  "root_cause": "Development build and cold context; not separated in this run.",
+  "remediation": "Measure on a production build behind the intended host before judging; budget LCP under 2.5 s.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "Production build cold load to first meaningful paint under 2.5 s at 390.",
+  "disposition": "Not justified",
+  "action": "Defer"
+ },
+ {
+  "id": "F-RUN-ROOM-010",
+  "title": "About one load in six aborts a sign-in or session call during boot",
+  "class": "Implementation inconsistency",
+  "severity": "UX-LOW",
+  "confidence": "Medium",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Boot",
+  "screens": [
+   "DR-GLB-00"
+  ],
+  "personas": [
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "20 of 120 sweep loads logged net::ERR_ABORTED on POST /guest-session/actions/demo-sign-in or GET /guest-session. Every page still rendered with no console error. A traced load shows the main frame navigating twice during boot (sign-in, session, then a second navigation, then the page call).",
+  "expected": "One clean boot sequence.",
+  "source_requirement": "Heuristic; F-TECH-001 covers a related stuck-skeleton path.",
+  "ux_principle": "Robust start-up.",
+  "user_impact": "None seen; risk of a stuck start on slow networks.",
+  "business_impact": "Low.",
+  "repro": "Run sweep.mjs and grep failed calls in room_sweep_all.json.",
+  "evidence": [
+   "evidence/runtime/room_sweep_all.json",
+   "evidence/accessibility/focus_question_box.json"
+  ],
+  "code_refs": [
+   "app/ui/projects/deal-room/src/app/core/auth/navigation.ts"
+  ],
+  "root_cause": "Likely the ?demoUser= clean-up re-navigation racing the boot calls (demo path only). Not proven.",
+  "remediation": "Remove the parameter with history.replaceState before boot calls, or await them.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "No aborted boot calls over 100 loads.",
+  "disposition": "Optional or configurable",
+  "action": "Refine"
+ }
+]

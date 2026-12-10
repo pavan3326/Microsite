@@ -1,0 +1,12 @@
+import {launch,ctx,go,shot,S} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage(); p.setDefaultTimeout(10000); const net=[];
+p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,300)); });
+await go(p,S+'/presales/ds-bid-11?bid=BID-2027-002&demoUser=fap',4000);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('main input[type=checkbox]')].map(i=>i.id+'|'+i.checked+'|'+(i.closest('label')?.innerText||'').slice(0,80))));
+console.log('approve aria-disabled', await p.getByTestId('wc-decision-panel__approve').getAttribute('aria-disabled'));
+await p.locator('main input[type=checkbox]').last().check({force:true}); await p.waitForTimeout(500);
+console.log('after tick aria-disabled', await p.getByTestId('wc-decision-panel__approve').getAttribute('aria-disabled'));
+await p.getByTestId('wc-decision-panel__approve').click(); await p.waitForTimeout(800);
+console.log('dialogs', await p.locator('[role=dialog],[role=alertdialog]').allInnerTexts());
+await p.waitForTimeout(2500); console.log('toast',await p.locator('wc-toast-host').innerText()); console.log((await p.locator('main').innerText()).slice(0,400));
+await shot(p,'j2_dbg_fap_1440_light'); console.log(net.join('\n')); await b.close();

@@ -1,0 +1,61 @@
+pair,fg,bg,ratio,threshold,result
+LIGHT body-m text slate950 on container,#061E29,#FFFFFF,17.14,4.5,pass
+LIGHT body-l/secondary slate700 on container,#516269,#FFFFFF,6.36,4.5,pass
+LIGHT body-l slate700 on canvas slate50,#516269,#EEF0F1,5.57,4.5,pass
+LIGHT hyperlink aurum800 on container,#74511B,#FFFFFF,7.15,4.5,pass
+LIGHT hyperlink aurum800 on canvas,#74511B,#EEF0F1,6.26,4.5,pass
+LIGHT accent text aurum700 on container,#946924,#FFFFFF,4.88,4.5,pass
+LIGHT placeholder/input default slate600 on input white,#6A787F,#FFFFFF,4.56,4.5,pass
+LIGHT disabled text slate600 on slate25 (exempt 1.4.3),#6A787F,#F7F7F8,4.26,4.5,FAIL
+LIGHT button label white on aurum700 (BTN-ACT),#FFFFFF,#946924,4.88,4.5,pass
+LIGHT button label white on aurum800 hover,#FFFFFF,#74511B,7.15,4.5,pass
+LIGHT status success600 text on white,#2D7230,#FFFFFF,5.90,4.5,pass
+LIGHT status success600 on success100 tint,#2D7230,#D7E8D8,4.61,4.5,pass
+LIGHT status warning700 on white,#945D00,#FFFFFF,5.49,4.5,pass
+LIGHT status warning700 on warning100 tint,#945D00,#FFECCC,4.74,4.5,pass
+LIGHT status error600 on white,#A92626,#FFFFFF,7.02,4.5,pass
+LIGHT status error600 on error100 tint,#A92626,#F6D5D5,5.15,4.5,pass
+LIGHT status info700 on white,#01527D,#FFFFFF,8.39,4.5,pass
+LIGHT status info700 on info100 tint,#01527D,#CCE7F6,6.52,4.5,pass
+LIGHT neutral slate700 on slate50 tint,#516269,#EEF0F1,5.57,4.5,pass
+LIGHT tab inactive slate400 on canvas slate50,#A2ABAF,#EEF0F1,2.05,4.5,FAIL
+LIGHT tab selected aurum800 on slate50,#74511B,#EEF0F1,6.26,4.5,pass
+LIGHT menu text selected aurum900 on aurum200,#543912,#F8E9C4,8.85,4.5,pass
+LIGHT mandatory asterisk error500 on white,#D32F2F,#FFFFFF,4.98,4.5,pass
+LIGHT icon action aurum600 on white (non-text 3:1),#AE7F2E,#FFFFFF,3.57,3.0,pass
+LIGHT icon action aurum600 on canvas (non-text 3:1),#AE7F2E,#EEF0F1,3.13,3.0,pass
+LIGHT focus ring aurum600 on white (3:1),#AE7F2E,#FFFFFF,3.57,3.0,pass
+LIGHT focus ring aurum600 on canvas slate50 (3:1),#AE7F2E,#EEF0F1,3.13,3.0,pass
+LIGHT focus ring aurum600 on aurum700 button fill (3:1 adjacent),#AE7F2E,#946924,1.36,3.0,FAIL
+LIGHT field border rest slate500 on white (3:1),#828E94,#FFFFFF,3.36,3.0,pass
+LIGHT input default border aurum400 on white (unused),#DFBA65,#FFFFFF,1.85,3.0,FAIL
+LIGHT divider slate100 on white (decorative),#E3E6E8,#FFFFFF,1.25,3.0,FAIL
+LIGHT inverse focus ring aurum300 on header forest700,#F3D99D,#21552F,6.33,3.0,pass
+LIGHT inverse focus ring aurum300 on forest900,#F3D99D,#12341D,9.92,3.0,pass
+LIGHT header text white on forest700,#FFFFFF,#21552F,8.73,4.5,pass
+LIGHT rail text aurum50 on forest900,#FFFBF4,#12341D,13.26,4.5,pass
+LIGHT warning500 as fill on white (badge/dot non-text),#FFA000,#FFFFFF,2.04,3.0,FAIL
+LIGHT notification dot aurum600 on white,#AE7F2E,#FFFFFF,3.57,3.0,pass
+ROOM fit-4 forest300 on white (non-text 3:1),#8CB89A,#FFFFFF,2.23,3.0,FAIL
+ROOM fit-none slate300 on white,#BAC1C4,#FFFFFF,1.82,3.0,FAIL
+ROOM tint ink forest700 on forest50,#21552F,#F2F8F4,8.11,4.5,pass
+ROOM meter fill forest600 on track forest100 (3:1),#2A6E3F,#E2EEE5,5.17,3.0,pass
+DARK body text slate25-light #f7f7f8 on card,#f7f7f8,#12262f,14.59,4.5,pass
+DARK secondary text #d3d8d9 on card,#d3d8d9,#12262f,10.86,4.5,pass
+DARK placeholder #bac1c4 on input,#bac1c4,#0c2129,9.10,4.5,pass
+DARK link aurum300 #f3d99d on card,#f3d99d,#12262f,11.33,4.5,pass
+DARK button white on aurum700,#FFFFFF,#946924,4.88,4.5,pass
+DARK status error #e58282 on card,#e58282,#12262f,5.84,4.5,pass
+DARK status warning #ffc666 on card,#ffc666,#12262f,10.06,4.5,pass
+DARK status success #88bb8a on card,#88bb8a,#12262f,7.08,4.5,pass
+DARK status info #67b8e3 on card,#67b8e3,#12262f,7.10,4.5,pass
+DARK status error #e58282 on tint #541313,#e58282,#541313,5.30,4.5,pass
+DARK status warning #ffc666 on tint #4a2e00,#ffc666,#4a2e00,8.04,4.5,pass
+DARK status success #88bb8a on tint #163918,#88bb8a,#163918,5.83,4.5,pass
+DARK status info #67b8e3 on tint #013654,#67b8e3,#013654,5.76,4.5,pass
+DARK focus ring aurum600 on card (3:1),#AE7F2E,#12262f,4.37,3.0,pass
+DARK focus ring aurum600 on bg (3:1),#AE7F2E,#061e29,4.79,3.0,pass
+DARK icon action aurum600 on card (3:1),#AE7F2E,#12262f,4.37,3.0,pass
+DARK field border rest #a2abaf on input,#a2abaf,#0c2129,7.10,3.0,pass
+DARK tab inactive slate400 #828e94 on bg slate50(#1f353e),#828e94,#1f353e,3.82,4.5,FAIL
+DARK menu-selected text #f8e9c4 on #543912,#f8e9c4,#543912,8.85,4.5,pass

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "Q-TECH-001",
+    "question": "In a demo or pilot with a pinned business date, should access grants, 'last updated' times and record ages also follow the business date, or only lateness and link expiry?",
+    "why_it_matters": "Today they follow different clocks (F-TECH-005). The answer decides whether demo stories read consistently.",
+    "options": [
+      "Business date for every day-level check",
+      "Business date only for lateness and links (today's behaviour)",
+      "No pinned date outside local demos"
+    ]
+  },
+  {
+    "id": "Q-TECH-002",
+    "question": "Is the Oracle MICROSITE schema the environment real prospects will use in this release?",
+    "why_it_matters": "If yes, F-TECH-009 and F-TECH-010 (Oracle verification, stable signing keys) are current-release work. If no, they move to the pilot readiness list.",
+    "options": [
+      "Yes, this release",
+      "No, H2 workspace only for now"
+    ]
+  },
+  {
+    "id": "Q-TECH-003",
+    "question": "When a staff or guest session ends, where should the person land: straight on sign-in (staff) or link help (guest) with the address kept, or first on a page that explains what happened?",
+    "why_it_matters": "Needed to fix F-TECH-001 in a way that suits prospects, who have no password and must reopen their link.",
+    "options": [
+      "Straight to sign-in or link help",
+      "An explanation page with one action"
+    ]
+  }
+]

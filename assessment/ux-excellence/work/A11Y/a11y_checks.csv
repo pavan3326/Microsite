@@ -1,0 +1,47 @@
+check_id,check,wcag_ref,scope,result,evidence
+A11Y-01,Skip link to main content,2.4.1,Both apps (wc-app-shell),pass,app/ui/projects/wc-ui/src/lib/shell/skip-link.component.ts:5-22; app-shell.component.ts:34
+A11Y-02,"Landmarks: header, nav, one main, complementary aside","1.3.1, 2.4.1",Both apps,pass,app/ui/projects/wc-ui/src/lib/shell/app-shell.component.ts:33-45; side-panel.ts:145 sets complementary when docked
+A11Y-03,Page title set per route,2.4.2,Both apps,pass,app/ui/projects/wc-core/src/lib/title/title.ts:66-67
+A11Y-04,"Heading structure: one h1 per page, no skipped levels","1.3.1, 2.4.6",70 routed page templates,pass,"Static outline scan: every page uses wc-page-header (h1, page-header.component.ts:42) then h2/h3; 0 level jumps"
+A11Y-05,Focus moved to h1 on route change,2.4.3,Both apps,pass,app/ui/projects/studio/src/app/shell/shell-layout.component.ts:140-146; deal-room shell-layout.component.ts:140-146; h1 tabindex=-1
+A11Y-06,Route change announced,4.1.3,Both apps,partial,"Polite region (app-shell.component.ts:45); English literal and possible double with h1 focus (title.ts:56,63). F-A11Y-012"
+A11Y-07,"Dialog focus trap, initial focus and restore","2.4.3, 2.1.2",wc-ui overlays; all feature dialogs,pass,"app/ui/projects/wc-ui/src/lib/overlays/dialog.ts:86-88,115-119; side-panel.ts:94-147; nav-drawer cdkTrapFocus; no hand-rolled modals in features"
+A11Y-08,Form inputs labelled (core pages),"1.3.1, 3.3.2, 4.1.2","Studio core pages, Deal Room, login",pass,"wc-field 103 uses, wcInput 61, label 139; input.directive.ts:29-31 wires describedby, invalid, required"
+A11Y-09,"Form inputs labelled (ps- cohort, 34 screens)","1.3.1, 3.3.2, 4.1.2","18 Studio components, 34 screens",fail,"78 placeholder-only or unnamed controls; admin-workspace.page.ts:47-50, knowledge-workspace.page.ts:65. F-A11Y-001"
+A11Y-10,Every control in a multi-control label is named,4.1.2,DR-ROOM-06,fail,app/ui/projects/deal-room/src/app/features/room/brand.page.html:51-87. F-A11Y-010
+A11Y-11,Icon-only buttons have accessible names,"4.1.2, 2.5.3",All templates,pass,"wcIconButton label required, throws in dev (icon-button.component.ts:110-117); scan found 0 nameless raw icon buttons"
+A11Y-12,Custom controls operable by keyboard,2.1.1,All templates,pass,"No click-only div or span in features; data-table rows roving tabindex and keydown (data-table.component.html:169-178,372-383); segmented radiogroup arrows"
+A11Y-13,"No positive tabindex, no autofocus attribute",2.4.3,All templates,pass,"Scan: 0 tabindex above 0, 0 autofocus"
+A11Y-14,Character key shortcuts can be turned off,2.1.4,DS-BID-04 workbench,pass,app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:804-820; preferences.service.ts:13
+A11Y-15,Visible focus indicator,"2.4.7, 2.4.11",Global,pass,"_base.scss:66-74 (2px Aurum 600, offset 2px); inverse ring _usage.scss:280-282; outline none only on programmatically focused headings"
+A11Y-16,Focus ring contrast against adjacent colours,1.4.11,Global tokens,pass,"Aurum 600 on white 3.57, on Slate 50 3.13, on dark card 4.37; Aurum 300 on Forest 700 6.33 (contrast_pairs.csv)"
+A11Y-17,"Text contrast of token pairs, light theme",1.4.3,Global tokens,pass,All text and status pairs at or above 4.5:1; lowest placeholder Slate 600 on white 4.56 (contrast_pairs.csv)
+A11Y-18,"Text contrast, explicit Dark theme",1.4.3,Global tokens (beta),pass,All computed dark pairs at or above 4.5:1 (contrast_pairs.csv)
+A11Y-19,"Text contrast, System theme on a dark OS",1.4.3,"DS-KNW-06/07/13, DS-BID-11",fail,"Overrides keyed on data-theme=dark only; Warning 700 on dark card 2.85:1 (library.scss:11-12, submission-detail.scss:11-12). F-A11Y-006"
+A11Y-20,Non-text contrast of field borders,1.4.11,Global tokens,pass,Field border rest Slate 500 on white 3.36 (contrast_pairs.csv)
+A11Y-21,Status never colour-only,1.4.1,Both apps,partial,"Status chips, severity dot (role img with label), fit legend redundant; sandbox stage list colour-only (sandbox-setup.page.html:47-48). F-A11Y-005"
+A11Y-22,Status messages for async results (core pages),4.1.3,"Studio core, Deal Room",pass,"52 live regions or announcing banners in Studio core pages, 8 in Deal Room; toast host polite and assertive regions (toast.service.ts:94-95)"
+A11Y-23,Status messages for async results (ps- cohort),4.1.3,34 Studio screens,fail,ps-notice and ps-error plain paragraphs at page end (admin-workspace.page.ts:313-314). F-A11Y-002
+A11Y-24,"Errors persist, not toast-only","3.3.1, 2.2.1","24 files, both apps",fail,"42 tone error toasts, 6 s auto-dismiss (toast-queue.ts:20-21), notification centre off (shell-layout.component.html:9). F-A11Y-004"
+A11Y-25,Toast timing pausable,2.2.1,wc-ui toast,pass,"Pause on hover and focus, Alt+T focuses toast, 10 s with an action (toast.service.ts:96-104, toast-queue.ts:20-21)"
+A11Y-26,Reduced motion respected,2.3.3,Global and apps,pass,"Token-level reduce query (_usage.scss:285-296); Highcharts honours it; minor: 2 smooth scrollIntoView calls ignore it (minutes-check.page.ts:360, submission.page.ts:191)"
+A11Y-27,Touch target size,2.5.8,wc-ui controls,pass,"--wc-target-min 24px, 44px on coarse pointers (_usage.scss:224-250); page-local links not measured (runtime)"
+A11Y-28,Charts have an accessible alternative,"1.1.1, 1.3.1",wc-chart-card,pass,Highcharts accessibility module always on (highcharts-setup.ts:23-30); Chart and Table toggle in chart-card
+A11Y-29,Images have alt text,1.1.1,All templates,pass,Scan: 0 img without alt
+A11Y-30,Input purpose on sign-in,1.3.5,Login pages,pass,autocomplete username and current-password (login.page.html)
+A11Y-31,Page language declared,3.1.1,Both index.html,pass,html lang=en-GB; locale service switches lang and dir (wc-core locale.spec.ts:29-38)
+A11Y-32,Zoom not blocked,1.4.4,Both index.html,pass,viewport has no maximum-scale or user-scalable=no
+A11Y-33,Text size uses shared scale,1.4.4 (heuristic),Engagement pages,partial,About 50 sizes 0.66 to 0.79rem in _engagement-shared.scss. F-A11Y-011
+A11Y-34,Reflow at 320 CSS px,1.4.10,Both apps,not assessable statically,"Breakpoint system exists (XS below 600, bottom nav); needs runtime at 320 and 390 px"
+A11Y-35,Table rows with aria-selected on tr,4.1.2,wc-data-table,not assessable statically,aria-selected on tr without grid role (data-table.component.html:379); confirm with assistive technology
+A11Y-36,First toast announced,4.1.3,wc-ui toast,not assessable statically,Live regions are created with the host on first show (toast.service.ts:72-79); some readers miss content inserted with a new region
+I18N-01,Text through transloco (core pages),n/a (WS-01),"Studio core pages, Deal Room, wc-ui",pass,Core feature TS has no literal UI text except mock server text marked i18n-ok
+I18N-02,Keys used exist in the bundle,n/a,Both apps,pass,"Studio 2,214 literal key uses against 3,020 keys, 0 missing; Deal Room 788 against 1,246, 0 missing"
+I18N-03,Hard-coded user-facing strings,n/a (WS-01),18 Studio components (34 screens),fail,0 transloco in those files; about 280 literals. F-A11Y-003
+I18N-04,Hard-coded strings in shared libs,n/a,wc-core,partial,"'page loaded' and 'Error: ' literals (title.ts:56,63). F-A11Y-012"
+I18N-05,Missing keys between language files,n/a,Both apps,not assessable statically,Only en-GB bundles exist; nothing to compare. WC_LANGS lists ar with no bundle
+I18N-06,Date formatting via shared pipe,n/a,Both apps,partial,wcDate and wcDateTime 39 uses; Angular date pipe 5 uses on commercial pages; bid-setup-context.ts:84-93 Intl en-GB. F-A11Y-007
+I18N-07,Number and currency formatting via market,n/a,Studio,fail,wcMoney unused; 9 pages new Intl.NumberFormat('en-GB'); pound sign concatenation in 3 pages; pipeline hard-codes GBP. F-A11Y-007
+I18N-08,Pluralisation,n/a,Both apps,fail,"9 one/other pairs, all library; app count strings lack plural forms. F-A11Y-008"
+I18N-09,RTL readiness of styles,n/a (SC-J08),Both apps,partial,wc-ui 141 logical vs 20 physical; Studio 67 physical vs 32 logical; Deal Room 13 vs 0. F-A11Y-009
+I18N-10,Language switch available,n/a,Both shells,not assessable statically,User menu supports languages (user-menu.component.ts:98-106) but shells pass none; by design while single-language

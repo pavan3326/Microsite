@@ -1,0 +1,13 @@
+console_id,name,side
+C01,Prospect deal room,External
+C02,Sales lead workspace,Internal
+C03,Deal studio,Internal
+C04,Presales workbench,Internal
+C05,Deal desk console,Internal
+C06,Leadership command centre,Internal
+C07,Sandbox console,Internal
+C08,Knowledge and content studio,Internal
+C09,Enablement hub,Internal
+C10,Partner portal,External
+C11,Admin and configuration,Internal
+C00,"No screen (service, engine or integration)",None

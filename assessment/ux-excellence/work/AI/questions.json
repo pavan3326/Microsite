@@ -1,0 +1,69 @@
+[
+ {
+  "id": "Q-AI-001",
+  "question": "Is a prospect's accept in the room binding, or 'agree in principle' until COM and FAP approve a priced version?",
+  "why_open": "Decides whether the room shares only approved proposal versions (F-AI-002) or labels its figure as indicative.",
+  "options": [
+   "Room shows only COM-approved versions; accept freezes them",
+   "Room shows a live indicative estimate; binding proposal shared separately"
+  ],
+  "refs": [
+   "F-AI-002",
+   "SC-E07"
+  ]
+ },
+ {
+  "id": "Q-AI-002",
+  "question": "Which cost model is the source of truth for hosting and sizing in the quick room: the price book, the sizing template, or the sizing engineer's figures?",
+  "why_open": "Three formulas exist today (F-AI-006); only one can be shown to a prospect.",
+  "options": [
+   "Line price book and sizing rules for all three",
+   "Sizing engineer's figure overrides the room estimate once entered"
+  ],
+  "refs": [
+   "F-AI-006",
+   "SC-B12",
+   "SC-B14"
+  ]
+ },
+ {
+  "id": "Q-AI-003",
+  "question": "Should engagement be a number at all, or bands with a stated basis by topic and role, and what consent rule applies before tracking named guests?",
+  "why_open": "The design doc cautions on scanners and privacy; current scores are fixtures (F-AI-010).",
+  "options": [
+   "Bands with a 'because' line",
+   "Activity counts only",
+   "Keep a 0 to 100 score with basis"
+  ],
+  "refs": [
+   "F-AI-010",
+   "design/03_persona_journeys.md:35"
+  ]
+ },
+ {
+  "id": "Q-AI-004",
+  "question": "For the pilot, must readiness block room creation as the spec says, given only four fixed templates exist?",
+  "why_open": "Turning the gate on may block demo rooms until a line passes; leaving it off breaks the documented rule.",
+  "options": [
+   "Block room creation until the line has a published readiness version",
+   "Warn only for the pilot, as a per-line setting"
+  ],
+  "refs": [
+   "F-AI-004",
+   "design/03_persona_journeys.md:135"
+  ]
+ },
+ {
+  "id": "Q-AI-005",
+  "question": "May the brand preview contact the prospect's public website during a pursuit?",
+  "why_open": "The server does it today while the page says it does not (F-AI-009). This is a discretion call, not a technical one.",
+  "options": [
+   "No contact until the research agent (SC-C02) with its own controls",
+   "Allowed, disclosed in the notice, switchable per business unit"
+  ],
+  "refs": [
+   "F-AI-009",
+   "SC-C02"
+  ]
+ }
+]

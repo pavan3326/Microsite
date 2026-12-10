@@ -1,0 +1,70 @@
+{
+  "afterRun": "Readiness of iGCB / Wealth (v2027.1)\n5 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nGap\nThe latest knowledge upload has rejected rows. Upload a corrected batch.\nFix on Knowledge upload\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nIn place\n2 features mapped to the sandbox.\nStatus: Ready to publish\nRun readiness check",
+  "iGTB / Corporate Liquidity": {
+    "text": "Readiness of iGTB / Corporate Liquidity (v2027.1)\n4 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nGap\nThe latest knowledge upload has rejected rows. Upload a corrected batch.\nFix on Knowledge upload\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nIn place\nAn approved price book with discount limits.\nSandbox mapping\nGap\nNo feature mapped to the sandbox yet.\nFixed on Sandbox setup, by the person who owns it.\nStatus: Ready to publish\nRun readiness check",
+    "fixes": [
+      "/knowledge/ds-knw-02?productLine=iGTB%20%2F%20Corporate%20Liquidity"
+    ],
+    "shot": "evidence/screenshots/run-confirm/i6_knw11_iGTB_Corporate_Liquidity_pla_1440_light.png"
+  },
+  "eMACH.ai Core": {
+    "text": "Readiness of eMACH.ai Core (v2027.1)\n3 of 6 checks passed\n\nSales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.\n\nRegistration\nIn place\nThe line is registered in the studio.\nKnowledge\nGap\nThe latest knowledge upload has rejected rows. Upload a corrected batch.\nFix on Knowledge upload\nJourneys\nIn place\n2 published journeys.\nFeatures\nIn place\n2 active features in the catalogue.\nCommercials\nGap\nNo price book with approved discount limits yet.\nFixed on Price book, by the person who owns it.\nSandbox mapping\nGap\nNo feature mapped to the sandbox yet.\nFixed on Sandbox setup, by the person who owns it.\nStatus: Ready to publish\nRun readiness check",
+    "fixes": [
+      "/knowledge/ds-knw-02?productLine=eMACH.ai%20Core"
+    ],
+    "shot": "evidence/screenshots/run-confirm/i6_knw11_eMACH_ai_Core_pla_1440_light.png"
+  },
+  "knw02": "\nStandard upload template (non-MSOCK)\nUpload structured knowledge batches for product lines without an MSOCK feed and fix rejected rows.\nPRODUCT LINE\niGCB / Wealth\niGTB / Corporate Liquidity\neMACH.ai Core\nUpload standard knowledge template\nRecord upload batch\nUpload history (1)\niGCB---Wealth-Template.xlsx\nneeds_fix\n48 accepted · 2 rejected · Uploaded by Product Line Admin\nKnowledge upload, page loaded",
+  "knw02controls": [
+    {
+      "tag": "SELECT",
+      "tid": null,
+      "name": "iGCB / Wealth\niGTB / Corporate Liquidity\neMACH.ai Core",
+      "href": null,
+      "type": "select-one"
+    },
+    {
+      "tag": "INPUT",
+      "tid": null,
+      "name": "Filename e.g. iGTB-Liquidity-R27.xlsx",
+      "href": null,
+      "type": "text"
+    },
+    {
+      "tag": "INPUT",
+      "tid": null,
+      "name": "Rows accepted",
+      "href": null,
+      "type": "number"
+    },
+    {
+      "tag": "INPUT",
+      "tid": null,
+      "name": "Rows rejected",
+      "href": null,
+      "type": "number"
+    },
+    {
+      "tag": "BUTTON",
+      "tid": null,
+      "name": "Record upload batch",
+      "href": null,
+      "type": "button"
+    }
+  ],
+  "knw02shot": "evidence/screenshots/run-confirm/i6_knw02_pla_1440_light.png",
+  "net": [
+    "200 GET /session",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=iGCB%20/%20Wealth",
+    "200 POST /knowledge/readiness/actions/check?productLine=iGCB%20/%20Wealth {\"version\":2,\"publishedTag\":\"v2027.1\",\"status\":\"ready_to_publish\",\"checksPassed\":5,\"checksTotal\":6,\"note\":\"All mandatory journeys, features, security answers, and proof consents verified.\",\"checks\":[{\"code\":\"registration\",\"label\":\"Registration\",\"passed\":true,\"detail\":\"The line is registered in the studio.\",\"fixScreen\":\"DS-ADM-11\"},{\"code\":\"knowledge\",\"label\":\"Knowledge\",\"passed\":false,\"detail\":\"Th",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=iGCB%20/%20Wealth",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=iGTB%20/%20Corporate%20Liquidity",
+    "200 POST /knowledge/readiness/actions/check?productLine=iGTB%20/%20Corporate%20Liquidity ",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=iGTB%20/%20Corporate%20Liquidity",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=eMACH.ai%20Core",
+    "200 POST /knowledge/readiness/actions/check?productLine=eMACH.ai%20Core {\"version\":2,\"publishedTag\":\"v2027.1\",\"status\":\"ready_to_publish\",\"checksPassed\":3,\"checksTotal\":6,\"note\":\"All mandatory journeys, features, security answers, and proof consents verified.\",\"checks\":[{\"code\":\"registration\",\"label\":\"Registration\",\"passed\":true,\"detail\":\"The line is registered in the studio.\",\"fixScreen\":\"DS-ADM-11\"},{\"code\":\"knowledge\",\"label\":\"Knowledge\",\"passed\":false,\"detail\":\"Th",
+    "200 GET /knowledge/overview?screenId=DS-KNW-11&productLine=eMACH.ai%20Core",
+    "200 GET /session",
+    "200 GET /knowledge/overview?screenId=DS-KNW-02&productLine=iGCB%20/%20Wealth"
+  ]
+}

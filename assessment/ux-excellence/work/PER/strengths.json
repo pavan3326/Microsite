@@ -1,0 +1,64 @@
+[
+ {
+  "id": "S-PER-001",
+  "title": "The room home is a role-aware hub",
+  "evidence": [
+   "app/ui/projects/deal-room/src/app/features/home/home.page.ts:38-69",
+   "app/ui/projects/deal-room/src/app/core/guest-copy.ts:1-80"
+  ],
+  "why_keep": "Every guest lands on one page listing all pages they may open, Read pages included, in order of value, with second-person purpose lines. It is the pattern the studio Home lacks."
+ },
+ {
+  "id": "S-PER-002",
+  "title": "The workbench opens on what needs the person",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:190-206"
+  ],
+  "why_keep": "Workers start on Needs you, readers on Held by, and Mine is offered only to someone who holds lines. It matches the triage design (02_architecture.md decision 2)."
+ },
+ {
+  "id": "S-PER-003",
+  "title": "Readiness checks are derived from data and each gap links to its fix",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:288-297,442-447",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:38-93"
+  ],
+  "why_keep": "Owners see what is missing and go straight to the screen, on the right line, and only when they may fix it. A model for cross-role hand-offs."
+ },
+ {
+  "id": "S-PER-004",
+  "title": "Bid set-up wizard shows each gap under Next and keeps the bank deadline honest",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:117-171"
+  ],
+  "why_keep": "Locked steps, error counts on steps, and the deadline in the bank zone beside the person own time reduce set-up mistakes."
+ },
+ {
+  "id": "S-PER-005",
+  "title": "One generated policy drives menu, Home, routes and server checks",
+  "evidence": [
+   "app/ui/projects/studio/src/app/policy/policy.generated.ts:1",
+   "app/ui/projects/studio/src/app/core/consoles.ts:50-89",
+   "app/db/migration/common/R__screen_policy.sql"
+  ],
+  "why_keep": "Access for 29 personas stays consistent across UI and API; fixes like F-PER-001 are a one-line scope change."
+ },
+ {
+  "id": "S-PER-006",
+  "title": "Dead ends replaced by a bid picker",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-picker.component.ts:15-20"
+  ],
+  "why_keep": "Opening a bid screen from the menu now offers the bids instead of saying pick a bid first. Worth extending into the shared bid context (F-PER-004)."
+ },
+ {
+  "id": "S-PER-007",
+  "title": "Honest notes where the chain is not wired",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:45",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-operations.page.html:26",
+   "app/ui/projects/studio/src/app/shell/login/login.page.ts:20-22"
+  ],
+  "why_keep": "The executive wait, the no-cloud sandbox note and the demo sign-in banner say plainly what is not real yet."
+ }
+]

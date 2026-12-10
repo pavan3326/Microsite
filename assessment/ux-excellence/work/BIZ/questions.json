@@ -1,0 +1,43 @@
+[
+ {
+  "id": "Q-BIZ-001",
+  "question": "Which track is the current release: the quick room (the brief's segment, design/03 section 5 recommends it first) or the formal bid? Today the formal bid is the deepest build and the quick room the shallowest.",
+  "why_it_matters": "It decides whether F-BIZ-001, -010, -011 and -012 are release blockers or next-wave items.",
+  "related": [
+   "F-BIZ-001",
+   "AS-REQ-018"
+  ]
+ },
+ {
+  "id": "Q-BIZ-002",
+  "question": "May one opportunity have several rooms (for example a discovery room then an RFP room), or exactly one room that follows the bank to renewal?",
+  "why_it_matters": "Shapes the single deal record in F-BIZ-005.",
+  "related": [
+   "F-BIZ-005"
+  ]
+ },
+ {
+  "id": "Q-BIZ-003",
+  "question": "Is 'sales lead only' on the stage ladder an approved simplification for the pilot, or must marketing, partners and product heads act at P0 and P1?",
+  "why_it_matters": "Decides whether F-BIZ-007 is a code change or a wording change on the Functional page.",
+  "related": [
+   "F-BIZ-007"
+  ]
+ },
+ {
+  "id": "Q-BIZ-004",
+  "question": "Should a prospect ever see a live price estimate, or only a deal-desk approved proposal? And should the IT evaluator see commercials by default?",
+  "why_it_matters": "Design/01 says IT never sees commercials unless granted; the room shows them to all.",
+  "related": [
+   "F-BIZ-010"
+  ]
+ },
+ {
+  "id": "Q-BIZ-005",
+  "question": "Should room pages unlock by stage (SC-A20), and if so which pages at which stage?",
+  "why_it_matters": "The register promises it for Wave 1; nothing in the code does it.",
+  "related": [
+   "F-BIZ-006"
+  ]
+ }
+]

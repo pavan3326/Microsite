@@ -1,0 +1,11 @@
+import {launch,ctx,go,shot,text,S,save} from './lib.mjs';
+const b=await launch(); let c=await ctx(b); let p=await c.newPage(); p.setDefaultTimeout(8000);
+const net=[]; const hook=p=>p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,200)); }); hook(p);
+await go(p,S+'/presales/ds-bid-02?bid=BID-2027-003&demoUser=bid',4000);
+await p.getByTestId('DS-BID-02__accept-counts').check(); await p.getByTestId('DS-BID-02__commit').click(); await p.waitForTimeout(3000);
+console.log('COMMITTED\n',(await p.locator('main').innerText()).slice(0,600)); await c.close();
+c=await ctx(b); p=await c.newPage(); hook(p); p.setDefaultTimeout(8000);
+await go(p,S+'/presales/ds-bid-04?bid=BID-2027-003&demoUser=fnl',4500);
+console.log('WB\n',(await text(p)).split('Collapse menu')[1].slice(0,2500));
+const cl=(await p.locator('main').locator('button,input,textarea').evaluateAll(es=>es.map(e=>e.tagName+'|'+(e.getAttribute('data-testid')||'')+'|'+(e.getAttribute('aria-label')||e.innerText||'').slice(0,40).replace(/\n/g,' ')+'|'+(e.getAttribute('aria-disabled')||e.disabled)))); console.log(cl.join('\n'));
+await shot(p,'j1_bid04_new_lines_fnl_1440_light'); console.log(net.join('\n')); await b.close();

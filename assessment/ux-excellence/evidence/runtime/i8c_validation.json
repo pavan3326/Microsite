@@ -1,0 +1,42 @@
+{
+  "before": [
+    "#12",
+    "#1D4A33",
+    "#BF9659"
+  ],
+  "inlineAfterBlur": [
+    "Pick your colours and logo. We carry your choice into your sandbox and client statements.",
+    "Fine-tune colours and display name",
+    "Primary colour",
+    "Accent colour",
+    "#12",
+    "Prepared for your private banking clients in your own colours."
+  ],
+  "invalidAttr": null,
+  "afterSave": {
+    "toast": "Your brand colours are saved and applied.\n\nYour brand colours are saved and applied.",
+    "ariaInvalid": null,
+    "describedby": null
+  },
+  "shot1": "evidence/screenshots/run-confirm/i8_validation_room06_pbe_1440_light.png",
+  "toastAt7s": "",
+  "shot2": "evidence/screenshots/run-confirm/i8_validation_room06_after7s_pbe_1440_light.png",
+  "previewDisabled": "true",
+  "tooltip": [
+    "Fill in name, email and role.",
+    ""
+  ],
+  "inviteInvalid": {
+    "dialog": "Invite someone to the room\n\nAshcombe & Hale Private Bank\n\nName *\nWork email *\nRole on the prospect team *\nSelect\nTheir role decides the pages they see.\nLink works for\n7 days\n14 days\n30 days\nCancel\nPreview email",
+    "toast": ""
+  },
+  "shot3": "evidence/screenshots/run-confirm/i8_validation_sel01_invite_sel_1440_light.png",
+  "net": [
+    {
+      "w": "PBE",
+      "s": 200,
+      "u": "PUT /rooms/ROOM-1001/brand",
+      "body": "{\"version\":3,\"bankName\":\"Ashcombe & Hale Private Bank\",\"primaryColor\":\"#1D4A33\",\"accentColor\":\"#BF9659\",\"paletteId\":\"forest-gold\",\"logoText\":\"#12\",\"updatedBy\":\"Harriet Cole\",\"updatedAt\":\"2026-12-10T13:44:24.707835600Z\",\"palettes\":[{\"id\":\"forest-gold\",\"name\":\"Forest and gold\",\"primaryColor\":\"#1D4A33\",\"accentColor\":\"#BF9659\"},{\"id\":\"navy-copper\",\"name\":\"Mayfair navy and copper\",\"primaryColor\":\"#1B36"
+    }
+  ]
+}

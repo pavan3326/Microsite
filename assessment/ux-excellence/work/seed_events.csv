@@ -1,0 +1,85 @@
+event_id,category,name,trigger,raised_by,consumed_by,source
+EV-CFG-01,Configuration,config.change.drafted,"Someone edits a list, rule, template or setting",Admin and configuration,Workflow,"CP: changes go draft, approved, published as a version"
+EV-CFG-02,Configuration,config.change.approved,The owner's approver approves the change,Workflow,"Configuration store, audit",CP: every setting area has a named owner
+EV-CFG-03,Configuration,config.version.published,An approved change goes live at its scope,Configuration store,"All engines (cache refresh), audit","CP: scoped, versioned settings"
+EV-CFG-04,Configuration,config.version.rolled_back,A published version is reverted,Configuration store,"All engines, audit",CP: promotion and rollback
+EV-CFG-05,Configuration,config.impact.previewed,Impact preview runs on live rooms and proposals,Rules engine,Approver,CP: impact preview before activation
+EV-CFG-06,Configuration,scale.published,A bank response scale is added or changed,Admin and configuration,Requirements and fit,WB: bankScale and ourFit mapping
+EV-ACC-01,Access,user.provisioned,A workforce user is added through SSO or by hand,Identity,"Notifications, audit","Operational, no external rule"
+EV-ACC-02,Access,role.assigned,A role is given at a scope,Admin and configuration,"Policy engine, audit",CP: policy-based access by roles and attributes
+EV-ACC-03,Access,role.revoked,"A role is removed, or a person leaves",Admin and configuration,"Policy engine, audit",CP: policy-based access
+EV-ACC-04,Access,prospect.invited,A sales lead invites a prospect-team member,Sales lead workspace,"Notifications, engagement",CP: invite with email preview and SMS password
+EV-ACC-05,Access,prospect.signed_in,"A prospect signs in by link, code or MFA",Prospect sign-in,"Engagement, audit","CP: magic link or OTP plus password, optional MFA, device record"
+EV-ACC-06,Access,link.expiring,A prospect link nears its expiry,Policy engine (scheduler),"Sales lead workspace, notifications",CP: prospect link expires in 14 days (Access and policy setting)
+EV-ACC-07,Access,link.expired,A prospect link passes its expiry,Policy engine (scheduler),"Room edge, sales lead workspace",CP: access and policy setting
+EV-ACC-08,Access,nda.accepted,A prospect accepts the NDA gate,Deal room,"Document room, audit",CP: document room with NDA gate
+EV-KNW-01,Knowledge,productline.registered,A product line is registered,Admin and configuration,Knowledge studio,"CP: joining a new product line, step 1"
+EV-KNW-02,Knowledge,msock.release.imported,A new MSOCK release is imported by the knowledge adapter,Knowledge adapter,"Knowledge studio (diff), answer library, live rooms",PJ K1; CP: MSOCK sync per release
+EV-KNW-03,Knowledge,source.changed,A source item behind an answer or claim changes,Knowledge adapter,"Answers, approved lines (approval reset), rooms",WB: approval resets to Changed when the source changes
+EV-KNW-04,Knowledge,productline.version.published,The line's curated content is published as a version,Knowledge studio,"Studio, rooms, sales leads","PJ: draft, approved, published as a version"
+EV-KNW-05,Knowledge,productline.ready,The line passes its readiness check,Knowledge studio,Studio (enables generation),"PJ: readiness check, minimum set"
+EV-KNW-06,Knowledge,answer.approved,A library answer is approved as canonical,Knowledge studio,"Matching, workbench",ST: library owner approves canonical answers
+EV-KNW-07,Knowledge,content.review_due,"An answer, proof or annexure reaches its review date",Scheduler,Content owner,PJ: each answer has an owner and a review date
+EV-KNW-08,Knowledge,proof.consent.expired,A reference's client consent ends,Scheduler,"Proof library, live rooms",CP: client names need consent
+EV-KNW-09,Knowledge,template.published,A template version is approved and published,Knowledge studio,Studio,PJ area 9: templates approved by the approver
+EV-PUR-01,Pursuit,lead.captured,"A lead arrives from CRM, campaign, partner or a sales lead",Pipeline,Sales lead workspace,"CP: P0 gate, a qualified lead with account, contact, source and line of business"
+EV-PUR-02,Pursuit,opportunity.stage.changed,A deal passes a stage gate,Pipeline,"Room (unlocks pages), dashboards, CRM",CP: stages P0 to P5 and their gates (sales operations setting)
+EV-PUR-03,Pursuit,room.intake.submitted,A sales lead submits the intake,Deal studio,Generation engine,CP: intake step
+EV-PUR-04,Pursuit,room.drafted,The generation engine finishes the draft,Generation engine,"Deal studio, sales lead",CP: design target under 5 minutes (under 60 seconds without an RFP)
+EV-PUR-05,Pursuit,room.guard.failed,"The guard finds an unsourced claim, another client's name, an internal term or unapproved brand use",Guardrail checker,"Deal studio, approver","CP: claims governance, brand use"
+EV-PUR-06,Pursuit,room.submitted_for_approval,The sales lead asks for approval,Deal studio,Workflow,"CP: AI drafts, a named person approves"
+EV-PUR-07,Pursuit,room.approved,A named approver signs off the room,Workflow,Build worker,CP: Kafka topic room.approved starts the build
+EV-PUR-08,Pursuit,room.published,The release pointer flips to the new snapshot,Publisher,"Edge store, audit (hash), sales lead",CP: publish and rollback are one write
+EV-PUR-09,Pursuit,room.version.superseded,A newer version replaces the live one,Publisher,Audit (old snapshot kept),CP: frozen once live; earlier snapshots kept under retention
+EV-PUR-10,Pursuit,room.retired,A room is expired or reclaimed,Deal studio or policy,"Edge store, privacy deletion",CP: data deleted after close (privacy setting)
+EV-BID-01,Requirements,bid.created,A bid is set up for an RFP,Presales workbench,Notifications,ST: bid manager creates the bid
+EV-BID-02,Requirements,rfp.ingested,An RFP pack is uploaded and split into lines,RFP extractor,Bid manager,"CP: RFP and document ingest, requirement extraction"
+EV-BID-03,Requirements,line.drafted,A line is matched or drafted with a source,Fit matcher,Workbench,"AR decision 5: flagged, not guessed"
+EV-BID-04,Requirements,line.flagged,"A line gets a name, over-claim, no-source or changed flag",Guardrail checker,Workbench (Needs you),WB: name and claim checks block approval
+EV-BID-05,Requirements,line.assigned,A line is assigned to an owner,Presales workbench,Notifications (My work),ST: sections and owners are a template
+EV-BID-06,Requirements,line.fit.changed,Our fit on a line changes,Presales workbench,"Score, exposure, sign-off routing","WB: our fit is the source, the bank's code is derived"
+EV-BID-07,Requirements,line.fit.downgraded,"Fit moves away from Extend, Roadmap or Partner",Presales workbench,Product reviewer,WB: downgrade needs a reason and the product reviewer
+EV-BID-08,Requirements,line.sent_for_signoff,"A priced, dated, partner, unsourced or downgraded line goes forward",Presales workbench,Commercial or product reviewer,WB: signoff rules
+EV-BID-09,Requirements,line.returned,A reviewer returns a line with a note,Presales workbench,Line owner,"WB: returns go to the author, signed by the reviewer"
+EV-BID-10,Requirements,line.approved,A line is approved or signed off,Presales workbench,"Score, progress, audit",AR decision 4: approval earned per line
+EV-BID-11,Requirements,line.approval.reset,"An approved line's text, fit or source changes",Presales workbench,Line owner,AR decision 4: approval lost on change
+EV-BID-12,Requirements,lines.bulk_accepted,Confident lines are accepted under policy,Presales workbench,Audit (one undoable event),AR decision 4: bulk only under a stated policy
+EV-BID-13,Requirements,expert.asked,A no-source line is sent to an expert,Presales workbench,"Expert, notifications",WB: ask an expert
+EV-BID-14,Requirements,line.stale,A line waits past the age threshold,Scheduler,Bid manager,"WB: who holds what, oldest line. NEW threshold setting, default 3 days"
+EV-BID-15,Requirements,bid.submission_checked,The submission check is run,Presales workbench,"Bid manager, final approver",WB: submission check
+EV-BID-16,Requirements,bid.submitted,The response is exported and lines are locked,Presales workbench,"Audit, room, CRM",ST: line state Locked
+EV-BID-17,Requirements,line.updated,"A line owner changes the answer, fit, days, promise date or partner cost",Presales workbench,"Audit, who holds what",Our rule: a change to money or dates on an approved line sends it back for sign-off
+EV-COM-01,Commercial,proposal.drafted,A proposal is priced from a selection or a bid,Pricing engine,Deal desk,CP: price books and pricing models
+EV-COM-02,Commercial,discount.requested,A discount exceeds the requester's limit,Deal desk console,Workflow (approval matrix),CP: discount approval matrix (deal desk setting)
+EV-COM-03,Commercial,discount.decided,The approver approves or rejects,Workflow,"Proposal, audit",CP: discount over the limit scenario
+EV-COM-04,Commercial,proposal.published,An approved proposal version reaches the room,Deal desk console,Room,CP: a changed price needs a new approved version
+EV-COM-05,Commercial,proposal.validity.lapsed,An offer passes its validity date,Scheduler,"Room (says so), sales lead",CP: the only live check is whether the offer is still valid
+EV-COM-06,Commercial,proposal.change_requested,The prospect asks for a change,Deal room,"Sales lead, deal desk",CP: changes requested scenario
+EV-COM-07,Commercial,proposal.accepted,The prospect accepts,Deal room,E-signature,CP: accept and e-sign
+EV-COM-08,Commercial,contract.signed,E-signature completes,E-signature adapter,"Audit, handover, CRM",CP: snapshot kept as evidence
+EV-COM-09,Commercial,opportunity.closed,Won or lost is recorded with a reason,Pipeline,"Day 0, lessons loop, dashboards","CP: P5 gate, reasons: deferred, lost, our no-go, qualified out"
+EV-ENV-01,Environment,sandbox.requested,A sandbox request is raised from a selection,Sales lead workspace,Workflow,CP: request and approval
+EV-ENV-02,Environment,sandbox.approved,The request is approved,Workflow,Provisioning orchestrator,CP: approved proposal raises a sandbox request
+EV-ENV-03,Environment,sandbox.ready,The workspace passes its smoke test,Provisioning orchestrator,"Sales lead, room","CP: about 1 hour, within 24 hours at most"
+EV-ENV-04,Environment,sandbox.failed,Provisioning or the smoke test fails,Provisioning orchestrator,Sandbox console,"Operational, no external rule"
+EV-ENV-05,Environment,sandbox.expiring,A workspace nears its lifetime,Scheduler,"Sales lead, sandbox console","CP: lifetime 30 days, one extension (sandbox setting)"
+EV-ENV-06,Environment,sandbox.extended,One extension is granted,Sandbox console,Scheduler,CP: one extension
+EV-ENV-07,Environment,sandbox.reclaimed,A workspace is expired and reclaimed,Sandbox console,"Cost, audit","CP: expiry, extension, reclaim"
+EV-ENV-08,Environment,sandbox.cost.cap_reached,Spend for a deal hits its cap,Provisioning orchestrator,Sandbox owner,CP: cost caps (step 4)
+EV-ENV-09,Environment,day0.packaged,A won workspace is packaged for the client cloud,Provisioning orchestrator,"Delivery, audit",RB: Day 0 within 24 hours
+EV-ENG-01,Engagement,room.viewed,A prospect views a page,Deal room,Scoring engine,CP: Kafka topic room.viewed
+EV-ENG-02,Engagement,room.question,A prospect asks a question,Deal room,"Assistant, sales lead",CP: Kafka topic room.question
+EV-ENG-03,Engagement,sandbox.used,A prospect uses the sandbox,Sandbox adapter,Scoring engine,CP: time in the sandbox measure
+EV-ENG-04,Engagement,signal.raised,"A rule fires (silence, interest, risk)",Scoring engine,Sales lead workspace (next best action),"CP: CFO silent for 5 days, suggest a commercial walkthrough (engagement setting)"
+EV-ENG-05,Engagement,score.updated,An engagement score changes,Scoring engine,Dashboards,CP: engagement scoring; PJ: filter mail scanners
+EV-ENG-06,Engagement,digest.sent,The daily digest is sent,Notification engine,Sales leads,CP: daily digest at 08:00 local (communication setting)
+EV-AUD-01,Audit,audit.recorded,"Any view, change, approval or acceptance",Every service,Immutable audit store,"CP: audit, kept 7 years by default"
+EV-AUD-02,Audit,evidence.exported,An evidence pack is exported,Admin and configuration,Requester,CP: everything is evidenced
+EV-MTG-01,Meetings,meeting.recorded,Notes are typed or minutes are uploaded for a deal team meeting,Sales lead workspace,"Minutes transposer, Audit",Team request: internal meetings and their minutes are kept on the deal
+EV-MTG-02,Meetings,minutes.drafted,The transposer turns an uploaded document into draft minutes,Minutes transposer,Meeting owner,Our rule: a draft is never shared until a person confirms it
+EV-MTG-03,Meetings,minutes.confirmed,The meeting owner confirms the minutes,Sales lead workspace,"Decision log, Action engine, Notifications",Our rule: confirmation publishes to the deal team only; never to the deal room
+EV-MTG-04,Meetings,decision.recorded,A confirmed decision is added to the deal's decision log,Decision log,"Audit, Leadership command centre",No outside rule; kept as evidence for gates and hand-over
+EV-MTG-05,Meetings,action.assigned,An action gets an owner and a due date,Action engine,"Notifications, Sales lead workspace",No outside rule
+EV-MTG-06,Meetings,action.overdue,An action passes its due date while still open,Action engine,"Meeting owner, Deal lead",Setting: reminder and escalation days per business unit
+EV-MTG-07,Meetings,action.closed,The owner closes an action with a note,Sales lead workspace,"Meeting owner, Audit",No outside rule
+EV-AUD-03,Audit,data.deleted,Personal data is deleted after close under the retention policy,Privacy service,Audit,"CP: privacy, data deleted after close; consent per GDPR, UK GDPR, PDPA, DPDP, PDPL"

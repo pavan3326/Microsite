@@ -1,0 +1,84 @@
+[
+ {
+  "id": "S-AI-001",
+  "title": "The matcher is deterministic, states its basis and leaves gaps blank",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:16-36",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/LibraryMatcher.java:107-139",
+   "design/02_architecture.md decision 5"
+  ],
+  "why_keep": "Bands rest on an approved library answer, not a fake probability. A strong match is a proposal, never an approval. Thresholds and the default fit are settings. No source stays blank and routes to a person. This is the right base for any later AI drafter."
+ },
+ {
+  "id": "S-AI-002",
+  "title": "Publishing to the room shares only signed lines, in the bank's codes, and strips our internals",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:24-36",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:147-176"
+  ],
+  "why_keep": "Only approved or locked lines with signed text; lines naming another client are held back; our fit, cost, owners and flags never leave; versions are frozen and swapped atomically. This is the strongest hand-off in the chain."
+ },
+ {
+  "id": "S-AI-003",
+  "title": "Human-in-charge approval rules: four eyes, approval lost on change, bulk accept only under policy",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/bid/ApprovalRule.java:1-80",
+   "app/api/src/main/java/com/intellect/dealstudio/bid/Fit.java:14",
+   "design/02_architecture.md decision 4",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:262"
+  ],
+  "why_keep": "Costed, dated and partner lines always stay with a person; downgrades from guarded fits need a reason. Matches the automation-bias stance in the design rationale."
+ },
+ {
+  "id": "S-AI-004",
+  "title": "The minutes reader is a rules stand-in behind an interface, tied to source lines, and labelled honestly",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/meeting/MinutesReader.java:1-49",
+   "app/api/src/main/java/com/intellect/dealstudio/meeting/RulesMinutesReader.java:1-30",
+   "app/ui/projects/studio/public/i18n/en-GB.json (meetings.minutes.readBy 'Drafted automatically')"
+  ],
+  "why_keep": "Never guesses owners or dates, keeps the source line, records which reader drafted, and refuses confirm until a person fills blanks. The AI reader can replace it without changing the UX."
+ },
+ {
+  "id": "S-AI-005",
+  "title": "Insert-only audit of every change and every refusal, with actor kind",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/audit/AuditService.java:13-63",
+   "app/api/src/main/java/com/intellect/dealstudio/workflow/WorkflowStore.java:52-62"
+  ],
+  "why_keep": "Change and audit commit together; refusals are kept; guests and system actors are told apart. A sound base for manager and SEC views."
+ },
+ {
+  "id": "S-AI-006",
+  "title": "Readiness check is worked out live and links each gap to its fix",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:38-77",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:269-298"
+  ],
+  "why_keep": "No typed-in status; publish refused with the missing areas named. Keep the pattern and fix the store it reads (F-AI-004)."
+ },
+ {
+  "id": "S-AI-007",
+  "title": "RFP import reconciles counts and makes the bid manager confirm any difference",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/RfpImportService.java:408-433"
+  ],
+  "why_keep": "Prevents silently dropped lines, the most expensive import error under deadline."
+ },
+ {
+  "id": "S-AI-008",
+  "title": "Submission check is a pure function with the brief's checks and blockers grouped by holder",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/submission/SubmissionCheck.java:1-60"
+  ],
+  "why_keep": "Clear, testable, and tells the bid manager who to chase."
+ },
+ {
+  "id": "S-AI-009",
+  "title": "Some screens already state their limits plainly",
+  "evidence": [
+   "app/ui/projects/studio/public/i18n/en-GB.json (engagement.leadership.signalDefinition, pursuit.intake.demoNotice)"
+  ],
+  "why_keep": "'A prompt for a conversation, not a forecast' is the right tone for every stand-in figure; extend it to the prospect brief, room proposal and sandbox."
+ }
+]

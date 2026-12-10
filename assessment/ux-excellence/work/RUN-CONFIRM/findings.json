@@ -1,0 +1,422 @@
+[
+ {
+  "id": "F-RUNC-001",
+  "title": "From a just-published room, 'Manage buying-team access' opens another client's room, and an invite there shows that room to the new prospect",
+  "class": "Security or privacy concern",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio and Deal Room",
+  "module": "Room access",
+  "screens": [
+   "DS-STU-02",
+   "DS-SEL-01",
+   "AS-SCR-001",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "SEL",
+   "PBE"
+  ],
+  "journeys": [],
+  "actual": "On DS-STU-02 for the published Northwind Test Bank room, 'Manage buying-team access' opens DS-SEL-01 for Ashcombe & Hale Private Bank (ROOM-1001), the only guest room. The page ignores ?room=. We invited a guest with a northwind-test.example address; the invite was created in ROOM-1001 and the personal link opened the Ashcombe & Hale room home (that bank's needs, plan and team) as the new guest.",
+  "expected": "Room access opens the room the person came from, or asks which room. A guest can only be invited to the room for their own bank.",
+  "source_requirement": "CHAL challenge.md: F-ROOM-002 note and next step 5 (ship F-ROOM-002 inside the F-DISC-001 fix); DS-SEL-01 page text 'Who from the bank can open the room'",
+  "ux_principle": "Error prevention; context carries over between screens",
+  "user_impact": "A Sales lead who follows the obvious link after approval invites a new prospect into another client's room. Only the small bank name in the dialog hints at it.",
+  "business_impact": "One prospect's evaluation, plan and team can be shown to another bank.",
+  "repro": "Create and publish a quick room (DS-STU-01, DS-STU-02, FAP approves). As SEL press Manage buying-team access. Invite a made-up person. Open the link on 4321.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i1_stu02_published_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_sel01_after_publish_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_sel01_invite_preview_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_room_invite_open_testguest_1440_light.png"
+  ],
+  "code_refs": [
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:41-51"
+  ],
+  "root_cause": "Observed: Room access loads the first item of GET /deal-rooms; the pursuit room id is not passed or used.",
+  "remediation": "Carry the room id from DS-STU-02 to DS-SEL-01. Until a published pursuit room becomes a guest room, hide 'Manage buying-team access' for it and say why. Put the bank name in the invite title and warn when the email domain differs from the room's bank.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "From a published pursuit room, Room access opens that room or a clear 'not ready for guests' state. No invite can be created in a room the person did not choose. A domain mismatch shows a warning.",
+  "disposition": "Genuine current-release gap",
+  "action": "Redesign interaction"
+ },
+ {
+  "id": "F-RUNC-002",
+  "title": "An accepted proposal keeps changing: the Year 1 total moved from 578,600 to 610,600 after acceptance, still marked Accepted",
+  "class": "Confirmed defect",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Proposal",
+  "screens": [
+   "DR-ROOM-11",
+   "DR-ROOM-05"
+  ],
+  "personas": [
+   "PSP",
+   "PBE",
+   "PPR"
+  ],
+  "journeys": [],
+  "actual": "After the sponsor accepted PROP-AH-2027-02 at 578,600, the evaluator ticked one more feature on Choose features. The proposal, still showing 'Accepted by Jonathan Reeve' and the same reference, then showed 9 features, 23 weeks, annual fee 259,200, implementation 187,000 and Year 1 total 610,600. No new version appeared in the history. Unticking took it back to 8 features and 22 weeks.",
+  "expected": "Acceptance fixes what was accepted: figures, scope and version at that moment. Later choices make a new version that needs a new decision.",
+  "source_requirement": "DR-ROOM-11 page itself ('Version history', 'Valid until'); F-ROOM-010 on binding acts",
+  "ux_principle": "Trust and governance: a decision record does not change after the decision",
+  "user_impact": "Sponsor and procurement cannot tell what was agreed; the page shows a figure nobody accepted.",
+  "business_impact": "Commercial and contract dispute risk; handover cannot rely on the accepted figure.",
+  "repro": "As PSP accept on /proposal/dr-room-11. As PBE tick 'Statements in Welsh' on /fit/dr-room-05. Reopen the proposal as PSP.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i7_room11_accepted_psp_1440_light.png",
+   "evidence/screenshots/run-confirm/i7_room05_after_change_pbe_1440_light.png",
+   "evidence/screenshots/run-confirm/i7_room11_after_change_psp_1440_light.png",
+   "evidence/runtime/i7b_accepted_figure_after_change.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Inferred: the proposal is computed live from current room choices and acceptance stores a status only.",
+  "remediation": "Snapshot the proposal on accept. After acceptance, room changes either lock or open a new draft version shown beside the accepted one.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "M",
+  "acceptance_criteria": "After acceptance, changing features never changes the accepted figures; a new version appears marked not yet accepted.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability"
+ },
+ {
+  "id": "F-RUNC-003",
+  "title": "Decision stamps use the real clock, not the business date, so a proposal looks accepted before the version it accepts existed",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio and Deal Room",
+  "module": "Dates and audit",
+  "screens": [
+   "DR-ROOM-11",
+   "DS-BID-11",
+   "DS-BID-04"
+  ],
+  "personas": [
+   "PSP",
+   "FAP",
+   "FNL"
+  ],
+  "journeys": [],
+  "actual": "The header business date is 11 Jan 2027. 'Accepted by Jonathan Reeve on 10 Dec 2026, 1:37pm' on a proposal whose version 2 is dated 8 Jan 2027. Submission: 'Jordan Lee approved the response on 10 Dec 2026, 2:09pm'. Lines imported today show as '32 days' old in the workbench.",
+  "expected": "Dates shown to people follow one clock; in the demo that is the pinned business date.",
+  "source_requirement": "METHOD known placeholder: demo-clock 'N days old' against the pinned business date 2027-01-11",
+  "ux_principle": "Consistency; trust",
+  "user_impact": "Records read out of order; ages are wrong from the first minute.",
+  "business_impact": "Demo credibility; audit trails look wrong.",
+  "repro": "Accept the proposal or sign off a bid on the H2 stack and read the stamp. Import a new RFP and read the line age.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i7_room11_accepted_psp_1440_light.png",
+   "evidence/screenshots/run-confirm/j2_bid11_after_fap_1440_light.png",
+   "evidence/screenshots/run-confirm/j1_bid04_new_lines_fnl_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Take decision and creation times from the same business clock the header uses, or label both clearly.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "No stamp is earlier than the records it refers to; a new line shows age 0.",
+  "disposition": "Partially satisfied",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUNC-004",
+  "title": "Readiness says 'Ready to publish' when 3, 4 or 5 of 6 checks fail",
+  "class": "Confirmed defect",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Knowledge readiness",
+  "screens": [
+   "DS-KNW-11"
+  ],
+  "personas": [
+   "PLA",
+   "PLP"
+  ],
+  "journeys": [
+   "UJ-B13"
+  ],
+  "actual": "Status reads 'Status: Ready to publish' for iGCB / Wealth at 5 of 6, iGTB / Corporate Liquidity at 4 of 6 and eMACH.ai Core at 3 of 6. For PLP the Publish button is hidden on the unready line, with 'The line opens once every check passes.'",
+  "expected": "The status matches the checks: not ready until all pass.",
+  "source_requirement": "ReadinessCheck javadoc citing design/03_persona_journeys.md: rooms only once the minimum set is in place",
+  "ux_principle": "Visibility of system status",
+  "user_impact": "Two messages on one card contradict each other.",
+  "business_impact": "Admins may tell sales a line is ready when it is not.",
+  "repro": "As PLA open /knowledge/ds-knw-11, pick eMACH.ai Core, Run readiness check.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i6_knw11_eMACH_ai_Core_pla_1440_light.png",
+   "evidence/screenshots/run-confirm/i6_knw11_core_plp_1440_light.png",
+   "evidence/runtime/i6a_readiness.json"
+  ],
+  "code_refs": [],
+  "root_cause": "Observed in the API answer: status is a stored state (ready_to_publish) while checksPassed is 3.",
+  "remediation": "Derive the status from the checks.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "With any failed check the status reads Not ready and gives the count.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUNC-005",
+  "title": "A knowledge readiness gap clears by typing a file name and row counts; no file is read",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Knowledge upload",
+  "screens": [
+   "DS-KNW-02",
+   "DS-KNW-11"
+  ],
+  "personas": [
+   "PLA"
+  ],
+  "journeys": [
+   "UJ-B13"
+  ],
+  "actual": "DS-KNW-02 'Upload standard knowledge template' has three inputs (file name, rows accepted, rows rejected) and 'Record upload batch'. We typed a name, 50 and 0. The batch was stored as validated and the Knowledge check turned to In place.",
+  "expected": "An upload reads a file and the system counts accepted and rejected rows; a person cannot declare them.",
+  "source_requirement": "DS-KNW-02 page text: 'Upload structured knowledge batches ... and fix rejected rows'",
+  "ux_principle": "Error prevention; governance",
+  "user_impact": "The check reflects what someone typed.",
+  "business_impact": "The readiness gate can be passed with no content.",
+  "repro": "Follow the Knowledge fix link from DS-KNW-11; record a batch with 0 rejected; re-run.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i6_knw02_pla_1440_light.png",
+   "evidence/screenshots/run-confirm/i6_knw02_corrected_pla_1440_light.png",
+   "evidence/screenshots/run-confirm/i6_knw11_after_fix_pla_1440_light.png",
+   "evidence/runtime/i6b_readiness_fix.json"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Accept a file (the RFP import already reads CSV and Excel) and compute the counts, or label the screen as a manual record until upload exists.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "L",
+  "acceptance_criteria": "Counts come from the file; no typed count can change readiness.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability"
+ },
+ {
+  "id": "F-RUNC-006",
+  "title": "The same product lines carry three different names on three screens, and New room ignores readiness",
+  "class": "Implementation inconsistency",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Product lines",
+  "screens": [
+   "DS-STU-01",
+   "DS-KNW-11",
+   "DS-KNW-02",
+   "DS-ADM-11"
+  ],
+  "personas": [
+   "SEL",
+   "PLA",
+   "ADM"
+  ],
+  "journeys": [],
+  "actual": "New room offers 'Intellect Wealth', 'Intellect Digital Core', 'Intellect GTB'. Readiness and upload offer 'iGCB / Wealth', 'iGTB / Corporate Liquidity', 'eMACH.ai Core'. Product lines admin lists 'eMACH.ai Custody', 'eMACH.ai Lending', 'eMACH.ai Wealth'. New room offers templates for Digital Core and GTB, whose readiness fails, with no cue (we saw the templates offered; we did not generate a room for them).",
+  "expected": "One product line list and one name used by registration, readiness and room creation; room creation honours readiness.",
+  "source_requirement": "ReadinessCheck javadoc (design/03): sales leads can only generate rooms once the minimum set is in place; F-DISC-002",
+  "ux_principle": "Consistency and standards",
+  "user_impact": "An admin who registers a line cannot find it in readiness; a Sales lead cannot tell which line a template belongs to.",
+  "business_impact": "Readiness gates nothing sales actually uses.",
+  "repro": "Open the three screens and compare the pickers.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i1_stu01_step2_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i6_knw11_pla_1440_light.png",
+   "evidence/screenshots/run-confirm/i6_adm11_pla_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Fold the three lists onto the registered product line; key templates and readiness by its code.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "L",
+  "regression_risk": "M",
+  "acceptance_criteria": "One line code drives all three screens; an unready line's templates are disabled with the reason.",
+  "disposition": "Genuine current-release gap",
+  "action": "Consolidate"
+ },
+ {
+  "id": "F-RUNC-007",
+  "title": "A save conflict throws away the person's own change and says only 'a colleague changed' in a toast",
+  "class": "Confirmed usability friction",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Deal Room",
+  "module": "Choose features",
+  "screens": [
+   "DR-ROOM-05"
+  ],
+  "personas": [
+   "PBE"
+  ],
+  "journeys": [],
+  "actual": "On a 412 the page reloads the latest and drops the tick the person just made. The only notice is a toast of about 6 s: 'A colleague changed the selection. We have loaded the latest.' Here the 'colleague' was the same person in another tab.",
+  "expected": "Show what changed, keep the person's intended change and offer to apply it again.",
+  "source_requirement": "F-TECH-003 house rule: errors are never toasts; screens show their own error state",
+  "ux_principle": "Error recovery; user control",
+  "user_impact": "The click looks ignored; a guest who looks away misses the toast.",
+  "business_impact": "Evaluator choices lost without trace.",
+  "repro": "Two contexts as PBE on /fit/dr-room-05; change in A, then in B.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i8_conflict_room05_b_pbe_1440_light.png",
+   "evidence/runtime/i8b_conflict_timeline.json"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Keep an inline notice on the scope card with 'Apply my change again'.",
+  "alternatives": "",
+  "shared_component": "wc-banner",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "After a conflict the person's change is reapplied on request or listed; the notice stays until dismissed.",
+  "disposition": "Genuine current-release gap",
+  "action": "Redesign interaction"
+ },
+ {
+  "id": "F-RUNC-008",
+  "title": "A rejected sign-in tells the person to check their connection",
+  "class": "Confirmed usability friction",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Shell",
+  "screens": [
+   "DS-GLB-00",
+   "DS-SEL-04"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [],
+  "actual": "When the API answered 401 the page body said 'We could not load this page. Check your connection and try again.' with Try again, under the 'Your session has ended' banner.",
+  "expected": "The page names the real cause (signed out) or leaves it to the banner.",
+  "source_requirement": "F-TECH-001",
+  "ux_principle": "Help users recognise and recover from errors",
+  "user_impact": "Two messages, one of them wrong.",
+  "business_impact": "Support calls about connections that are fine.",
+  "repro": "Signed in as SEL, make the API return 401, open Leads.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i2_studio_expired_banner_sel_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Map 401 to the signed-out state; hide Try again while signed out.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "A 401 shows no connection message.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "id": "F-RUNC-009",
+  "title": "Binding acts are confirmed differently: bid sign-off needs a tick, room publish, line publish and proposal accept do not",
+  "class": "Implementation inconsistency",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio and Deal Room",
+  "module": "Decisions",
+  "screens": [
+   "DS-BID-11",
+   "DS-STU-02",
+   "DS-KNW-11",
+   "DR-ROOM-11"
+  ],
+  "personas": [
+   "FAP",
+   "PLP",
+   "PSP"
+  ],
+  "journeys": [],
+  "actual": "DS-BID-11 explains 'What happens when you sign off' and needs a confirmation tick. 'Approve & publish microsite' (DS-STU-02), 'Publish line version' (DS-KNW-11) and 'Accept proposal' (DR-ROOM-11) act on one click with no confirmation.",
+  "expected": "One decision pattern for acts that bind or publish.",
+  "source_requirement": "F-ROOM-010",
+  "ux_principle": "Consistency; error prevention",
+  "user_impact": "People learn some big buttons are safe to try.",
+  "business_impact": "Accidental publish or acceptance.",
+  "repro": "Press each button once.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i_j2_bid11_fap_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_stu02_approved_fap_1440_light.png",
+   "evidence/screenshots/run-confirm/j3_knw11_published_plp_1440_light.png",
+   "evidence/screenshots/run-confirm/i7_room11_accepted_psp_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Reuse the decision panel from DS-BID-11 for the other three.",
+  "alternatives": "",
+  "shared_component": "wc-decision-panel",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "All four acts show what will happen and need one explicit confirmation.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "id": "F-RUNC-010",
+  "title": "Leadership copy says 'Buyer Engagement'",
+  "class": "Design system debt",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "env": "H2 only",
+  "application": "Studio",
+  "module": "Leadership",
+  "screens": [
+   "DS-LDR-03"
+  ],
+  "personas": [
+   "BUH",
+   "SOP"
+  ],
+  "journeys": [],
+  "actual": "Pilot measures card: 'Buyer Engagement to Proposal Conversion'.",
+  "expected": "House vocabulary: prospect, never buyer.",
+  "source_requirement": "Assessment brief vocabulary rule",
+  "ux_principle": "Consistent language",
+  "user_impact": "Mixed vocabulary.",
+  "business_impact": "Minor.",
+  "repro": "Open /leadership/ds-ldr-03.",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i3_leadership_ds-ldr-03_buh_1440_light.png"
+  ],
+  "code_refs": [],
+  "root_cause": "",
+  "remediation": "Rename to 'Prospect engagement to proposal conversion'.",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "acceptance_criteria": "No 'buyer' in rendered copy.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ }
+]

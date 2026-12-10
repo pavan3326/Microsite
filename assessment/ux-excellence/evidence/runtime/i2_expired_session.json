@@ -1,0 +1,108 @@
+{
+  "studio": {
+    "before": {
+      "url": "http://127.0.0.1:4320/sales/ds-sel-01",
+      "ariaBusy": 0,
+      "appRoot": false,
+      "bodyText": "Skip to main content\neMACH.ai\nDeal Studio\nSam Okafor\nSales lead · 11 Jan 2027\nSO\nUNITED KINGDOM\nHome\nSales lead workspace\nRoom access\nMy day\nAssisted mode\nLeads\nBid or no bid\nWon or lost\nSandbox request\nHandover\nProspect brief\nMeetings\nUpload minutes\nActions\nDeal studio\nEnablement\nPartner deals\nColl"
+    },
+    "afterA": {
+      "url": "http://127.0.0.1:4320/sales/ds-sel-01",
+      "ariaBusy": 1,
+      "appRoot": false,
+      "bodyText": "eMACH.ai\nDeal Studio\n\nLoading Deal Studio",
+      "waitedMs": 16109
+    },
+    "shotA": "evidence/screenshots/run-confirm/i2_studio_corrupt_reload_sel_1440_light.png",
+    "okState": {
+      "url": "http://127.0.0.1:4320/sales/ds-sel-01",
+      "ariaBusy": 0,
+      "appRoot": false,
+      "bodyText": "Skip to main content\neMACH.ai\nDeal Studio\nSam Okafor\nSales lead · 11 Jan 2027\nSO\nUNITED KINGDOM\nHome\nSales lead workspace\nRoom access\nMy day\nAssisted mode\nLeads\nBid or no bid\nWon or lost\nSandbox request\nHandover\nProspect brief\nMeetings\nUpload minutes\nActions\nDeal studio\nEnablement\nPartner deals\nColl"
+    },
+    "banner": 0,
+    "bannerText": null,
+    "shotB1": "evidence/screenshots/run-confirm/i2_studio_expired_banner_sel_1440_light.png",
+    "clicked": false,
+    "afterB": {
+      "url": "http://127.0.0.1:4320/sales/ds-sel-01",
+      "ariaBusy": 0,
+      "appRoot": false,
+      "bodyText": "Skip to main content\neMACH.ai\nDeal Studio\nSam Okafor\nSales lead · 11 Jan 2027\nSO\nUNITED KINGDOM\nHome\nSales lead workspace\nRoom access\nMy day\nAssisted mode\nLeads\nBid or no bid\nWon or lost\nSandbox request\nHandover\nProspect brief\nMeetings\nUpload minutes\nActions\nDeal studio\nEnablement\nPartner deals\nColl"
+    },
+    "shotB2": "evidence/screenshots/run-confirm/i2_studio_after_signin_again_sel_1440_light.png",
+    "errs": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "[WealthConnect] The sign-in token was not accepted. Sign in again. (correlation 80de43a7-4bea-4d3a-9e2f-52659c96196f) ApiError: The sign-in token was not accepted. Sign in again.\n    at _ApiError.from",
+      "ApiError: The sign-in token was not accepted. Sign in again.\n    at _ApiError.fromHttp (http://127.0.0.1:4320/chunk-DXGCPCIO.js:283:12)\n    at http://127.0.0.1:4320/chunk-DXGCPCIO.js:1648:106\n    at h"
+    ],
+    "net": [
+      "200 GET /deal-rooms/ROOM-1001/plan",
+      "200 GET /session",
+      "200 GET /deal-rooms",
+      "200 GET /deal-rooms/ROOM-1001/guests",
+      "200 GET /deal-rooms/ROOM-1001/questions",
+      "200 GET /deal-rooms/ROOM-1001/plan",
+      "401 GET /session",
+      "200 GET /session",
+      "200 GET /deal-rooms",
+      "200 GET /deal-rooms/ROOM-1001/plan",
+      "200 GET /deal-rooms/ROOM-1001/questions",
+      "200 GET /deal-rooms/ROOM-1001/guests"
+    ]
+  },
+  "room": {
+    "before": {
+      "url": "http://127.0.0.1:4321/home",
+      "ariaBusy": 0,
+      "appRoot": false,
+      "bodyText": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nWelcome, Harriet\n\nAshcombe & Hale Private Bank. Wealth platform replacement.\n\nSO\n\nA not"
+    },
+    "afterA": {
+      "url": "http://127.0.0.1:4321/home",
+      "ariaBusy": 1,
+      "appRoot": false,
+      "bodyText": "eMACH.ai\nDeal Room\n\nLoading the deal room",
+      "waitedMs": 15438
+    },
+    "shotA": "evidence/screenshots/run-confirm/i2_room_corrupt_reload_pbe_1440_light.png",
+    "okState": {
+      "url": "http://127.0.0.1:4321/home",
+      "ariaBusy": 0,
+      "appRoot": false,
+      "bodyText": "Skip to main content\neMACH.ai\nDeal Room\nHarriet Cole\nBusiness evaluator · 11 Jan 2027\nHC\nASHCOMBE & HALE, WEALTH PLATFORM REPLACEMENT\nRoom home\nFit and scope\nTechnical and sandbox\nQuestions and plan\nCollapse menu\nWelcome, Harriet\n\nAshcombe & Hale Private Bank. Wealth platform replacement.\n\nSO\n\nA not"
+    },
+    "banner": 1,
+    "bannerText": "Your session has ended\n\nSign in again to carry on. Anything you had not saved is not kept.\n\nSign in again",
+    "shotB1": "evidence/screenshots/run-confirm/i2_room_expired_banner_pbe_1440_light.png",
+    "clicked": true,
+    "afterB": {
+      "url": "http://127.0.0.1:4321/technical/dr-room-13",
+      "ariaBusy": 1,
+      "appRoot": false,
+      "bodyText": "eMACH.ai\nDeal Room\n\nLoading the deal room"
+    },
+    "shotB2": "evidence/screenshots/run-confirm/i2_room_after_signin_again_pbe_1440_light.png",
+    "errs": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "[WealthConnect] Your access to this room has ended. Ask your contact at Intellect for a new link. (correlation c4a08abf-7e22-493c-ae01-f66aed9a39ca) ApiError: Your access to this room has ended. Ask y",
+      "ApiError: Your access to this room has ended. Ask your contact at Intellect for a new link.\n    at _ApiError.fromHttp (http://127.0.0.1:4321/chunk-WHAPWOBI.js:1052:12)\n    at http://127.0.0.1:4321/chu",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "[WealthConnect] Your access to this room has ended. Ask your contact at Intellect for a new link. (correlation baf8e699-5e34-49c0-aff2-9e3b0da21748) ApiError: Your access to this room has ended. Ask y",
+      "ApiError: Your access to this room has ended. Ask your contact at Intellect for a new link.\n    at _ApiError.fromHttp (http://127.0.0.1:4321/chunk-WHAPWOBI.js:1052:12)\n    at http://127.0.0.1:4321/chu"
+    ],
+    "net": [
+      "200 POST /guest-session/actions/demo-sign-in",
+      "200 GET /guest-session",
+      "200 GET /rooms/ROOM-1001",
+      "200 GET /guest-session",
+      "200 GET /rooms/ROOM-1001",
+      "401 GET /guest-session",
+      "200 GET /guest-session",
+      "200 GET /rooms/ROOM-1001",
+      "401 GET /rooms/ROOM-1001/sandbox",
+      "401 GET /guest-session"
+    ]
+  }
+}

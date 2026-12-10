@@ -1,0 +1,72 @@
+[
+ {
+  "id": "S-RUN-VISUAL-001",
+  "title": "Clean runtime: 0 console errors and 0 failed calls on 74 studio loads",
+  "evidence": [
+   "work/RUN-VISUAL/screen_runtime.csv",
+   "evidence/performance/load_studio.json"
+  ],
+  "why_keep": "Every studio route loads on H2 without a 4xx, 5xx or script error for its first Work persona."
+ },
+ {
+  "id": "S-RUN-VISUAL-002",
+  "title": "Every studio screen has one visible page heading, and it names the task",
+  "evidence": [
+   "work/RUN-VISUAL/screen_runtime.csv"
+  ],
+  "why_keep": "Supports orientation and screen reader heading navigation."
+ },
+ {
+  "id": "S-RUN-VISUAL-003",
+  "title": "Skip link is the first Tab stop on all 8 keyboard screens and moves focus into main",
+  "evidence": [
+   "evidence/runtime/keyboard_stress_studio.json",
+   "evidence/screenshots/global/DS-HOM-01_firsttab_sel_1440_light.png"
+  ],
+  "why_keep": "Keyboard users bypass the rail in one key press."
+ },
+ {
+  "id": "S-RUN-VISUAL-004",
+  "title": "Focus is visible on 196 of 200 Tab stops and order follows the layout",
+  "evidence": [
+   "evidence/runtime/keyboard_stress_studio.json"
+  ],
+  "why_keep": "No backward jumps in 8 screens x 25 stops. Of the other 4 stops, 3 fell to the page body (short pages ran out of stops) and 1, the People and access search field, showed no computed outline or shadow."
+ },
+ {
+  "id": "S-RUN-VISUAL-005",
+  "title": "Side panels, the user menu and the mobile More sheet trap focus and return it on Escape",
+  "evidence": [
+   "evidence/runtime/keyboard_stress_studio.json",
+   "evidence/screenshots/admin/DS-ADM-01_overlay_person-panel_adm_1440_light.png",
+   "evidence/screenshots/sales/DS-SEL-01_overlay_more_sel_390_light.png"
+  ],
+  "why_keep": "Person and product-line panels: focus inside, 0 of 30 Tabs escaped, focus back on the trigger. More sheet at 390 is aria-modal and returns focus."
+ },
+ {
+  "id": "S-RUN-VISUAL-006",
+  "title": "70 of 73 studio screens reflow at 390 px with a bottom navigation bar",
+  "evidence": [
+   "work/RUN-VISUAL/screen_runtime.csv"
+  ],
+  "why_keep": "The shell switches to a bottom bar and More sheet on phones."
+ },
+ {
+  "id": "S-RUN-VISUAL-007",
+  "title": "Explicit Dark theme is broadly sound: 18 of 20 screens with no contrast failures and no light islands",
+  "evidence": [
+   "evidence/accessibility/axe_studio.json",
+   "evidence/screenshots/admin/DS-ADM-01_adm_1440_dark.png"
+  ],
+  "why_keep": "The user menu offers System, Light and Dark; tokens carry most screens."
+ },
+ {
+  "id": "S-RUN-VISUAL-008",
+  "title": "Empty states explain what will fill them",
+  "evidence": [
+   "evidence/screenshots/sales/DS-MTG-03_sel_390_light.png",
+   "evidence/screenshots/sales/DS-MTG-01_sel_1440_light.png"
+  ],
+  "why_keep": "For example 'No summary yet. It comes from the minutes once they are checked.' and 'You have no actions. Actions appear here once a meeting's minutes are confirmed.'"
+ }
+]

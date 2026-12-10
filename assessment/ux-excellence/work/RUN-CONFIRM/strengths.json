@@ -1,0 +1,65 @@
+[
+ {
+  "id": "S-RUNC-001",
+  "title": "Bid sign-off is a model decision screen",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i_j2_bid11_fap_1440_light.png",
+   "evidence/screenshots/run-confirm/j2_bid11_after_fap_1440_light.png"
+  ],
+  "why_keep": "Six named checks, 'What happens when you sign off', a confirmation tick, then a locked state with who and when. Reuse it for other binding acts."
+ },
+ {
+  "id": "S-RUNC-002",
+  "title": "Invite flow previews the email and shows the personal link once",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i1_sel01_invite_preview_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_sel01_invite_sent_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_room_invite_open_testguest_1440_light.png"
+  ],
+  "why_keep": "The Sales lead sees exactly what the prospect gets; the token leaves the address bar on arrival (the guest landed on /home)."
+ },
+ {
+  "id": "S-RUNC-003",
+  "title": "RFP import guesses columns and reconciles counts per section",
+  "evidence": [
+   "evidence/screenshots/run-confirm/j1_bid02_mapcols_bid_1440_light.png",
+   "evidence/screenshots/run-confirm/j1_bid02_check_bid_1440_light.png",
+   "evidence/runtime/j1_timed.json"
+  ],
+  "why_keep": "Upload to 3 lines created in under 1 s and 4 clicks; the per-section count check catches missed or doubled lines."
+ },
+ {
+  "id": "S-RUNC-004",
+  "title": "Bulk accept explains the policy and lists every line before acting",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i4_bulk_dialog_fnl_1440_light.png"
+  ],
+  "why_keep": "Clear rule, held-back count and refs; leaving the page in-app sends the decision rather than losing it."
+ },
+ {
+  "id": "S-RUNC-005",
+  "title": "Stale writes are refused, not overwritten",
+  "evidence": [
+   "evidence/runtime/i8a_conflict_room_features.json"
+  ],
+  "why_keep": "If-Match travels on room saves and the server returns 412 with a plain message; only the presentation needs work."
+ },
+ {
+  "id": "S-RUNC-006",
+  "title": "Quick room screens are honest about being a demo",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i1_stu01_step1_sel_1440_light.png",
+   "evidence/screenshots/run-confirm/i1_stu02_approved_fap_1440_light.png"
+  ],
+  "why_keep": "'Demo preview only' and 'reserved demo link, not a live external room' set the right expectation."
+ },
+ {
+  "id": "S-RUNC-007",
+  "title": "Readiness hides Publish until every check passes, and fix links carry the line",
+  "evidence": [
+   "evidence/screenshots/run-confirm/i6_knw11_core_plp_1440_light.png",
+   "evidence/runtime/i6b_readiness_fix.json"
+  ],
+  "why_keep": "The gate itself works. Owners without access see 'Fixed on ..., by the person who owns it' instead of a dead link."
+ }
+]

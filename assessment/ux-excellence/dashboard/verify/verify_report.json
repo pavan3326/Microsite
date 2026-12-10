@@ -1,0 +1,328 @@
+{
+ "runs": [
+  {
+   "w": 1440,
+   "theme": "light",
+   "tabs": {
+    "overview": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 42
+    },
+    "findings": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "remediation": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 4
+    },
+    "screens": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "personas": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "journeys": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "evidence": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 3
+    },
+    "method": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    }
+   },
+   "errors": [],
+   "appliedTheme": "light",
+   "panelOpen": "panelClose",
+   "panelOverflow": false,
+   "panelClosedByEsc": true,
+   "highShown": 16,
+   "th01Shown": 8,
+   "th02Shown": 6,
+   "allShown": 110,
+   "arrowNav": "t-findings",
+   "scoreMean": [
+    "110",
+    "102",
+    "49",
+    "93",
+    "29",
+    "133",
+    "497",
+    "34",
+    "59.5",
+    "64.1%",
+    "93",
+    "90"
+   ],
+   "toggled": "dark"
+  },
+  {
+   "w": 1440,
+   "theme": "dark",
+   "tabs": {
+    "overview": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 42
+    },
+    "findings": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "remediation": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 4
+    },
+    "screens": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "personas": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "journeys": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    },
+    "evidence": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 3
+    },
+    "method": {
+     "overflow": false,
+     "sw": 1440,
+     "cw": 1440,
+     "countKeys": 0
+    }
+   },
+   "errors": [],
+   "appliedTheme": "dark",
+   "panelOpen": "panelClose",
+   "panelOverflow": false,
+   "panelClosedByEsc": true,
+   "highShown": 16,
+   "th01Shown": 8,
+   "th02Shown": 6,
+   "allShown": 110,
+   "arrowNav": "t-findings",
+   "scoreMean": [
+    "110",
+    "102",
+    "49",
+    "93",
+    "29",
+    "133",
+    "497",
+    "34",
+    "59.5",
+    "64.1%",
+    "93",
+    "90"
+   ],
+   "toggled": "light"
+  },
+  {
+   "w": 390,
+   "theme": "light",
+   "tabs": {
+    "overview": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 42
+    },
+    "findings": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "remediation": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 4
+    },
+    "screens": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "personas": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "journeys": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "evidence": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 3
+    },
+    "method": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    }
+   },
+   "errors": [],
+   "appliedTheme": "light",
+   "panelOpen": "panelClose",
+   "panelOverflow": false,
+   "panelClosedByEsc": true,
+   "highShown": 16,
+   "th01Shown": 8,
+   "th02Shown": 6,
+   "allShown": 110,
+   "arrowNav": "t-findings",
+   "scoreMean": [
+    "110",
+    "102",
+    "49",
+    "93",
+    "29",
+    "133",
+    "497",
+    "34",
+    "59.5",
+    "64.1%",
+    "93",
+    "90"
+   ],
+   "toggled": "dark"
+  },
+  {
+   "w": 390,
+   "theme": "dark",
+   "tabs": {
+    "overview": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 42
+    },
+    "findings": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "remediation": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 4
+    },
+    "screens": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "personas": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "journeys": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    },
+    "evidence": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 3
+    },
+    "method": {
+     "overflow": false,
+     "sw": 390,
+     "cw": 390,
+     "countKeys": 0
+    }
+   },
+   "errors": [],
+   "appliedTheme": "dark",
+   "panelOpen": "panelClose",
+   "panelOverflow": false,
+   "panelClosedByEsc": true,
+   "highShown": 16,
+   "th01Shown": 8,
+   "th02Shown": 6,
+   "allShown": 110,
+   "arrowNav": "t-findings",
+   "scoreMean": [
+    "110",
+    "102",
+    "49",
+    "93",
+    "29",
+    "133",
+    "497",
+    "34",
+    "59.5",
+    "64.1%",
+    "93",
+    "90"
+   ],
+   "toggled": "light"
+  }
+ ],
+ "countMismatches": [],
+ "countChecked": 196,
+ "expected": {
+  "high": 16,
+  "th01": 8,
+  "th02": 6,
+  "all": 110
+ }
+}

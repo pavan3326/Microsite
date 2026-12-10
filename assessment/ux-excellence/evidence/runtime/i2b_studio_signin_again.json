@@ -1,0 +1,14 @@
+{
+  "bannerCount": 1,
+  "bannerText": "Your session has ended\n\nSign in again to carry on. Anything you had not saved is not kept.\n\nSign in again",
+  "signInAgainClicked": true,
+  "after30s": {
+    "url": "http://127.0.0.1:4320/sales/ds-sel-04",
+    "busy": 1,
+    "txt": "eMACH.ai\nDeal Studio\n\nLoading Deal Studio"
+  },
+  "shots": [
+    "evidence/screenshots/run-confirm/i2_studio_expired_banner_sel_1440_light.png",
+    "evidence/screenshots/run-confirm/i2_studio_after_signin_again_sel_1440_light.png"
+  ]
+}

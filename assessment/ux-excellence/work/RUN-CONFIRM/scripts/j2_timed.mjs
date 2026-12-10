@@ -1,0 +1,17 @@
+import {launch,ctx,shot,S,save} from './lib.mjs';
+const b=await launch(); const log=[]; let clicks=0, fields=0, screens=0; const J0=Date.now(); const jm=s=>log.push({journey_ms:Date.now()-J0,step:s,clicks,fields,screens});
+let c=await ctx(b); let p=await c.newPage(); p.setDefaultTimeout(15000); const net=[];
+p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')); });
+await p.goto(S+'/presales/ds-bid-11?bid=BID-2027-002&demoUser=bid',{waitUntil:'domcontentloaded'}); screens++;
+await p.getByText('Checks before submission').waitFor(); jm('BID sees readiness: checks shown');
+const bidView=await p.locator('main').innerText(); await shot(p,'j2_bid11_ready_bid_1440_light'); await c.close();
+c=await ctx(b); p=await c.newPage(); p.setDefaultTimeout(15000);
+p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,160)); });
+await p.goto(S+'/presales/ds-bid-11?bid=BID-2027-002&demoUser=fap',{waitUntil:'domcontentloaded'}); screens++;
+await p.getByTestId('wc-decision-panel__approve').waitFor(); jm('FAP sign-off panel ready');
+await p.getByTestId('wc-decision-panel__approve').scrollIntoViewIfNeeded();
+await p.locator('main input[type=checkbox]').last().check(); clicks++;
+await p.getByTestId('wc-decision-panel__approve').click(); clicks++;
+await p.waitForFunction(()=>/submitted|locked/i.test(document.querySelector('main').innerText),null,{timeout:15000}); jm('bid submitted and locked');
+const after=(await p.locator('main').innerText()).slice(0,900); await shot(p,'j2_bid11_submitted_fap_1440_light');
+const r={log,after,net}; console.log(JSON.stringify(r,null,1)); save('j2_timed',r); await b.close();

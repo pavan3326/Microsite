@@ -1,0 +1,159 @@
+[
+ {
+  "keep": "F-DISC-001",
+  "merge": [
+   "F-PER-006",
+   "F-AI-001",
+   "F-BIZ-001"
+  ],
+  "reason": "One root cause: the pursuit room (DS_PUR_ROOM) is never turned into a guest room (DS_ROOM_ROOM), so the quick-room journey ends at a labelled demo link. Keep DISC wording but restate the link as honestly labelled. Take confidence High. F-ROOM-002 must ship inside the same fix (see below)."
+ },
+ {
+  "keep": "F-ROOM-001",
+  "merge": [
+   "F-AI-002",
+   "F-BIZ-010",
+   "F-DISC-004"
+  ],
+  "reason": "One root cause: the room proposal is a live calculation inside the room document, not a desk-approved, frozen version shared from DS-DSK-04. Drop the BIZ-010 claim that PIT must not see prices: the policy grants PIT Read once shared. Reclass from Security or privacy concern to Business requirement gap."
+ },
+ {
+  "keep": "F-DISC-003",
+  "merge": [
+   "F-AI-003",
+   "F-BIZ-011"
+  ],
+  "reason": "Same hard-coded sandboxView. F-ROOM-003 stays separate, narrowed to the simulated launch and the stub downloads."
+ },
+ {
+  "keep": "F-BIZ-012",
+  "merge": [
+   "F-AI-005",
+   "F-PER-007"
+  ],
+  "reason": "Same RM-AH-2027 constants on proposal builder, sandbox request and assisted mode. BIZ-012 is the widest of the three."
+ },
+ {
+  "keep": "F-BIZ-002",
+  "merge": [
+   "F-DISC-012",
+   "F-AI-008"
+  ],
+  "reason": "Same self-attested guard list created as pass in createRoom and cleared by one click in resolveGuard."
+ },
+ {
+  "keep": "F-AI-009",
+  "merge": [
+   "F-BIZ-004"
+  ],
+  "reason": "Same brand fetch against the intake notice. Keep the privacy class."
+ },
+ {
+  "keep": "F-DISC-002",
+  "merge": [
+   "F-AI-004",
+   "F-PER-009"
+  ],
+  "reason": "Readiness reads duplicate tables and gates nothing. One fix: point the checks at the canonical tables and make product line a pick list of ready lines on New room."
+ },
+ {
+  "keep": "F-AI-010",
+  "merge": [
+   "F-DISC-005",
+   "F-BIZ-013"
+  ],
+  "reason": "Engagement scores, triggers, questions and actions are code fixtures with no sample label. Strip the SC-A22 weights part of BIZ-013 remediation (Wave 3)."
+ },
+ {
+  "keep": "F-BIZ-005",
+  "merge": [
+   "F-DISC-007"
+  ],
+  "reason": "Two opportunity registers; the bid decision never reaches bid set-up. F-PER-005 stays separate for the re-asked due date and owners, and links here."
+ },
+ {
+  "keep": "F-INT-001",
+  "merge": [
+   "F-PER-003"
+  ],
+  "reason": "No My work strip or Waiting for you list on Home; same documented requirement (02_architecture decision 1)."
+ },
+ {
+  "keep": "F-PER-002",
+  "merge": [
+   "F-INT-013"
+  ],
+  "reason": "Read grants have no entry point from their record. F-PER-001 (BUH Leadership) stays separate because its fix is a one-line scope-pack change."
+ },
+ {
+  "keep": "F-PER-004",
+  "merge": [
+   "F-INT-003",
+   "F-DISC-013"
+  ],
+  "reason": "One root cause: no shared record context. Bid pages fall back to the demo bid; room and deal pages fall back to the first record; cross-links drop the id. One shared context and picker pattern (the BidPicker shape) fixes all three."
+ },
+ {
+  "keep": "F-INT-004",
+  "merge": [
+   "F-DISC-010"
+  ],
+  "reason": "Discount routing ignores the approved price-book limits and the approval-chain screen."
+ },
+ {
+  "keep": "F-INT-005",
+  "merge": [
+   "F-PER-011"
+  ],
+  "reason": "Discounts above the BU limit have no approver and no exit. Move the BUH bid-decision Return point from PER-011 into F-INT-006 (approval patterns)."
+ },
+ {
+  "keep": "F-TECH-003",
+  "merge": [
+   "F-A11Y-004"
+  ],
+  "reason": "Same error toasts that close after 6 s with the notification centre off."
+ },
+ {
+  "keep": "F-DSY-001",
+  "merge": [
+   "F-DISC-011"
+  ],
+  "reason": "Same two-generation kit root cause. A11Y-001, A11Y-002, A11Y-003, DSY-002, DSY-004 and INT-012 stay separate findings because each has its own user impact, but link them to DSY-001 as one remediation programme."
+ },
+ {
+  "keep": "F-A11Y-002",
+  "merge": [
+   "F-DSY-004"
+  ],
+  "reason": "Same silent inline success notes on the legacy-kit screens. DSY-004 adds the hard-coded English count, which A11Y-003 already covers."
+ },
+ {
+  "keep": "F-DSY-006",
+  "merge": [
+   "F-ROOM-008"
+  ],
+  "reason": "Brand tokens set on the brand page and read by nothing."
+ },
+ {
+  "keep": "F-DISC-008",
+  "merge": [
+   "F-BIZ-014"
+  ],
+  "reason": "DS-SBX-04 sits in the studio where its working persona (PIT) cannot sign in. F-PER-013 keeps only the EXC part."
+ },
+ {
+  "keep": "F-DSY-010",
+  "merge": [
+   "F-TECH-011"
+  ],
+  "reason": "Same inherited Insights handover and interaction docs."
+ },
+ {
+  "keep": "F-PER-012",
+  "merge": [
+   "F-BIZ-003"
+  ],
+  "reason": "Intake misses region and opportunity type. F-AI-013 stays separate (quick-room requirement mapping), and its remediation is flagged as expansion."
+ }
+]

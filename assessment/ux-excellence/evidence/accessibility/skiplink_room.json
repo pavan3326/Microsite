@@ -1,0 +1,118 @@
+[
+ {
+  "route": "/home",
+  "who": "pbe",
+  "start": {
+   "tag": "BODY",
+   "text": "Skip to main content\neMACH.ai\nDeal Room\n"
+  },
+  "first": {
+   "tag": "A",
+   "text": "Skip to main content",
+   "visible": true
+  },
+  "afterEnter": {
+   "tag": "MAIN",
+   "id": "main",
+   "inMain": true,
+   "text": "Welcome, Harriet\n\nAshcombe & Hale Privat"
+  },
+  "next": {
+   "tag": "A",
+   "inMain": true,
+   "text": "See the plan"
+  },
+  "helpOpenAfterEscape": true,
+  "helpPanelButtons": [
+   "Close Help",
+   "Open Resources"
+  ]
+ },
+ {
+  "route": "/fit/dr-room-05",
+  "who": "pbe",
+  "start": {
+   "tag": "BODY",
+   "text": "Skip to main content\neMACH.ai\nDeal Room\n"
+  },
+  "first": {
+   "tag": "A",
+   "text": "Your brand",
+   "visible": true
+  },
+  "afterEnter": {
+   "tag": "H1",
+   "id": "",
+   "inMain": true,
+   "text": "Your brand"
+  },
+  "next": {
+   "tag": "A",
+   "inMain": true,
+   "text": "Your requirements"
+  },
+  "helpOpenAfterEscape": true,
+  "helpPanelButtons": [
+   "Close Help",
+   "Open Resources"
+  ]
+ },
+ {
+  "route": "/technical/dr-room-07",
+  "who": "pit",
+  "start": {
+   "tag": "BODY",
+   "text": "Skip to main content\neMACH.ai\nDeal Room\n"
+  },
+  "first": {
+   "tag": "A",
+   "text": "Documents",
+   "visible": true
+  },
+  "afterEnter": {
+   "tag": "H1",
+   "id": "",
+   "inMain": true,
+   "text": "Documents"
+  },
+  "next": {
+   "tag": "A",
+   "inMain": true,
+   "text": "Hosting"
+  },
+  "helpOpenAfterEscape": true,
+  "helpPanelButtons": [
+   "Close Help",
+   "Open Resources"
+  ]
+ },
+ {
+  "route": "/conversation/dr-room-09",
+  "who": "psp",
+  "start": {
+   "tag": "BODY",
+   "text": "Skip to main content\neMACH.ai\nDeal Room\n"
+  },
+  "first": {
+   "tag": "A",
+   "text": "Our plan",
+   "visible": true
+  },
+  "afterEnter": {
+   "tag": "H1",
+   "id": "",
+   "inMain": true,
+   "text": "Plan together"
+  },
+  "next": {
+   "tag": "A",
+   "inMain": true,
+   "text": "Questions"
+  },
+  "helpOpenAfterEscape": true,
+  "helpPanelButtons": [
+   "Close Help",
+   "Open Resources"
+  ]
+ }
+]

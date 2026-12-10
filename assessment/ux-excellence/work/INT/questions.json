@@ -1,0 +1,39 @@
+[
+ {
+  "id": "Q-INT-001",
+  "question": "Who owns discount authority: the line's price book (commercial owner, approved by the BU head) or a central approval chain set by the administrator?",
+  "why": "Three places claim it today (F-INT-004). Pick one before wiring.",
+  "options": [
+   "Price book per line (our recommendation)",
+   "Central chain per business unit",
+   "One global matrix"
+  ]
+ },
+ {
+  "id": "Q-INT-002",
+  "question": "Is there an executive approver for discounts above the BU limit in this release, or do we cap requests at the BU limit?",
+  "why": "F-INT-005 is a dead end either way until this is decided.",
+  "options": [
+   "Name an escalation role per BU",
+   "Cap at BU limit for now and say so"
+  ]
+ },
+ {
+  "id": "Q-INT-003",
+  "question": "Do plain pick-list edits need draft, approve and publish, or apply at once with audit?",
+  "why": "EV-CFG-01 to 03 say every change is approved; Lists apply at once. We recommend at once for pick lists, approval for policy settings.",
+  "options": [
+   "At once with audit for lists; approval for policy",
+   "Approval for everything"
+  ]
+ },
+ {
+  "id": "Q-INT-004",
+  "question": "Can a 'Waiting for you' block on Home ship before the notification engine?",
+  "why": "It gives approvers a queue from data the server already returns (F-INT-001).",
+  "options": [
+   "Yes, ship it now",
+   "Wait for SC-A16"
+  ]
+ }
+]

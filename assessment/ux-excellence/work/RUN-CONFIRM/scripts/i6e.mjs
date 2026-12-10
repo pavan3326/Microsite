@@ -1,0 +1,11 @@
+import {launch,ctx,go,shot,S,save} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage(); p.setDefaultTimeout(10000); const net=[]; const out={};
+p.on('response',async r=>{ if(r.url().includes('/api/')&&r.request().method()!=='GET'&&!r.url().includes('demo-sign')) net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,260)); });
+await go(p,S+'/knowledge/ds-knw-11?demoUser=plp',4000);
+await p.locator('main select').first().selectOption({label:'eMACH.ai Core'}); await p.waitForTimeout(2500);
+out.before=(await p.getByTestId('DS-KNW-11__readiness').innerText()).split('\n').filter(l=>/checks passed|Status|Gap/.test(l));
+out.publishDisabled=await p.getByTestId('DS-KNW-11__publish').getAttribute('aria-disabled');
+await p.locator('main input').first().fill('RC gating test'); await p.getByTestId('DS-KNW-11__publish').click({force:true}); await p.waitForTimeout(2500);
+out.after=(await p.locator('main').innerText()).split('\n').filter(l=>/checks passed|Status|published|cannot|not/i.test(l)).slice(0,10);
+out.shot=await shot(p,'i6_knw11_core_publish_attempt_plp_1440_light'); out.net=net;
+console.log(JSON.stringify(out,null,1)); save('i6e_publish_gating',out); await b.close();

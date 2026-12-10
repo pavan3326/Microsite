@@ -1,0 +1,513 @@
+[
+ {
+  "finding_id": "F-DISC-001",
+  "verdict": "upheld",
+  "reason": "Root cause confirmed: createRoom inserts only the pursuit room (DS_PUR_ROOM); approveRoom sets status published and a demo.deal-studio.example shareUrl; no Java code inserts DS_ROOM_ROOM, only demo V151 does. One wording fix: the link is not 'made up' in a misleading way. DS-STU-02 shows a demo notice ('Approval creates a reserved demo link, not a live external room') and labels it 'Published demo private link'. Keep UX-BLOCKER for the quick-room journey (brief's centre track), but restate the actual as 'labelled demo link, no guest room'.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:148-187",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:212-225",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomDao.java:68,93,103,168",
+   "app/db/migration/demo/V151__demo_room.sql:7",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:3,41-55",
+   "app/ui/projects/studio/public/i18n/_root/pursuit.json:57,82"
+  ],
+  "proposed_severity": "UX-BLOCKER"
+ },
+ {
+  "finding_id": "F-PER-006",
+  "verdict": "upheld",
+  "reason": "Same root cause as F-DISC-001 (merge). Confidence should be High, not Medium: the code is conclusive. The extra point (Check and send links to Room access without ?room=, Room access opens list[0]) is confirmed and belongs with F-INT-003.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:148-187",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:26-33",
+   "app/ui/projects/studio/src/app/features/pursuit/pursuit-context.ts:8-9",
+   "app/ui/projects/studio/src/app/features/room-access/room-access.page.ts:69-73"
+  ],
+  "proposed_severity": "UX-BLOCKER"
+ },
+ {
+  "finding_id": "F-AI-001",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DISC-001; same evidence confirmed.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:148-225",
+   "app/db/migration/demo/V151__demo_room.sql:7"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-001",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DISC-001; BIZ correctly notes the studio review screen states the demo-link limit honestly. Its point that new rooms copy demo content is confirmed but only reachable by staff today (see F-ROOM-002).",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:212-225",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:537-560"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-001",
+  "verdict": "upheld",
+  "reason": "Confirmed: proposalView recomputes prices from constants in estimate(); version 2's yearOneTotal and weeks are overwritten with the live estimate; acceptProposal stores only who/when; updateInfrastructure has no accepted-status check. Class should be Business requirement gap or Confirmed defect, not Security or privacy concern.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:128-151",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:224-243",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:319-352",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:385-404"
+  ]
+ },
+ {
+  "finding_id": "F-AI-002",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-ROOM-001 (and F-DISC-004 for the desk-to-room link).",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:319-352",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:224-243"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-010",
+  "verdict": "downgraded",
+  "reason": "Main claim upheld and merged into F-ROOM-001. The sub-claim that the IT evaluator seeing prices breaks design/01 is refuted: design/01_strategy.md:40 says 'Commercials (unless granted)', and the generated policy grants PIT Read on DR-ROOM-11 with the purpose 'See infrastructure and its cost once shared'. The real gap is that 'once shared' has no share step, which F-DISC-004 covers.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:346",
+   "design/01_strategy.md:40",
+   "work/seed_policy_screens.csv:76"
+  ],
+  "proposed_severity": "UX-HIGH"
+ },
+ {
+  "finding_id": "F-DISC-004",
+  "verdict": "upheld",
+  "reason": "Confirmed that the room proposal lives only in the room document and nothing on the desk publishes to it. Same root cause as F-ROOM-001; merge as the desk-to-room half.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:200-243",
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:30-36"
+  ]
+ },
+ {
+  "finding_id": "F-DISC-003",
+  "verdict": "upheld",
+  "reason": "Confirmed: sandboxView hard-codes status ready, 100 percent, 2027-01-20, an ashcombe-eval URL and a fixed data pack; it never reads the sandbox request.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:355-371"
+  ]
+ },
+ {
+  "finding_id": "F-AI-003",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DISC-003.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:355-371"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-011",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DISC-003.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:252-266",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:355-371"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-003",
+  "verdict": "upheld",
+  "reason": "Launch confirmed to record lastLaunch only. Narrow it to the launch and download simulation; the 'always ready' half merges into F-DISC-003.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:246-266",
+   "app/ui/projects/deal-room/src/app/features/room/sandbox-try.page.ts:47-60"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-002",
+  "verdict": "downgraded",
+  "reason": "Code confirmed (seedRoomFor copies the demo fixture and renames only home and brand). But a guest can only open rooms in DS_ROOM_ROOM (RoomService.guestFor -> open), and the only one is ROOM-1001, which maps to the demo document itself. So no prospect can see another client's name today. Staff can see it through assisted mode on a new pursuit room (RoomWorkspaceService:466). This is a latent defect that becomes UX-HIGH the moment F-DISC-001 is fixed. It must ship as part of that fix, not after it.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:520-560",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:127-135",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomTelemetry.java:60-75",
+   "app/db/migration/demo/V151__demo_room.sql:7",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:466"
+  ],
+  "proposed_severity": "UX-MEDIUM"
+ },
+ {
+  "finding_id": "F-ROOM-004",
+  "verdict": "upheld",
+  "reason": "Confirmed: in production useMockApi is false, so provideAppAuth binds ArxAuthProvider, whose signIn always rejects; invite.page.ts calls auth.signIn when no demo provider exists. This is separate from the staff SSO placeholder: wiring ARX for staff still gives guests no link sign-in. Environment-dependent, keep UX-HIGH.",
+  "evidence_checked": [
+   "app/ui/projects/deal-room/src/app/shell/invite/invite.page.ts:53-63",
+   "app/ui/projects/deal-room/src/app/core/auth/auth.ts",
+   "app/ui/projects/deal-room/src/app/core/auth/arx-auth.provider.ts",
+   "app/ui/projects/deal-room/src/environments/environment.ts"
+  ]
+ },
+ {
+  "finding_id": "F-TECH-001",
+  "verdict": "needs runtime",
+  "reason": "Code path confirmed: SessionBootstrap.load awaits getSession with no try/catch inside provideAppInitializer, main.ts only logs, and signInAgain reloads when useMockApi is on. Whether a 401 actually rejects the initializer (versus the interceptor swallowing it) and leaves the skeleton must be reproduced on the H2 live build. In production ARX restore returns null today, so the stuck state is a demo and live build issue until ARX lands.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/core/session/session.bootstrap.ts:24-30",
+   "app/ui/projects/studio/src/app/app.config.ts:38-46",
+   "app/ui/projects/studio/src/main.ts:5",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.ts:232-237",
+   "app/ui/projects/wc-core/src/lib/http/interceptors.ts:46-63"
+  ]
+ },
+ {
+  "finding_id": "F-DISC-002",
+  "verdict": "upheld",
+  "reason": "Confirmed: ReadinessCheck counts DS_KNW_LINE and DS_KNW_ANSWER; DS-ADM-11 registerLine writes DS_CFG_PRODUCT_LINE; DS-KNW-06 routes to library/answers.page (DS_LIB_ANSWER). No code inserts DS_KNW_LINE. The fix links cannot clear the checks.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:39-56",
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminDao.java:505-514",
+   "app/api/src/main/java/com/intellect/dealstudio/library/LibraryDao.java:93-97",
+   "app/ui/projects/studio/src/app/app.routes.ts:66"
+  ]
+ },
+ {
+  "finding_id": "F-DISC-005",
+  "verdict": "upheld",
+  "reason": "Confirmed: QUESTION_SEEDS and ACTION_SEEDS are constants keyed to demo room ids; the engagement bundle has no demo or sample label.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:20-50",
+   "app/ui/projects/studio/public/i18n/_root/engagement.json"
+  ]
+ },
+ {
+  "finding_id": "F-AI-010",
+  "verdict": "upheld",
+  "reason": "Confirmed: DEMO_EVENTS, seeds and the 'Meridian' trigger match are in code. Keep as the umbrella for engagement fixtures (merge F-DISC-005, F-BIZ-013). Part of the remediation (weights from SC-A22) is Wave 3 scope, see over-reach.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:34-50",
+   "app/api/src/main/java/com/intellect/dealstudio/engagement/EngagementService.java:230-245"
+  ]
+ },
+ {
+  "finding_id": "F-AI-005",
+  "verdict": "upheld",
+  "reason": "Confirmed: proposal-builder loads roomScope(RM-AH-2027); sandbox-request loads the same and defaults entities to the demo bank; assisted mode defaults selectedRoomId to RM-AH-2027 and opens list[0].",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/commercial/proposal-builder.page.ts:55-60",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-request.page.ts:17,27",
+   "app/ui/projects/studio/src/app/features/pursuit/assisted-mode.page.ts:151,173"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-012",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-AI-005; keep this one as it also covers assisted mode and past requests.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-request.page.ts:17,27"
+  ]
+ },
+ {
+  "finding_id": "F-PER-007",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-AI-005.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/commercial/proposal-builder.page.ts:58"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-002",
+  "verdict": "upheld",
+  "reason": "Confirmed: three of four guards are created with status 'pass' in code, the brand detail says 'extracted from' while colours come from brand(name, website), and resolveGuard flips any guard to pass with 'Verified by'. Keep UX-HIGH: the screen presents unrun checks as passed, and SC-C05 is Wave 1. The DS-STU-02 demo notice softens but does not cover this.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:175-180",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:188-197"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-005",
+  "verdict": "upheld",
+  "reason": "Confirmed: bid set-up reads DS_BID_OPPORTUNITY where STATUS=OPEN; the P0-P5 ladder lives in DS_PUR_OPPORTUNITY; roomId is read and scrubbed but never set by createRoom.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupDao.java:80-91",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:518,621,688",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:148-187"
+  ]
+ },
+ {
+  "finding_id": "F-INT-001",
+  "verdict": "upheld",
+  "reason": "Confirmed in the shell and home page per cited lines; documented in 02_architecture decision 1. Merge F-PER-003 into it.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/home/home.page.ts",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.html:9-12"
+  ]
+ },
+ {
+  "finding_id": "F-INT-003",
+  "verdict": "upheld",
+  "reason": "Confirmed for room versions (selects items[0]) and Room access (list[0] fallback); review page links carry no ?room=. The scenario of approving the wrong room is plausible but the page shows a named room selector, so treat it as risk, not proven. Same root cause as F-PER-004.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/pursuit/room-versions.page.ts:40-48",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:26-33",
+   "app/ui/projects/studio/src/app/features/room-access/room-access.page.ts:69-73"
+  ]
+ },
+ {
+  "finding_id": "F-PER-004",
+  "verdict": "upheld",
+  "reason": "Confirmed: workbench falls back to BID_DEMO.bid.ref when ?bid= is missing, with no switcher. Keep as the umbrella for record context (merge F-INT-003, F-DISC-013).",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:47,106,143"
+  ]
+ },
+ {
+  "finding_id": "F-INT-004",
+  "verdict": "upheld",
+  "reason": "Confirmed: GUIDANCE constants 5/12/18/28 GBP and approvalLevel/preservesMargin hard-code the same; the price book has its own approved limits (limitsStatus) used only by readiness.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:34-35,246-249,279-317,407-408"
+  ]
+ },
+ {
+  "finding_id": "F-INT-008",
+  "verdict": "downgraded",
+  "reason": "Workflow gaps are real in code (free-text line ref and expert, answer not written back, promote flag unread). But the expert route works end to end by hand and has no data-loss or trust risk. UX-MEDIUM fits. The suggested-expert part of the remediation is an enhancement.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:20-66",
+   "app/api/src/main/java/com/intellect/dealstudio/library/PromotionService.java:60"
+  ],
+  "proposed_severity": "UX-MEDIUM"
+ },
+ {
+  "finding_id": "F-INT-011",
+  "verdict": "downgraded",
+  "reason": "Confirmed: close-deal offers a fixed lost-reason set and preselects 'Deal Lost'; PursuitService.LOST validates the same set; the OUTCOME_REASON list differs; KnowledgeService.LINES is fixed. Screens still complete their task; impact is data quality and admin confusion. UX-MEDIUM. The preselected 'Deal Lost' is the sharpest part and should be its own acceptance criterion.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/pursuit/close-deal.page.ts:29,37",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:41",
+   "app/db/migration/common/V130__admin.sql:119-124",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:32"
+  ],
+  "proposed_severity": "UX-MEDIUM"
+ },
+ {
+  "finding_id": "F-PER-001",
+  "verdict": "upheld",
+  "reason": "Confirmed: inMenu() excludes Read; areaCapabilitiesFor() grants an area only for Work or Review screens; BUH has only Read on DS-LDR-01..03. So BUH also lacks area.leadership, which may send a direct URL to no-access (needs runtime). The fix is a scope-pack change.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/core/consoles.ts:58-90",
+   "app/ui/projects/studio/src/app/core/consoles.ts:24",
+   "work/seed_policy_screens.csv:61-63"
+  ]
+ },
+ {
+  "finding_id": "F-PER-002",
+  "verdict": "upheld",
+  "reason": "Mechanism confirmed (Read screens out of the menu by design). The 60 of 74 count rests on a static link grep that resolves routeOf constants by hand; treat the number as approximate until RUN walks it. Merge F-INT-013.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/core/consoles.ts:58-61",
+   "work/PER/persona_matrix.csv"
+  ]
+ },
+ {
+  "finding_id": "F-A11Y-001",
+  "verdict": "upheld",
+  "reason": "Confirmed at admin-workspace.page.ts:47-50: four inputs with placeholder only, no label or aria-label. Fails WCAG 1.3.1 and 4.1.2 (Level A). UX-HIGH stands. Same root cause as F-DSY-001 (legacy ps- kit), but keep separate because its user impact is distinct.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/admin/admin-workspace.page.ts:45-51"
+  ]
+ },
+ {
+  "finding_id": "F-A11Y-004",
+  "verdict": "upheld",
+  "reason": "WC_TOAST_DURATION is 6000 ms. Duplicate of F-TECH-003.",
+  "evidence_checked": [
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts:20-27"
+  ]
+ },
+ {
+  "finding_id": "F-TECH-003",
+  "verdict": "upheld",
+  "reason": "Toast duration confirmed. Keep as the umbrella; merge F-A11Y-004.",
+  "evidence_checked": [
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts:20-27"
+  ]
+ },
+ {
+  "finding_id": "F-TECH-002",
+  "verdict": "upheld",
+  "reason": "unhandledConflict$ is declared and raised in wc-core but no shell subscribes (no hit in studio or deal-room src).",
+  "evidence_checked": [
+   "app/ui/projects/wc-core/src/lib/http/api-events.ts:19-52",
+   "app/ui/projects/wc-core/src/lib/http/interceptors.ts:63"
+  ]
+ },
+ {
+  "finding_id": "F-DSY-002",
+  "verdict": "upheld",
+  "reason": "ps-input border uses var(--color-divider) = slate-100 #E3E6E8, about 1.26:1 on white, below the 3:1 of WCAG 1.4.11.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/pursuit/pursuit.scss:84-86",
+   "app/ui/projects/wc-ui/src/styles/_usage.scss:23",
+   "app/ui/projects/wc-ui/src/styles/_primitives.scss:49"
+  ]
+ },
+ {
+  "finding_id": "F-DSY-006",
+  "verdict": "upheld",
+  "reason": "--dr-brand-primary and --dr-brand-accent are set in brand.page.ts and read nowhere in deal-room or wc-ui.",
+  "evidence_checked": [
+   "app/ui/projects/deal-room/src/app/features/room/brand.page.ts:119-120"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-008",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DSY-006.",
+  "evidence_checked": [
+   "app/ui/projects/deal-room/src/app/features/room/brand.page.ts:119-120"
+  ]
+ },
+ {
+  "finding_id": "F-DISC-006",
+  "verdict": "upheld",
+  "reason": "DS_MOCK_DOMAINS lists session, reference-data, bids, meetings, rooms, library and admin only; pursuit, commercial, knowledge, engagement and sandbox calls fall through to the network in the dev and demo builds.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/core/mock/mock-domains.ts:9-24"
+  ]
+ },
+ {
+  "finding_id": "F-AI-009",
+  "verdict": "upheld",
+  "reason": "extract() calls enrichLiveMetadata(website) while the intake notice says we do not crawl websites. SC-C02 (website reading) is Wave 3, so the fetch runs ahead of scope.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:69-80",
+   "app/ui/projects/studio/public/i18n/_root/pursuit.json:32"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-004",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-AI-009.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:69-80"
+  ]
+ },
+ {
+  "finding_id": "F-INT-007",
+  "verdict": "needs runtime",
+  "reason": "Code confirms a separate hold timer and a pausable, queueable toast; the doc comment admits closing the tab sends nothing. Whether Undo can show while already too late needs a timed runtime check.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:103-104,617-648",
+   "app/ui/projects/wc-ui/src/lib/feedback/toast-queue.ts:20-27"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-010",
+  "verdict": "downgraded",
+  "reason": "One-click proposal accept with no confirmation is confirmed. The NDA claim is partly refuted: the typed name is stored as signer, but the audit event also records guestId and guestName (save() at RoomWorkspaceService:562-571), so the signed-in guest is captured. Narrow to 'accept has no confirmation; NDA shows a typed name, not the guest'.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:161-174",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:224-243",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:562-571"
+  ],
+  "proposed_severity": "UX-MEDIUM"
+ },
+ {
+  "finding_id": "F-ROOM-011",
+  "verdict": "upheld",
+  "reason": "acceptProposal checks version and accepted status only; validUntil is never compared.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:224-243"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-012",
+  "verdict": "upheld",
+  "reason": "help-panel prints screenId when showScreenId is true; the room shell does not pass showScreenId=false.",
+  "evidence_checked": [
+   "app/ui/projects/wc-ui/src/lib/shell/help-panel.component.ts:70",
+   "app/ui/projects/deal-room/src/app/shell/shell-layout.component.html:40-43"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-013",
+  "verdict": "upheld",
+  "reason": "updatedBy is set to displayName + ' (assisted)' and shown to guests.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:326",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:466"
+  ]
+ },
+ {
+  "finding_id": "F-TECH-006",
+  "verdict": "upheld",
+  "reason": "LibraryDao.holders checks VALID_TO only; AdminDao and BidSetupDao also check VALID_FROM <= CURRENT_TIMESTAMP.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/library/LibraryDao.java:134-145",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupDao.java:227",
+   "app/api/src/main/java/com/intellect/dealstudio/admin/AdminDao.java:137"
+  ]
+ },
+ {
+  "finding_id": "F-TECH-007",
+  "verdict": "upheld",
+  "reason": "One condition (empty or > 1500) returns 'Write the change you would like us to make'.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:215-217"
+  ]
+ },
+ {
+  "finding_id": "F-PER-009",
+  "verdict": "upheld",
+  "reason": "DS-KNW-11 says sales leads can generate rooms once the minimum set is in place; createRoom accepts any productLine text and never calls ReadinessCheck. Merge with F-DISC-002 cluster.",
+  "evidence_checked": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:286",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:148-187"
+  ]
+ },
+ {
+  "finding_id": "F-BIZ-008",
+  "verdict": "upheld",
+  "reason": "advance() moves P4 to P5 with only mandatory-field checks; closure details are set only in close().",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:384-394",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:437"
+  ]
+ },
+ {
+  "finding_id": "F-AI-011",
+  "verdict": "upheld",
+  "reason": "updateHandover replaces the checklist from the request body; baseline refuses only when anyMatch(not done), which is false for an empty list.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:464-505"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-006",
+  "verdict": "upheld",
+  "reason": "estimate() hard-codes GBP and the 'Switch to UK London' residency note for any non-UK region.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:387-404"
+  ]
+ },
+ {
+  "finding_id": "F-ROOM-009",
+  "verdict": "upheld",
+  "reason": "seen() records guest name and email on every view and click; no privacy or tracking wording exists in the deal-room bundles.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java:510-512",
+   "app/ui/projects/deal-room/public/i18n/_root"
+  ]
+ },
+ {
+  "finding_id": "F-DISC-007",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-BIZ-005.",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupDao.java:80-91"
+  ]
+ },
+ {
+  "finding_id": "F-AI-004",
+  "verdict": "upheld",
+  "reason": "Duplicate of F-DISC-002 (tables) plus F-PER-009 (no gating).",
+  "evidence_checked": [
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/ReadinessCheck.java:39-56"
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+{
+  "ls": {
+    "wc.prefs.anonymous": "{\"density\":\"Comfortable\",\"railCollapsed\":null,\"singleKeyShortcuts\":true,\"assistantWide\":false}",
+    "wc.prefs.DS-U-SEL": "{\"density\":\"Comfortable\",\"railCollapsed\":null,\"singleKeyShortcuts\":true,\"assistantWide\":false}"
+  },
+  "ss": {
+    "ds.demo.auth.v1": "{\"userId\":\"DS-U-SEL\",\"activeRole\":null,\"token\":\"[REDACTED]\",\"nonce\":null}"
+  }
+}

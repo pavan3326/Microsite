@@ -1,0 +1,104 @@
+[
+  {
+    "id": "S-TECH-001",
+    "title": "One problem format with codes and plain sentences, and no internals in replies",
+    "evidence": [
+      "app/api/src/main/java/com/intellect/dealstudio/common/ProblemHandler.java:26-123",
+      "app/api/src/main/java/com/intellect/dealstudio/common/ErrorCode.java:9-80",
+      "app/ui/projects/wc-core/src/lib/http/api-error.ts:191-276"
+    ],
+    "why_keep": "Every refusal reaches the UI as a typed ApiError with a code and a sentence written for people (for example 'Remove the other client's name first.'). Stack traces are never sent. Every error fix in this audit builds on it."
+  },
+  {
+    "id": "S-TECH-002",
+    "title": "Optimistic concurrency is wired end to end",
+    "evidence": [
+      "app/ui/projects/wc-api/src/lib/common/api-base.ts:36-39",
+      "app/api/docs/DEVIATIONS.md (If-Match required on approve, send, return)",
+      "app/api/src/test/java/com/intellect/dealstudio/bid/BidApiTest.java:291-295,359-363"
+    ],
+    "why_keep": "The API clients send If-Match through one helper, the service answers 412 VERSION-STALE, and eight API suites test stale versions. Approvals cannot act on text that changed under the reviewer."
+  },
+  {
+    "id": "S-TECH-003",
+    "title": "Double submits are prevented twice: busy guards in pages and one idempotency key per user action",
+    "evidence": [
+      "app/ui/projects/wc-api/src/lib/common/api-base.ts:41-81",
+      "app/ui/projects/studio/src/app/features/admin/add-person.panel.ts:20,66",
+      "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.ts:51-57",
+      "app/api/src/test/java/com/intellect/dealstudio/admin/AdminApiTest.java (addPersonIsIdempotentAndAudited)"
+    ],
+    "why_keep": "IdempotentAction keeps one key while the same request is retried and the server replays the first answer, so a slow network never adds a person or asks a question twice."
+  },
+  {
+    "id": "S-TECH-004",
+    "title": "Bulk accept has an honest undo window",
+    "evidence": [
+      "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:355-398",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:617-650",
+      "app/ui/projects/studio/src/app/features/workbench/workbench.spec.ts:193-230"
+    ],
+    "why_keep": "Approvals are held, not sent, during the undo window, flushed when the person leaves the page, and 'too late to undo' is said plainly. Tests cover each branch. Closing the tab inside the window is documented."
+  },
+  {
+    "id": "S-TECH-005",
+    "title": "Every screen loads on demand and the first load sits inside the budget",
+    "evidence": [
+      "app/ui/projects/studio/src/app/app.routes.ts:45-112,117-134",
+      "app/ui/angular.json (initial budget: warning 1.1 MB, error 1.5 MB)",
+      "app/ui/dist/studio/browser/index.html (existing 9 Dec build: 0.97 MB initial JS for studio, 0.76 MB for the room, uncompressed; not rebuilt here)"
+    ],
+    "why_keep": "Per-screen loadComponent, a capability CanMatch per screen and a static boot skeleton give a fast first paint. Keep the budget gate."
+  },
+  {
+    "id": "S-TECH-006",
+    "title": "A shared state component keeps loading, empty and error visibly different",
+    "evidence": [
+      "app/ui/projects/wc-ui/src/lib/feedback/state.component.ts:24,33-34",
+      "58 error and 13 empty wc-state uses across studio and deal-room"
+    ],
+    "why_keep": "Errors use role=alert, the rest role=status, and the rule is never blank, never 'No data'. Most load-error states sit next to a retry."
+  },
+  {
+    "id": "S-TECH-007",
+    "title": "H2 is set up to behave like Oracle where it matters, and byte limits are already handled in import and minutes",
+    "evidence": [
+      "app/api/src/main/resources/application-local.yml (MODE=Oracle, DEFAULT_NULL_ORDERING=HIGH)",
+      "app/api/src/main/java/com/intellect/dealstudio/DealStudioApplication.java:12",
+      "app/api/src/test/java/com/intellect/dealstudio/bidsetup/ImportRowsTest.java:112-117",
+      "app/api/src/main/java/com/intellect/dealstudio/meeting/MeetingService.java:696,970"
+    ],
+    "why_keep": "Shared migrations, identity columns, null ordering, UTC and a byte test with Arabic text show the team designed for Oracle. Extend the same care to the remaining validators."
+  },
+  {
+    "id": "S-TECH-008",
+    "title": "The audit trail is insert-only on both databases",
+    "evidence": [
+      "app/db/migration/oracle/V4__audit_insert_only.sql",
+      "app/db/migration/h2/V4__audit_insert_only.sql",
+      "app/api/src/test/java/com/intellect/dealstudio/bid/BidApiTest.java (auditTrailIsInsertOnly)",
+      "app/db/tools/OracleCheck.java (auditguard)"
+    ],
+    "why_keep": "A real trigger on Oracle and a Java twin on H2, tested on H2 and checkable on Oracle without changing data."
+  },
+  {
+    "id": "S-TECH-009",
+    "title": "Stand-in versus live parity and refactor replays exist",
+    "evidence": [
+      "app/ui/tools/parity/compare-standin-live.mjs:1-16",
+      "app/api/src/test/resources/db-move/pursuit/replay.py:1-12",
+      "app/_verify/room/_results.txt (236 ok lines, 9 Dec)"
+    ],
+    "why_keep": "They catch drift between the demo stand-in and the service, and proved the move from documents to tables changed no answer. Worth making CI gates."
+  },
+  {
+    "id": "S-TECH-010",
+    "title": "Refusals do not disclose what a person may not see",
+    "evidence": [
+      "app/api/docs/DEVIATIONS.md (meetings answer 404, not 403)",
+      "app/ui/projects/studio/src/app/app.routes.ts:28-31,184-193",
+      "app/api/src/test/java/com/intellect/dealstudio/room/RoomApiTest.java (aGuestSeesOnlyTheirOwnRoom)"
+    ],
+    "why_keep": "A guest asking for another room, or a person asking for a meeting they did not attend, gets 'not found'. Unknown and forbidden screens share one neutral page."
+  }
+]

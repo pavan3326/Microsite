@@ -1,0 +1,652 @@
+[
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "Link Pipeline from the BUH Home card.",
+  "shared_component": "Policy generator and consoles.ts",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "Sign in as the BUH demo card. Rail shows Home, Sales lead workspace, Deal desk. /leadership opens only by typing it.",
+  "id": "F-PER-001",
+  "title": "The BU head has no Leadership console: pipeline and outcomes are Read with no way in",
+  "class": "Business requirement gap",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "module": "C06 Leadership command centre",
+  "screens": [
+   "DS-LDR-01",
+   "DS-LDR-02",
+   "DS-LDR-03",
+   "DS-HOM-01"
+  ],
+  "personas": [
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-H01",
+   "UJ-E09"
+  ],
+  "actual": "BUH holds Read on DS-LDR-01, DS-LDR-02 and DS-LDR-03. The rail and Home show only Work and Review screens, so BUH gets Sales lead workspace (Bid or no bid) and Deal desk (Price book, Discounts) and no Leadership entry. All 12 of BUH Read grants have no link in.",
+  "expected": "The brief centres leadership seeing prospects, value by country and engagement (03_persona_journeys.md:19). B1 See the pipeline is slice 1 (03_persona_journeys.md:89). The policy names BUH as the person the Pipeline screen is for.",
+  "source_requirement": "design/03_persona_journeys.md:19,89; seed_policy_screens DS-LDR-01 purpose for BUH; UJ-H01",
+  "ux_principle": "Match between the system and the user job; recognition rather than recall",
+  "user_impact": "The BU head lands on Home with three approval links and must know a typed address to see the pipeline.",
+  "business_impact": "The leadership view the brief asked for is built but hidden from its main audience.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/policy/policy.generated.ts:1475-1490",
+   "app/ui/projects/studio/src/app/core/consoles.ts:62-89",
+   "app/ui/projects/studio/src/app/core/session/service-session.ts:73"
+  ],
+  "code_refs": [
+   "core/consoles.ts inMenu()",
+   "core/consoles.ts areaCapabilitiesFor()"
+  ],
+  "root_cause": "The menu rule puts only Work and Review screens on the rail, and the policy gives BUH Read on the screens built for them.",
+  "remediation": "Give BUH Review on DS-LDR-01 in the scope pack (the policy is generated), or let a console whose screens are all Read for a persona appear on the rail with its Read screens listed.",
+  "acceptance_criteria": "Signed in as BUH, the rail shows Leadership and Pipeline opens in one click.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "Global search (header search is switched off today).",
+  "shared_component": "Console menu in nav.config.ts",
+  "complexity": "M",
+  "regression_risk": "L",
+  "repro": "Sign in as SEL. No screen links to /presales/ds-bid-11 or /sandbox/ds-sbx-03.",
+  "id": "F-PER-002",
+  "title": "60 of 74 studio Read grants have no entry point, because the records they belong to do not link to them",
+  "class": "Implementation inconsistency",
+  "severity": "UX-HIGH",
+  "confidence": "Medium",
+  "module": "Navigation",
+  "screens": [
+   "DS-BID-01",
+   "DS-BID-11",
+   "DS-DSK-02",
+   "DS-DSK-03",
+   "DS-SBX-03",
+   "DS-ENB-01",
+   "DS-KNW-07",
+   "DS-KNW-08",
+   "DS-SEL-05",
+   "DS-BID-12",
+   "DS-KNW-11"
+  ],
+  "personas": [
+   "SEL",
+   "BID",
+   "FAP",
+   "COM",
+   "BUH",
+   "PLA",
+   "OPS",
+   "ADM",
+   "SEC",
+   "CED",
+   "FNL",
+   "TEC",
+   "PRV",
+   "SIZ",
+   "LEG",
+   "SBO",
+   "RGO",
+   "SOP"
+  ],
+  "journeys": [
+   "UJ-C13",
+   "UJ-C16",
+   "UJ-D02",
+   "UJ-D11",
+   "UJ-F01"
+  ],
+  "actual": "Read screens stay out of the menu and are meant to open from their record (consoles.ts:61, app.routes.ts:21-26). Our static link graph finds cross-screen links only within bid set-up, meetings, engagement, pursuit and readiness. SEL cannot reach Submission blockers, Bid cockpit, Pricing, Discounts, Sandbox lifetime, Playbooks, Proof or Media. TEC, PRV, SIZ and LEG cannot reach the bid plan and due date. ADM and SEC cannot reach Read screens inside their own console.",
+  "expected": "Each Read purpose in the policy states a need, for example SEL: See what still blocks submission (DS-BID-11), See when your prospect sandbox expires (DS-SBX-03), Prepare for a call (DS-ENB-01).",
+  "source_requirement": "seed_policy_screens persona_purposes for each Read grant; design/03_persona_journeys.md S6 (line 58)",
+  "ux_principle": "Visibility of system status; recognition rather than recall",
+  "user_impact": "People told the product supports a need find no path to it. Typed addresses work, which nobody will know.",
+  "business_impact": "Cross-role visibility (the sales lead sees bid status, approvers see context) is the point of one shared studio.",
+  "evidence": [
+   "assessment/ux-excellence/work/PER/persona_matrix.csv (read_unreachable_no_entry_point)",
+   "app/ui/projects/studio/src/app/core/consoles.ts:61-63",
+   "app/ui/projects/studio/src/app/app.routes.ts:21-31"
+  ],
+  "code_refs": [
+   "features/**/*.html routerLink",
+   "features/**/*.ts router.navigate"
+  ],
+  "root_cause": "The menu rule was applied before the record pages that should carry the links were built.",
+  "remediation": "For each Read grant, decide the owning record and add a link there, or show Read screens in the console menu under a quieter See also group. Keep the generator as the single source.",
+  "acceptance_criteria": "Every Read grant in the policy is reachable in two clicks or fewer from a screen the persona can open, checked by a generated test.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "Turn on header notifications for approvals only.",
+  "shared_component": "Home card component",
+  "complexity": "M",
+  "regression_risk": "L",
+  "repro": "Sign in as any studio persona and compare Home.",
+  "id": "F-PER-003",
+  "title": "Studio Home is the same link list for every role, not the documented role landing or My work strip",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-HOM-01",
+  "screens": [
+   "DS-HOM-01"
+  ],
+  "personas": [
+   "SEL",
+   "FNL",
+   "TEC",
+   "PRV",
+   "BID",
+   "COM",
+   "FAP",
+   "BUH",
+   "PLP",
+   "SEC",
+   "CED"
+  ],
+  "journeys": [
+   "UJ-C13",
+   "UJ-D06",
+   "UJ-D07",
+   "UJ-D08",
+   "UJ-E03"
+  ],
+  "actual": "Every internal persona lands on /home, which lists their Work and Review screens with one line each. No counts, no items waiting, no approvals queue. Header notifications, search and assistant are switched off. Approvers have review items split across consoles: BUH in C02 and C05, FAP in C03 and C04, PLP across C08 and C11.",
+  "expected": "01_strategy.md:24-33 gives each role a landing (bid cockpit for BID, submission review for FAP, review queue for PRV, deal view for SEL). 02_architecture.md decision 1: a My work strip on Home gathers a person lines across bids.",
+  "source_requirement": "design/01_strategy.md:24-33; design/02_architecture.md decision 1",
+  "ux_principle": "Visibility of system status; minimise memory load",
+  "user_impact": "Each person has to open each screen to find out whether anything needs them. Approvers have no single place to see what waits on them.",
+  "business_impact": "Approvals slow down, which matters most in the 3 to 7 day bid window (01_strategy.md:10).",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/home/home.page.ts:12-16,65-71",
+   "app/ui/projects/studio/src/app/app.routes.ts:15-19",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.html:9-12"
+  ],
+  "code_refs": [
+   "features/home/home.page.ts"
+  ],
+  "root_cause": "Home was built as a scaffold to be replaced by each persona start page (home.page.ts:16).",
+  "remediation": "Add a My work strip on Home fed by existing counts: workbench Needs you, actions due, approvals waiting (room, discount, decision, submission, release). Land each role on its documented start screen once built.",
+  "acceptance_criteria": "A FAP with a room in review and a bid awaiting sign-off sees both, with counts, on Home.",
+  "disposition": "Partially satisfied",
+  "action": "Extend shared component"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "Keep the picker but remember the last choice.",
+  "shared_component": "BidPicker extended into a bid header",
+  "complexity": "M",
+  "regression_risk": "M",
+  "repro": "Create a second bid in DS-BID-01. Open Presales > Workbench from the menu: BID-2027-001 loads.",
+  "id": "F-PER-004",
+  "title": "Bid context is lost on every menu move, and three different patterns choose the bid",
+  "class": "Implementation inconsistency",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "module": "C04 Presales workbench",
+  "screens": [
+   "DS-BID-01",
+   "DS-BID-02",
+   "DS-BID-03",
+   "DS-BID-04",
+   "DS-BID-06",
+   "DS-BID-08",
+   "DS-BID-09",
+   "DS-BID-10",
+   "DS-BID-11",
+   "DS-BID-12",
+   "DS-BID-13"
+  ],
+  "personas": [
+   "BID",
+   "FNL",
+   "TEC",
+   "SIZ",
+   "LEG",
+   "PRV",
+   "COM",
+   "FAP"
+  ],
+  "journeys": [
+   "UJ-D02",
+   "UJ-D06",
+   "UJ-D08",
+   "UJ-D11"
+  ],
+  "actual": "The bid lives only in ?bid= on the address. Menu links carry no bid. Seven screens show a picker and ask again. Submission shows a dropdown that defaults to the demo bid. The workbench silently loads the demo bid and has no switcher at all.",
+  "expected": "02_architecture.md decision 1: the bid is the workspace; everything lives inside one bid (Overview, Requirements, Kit, Room, Commercial).",
+  "source_requirement": "design/02_architecture.md decision 1",
+  "ux_principle": "Consistency and standards; user control",
+  "user_impact": "With two live bids, a functional lead opening Workbench from the menu works on the wrong bid without being told. A bid manager re-picks the bid on each screen.",
+  "business_impact": "Answers could be worked on the wrong bid under deadline.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:143",
+   "app/ui/projects/studio/src/app/features/submission/submission.page.ts:66",
+   "app/ui/projects/studio/src/app/features/submission/submission.page.html:3-10",
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-picker.component.ts:15-20",
+   "app/ui/projects/studio/src/app/features/bid-workbench/bid-cockpit.page.ts:125-128"
+  ],
+  "code_refs": [
+   "BID_DEMO.bid.ref fallback"
+  ],
+  "root_cause": "Each slice solved bid choice locally; the demo-bid fallback was left in two places.",
+  "remediation": "One bid context for C04: remember the last bid, show it in the page header with a switcher, carry it on menu links, and remove the demo-bid fallback.",
+  "acceptance_criteria": "After choosing a bid once, every C04 screen opens on it and says which bid it is; no screen falls back to a seeded bid.",
+  "disposition": "Genuine current-release gap",
+  "action": "Extend shared component"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "OpportunityOption model",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-005",
+  "title": "Bid set-up re-asks what is already known and does not see the bid decision",
+  "class": "Confirmed usability friction",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-BID-01",
+  "screens": [
+   "DS-SEL-05",
+   "DS-BID-01"
+  ],
+  "personas": [
+   "BID",
+   "SEL",
+   "BUH"
+  ],
+  "journeys": [
+   "UJ-D01",
+   "UJ-D02"
+  ],
+  "actual": "SEL records the RFP due date on DS-SEL-05; BID types it again on DS-BID-01. The template carries ownerRole for each section and the code comment says owners are proposed, but every owner starts empty. Any open opportunity can get a bid with no recorded or agreed decision. BID cannot reach the decision screen.",
+  "expected": "01_strategy.md:11: sections and owners are a template, not set up by hand each time. DS-SEL-05 purpose for BID: See the decision and due date before set-up. UJ-D01: decision recorded at the P2 to P3 gate.",
+  "source_requirement": "design/01_strategy.md:11; seed_policy_screens DS-SEL-05; UJ-D01",
+  "ux_principle": "Error prevention; do not ask twice",
+  "user_impact": "About 15 inputs where 6 owners and the due date could come prefilled.",
+  "business_impact": "Bids can start before the go decision; owners picked by hand under time pressure.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/pursuit/bid-decision.page.ts:30-36,62-71",
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:147-160,249-255",
+   "app/api/src/main/java/com/intellect/dealstudio/bidsetup/BidSetupService.java:100-120",
+   "app/ui/projects/wc-api/src/lib/domains/bid-setup/bid-setup.models.ts:16-31"
+  ],
+  "code_refs": [
+   "pickTemplate()",
+   "BidSetupService.options()"
+  ],
+  "root_cause": "Bid decision and bid set-up were built as separate slices with no shared opportunity data.",
+  "remediation": "Send the decision and RFP due date with each opportunity option; prefill the due date; propose owners from ownerRole; show the decision on the set-up review step; let the PO decide whether an agreed decision is required.",
+  "acceptance_criteria": "On a decided opportunity, BID-01 opens with the due date and six proposed owners filled and the decision visible.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Both",
+  "alternatives": "Hide New room until the bridge exists, and say so.",
+  "shared_component": "",
+  "complexity": "L",
+  "regression_risk": "M",
+  "repro": "Create a room on DS-STU-01, publish via FAP, open Room access: the new room is not listed. (Static reading; runtime not verified by this workstream.)",
+  "id": "F-PER-006",
+  "title": "A room made in New room never becomes a room a prospect can enter",
+  "class": "Confirmed defect",
+  "severity": "UX-BLOCKER",
+  "confidence": "Medium",
+  "module": "C03 Deal studio and C02 Room access",
+  "screens": [
+   "DS-STU-01",
+   "DS-STU-02",
+   "DS-SEL-01",
+   "DR-ROOM-01"
+  ],
+  "personas": [
+   "SEL",
+   "FAP",
+   "PBE",
+   "PSP",
+   "PIT",
+   "PPR"
+  ],
+  "journeys": [
+   "UJ-C01",
+   "UJ-C02",
+   "UJ-C03",
+   "UJ-C04"
+  ],
+  "actual": "New room writes to DS_PUR_ROOM. Room access and the room app read DS_ROOM_ROOM, which only the demo seed fills. Publishing sets a placeholder share URL. Check and send links to Room access without the room, so Room access opens the first room in its own list.",
+  "expected": "The brief opening move: a private branded microsite is generated in seconds, then approved and sent with expiring credentials (03_persona_journeys.md:16,53).",
+  "source_requirement": "design/03_persona_journeys.md:16,53; UJ-C01 to UJ-C04",
+  "ux_principle": "Task completion; visibility of status",
+  "user_impact": "A sales lead can create, guard, send and get approval for a room and then has no way to invite anyone to it.",
+  "business_impact": "Track 1, the brief first build (03_persona_journeys.md:41), does not close end to end.",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitDao.java:269-279",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:149-185,203-218",
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomSellerService.java:100-114",
+   "app/db/migration/demo/V151__demo_room.sql",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.html:30-31",
+   "app/ui/projects/studio/src/app/features/room-access/room-access.page.ts:69-72"
+  ],
+  "code_refs": [
+   "PursuitDao.insertRoom",
+   "RoomDao.rooms"
+  ],
+  "root_cause": "Two room stores from two slices with no bridge.",
+  "remediation": "On publish, create or link the DS_ROOM_ROOM room (or merge the stores), and carry ?room= on the Check and send to Room access link.",
+  "acceptance_criteria": "A room published from New room appears in Room access, takes an invite, and opens in the room app for the invited guest.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "Room context, same as F-PER-006",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-007",
+  "title": "Pricing and Sandbox request are fixed to one seeded room",
+  "class": "Implementation inconsistency",
+  "severity": "UX-HIGH",
+  "confidence": "High",
+  "module": "C05 Deal desk and C02",
+  "screens": [
+   "DS-DSK-02",
+   "DS-SEL-07"
+  ],
+  "personas": [
+   "COM",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-E02",
+   "UJ-F01"
+  ],
+  "actual": "Both pages load room RM-AH-2027 by constant. The sandbox request also prefills entities with the demo bank name. There is no way to choose another room or a bid.",
+  "expected": "DS-DSK-02 COM purpose: Price from the selection or bid. DS-SEL-07 SEL purpose: Request a sandbox from the selection. UJ-F01: raise from the selection.",
+  "source_requirement": "seed_policy_screens DS-DSK-02, DS-SEL-07; UJ-E02; UJ-F01",
+  "ux_principle": "User control; match to the real task",
+  "user_impact": "Any second deal cannot be priced or sandboxed.",
+  "business_impact": "The commercial and sandbox steps of Track 1 work only in the demo story.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/commercial/proposal-builder.page.ts:58",
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-request.page.ts:21,44"
+  ],
+  "remediation": "Take the room from ?room= (as Room access does) with a room switcher, and the bid from ?bid= for bid pricing.",
+  "acceptance_criteria": "Opened from a room, both pages work on that room; opened from the menu, they ask which room.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-008",
+  "title": "The sales lead is never told the sandbox is ready, and is asked for a Day 0 date too early",
+  "class": "Confirmed usability friction",
+  "severity": "UX-MEDIUM",
+  "confidence": "Medium",
+  "module": "C02 and C07",
+  "screens": [
+   "DS-SEL-07",
+   "DS-SEL-02",
+   "DS-SBX-03"
+  ],
+  "personas": [
+   "SEL",
+   "OPS"
+  ],
+  "journeys": [
+   "UJ-F01",
+   "UJ-F02"
+  ],
+  "actual": "After the request the page says it is recorded. OPS marks ready on DS-SBX-02. Header notifications are off, My day has no sandbox item, and Sandbox lifetime (SEL Read) has no entry point. The request form asks for a Day 0 target date.",
+  "expected": "S3: approve, send to the sandbox team, get ready with the URL (03_persona_journeys.md:55). Day 0 is a post-win step (03_persona_journeys.md:22,59).",
+  "source_requirement": "design/03_persona_journeys.md:22,55,59",
+  "ux_principle": "Visibility of system status; progressive disclosure",
+  "user_impact": "The SEL has to ask OPS or check the room to learn the sandbox is up.",
+  "business_impact": "Delay between ready and the prospect trying it.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/commercial/sandbox-request.page.html",
+   "app/ui/projects/studio/src/app/features/engagement/seller-workspace.page.html",
+   "app/ui/projects/studio/src/app/shell/shell-layout.component.html:9"
+  ],
+  "remediation": "Show sandbox status on My day and link to Sandbox lifetime; move the Day 0 target to Handover.",
+  "acceptance_criteria": "When OPS marks ready, the SEL sees it on My day with the expiry date.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-009",
+  "title": "Readiness says rooms are gated on it, but New room accepts any typed product line",
+  "class": "Documentation discrepancy",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-KNW-11 and DS-STU-01",
+  "screens": [
+   "DS-KNW-11",
+   "DS-STU-01"
+  ],
+  "personas": [
+   "PLA",
+   "PLP",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-B13",
+   "UJ-C01"
+  ],
+  "actual": "DS-KNW-11 tells the line owners that sales leads can generate rooms once the minimum set is in place. New room takes product line as free text and createRoom never checks readiness. DS-KNW-11 has no preview as each prospect role, which is PLP purpose there.",
+  "expected": "03_persona_journeys.md:135: sales leads can only generate rooms (the doc says sellers) for a line once the minimum set is in place; a preview shows a sample room before anything is published.",
+  "source_requirement": "design/03_persona_journeys.md:135,139; DS-KNW-11 PLP purpose",
+  "ux_principle": "Trust and honesty of system claims",
+  "user_impact": "Owners believe the gate protects prospects; sales leads can make a room for an unready or misspelt line.",
+  "business_impact": "Rooms can show incomplete content to a prospect.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:286",
+   "app/ui/projects/studio/src/app/features/pursuit/intake-wizard.page.html:70-73",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:149-185"
+  ],
+  "remediation": "Make product line a pick list of published lines and refuse others on the server; add preview by role to DS-KNW-11, or soften the text until then.",
+  "acceptance_criteria": "A line with a failed check is not offered on New room, and the service refuses it.",
+  "disposition": "Genuine current-release gap",
+  "action": "Introduce missing capability"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-010",
+  "title": "Kit readiness sits outside the submission check the final approver signs",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-BID-11 and DS-BID-12",
+  "screens": [
+   "DS-BID-11",
+   "DS-BID-12",
+   "DS-KNW-01"
+  ],
+  "personas": [
+   "FAP",
+   "BID"
+  ],
+  "journeys": [
+   "UJ-D11"
+  ],
+  "actual": "The six submission checks cover lines only. The kit page tracks eight parts by typed filename and a manual status. FAP has Read on the kit but no link from Submission. Company documents held on DS-KNW-01 are not offered to the kit.",
+  "expected": "UJ-D11: the kit passes the submission check and is signed off. DS-BID-12 FAP purpose: Check the kit. DS-KNW-01 BID purpose: Pick annexures for a kit.",
+  "source_requirement": "UJ-D11; seed_policy_screens DS-BID-12, DS-KNW-01",
+  "ux_principle": "Error prevention",
+  "user_impact": "FAP can sign off a response whose kit is incomplete without seeing it.",
+  "business_impact": "Risk of an incomplete formal submission.",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/submission/SubmissionCheck.java:61-66",
+   "app/ui/projects/studio/src/app/features/bid-workbench/kit-assembly.page.ts:20-60"
+  ],
+  "remediation": "Add kit readiness as a seventh check with a link to the kit; let kit parts pick from DS-KNW-01.",
+  "acceptance_criteria": "Submission shows the kit check and blocks sign-off while a part is not ready.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-011",
+  "title": "Approval dead ends: executive discounts have no approver, and the BU head can only agree a bid decision",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-DSK-03 and DS-SEL-05",
+  "screens": [
+   "DS-DSK-03",
+   "DS-SEL-05"
+  ],
+  "personas": [
+   "COM",
+   "BUH",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-E03",
+   "UJ-D01"
+  ],
+  "actual": "COM may request up to 18%. Above BU authority the request is executive level; BUH sees a wait note and cannot approve, and no persona can. It stays pending. On DS-SEL-05 BUH has Agree only, no return or disagree.",
+  "expected": "UJ-E03: the matrix picks the approver; approve or reject with reason. DS-SEL-05 BUH purpose: Agree bid or no bid.",
+  "source_requirement": "UJ-E03; seed_policy_screens DS-SEL-05",
+  "ux_principle": "User control and freedom; no dead ends",
+  "user_impact": "A deal waits on an approval nobody can give. A BU head who disagrees has no way to say so in the tool.",
+  "business_impact": "Stalled proposals; decisions recorded outside the tool.",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/commercial/CommercialService.java:169,200-201",
+   "app/ui/projects/studio/src/app/features/commercial/discount-approval.page.html:32,45-46",
+   "app/ui/projects/studio/src/app/features/pursuit/bid-decision.page.html:88-97"
+  ],
+  "remediation": "Until an executive chain exists, cap COM requests at BU authority with a clear message, or make the executive approver configurable. Add Return with a note on the bid decision.",
+  "acceptance_criteria": "No request can be created that no one can decide; BUH can return a bid recommendation with a note.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Studio",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "M",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-012",
+  "title": "Room intake misses region and the opportunity, and takes the RFP as a filename",
+  "class": "Business requirement gap",
+  "severity": "UX-MEDIUM",
+  "confidence": "High",
+  "module": "DS-STU-01",
+  "screens": [
+   "DS-STU-01"
+  ],
+  "personas": [
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-C01",
+   "UJ-C06"
+  ],
+  "actual": "Intake asks account, website, colours, product line (text), engagement type, template, expiry, RFP filename (text) and notes. No region, no link to the lead or opportunity, no file upload. The service registers every new room as region UK.",
+  "expected": "S1: enter prospect, website, type, region, needs, optional RFP, template (03_persona_journeys.md:53). UJ-C01 includes region.",
+  "source_requirement": "design/03_persona_journeys.md:53; UJ-C01",
+  "ux_principle": "Match to the real task",
+  "user_impact": "Region-driven content (team by region, residency) cannot follow from intake; rooms and opportunities stay unconnected.",
+  "business_impact": "Pipeline value in rooms (B1) cannot be joined to rooms made this way.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/pursuit/intake-wizard.page.ts:17-28,71-83",
+   "app/ui/projects/studio/src/app/features/pursuit/intake-wizard.page.html:105-114",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitDao.java:135-144"
+  ],
+  "remediation": "Start New room from a lead (prefill account, region, line) and add a real RFP upload that feeds the light RFP block.",
+  "acceptance_criteria": "A room made from a lead carries its region and opportunity reference.",
+  "disposition": "Genuine current-release gap",
+  "action": "Refine"
+ },
+ {
+  "env": "Static analysis",
+  "application": "Both",
+  "alternatives": "",
+  "shared_component": "",
+  "complexity": "S",
+  "regression_risk": "L",
+  "repro": "",
+  "id": "F-PER-013",
+  "title": "Two personas have Work screens they cannot reach: the prospect IT evaluator (sandbox keys) and the existing client",
+  "class": "Future capability",
+  "severity": "UX-LOW",
+  "confidence": "High",
+  "module": "DS-SBX-04, DR-ROOM-14, DR-ROOM-15",
+  "screens": [
+   "DS-SBX-04",
+   "DR-ROOM-14",
+   "DR-ROOM-15"
+  ],
+  "personas": [
+   "PIT",
+   "EXC",
+   "OPS",
+   "SEL"
+  ],
+  "journeys": [
+   "UJ-F04",
+   "UJ-G02",
+   "UJ-G03"
+  ],
+  "actual": "DS-SBX-04 is a studio screen whose Work persona is PIT, a guest with no studio sign-in; its only other persona, OPS, holds Read with no entry point, so nobody reaches it by navigation. DR-ROOM-14 and 15 are not routed and EXC has no capability. The room app does not mention keys.",
+  "expected": "Known placeholder list (METHOD.md). UJ-F04 gives developers a kit; G slice is later (03_persona_journeys.md:59, slice L).",
+  "source_requirement": "METHOD.md known placeholders; UJ-F04; design/03_persona_journeys.md:59",
+  "ux_principle": "Honest scope",
+  "user_impact": "None today for prospects (the screen is invisible). The studio screen labels itself as issuing keys, which may mislead an internal viewer.",
+  "business_impact": "Low for this release; the room needs a keys page when F04 is in scope.",
+  "evidence": [
+   "app/ui/projects/studio/src/app/policy/policy.generated.ts:1457",
+   "app/ui/projects/deal-room/src/app/core/capabilities.ts",
+   "app/ui/projects/deal-room/src/app/core/consoles.ts:9-11",
+   "app/ui/projects/studio/src/app/features/enablement/developer-kit.page.ts"
+  ],
+  "remediation": "Move the PIT purpose to a room screen when F04 is scheduled; until then mark DS-SBX-04 as roadmap for OPS. Keep EXC as roadmap.",
+  "acceptance_criteria": "Policy has no Work grant on a screen in an app the persona cannot sign in to.",
+  "disposition": "Future evolution",
+  "action": "Defer"
+ }
+]

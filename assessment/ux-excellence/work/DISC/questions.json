@@ -1,0 +1,50 @@
+[
+ {
+  "id": "Q-DISC-001",
+  "question": "Should approving a room on DS-STU-02 create a room prospects can open in this release, or is the seeded demo room the agreed pilot scope?",
+  "why_open": "Decides whether F-DISC-001 is a blocker or a labelled limitation.",
+  "related": [
+   "F-DISC-001"
+  ]
+ },
+ {
+  "id": "Q-DISC-002",
+  "question": "Which store is canonical for product lines and answers: the admin and library tables, or the knowledge workspace tables?",
+  "why_open": "Readiness, the bid matcher and the knowledge screens read different ones.",
+  "related": [
+   "F-DISC-002"
+  ]
+ },
+ {
+  "id": "Q-DISC-003",
+  "question": "Where should the IT evaluator get sandbox keys: a technical page in the room, or a request that OPS fulfils?",
+  "why_open": "Policy gives PIT Work on a staff screen.",
+  "related": [
+   "F-DISC-008"
+  ]
+ },
+ {
+  "id": "Q-DISC-004",
+  "question": "Is the static demo build meant to cover the whole studio, or only the bid and meeting slice?",
+  "why_open": "Decides whether to add mocks or narrow the claim.",
+  "related": [
+   "F-DISC-006"
+  ]
+ },
+ {
+  "id": "Q-DISC-005",
+  "question": "Should the six governance screens take effect this release, or ship with a visible \"recorded, not yet applied\" note?",
+  "why_open": "Scope call between engine work and honest labelling.",
+  "related": [
+   "F-DISC-009"
+  ]
+ },
+ {
+  "id": "Q-DISC-006",
+  "question": "Are pursuit opportunities and bid opportunities meant to be one register?",
+  "why_open": "Two tables today; the bid decision does not reach bid set-up.",
+  "related": [
+   "F-DISC-007"
+  ]
+ }
+]

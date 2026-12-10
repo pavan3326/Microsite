@@ -1,0 +1,71 @@
+DS-ADM-03 ADM true 4159 /admin/ds-adm-03?demoUser=adm h1= Lists cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-04 ADM true 3872 /admin/ds-adm-04?demoUser=adm h1= Workflow & approval chain designer cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-05 ADM true 3850 /admin/ds-adm-05?demoUser=adm h1= Languages & terminology register cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-06 MKT true 4116 /admin/ds-adm-06?demoUser=mkt h1= Notification & communication templates cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-07 ADM true 4142 /admin/ds-adm-07?demoUser=adm h1= Integration hub & health board cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-08 ADM true 4879 /admin/ds-adm-08?demoUser=adm h1= Configuration release cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-09 SOP true 3992 /admin/ds-adm-09?demoUser=sop h1= Bank response-scale library cons 0 fail 0 {"moderate":1} ovf false
+DS-ADM-10 SEC true 4127 /admin/ds-adm-10?demoUser=sec h1= Audit search & evidence export cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-01 CED true 5512 /knowledge/ds-knw-01?demoUser=ced h1= Shared corporate annexures cons 0 fail 0 {"critical":2,"moderate":1} ovf false
+DS-ADM-11 ADM true 5279 /admin/ds-adm-11?demoUser=adm h1= Product lines cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-02 PLA true 4085 /knowledge/ds-knw-02?demoUser=pla h1= Standard upload template (non-MSOCK) cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-03 CED true 4326 /knowledge/ds-knw-03?demoUser=ced h1= Release diff review cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-04 CED true 5136 /knowledge/ds-knw-04?demoUser=ced h1= Journey curation cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-05 CED true 4837 /knowledge/ds-knw-05?demoUser=ced h1= Feature catalogue curation cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-06 CED true 4358 /knowledge/ds-knw-06?demoUser=ced h1= Answer library cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-07 CED true 4389 /knowledge/ds-knw-07?demoUser=ced h1= Proof library cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-08 CED true 4574 /knowledge/ds-knw-08?demoUser=ced h1= Collateral & media assets cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-DSK-01 CMO true 4545 /deal-desk/ds-dsk-01?demoUser=cmo h1= Price book & discount limits cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-09 CED true 5611 /knowledge/ds-knw-09?demoUser=ced h1= Template & page-block library cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-SBX-01 SBO true 6582 /sandbox/ds-sbx-01?demoUser=sbo h1= Sandbox mapping cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-10 RGO true 5572 /knowledge/ds-knw-10?demoUser=rgo h1= Team by region cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-11 PLA true 5638 /knowledge/ds-knw-11?demoUser=pla h1= Readiness check & publish line version cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-12 CED true 5227 /knowledge/ds-knw-12?demoUser=ced h1= Library health cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-KNW-13 CED true 5686 /knowledge/ds-knw-13?demoUser=ced h1= Promote bid answers cons 0 fail 0 {"moderate":1} ovf false
+DS-KNW-14 CED true 7450 /knowledge/ds-knw-14?demoUser=ced h1= Content performance cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-STU-01 SEL true 6538 /deal-studio/ds-stu-01?demoUser=sel h1= Quick microsite intake cons 0 fail 0 {"serious":1,"moderate":2} ovf false
+DS-STU-02 SEL true 5405 /deal-studio/ds-stu-02?demoUser=sel h1= Microsite review & approval cons 0 fail 0 {"moderate":2} ovf false
+DS-STU-03 SEL true 5053 /deal-studio/ds-stu-03?demoUser=sel h1= Microsite versions cons 0 fail 0 {"moderate":2} ovf false
+DS-STU-04 MKT true 5298 /deal-studio/ds-stu-04?demoUser=mkt h1= Campaign and event rooms cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-01 SEL true 5526 /sales/ds-sel-01?demoUser=sel h1= Buying-team access cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-02 SEL true 5737 /sales/ds-sel-02?demoUser=sel h1= My day cons 0 fail 0 {"serious":1,"moderate":5} ovf true
+DS-SEL-03 SEL true 7226 /sales/ds-sel-03?demoUser=sel h1= Assisted mode cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-04 SEL true 4371 /sales/ds-sel-04?demoUser=sel h1= Leads & P0–P5 opportunities cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-05 SEL true 4601 /sales/ds-sel-05?demoUser=sel h1= Bid / No-Bid & strategy call cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-06 SEL true 4739 /sales/ds-sel-06?demoUser=sel h1= Close opportunity (P5) cons 0 fail 0 {"moderate":2} ovf false
+DS-SEL-07 SEL true 4673 /sales/ds-sel-07?demoUser=sel h1= Sandbox request cons 0 fail 0 {"moderate":2} ovf false
+DS-SEL-08 SEL true 4274 /sales/ds-sel-08?demoUser=sel h1= Delivery handover cons 0 fail 0 {"moderate":1} ovf false
+DS-SEL-09 SEL true 4316 /sales/ds-sel-09?demoUser=sel h1= Prospect brief cons 0 fail 0 {"moderate":5} ovf true
+DS-BID-01 BID true 4397 /presales/ds-bid-01?demoUser=bid&bid=BID-2027-002 h1= Northgate Mutual Bank cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-02 BID true 4398 /presales/ds-bid-02?demoUser=bid&bid=BID-2027-002 h1= Northgate Mutual Bank cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-03 FNL true 5075 /presales/ds-bid-03?demoUser=fnl&bid=BID-2027-002 h1= Client reporting refresh cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-04 FNL true 4333 /presales/ds-bid-04?demoUser=fnl&bid=BID-2027-002 h1= Client reporting refresh cons 0 fail 0 {"critical":1,"minor":1,"serious":1,"moderate":1} ovf false
+DS-BID-05 FNL true 4659 /presales/ds-bid-05?demoUser=fnl&bid=BID-2027-002 h1= Client reporting refresh cons 0 fail 0 {"critical":1,"minor":1,"serious":1,"moderate":1} ovf false
+DS-BID-06 FNL true 4348 /presales/ds-bid-06?demoUser=fnl&bid=BID-2027-002 h1= Ask an expert cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-07 COM true 4188 /presales/ds-bid-07?demoUser=com&bid=BID-2027-002 h1= Client reporting refresh cons 0 fail 0 {"minor":1,"serious":1,"moderate":2} ovf false
+DS-BID-08 BID true 4899 /presales/ds-bid-08?demoUser=bid&bid=BID-2027-002 h1= Bid cockpit cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-09 TEC true 4617 /presales/ds-bid-09?demoUser=tec&bid=BID-2027-002 h1= Technical proposal, sizing & deviations cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-10 BID true 5048 /presales/ds-bid-10?demoUser=bid&bid=BID-2027-002 h1= Pre-bid questions cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-11 BID true 6522 /presales/ds-bid-11?demoUser=bid&bid=BID-2027-002 h1= Northgate Mutual Bank cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-12 BID true 5122 /presales/ds-bid-12?demoUser=bid&bid=BID-2027-002 h1= Kit assembly cons 0 fail 0 {"moderate":1} ovf false
+DS-BID-13 BID true 5275 /presales/ds-bid-13?demoUser=bid&bid=BID-2027-002 h1= Clarifications after submission cons 0 fail 0 {"moderate":1} ovf false
+DS-DSK-02 COM true 7435 /deal-desk/ds-dsk-02?demoUser=com h1= Proposal builder cons 0 fail 0 {"moderate":2} ovf false
+DS-DSK-03 COM true 5117 /deal-desk/ds-dsk-03?demoUser=com h1= Discount approvals cons 0 fail 0 {"moderate":2} ovf false
+DS-DSK-04 LEG true 10130 /deal-desk/ds-dsk-04?demoUser=leg h1= Proposal versions & redlines cons 0 fail 0 {"moderate":1} ovf false
+DS-SBX-02 OPS true 5345 /sandbox/ds-sbx-02?demoUser=ops h1= Sandbox operations queue cons 0 fail 0 {"moderate":1} ovf false
+DS-SBX-03 OPS true 4287 /sandbox/ds-sbx-03?demoUser=ops h1= Sandbox lifetime & reclaim cons 0 fail 0 {"moderate":1} ovf false
+DS-SBX-04 PIT true 4169 /login?returnUrl=%2Fsandbox%2Fds-sbx-04%3FdemoUser%3Dpit h1= Sign in to Deal Studio cons 0 fail 0 {} ovf false
+DS-LDR-01 BUH true 8310 /leadership/ds-ldr-01?demoUser=buh h1= Pipeline command centre cons 0 fail 0 {"moderate":4} ovf false
+DS-LDR-02 SOP true 4343 /leadership/ds-ldr-02?demoUser=sop h1= Win and loss learning cons 0 fail 0 {"moderate":4} ovf false
+DS-LDR-03 SOP true 3796 /leadership/ds-ldr-03?demoUser=sop h1= Pilot measures & baselines cons 0 fail 0 {"moderate":1} ovf false
+DS-ENB-01 ENB true 4099 /enablement/ds-enb-01?demoUser=enb h1= Enablement hub cons 0 fail 0 {"moderate":1,"critical":1} ovf false
+DS-ENB-02 ENB true 4235 /enablement/ds-enb-02?demoUser=enb h1= Practice rooms & deal coaching cons 0 fail 0 {"moderate":1} ovf false
+DS-MTG-01 SEL true 5062 /sales/ds-mtg-01?demoUser=sel h1= Meetings cons 0 fail 0 {"moderate":1} ovf false
+DS-MTG-02 SEL true 4079 /sales/ds-mtg-02?demoUser=sel h1= Upload minutes cons 0 fail 0 {"moderate":2} ovf false
+DS-MTG-03 SEL true 4851 /sales/ds-mtg-03?demoUser=sel h1= Actions cons 0 fail 0 {"moderate":2} ovf true
+DS-MTG-04 BUH true 3878 /sales/ds-mtg-04?demoUser=buh h1= Decisions cons 0 fail 0 {"moderate":1} ovf false
+DS-PTR-01 PAR true 4464 /partner/ds-ptr-01?demoUser=par h1= Partner portal cons 0 fail 0 {"moderate":1} ovf false
+DS-HOM-01 SEL true 4289 /home?demoUser=sel h1= Hello, Sam cons 0 fail 0 {"moderate":1} ovf false
+DS-GLB-00  true 3655 /login h1= Sign in to Deal Studio cons 0 fail 0 {} ovf false
+DS-GLB-12 SEL true 3909 /no-access?demoUser=sel h1= This page isn't available to you cons 0 fail 0 {"moderate":1} ovf false
+DS-GLB-13  true 3873 /signed-out h1= You have been signed out cons 0 fail 0 {"moderate":2} ovf false

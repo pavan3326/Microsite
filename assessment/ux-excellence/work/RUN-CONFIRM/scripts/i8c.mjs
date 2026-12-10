@@ -1,0 +1,24 @@
+import {launch,ctx,go,shot,text,R,S,save} from './lib.mjs';
+const b=await launch(); const out={}; const net=[];
+const hook=(p,w)=>p.on('response',async r=>{ if(r.url().includes('/api/')&&!r.url().includes('demo-sign')&&r.request().method()!=='GET') net.push({w,s:r.status(),u:r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,''),body:(await r.text().catch(()=>'')).slice(0,400)}); });
+const toastText=async p=>(await p.locator('wc-toast-host').innerText().catch(()=>'')).trim();
+let c=await ctx(b); let p=await c.newPage(); hook(p,'PBE');
+await go(p,R+'/fit/dr-room-06?demoUser=pbe',4000);
+const ti=p.locator('main input[type=text]'); out.before=[await ti.nth(0).inputValue(), await ti.nth(1).inputValue(), await ti.nth(2).inputValue()];
+await ti.nth(0).fill('#12'); await ti.nth(0).blur(); await p.waitForTimeout(500);
+out.inlineAfterBlur=(await p.locator('main').innerText()).match(/[^\n]*(valid|colour|hex|#)[^\n]*/gi)?.slice(0,8);
+out.invalidAttr=await ti.nth(0).getAttribute('aria-invalid');
+const t0=Date.now(); await p.getByRole('button',{name:'Save brand'}).click(); await p.waitForTimeout(700);
+out.afterSave={toast:await toastText(p), ariaInvalid:await ti.nth(0).getAttribute('aria-invalid'), describedby:await ti.nth(0).getAttribute('aria-describedby')};
+out.shot1=await shot(p,'i8_validation_room06_pbe_1440_light');
+await p.waitForTimeout(6500); out.toastAt7s=await toastText(p); out.shot2=await shot(p,'i8_validation_room06_after7s_pbe_1440_light');
+await c.close();
+// studio: invite with an invalid email
+c=await ctx(b); p=await c.newPage(); hook(p,'SEL');
+await go(p,S+'/sales/ds-sel-01?demoUser=sel',4000);
+await p.getByTestId('DS-SEL-01__invite').click(); await p.waitForTimeout(1000);
+const d=p.locator('[role=dialog]').last(); await d.locator('input').nth(0).fill('RC Invalid'); await d.locator('input[type=email]').fill('not-an-email');
+await d.locator('input[type=email]').blur(); await p.waitForTimeout(500); await d.getByRole('button',{name:'Preview email'}).hover({force:true}); await p.waitForTimeout(900); out.previewDisabled=await d.getByTestId('DS-SEL-01__inv-next').getAttribute('aria-disabled'); out.tooltip=await p.locator('.mat-mdc-tooltip, [role=tooltip]').allInnerTexts();
+out.inviteInvalid={dialog:(await p.locator('[role=dialog]').last().innerText()).slice(0,700), toast:await toastText(p)};
+out.shot3=await shot(p,'i8_validation_sel01_invite_sel_1440_light');
+out.net=net; console.log(JSON.stringify(out,null,1)); save('i8c_validation',out); await b.close();

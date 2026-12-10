@@ -1,0 +1,12 @@
+[
+ {
+  "id": "Q-RUNC-001",
+  "question": "After a sponsor accepts a proposal, should room choices lock, or create a new draft version that needs a new acceptance?",
+  "context": "F-RUNC-002"
+ },
+ {
+  "id": "Q-RUNC-002",
+  "question": "Which product line list is the master: registered lines (DS-ADM-11), knowledge lines (DS-KNW-11) or room template lines (DS-STU-01)?",
+  "context": "F-RUNC-006, F-DISC-002"
+ }
+]

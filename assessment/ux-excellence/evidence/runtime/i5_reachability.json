@@ -1,0 +1,485 @@
+{
+  "verdict": [
+    {
+      "persona": "SEL",
+      "screen": "DS-BID-11",
+      "route": "/presales/ds-bid-11",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 31
+    },
+    {
+      "persona": "SEL",
+      "screen": "DS-SBX-03",
+      "route": "/sandbox/ds-sbx-03",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 31
+    },
+    {
+      "persona": "SEL",
+      "screen": "DS-DSK-03",
+      "route": "/deal-desk/ds-dsk-03",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 31
+    },
+    {
+      "persona": "SEL",
+      "screen": "DS-KNW-07",
+      "route": "/knowledge/ds-knw-07",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 31
+    },
+    {
+      "persona": "BUH",
+      "screen": "DS-LDR-01",
+      "route": "/leadership/ds-ldr-01",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 7
+    },
+    {
+      "persona": "BUH",
+      "screen": "DS-SEL-06",
+      "route": "/sales/ds-sel-06",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 7
+    },
+    {
+      "persona": "TEC",
+      "screen": "DS-BID-01",
+      "route": "/presales/ds-bid-01",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 17
+    },
+    {
+      "persona": "FNL",
+      "screen": "DS-BID-02",
+      "route": "/presales/ds-bid-02",
+      "reachableByLink": true,
+      "path": {
+        "from": "/presales/ds-bid-01",
+        "depth": 4,
+        "via": "/presales/ds-bid-02?bid=BID-2027-001"
+      },
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 28
+    },
+    {
+      "persona": "PLA",
+      "screen": "DS-ADM-01",
+      "route": "/admin/ds-adm-01",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 9
+    },
+    {
+      "persona": "OPS",
+      "screen": "DS-SEL-07",
+      "route": "/sales/ds-sel-07",
+      "reachableByLink": false,
+      "path": null,
+      "buttonsMentioningLabel": [],
+      "pagesVisited": 5
+    }
+  ],
+  "crawl": {
+    "sel": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/sales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales"
+        },
+        "/deal-studio": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-studio"
+        },
+        "/enablement": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/enablement"
+        },
+        "/partner": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/partner"
+        },
+        "/sales/ds-sel-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-01"
+        },
+        "/sales/ds-sel-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-02"
+        },
+        "/sales/ds-sel-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-03"
+        },
+        "/sales/ds-sel-04": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-04"
+        },
+        "/sales/ds-sel-05": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-05"
+        },
+        "/sales/ds-sel-06": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-06"
+        },
+        "/sales/ds-sel-07": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-07"
+        },
+        "/sales/ds-sel-08": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-08"
+        },
+        "/sales/ds-sel-09": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-09"
+        },
+        "/sales/ds-mtg-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-01"
+        },
+        "/sales/ds-mtg-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-02"
+        },
+        "/sales/ds-mtg-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-03"
+        },
+        "/deal-studio/ds-stu-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-studio/ds-stu-01"
+        },
+        "/deal-studio/ds-stu-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-studio/ds-stu-02"
+        },
+        "/deal-studio/ds-stu-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-studio/ds-stu-03"
+        },
+        "/enablement/ds-enb-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/enablement/ds-enb-02"
+        },
+        "/partner/ds-ptr-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/partner/ds-ptr-01"
+        },
+        "/sales/ds-mtg-04": {
+          "from": "/sales/ds-mtg-01",
+          "depth": 2,
+          "via": "/sales/ds-mtg-04?deal=BID-2027-001"
+        }
+      },
+      "pagesVisited": 31
+    },
+    "buh": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/sales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales"
+        },
+        "/deal-desk": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-desk"
+        },
+        "/sales/ds-sel-05": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-sel-05"
+        },
+        "/deal-desk/ds-dsk-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-desk/ds-dsk-01"
+        },
+        "/deal-desk/ds-dsk-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/deal-desk/ds-dsk-03"
+        }
+      },
+      "pagesVisited": 7
+    },
+    "tec": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/sales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales"
+        },
+        "/presales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales"
+        },
+        "/knowledge": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/knowledge"
+        },
+        "/sales/ds-mtg-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-03"
+        },
+        "/presales/ds-bid-04": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-04"
+        },
+        "/presales/ds-bid-05": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-05"
+        },
+        "/presales/ds-bid-06": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-06"
+        },
+        "/presales/ds-bid-09": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-09"
+        },
+        "/knowledge/ds-knw-06": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/knowledge/ds-knw-06"
+        },
+        "/sales/ds-mtg-01": {
+          "from": "/sales/ds-mtg-03",
+          "depth": 2,
+          "via": "/sales/ds-mtg-01?deal=BID-2027-001&meeting=1"
+        }
+      },
+      "pagesVisited": 17
+    },
+    "fnl": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/sales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales"
+        },
+        "/presales": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales"
+        },
+        "/sales/ds-mtg-01": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-01"
+        },
+        "/sales/ds-mtg-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-02"
+        },
+        "/sales/ds-mtg-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sales/ds-mtg-03"
+        },
+        "/presales/ds-bid-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-03"
+        },
+        "/presales/ds-bid-04": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-04"
+        },
+        "/presales/ds-bid-05": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-05"
+        },
+        "/presales/ds-bid-06": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-06"
+        },
+        "/presales/ds-bid-10": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-10"
+        },
+        "/presales/ds-bid-13": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/presales/ds-bid-13"
+        },
+        "/presales/ds-bid-01": {
+          "from": "/presales/ds-bid-03",
+          "depth": 3,
+          "via": "/presales/ds-bid-01?bid=BID-2027-001"
+        },
+        "/presales/ds-bid-02": {
+          "from": "/presales/ds-bid-01",
+          "depth": 4,
+          "via": "/presales/ds-bid-02?bid=BID-2027-001"
+        }
+      },
+      "pagesVisited": 28
+    },
+    "pla": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/knowledge": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/knowledge"
+        },
+        "/admin": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/admin"
+        },
+        "/knowledge/ds-knw-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/knowledge/ds-knw-02"
+        },
+        "/knowledge/ds-knw-11": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/knowledge/ds-knw-11"
+        },
+        "/admin/ds-adm-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/admin/ds-adm-02"
+        },
+        "/admin/ds-adm-11": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/admin/ds-adm-11"
+        }
+      },
+      "pagesVisited": 9
+    },
+    "ops": {
+      "seen": {
+        "/home": {
+          "from": "start",
+          "depth": 0,
+          "via": "http://127.0.0.1:4320/home"
+        },
+        "/": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/"
+        },
+        "/sandbox": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sandbox"
+        },
+        "/sandbox/ds-sbx-02": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sandbox/ds-sbx-02"
+        },
+        "/sandbox/ds-sbx-03": {
+          "from": "/home",
+          "depth": 1,
+          "via": "/sandbox/ds-sbx-03"
+        }
+      },
+      "pagesVisited": 5
+    }
+  }
+}

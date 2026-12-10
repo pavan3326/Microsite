@@ -1,0 +1,27 @@
+{
+  "log": [
+    {
+      "journey_ms": 7864,
+      "step": "BID sees readiness: checks shown",
+      "clicks": 0,
+      "fields": 0,
+      "screens": 1
+    },
+    {
+      "journey_ms": 15368,
+      "step": "FAP sign-off panel ready",
+      "clicks": 0,
+      "fields": 0,
+      "screens": 2
+    },
+    {
+      "journey_ms": 15766,
+      "step": "bid submitted and locked",
+      "clicks": 2,
+      "fields": 0,
+      "screens": 2
+    }
+  ],
+  "after": "Northgate Mutual Bank\n\nClient reporting refresh · Due 22 Jan 2027\n\nBid\nBID-2027-001 · Wealth platform replacement\nBID-2027-002 · Client reporting refresh\nBID-2027-003 · Discretionary portfolio platform\nBID-2027-004 · Adviser workstation refresh\nCheck\nRead as the bank\nReady for the final sign-off\n\n6 of 6 lines approved.\n\nBank score now\n5.00 of 5\nover 6 approved lines\nIf every line goes as drafted\n5.00 of 5\nover 6 lines with a fit\nPriced work\nNo priced lines\nApproved\n6\nChecks before submission\nEvery line of the RFP is loaded\nPassed\nEvery line is answered and approved\nPassed\nNo other client's name and no claim beyond the source\nPassed\nEvery dated line names a release\nPassed\nEvery priced line has its days\nPassed\nEvery partner line has the partner's cost\nPassed\nWhat still blocks the response\n\nNothing blocks the response.\n\nFinal sign-off\nWHAT HAPPENS WHEN YOU SIGN OFF\n\nWe lock all 6 lines and ",
+  "net": []
+}

@@ -1,0 +1,85 @@
+screen_id,scope_item,menu_label,persona_modes,persona_purposes
+DS-ADM-01,SC-A02,People and access,ADM:Work SEC:Review PLA:Read,"ADM: Add people, grant roles at a scope, run access reviews | SEC: Check grants and confirm the quarterly review | PLA: See who holds roles on your product line"
+DS-ADM-02,SC-A04,Owner groups,PLA:Work ADM:Work,PLA: Name the owner group for your line | ADM: Set up owner groups for any line
+DS-ADM-03,SC-A05,Lists,ADM:Work SOP:Work PLA:Read,"ADM: Add, rename, retire list values at a scope | SOP: Maintain sales lists: stages, outcome reasons, lead sources | PLA: See the lists your line uses"
+DS-ADM-04,SC-A07,Approval chains,ADM:Work COM:Read SEC:Read,"ADM: Design approval chains, thresholds and escalation | COM: See the discount and sign-off chains | SEC: Check chains for segregation of duties"
+DS-ADM-05,SC-A14,Languages and terms,ADM:Work CED:Read,ADM: Add languages and business-line terms | CED: Check terms while writing content
+DS-ADM-06,SC-A15,Messages,MKT:Work ADM:Read,"MKT: Edit invites, reminders and digests; preview with live data | ADM: See what goes out"
+DS-ADM-07,SC-A17,Connected systems,ADM:Work OPS:Read,"ADM: Connect systems, map fields, watch sync health | OPS: See failures that affect sandboxes"
+DS-ADM-08,SC-A19,Releases,ADM:Work SEC:Review PLP:Review,"ADM: Bundle changes, preview impact, promote, roll back | SEC: Approve releases that change policy | PLP: Approve releases that change your line"
+DS-ADM-09,SC-A21,Response scales,SOP:Work COM:Review FNL:Read BID:Read,SOP: Add a bank's scale and map our fits to its codes | COM: Confirm the money rules of a scale | FNL: Pick a known scale for a bid | BID: See which scale a bank used before
+DS-ADM-10,SC-A23,Audit trail,SEC:Work ADM:Read,SEC: Search the audit trail and export evidence | ADM: Trace a configuration change
+DS-KNW-01,SC-A25,Company documents,CED:Work BID:Read,"CED: Upload the current company profile, certificates and CVs | BID: Pick annexures for a kit"
+DS-ADM-11,SC-B01,Product lines,ADM:Work PLA:Work,ADM: Register a product line with its types and regions | PLA: Complete your line's details
+DS-KNW-02,SC-B03,Knowledge upload,PLA:Work CED:Work,PLA: Upload knowledge for a line without an MSOCK | CED: Fix rows the upload rejected
+DS-KNW-03,SC-B04,Release changes,CED:Work PLP:Review,CED: Review what a release changed and what it affects | PLP: Approve the new line version
+DS-KNW-04,SC-B06,Journeys,CED:Work PLP:Review RGO:Read,"CED: Pick and order journeys per opportunity type, attach media | PLP: Approve before publish | RGO: See what your region's rooms will show"
+DS-KNW-05,SC-B07,Features,CED:Work SBO:Work CMO:Work PLP:Review,"CED: Group features, set dependencies | SBO: Link each feature to its sandbox flag | CMO: Set each feature's price effect | PLP: Approve before publish"
+DS-KNW-06,SC-B08,Answer library,CED:Work TEC:Work FNL:Read PLP:Review,"CED: Curate answers: owner, source, review date | TEC: Own the security answers | FNL: Find an approved answer while working a bid | PLP: Approve answers as canonical"
+DS-KNW-07,SC-B10,Proof,CED:Work LEG:Review SEL:Read,CED: Add proof with consent and expiry | LEG: Confirm the client's consent covers the use | SEL: Find proof for a pursuit
+DS-KNW-08,SC-B11,Media,CED:Work SEL:Read,CED: Upload and tag media | SEL: Find media for a room
+DS-DSK-01,SC-B12,Price book,CMO:Work COM:Read BUH:Review,"CMO: Maintain the price book, models and discount limits | COM: Price from the current book | BUH: Approve discount limits for your business unit"
+DS-KNW-09,SC-B15,Templates,CED:Work PLP:Review SEL:Read,CED: Edit templates and page blocks | PLP: Approve and publish a template version | SEL: See which templates exist
+DS-SBX-01,SC-B17,Sandbox setup,SBO:Work OPS:Read,"SBO: Map features to flags, load demo personas and data packs, set caps | OPS: See lifetime and cost caps per line"
+DS-KNW-10,SC-B20,Regional teams,RGO:Work PLA:Read,RGO: Choose who appears in your region's rooms | PLA: See the team across regions
+DS-KNW-11,SC-B21,Readiness,PLA:Work PLP:Review CED:Read,PLA: Run the readiness check and fix gaps | PLP: Preview as each prospect role and open the line | CED: See what is still missing
+DS-KNW-12,SC-B22,Content health,CED:Work PLA:Read,"CED: Fix stale, conflicting and unowned content | PLA: See your line's content health"
+DS-KNW-13,SC-D25,Promote answers,CED:Work FNL:Read,CED: Promote good bid answers into the library | FNL: See which of your answers were promoted
+DS-KNW-14,SC-H06,Content insight,CED:Work PLA:Read,CED: Act on weak content | PLA: See what works for your line
+DS-STU-01,SC-C01,New room,SEL:Work,"SEL: Enter prospect, website, line, type, notes and any RFP"
+DS-STU-02,SC-C06,Check and send,SEL:Work FAP:Review,"SEL: Fix what the guard found, preview as each prospect role, send for approval | FAP: Approve or return the room"
+DS-STU-03,SC-C24,Room changes,SEL:Work FAP:Review,SEL: Change a live room through a new version | FAP: Approve the new version
+DS-STU-04,SC-H12,Campaigns,MKT:Work SEL:Read,MKT: Create a campaign room and invite in bulk | SEL: See leads the campaign produced
+DS-SEL-01,SC-C09,Room access,SEL:Work,"SEL: Invite by role, extend, expire or reissue links"
+DS-SEL-02,SC-C22,My day,SEL:Work BUH:Read,"SEL: Start the day: who is engaged, what needs a reply, next steps | BUH: Look into a sales lead's deals"
+DS-SEL-03,SC-C23,Assisted mode,SEL:Work,SEL: Make the prospect's choices with them in a meeting
+DS-SEL-04,SC-C26,Leads,SEL:Work SOP:Read,SEL: Capture a lead and its opportunity | SOP: Check pipeline data quality
+DS-SEL-05,SC-D01,Bid or no bid,SEL:Work BUH:Review BID:Read,SEL: Prepare the strategy call and record the decision | BUH: Agree bid or no bid | BID: See the decision and due date before set-up
+DS-SEL-06,SC-E09,Won or lost,SEL:Work BUH:Read,SEL: Record won or lost and the reason | BUH: See outcomes and reasons
+DS-SEL-07,SC-F01,Sandbox request,SEL:Work OPS:Read,SEL: Request a sandbox from the selection | OPS: See what is coming to the queue
+DS-SEL-08,SC-G01,Handover,SEL:Work COM:Read,SEL: Baseline the accepted scope for delivery | COM: Check the commercial baseline
+DS-SEL-09,SC-H13,Prospect brief,SEL:Work BUH:Read,SEL: Read the prospect brief before a call | BUH: Prepare for an executive meeting
+DS-BID-01,SC-D02,Set up a bid,BID:Work SEL:Read FAP:Read FNL:Read TEC:Read SIZ:Read LEG:Read PRV:Read COM:Read BUH:Read,"BID: Create the bid: due date, sections, owners, sign-off people | SEL: See who is on the bid | FAP: See the plan and the due date | FNL: See the due date and which sections are theirs | TEC: See the due date and which sections are theirs | SIZ: See the due date and which sections are theirs | LEG: See the due date and which sections are theirs | PRV: See the due date and that you sign off product lines | COM: See the due date, the scale and that you sign off money lines | BUH: See the bid plan and due date for your unit"
+DS-BID-02,SC-D03,Import the RFP,BID:Work FNL:Read,"BID: Import the RFP, check counts, fix merges and splits | FNL: See the lines before answering"
+DS-BID-03,SC-D05,Scale,FNL:Work COM:Review BID:Read,FNL: Map our fits to the bank's codes for this bid | COM: Confirm the money rules | BID: See the scale in use
+DS-BID-04,SC-D08,Workbench,FNL:Work TEC:Work SIZ:Work LEG:Work PRV:Review COM:Review BID:Read FAP:Read,"FNL: Answer, set fit, fix flags, approve or send for sign-off | TEC: Answer, fix and approve your technical and security lines | SIZ: Answer and price your sizing lines | LEG: Answer your legal lines | PRV: Sign off dated, unsourced and downgraded lines, or return them | COM: Sign off priced and partner lines, or return them | BID: Follow progress, chase holders | FAP: Read before the final sign-off"
+DS-BID-05,SC-D14,Bulk accept,FNL:Work TEC:Work,FNL: Accept standard lines together under the stated policy | TEC: Do the same for your lines
+DS-BID-06,SC-D15,Ask an expert,FNL:Work TEC:Work CED:Work,"FNL: Send a line with no source to the right expert | TEC: Do the same for your lines | CED: Answer as the expert, and add it to the library"
+DS-BID-07,SC-D16,Money check,COM:Work BID:Read FNL:Read PRV:Read FAP:Read,"COM: Check every priced, dated and partner line and its money | BID: See totals and who holds what | FNL: See all your lines in one table | PRV: See dated promises in one place | FAP: See totals before signing"
+DS-BID-08,SC-D18,Bid cockpit,BID:Work SEL:Read BUH:Read,BID: See readiness by section and chase | SEL: See whether the bid is on track | BUH: See bids at risk
+DS-BID-09,SC-D19,Proposal writing,TEC:Work SIZ:Work LEG:Work BID:Read,TEC: Write the technical proposal from the outline | SIZ: Produce sizing from the bank's volumes | LEG: Write the deviations list | BID: Check the parts are ready
+DS-BID-10,SC-D20,Pre-bid questions,BID:Work FNL:Work SEL:Read,BID: Raise pre-bid questions and log the answers | FNL: Suggest questions from gaps | SEL: See what we asked
+DS-BID-11,SC-D21,Submission,BID:Work FAP:Review SEL:Read,BID: Run the submission check and read as the bank | FAP: Give the final sign-off | SEL: See what still blocks submission
+DS-BID-12,SC-D22,Kit,BID:Work FAP:Read,BID: Assemble the eight parts of the kit | FAP: Check the kit
+DS-BID-13,SC-D24,Clarifications,BID:Work FNL:Work PRV:Review,BID: Log clarification questions and track answers | FNL: Answer from the locked response | PRV: Sign off any change to a promise
+DS-DSK-02,SC-E01,Pricing,COM:Work SEL:Read BUH:Read,"COM: Price from the selection or bid; see total cost and margin | SEL: See the price for your deal, without margin | BUH: See price and margin"
+DS-DSK-03,SC-E03,Discounts,COM:Work BUH:Review SEL:Read,COM: Raise a discount over the limit | BUH: Approve or reject with a reason | SEL: See the decision
+DS-DSK-04,SC-E06,Contract papers,LEG:Work COM:Read SEL:Read,LEG: Redline contract papers | COM: See commercial changes between versions | SEL: See what changed
+DS-SBX-02,SC-F02,Sandbox queue,OPS:Work SBO:Read,"OPS: Pick up requests, watch provisioning, fix failures | SBO: See your line's workspaces"
+DS-SBX-03,SC-F04,Sandbox lifetime,OPS:Work SEL:Read,"OPS: Extend once, expire, reclaim; see cost per deal | SEL: See when your prospect's sandbox expires"
+DS-SBX-04,SC-F07,Sandbox keys,PIT:Work OPS:Read,PIT: Get keys and the API collection for your sandbox | OPS: See issued keys
+DS-LDR-01,SC-H04,Pipeline,BUH:Read SOP:Read,"BUH: Pipeline, value in rooms, engagement, who needs attention | SOP: Check the numbers behind the views"
+DS-LDR-02,SC-H05,Win and loss,SOP:Work BUH:Read,SOP: Review reasons and feed lessons to templates | BUH: See why we win and lose
+DS-LDR-03,SC-H07,Pilot measures,SOP:Work BUH:Read,SOP: Set baselines and record the measures | BUH: See the pilot against its baselines
+DS-ENB-01,SC-H08,Playbooks,ENB:Work SEL:Read,ENB: Publish playbooks and battle cards | SEL: Prepare for a call
+DS-ENB-02,SC-H11,Practice rooms,ENB:Work SEL:Work,ENB: Set up practice rooms and coaching | SEL: Practise on a room no prospect sees
+DR-ROOM-01,SC-C11,Home,PBE:Read PSP:Read PIT:Read PPR:Read,"PBE: See our understanding of your business and the next step | PSP: See the summary, the plan and the team | PIT: Find the technical pages | PPR: Find the proposal and documents"
+DR-ROOM-02,SC-C12,How it works,PBE:Read PSP:Read,PBE: See how it works for your kind of business | PSP: Skim the journeys that matter
+DR-ROOM-03,SC-C13,Capability map,PBE:Read,PBE: Explore the capability map
+DR-ROOM-04,SC-C14,Your requirements,PBE:Read PIT:Read PSP:Read,PBE: See each requirement with our fit in your codes | PIT: See the technical requirements | PSP: See the overall fit
+DR-ROOM-05,SC-C15,Choose features,PBE:Work PSP:Read,PBE: Pick features and see the scope move | PSP: See the selection
+DR-ROOM-06,SC-C16,Your brand,PBE:Work,PBE: Set brand colours or a logo
+DR-ROOM-07,SC-C17,Hosting,PIT:Work PSP:Read,"PIT: Choose hosting, region, scale and see the estimate | PSP: See the choice and its cost"
+DR-ROOM-08,SC-C18,Documents,PIT:Work PPR:Read,PIT: Accept the NDA and download the security pack | PPR: Get the submission documents
+DR-ROOM-09,SC-C19,Questions,PBE:Work PIT:Work PSP:Work PPR:Work SEL:Work,"PBE: Ask questions | PIT: Ask questions | PSP: Ask questions | PPR: Ask questions | SEL: Answer, with a drafted reply"
+DR-ROOM-10,SC-C21,Our plan,PSP:Work SEL:Work PBE:Read,PSP: Agree the plan and tick steps | SEL: Draft the plan and keep it current | PBE: See what comes next
+DR-ROOM-11,SC-E07,Proposal,PSP:Work PPR:Read PIT:Read,"PSP: Compare versions, request a change, accept | PPR: Check terms and validity | PIT: See infrastructure and its cost once shared"
+DR-ROOM-12,SC-F05,Your sandbox,PBE:Read PIT:Read,PBE: See your sandbox being built | PIT: See which systems and data the sandbox will hold
+DR-ROOM-13,SC-F06,Try the sandbox,PBE:Work PIT:Work,PBE: Use the sandbox as a demo persona | PIT: Try it from the technical side
+DR-ROOM-14,SC-G02,Deployment,EXC:Read SEL:Read,EXC: Follow the deployment | SEL: See onboarding progress
+DR-ROOM-15,SC-G03,Your account,EXC:Read SEL:Work,"EXC: Release notes, usage and what to add next | SEL: Open an upsell room, prepare renewal"
+DS-MTG-01,SC-K01,Meetings,SEL:Work BID:Work FNL:Work COM:Work BUH:Read TEC:Read PRV:Read,"SEL: Record the deal's meetings and confirm the minutes | BID: Record bid kick-offs and stand-ups | FNL: Record solution reviews you run | COM: Record pricing reviews, kept commercial in confidence | BUH: Read the minutes of deals in your unit | TEC: Read minutes of meetings you attended | PRV: Read minutes of meetings you attended"
+DS-MTG-02,SC-K02,Upload minutes,SEL:Work BID:Work FNL:Work COM:Work,"SEL: Upload minutes or a transcript, check the draft, confirm | BID: Upload stand-up notes and confirm the actions | FNL: Upload solution review notes | COM: Upload pricing review notes"
+DS-MTG-03,SC-K03,Actions,SEL:Work BID:Work FNL:Work TEC:Work COM:Work SIZ:Work LEG:Work PRV:Work BUH:Read,SEL: Work your actions and chase the deal's open ones | BID: Chase the bid's open actions | FNL: Work and close your actions | TEC: Work and close your actions | COM: Work and close your actions | SIZ: Work and close your actions | LEG: Work and close your actions | PRV: Work and close your actions | BUH: See overdue actions on deals in your unit
+DS-MTG-04,SC-K04,Decisions,BUH:Read SEL:Read BID:Read,BUH: See what was decided before a gate | SEL: See the deal's decisions in one place | BID: See bid decisions and who made them
+DS-PTR-01,SC-I01,Partner deals,PAR:Work SEL:Review,PAR: Register a deal and work co-branded rooms | SEL: Approve a partner's deal registration

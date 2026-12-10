@@ -1,0 +1,63 @@
+[
+ {
+  "id": "S-BIZ-001",
+  "title": "Win probability follows the company's own P3 rule exactly",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:343-344",
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:370-376",
+   "P0 to P5 stage definitions.pptx slide 5"
+  ],
+  "why_keep": "Four factors scored 10, 20, 30 or 40, and a deal can start at P3, as the deck says. Sales leads will recognise it."
+ },
+ {
+  "id": "S-BIZ-002",
+  "title": "Closing a deal asks for the facts the company needs",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:426-440",
+   "P0 to P5 stage definitions.pptx slide 7"
+  ],
+  "why_keep": "Close date, revenue, a short analysis and a lost reason are required. This feeds win and loss learning."
+ },
+ {
+  "id": "S-BIZ-003",
+  "title": "The room publisher shares only signed-off lines and never our internals",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:26-40"
+  ],
+  "why_keep": "Frozen snapshot, signed text only, other-client names held back, bank codes derived from our fit. This is the governance core and the model the quick room should reuse."
+ },
+ {
+  "id": "S-BIZ-004",
+  "title": "Bid decision is recommended by the sales lead and confirmed by the BU head",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/pursuit/PursuitService.java:397-420"
+  ],
+  "why_keep": "A change to the recommendation clears the confirmation. Four eyes on a costly decision, as the design asked."
+ },
+ {
+  "id": "S-BIZ-005",
+  "title": "Room rights match each prospect role",
+  "evidence": [
+   "app/api/src/main/java/com/intellect/dealstudio/room/RoomWorkspaceService.java board, brandView, infrastructureView, planView, documentsView"
+  ],
+  "why_keep": "Business evaluator picks features and brand; IT chooses hosting and accepts the NDA; sponsor ticks the plan and decides. This is the active-prospect model the brief asked for (design/03 section 2 drift note)."
+ },
+ {
+  "id": "S-BIZ-006",
+  "title": "Studio demo limits are stated plainly",
+  "evidence": [
+   "app/ui/projects/studio/public/i18n/_root/pursuit.json:57",
+   "app/ui/projects/studio/public/i18n/_root/nav-shell.json:38"
+  ],
+  "why_keep": "The review screen says approval makes a reserved demo link, and the sign-in page says it is not real security. Keep this honesty for internal pages."
+ },
+ {
+  "id": "S-BIZ-007",
+  "title": "Design notes trace the build to the brief and record drift",
+  "evidence": [
+   "design/03_persona_journeys.md section 2",
+   "design/04_design_rationale.md 'What is not proven yet'"
+  ],
+  "why_keep": "Kept, drifted, thin, added: a habit that made this audit possible."
+ }
+]

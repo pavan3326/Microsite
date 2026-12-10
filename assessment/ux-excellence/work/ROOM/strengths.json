@@ -1,0 +1,62 @@
+[
+  {
+    "id": "S-ROOM-001",
+    "title": "Published requirement content is built from an allowlist: signed text only, other-client names held back, our fit, cost, owners, sources and flags never leave",
+    "evidence": ["static: app/api/src/main/java/com/intellect/dealstudio/room/RoomPublisher.java:26-41", "static: RoomPublisher.java:145-177"],
+    "why_keep": "This is the right governance model for prospect-facing content. It should become the model for the pages that still bypass it (see F-ROOM-007)."
+  },
+  {
+    "id": "S-ROOM-002",
+    "title": "Guest and staff APIs are separate, and every guest call is checked server-side for session, own room, screen policy and read-only mode",
+    "evidence": ["static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:84-120", "static: app/api/src/main/java/com/intellect/dealstudio/config/WebConfig.java:55-60", "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomSellerController.java:30-31"],
+    "why_keep": "Guests on /rooms with room-issued tokens, staff on /deal-rooms. A room that is not yours answers 404 without disclosing it exists. The UI hides; the server decides."
+  },
+  {
+    "id": "S-ROOM-003",
+    "title": "A guest-copy layer rewrites every screen and role in the second person, and a test fails if a screen has no guest wording",
+    "evidence": ["static: app/ui/projects/deal-room/src/app/core/guest-copy.ts:3-11,19-94", "static: app/ui/projects/deal-room/src/app/core/guest-copy.spec.ts"],
+    "why_keep": "Keeps internal scope vocabulary off client pages by construction. The copy reads plainly and warmly."
+  },
+  {
+    "id": "S-ROOM-004",
+    "title": "The invitation page refuses bad links in one plain sentence that names the inviter, treats expiry as routine, and strips the token from the address bar",
+    "evidence": ["static: app/ui/projects/deal-room/src/app/shell/invite/invite.page.ts:10-19,80-89", "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:488-512", "static: app/ui/projects/deal-room/public/i18n/_root/room.json:134-162"],
+    "why_keep": "Good first-impression design for the most common failure. Reuse this wording for session end (F-ROOM-005)."
+  },
+  {
+    "id": "S-ROOM-005",
+    "title": "Concurrent edits are handled kindly: versions and ETags on every write, with 'A colleague changed this. We have loaded the latest' and automatic dependency messages",
+    "evidence": ["static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:242-288", "static: app/ui/projects/deal-room/public/i18n/_root/room.json:81-85", "static: RoomWorkspaceService.java:575-581"],
+    "why_keep": "A buying team works in parallel; this prevents silent overwrites without blaming anyone."
+  },
+  {
+    "id": "S-ROOM-006",
+    "title": "Every room page has a loading skeleton, an error state with retry, and meaningful empty states",
+    "evidence": ["static: app/ui/projects/deal-room/src/app/features/room/fit.page.html:5-21", "static: app/ui/projects/deal-room/src/app/features/home/home.page.html:93-105", "static: app/ui/projects/deal-room/public/i18n/_root/room.json:55-56,64-65,110-113"],
+    "why_keep": "Consistent recovery on every page; empty copy explains what will appear and when ('We add each answer here once we have checked it')."
+  },
+  {
+    "id": "S-ROOM-007",
+    "title": "Overdue is honest about us and polite to the client: our late steps show 'Overdue', the bank's show a neutral due date",
+    "evidence": ["static: app/ui/projects/deal-room/src/app/features/home/home.page.html:140-146"],
+    "why_keep": "Small, thoughtful tone choice that builds trust in a mutual action plan."
+  },
+  {
+    "id": "S-ROOM-008",
+    "title": "Role-based filtering happens on the server: IT sees only technical requirements; the next step is sent only to roles that may open the plan",
+    "evidence": ["static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:157-159,179-185"],
+    "why_keep": "Data minimisation by role is enforced where it cannot be bypassed."
+  },
+  {
+    "id": "S-ROOM-009",
+    "title": "Questions are transparent and safe to retry: the form says the whole team sees questions and answers, and asks are idempotent",
+    "evidence": ["static: app/ui/projects/deal-room/public/i18n/_root/room.json:97", "static: app/api/src/main/java/com/intellect/dealstudio/room/RoomService.java:411-444"],
+    "why_keep": "Sets expectations about visibility and prevents duplicate questions on a flaky connection."
+  },
+  {
+    "id": "S-ROOM-010",
+    "title": "Responsive groundwork: room pages collapse at 959, 899 and 599 px, honour reduced motion, and the phone gets a bottom bar",
+    "evidence": ["static: app/ui/projects/deal-room/src/app/features/room/room.scss:49-56", "static: app/ui/projects/deal-room/src/app/features/room/proposal.page.scss:159-161", "static: app/ui/projects/deal-room/src/app/shell/shell-layout.component.html:46-48"],
+    "why_keep": "Most pages guard grids with min(100%, X); apply the same to the two that do not (F-ROOM-016)."
+  }
+]

@@ -1,0 +1,29 @@
+[
+ {
+  "id": "Q-DSY-001",
+  "question": "Is the prospect brand meant to restyle the live room this release, or only the preview, sandbox and documents?",
+  "why_it_matters": "Decides whether F-DSY-006 is a build item or a wording fix on the brand page.",
+  "options": [
+   "Apply to the room header band, accent bar and logo; Symphony keeps interaction colours",
+   "Preview only this release, with honest copy on the page",
+   "Apply to sandbox and documents only"
+  ],
+  "refs": [
+   "design/02_architecture.md:22",
+   "UJ-C08",
+   "SC-C08"
+  ]
+ },
+ {
+  "id": "Q-DSY-002",
+  "question": "Should wc-ui stay a copied folder inside Deal Studio, or become a versioned package shared with the PMS and Insights workspaces?",
+  "why_it_matters": "Decides where the Deal Studio status vocabulary, dark theme and shared shell live (F-DSY-005, F-DSY-009).",
+  "options": [
+   "Keep the copy and trim PMS and WealthConnect leftovers",
+   "Publish as a package and contribute back"
+  ],
+  "refs": [
+   "app/ui/docs/handover/02_WORKSPACE_AND_LIBRARIES.md:3,112"
+  ]
+ }
+]

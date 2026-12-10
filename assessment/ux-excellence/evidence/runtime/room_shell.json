@@ -1,0 +1,28 @@
+{
+ "headerButtons": [
+  {
+   "text": "",
+   "aria": "Collapse menu",
+   "testid": "PP-GLB-01__hamburger"
+  },
+  {
+   "text": "",
+   "aria": "Help",
+   "testid": "PP-GLB-06__trigger"
+  },
+  {
+   "text": "Harriet Cole Business evaluator · 11 Jan 2027 HC",
+   "aria": "Harriet Cole Business evaluator · 11 Jan 2027, user menu",
+   "testid": "PP-GLB-07__trigger"
+  },
+  {
+   "text": "Collapse menu",
+   "aria": "Collapse menu",
+   "testid": "PP-GLB-01__rail-collapse"
+  }
+ ],
+ "help": "Help\nHelp for this page\n\nYour requirements · DR-ROOM-04\n\nThere is no help article for this page yet.\n\nOpen Resources\nKeyboard shortcuts\n\nSingle-key shortcuts are on. They never fire while you are typing, and you can turn them off in the user menu.\n\nGLOBAL\nKeys\tAction\n?\tOpen help and the keyboard shortcuts\nGO TO\nKeys\tAction\nGthenH\tGo to Room home\nGthenF\tGo to Fit and scope\nGthenT\tGo to Technical and sandbox\nGthenP\tGo to Proposal\nGthenQ\tGo to Questions and plan",
+ "userMenu": "Harriet Cole\nBusiness evaluator · 11 Jan 2027\nHC",
+ "signedOutSignInGoesTo": "http://127.0.0.1:4321/login",
+ "signedOutTargetH1": "Sign in to the deal room"
+}

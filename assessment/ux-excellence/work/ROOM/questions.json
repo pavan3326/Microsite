@@ -1,0 +1,26 @@
+[
+  {
+    "id": "Q-ROOM-001",
+    "question": "In the quick-room track, is the room proposal a frozen offer the deal desk publishes (EV-COM-04), with the live figure kept as an indicative estimate on Hosting? Or is self-pricing in the room intended, with acceptance replaced by 'send for Intellect approval' as in the reference sample?",
+    "why_it_matters": "Decides whether F-ROOM-001 is fixed by freezing versions or by removing Accept. Both are valid; the current mix is not.",
+    "related": ["F-ROOM-001", "DR-ROOM-11", "DR-ROOM-07", "EV-COM-04", "UJ-E01"]
+  },
+  {
+    "id": "Q-ROOM-002",
+    "question": "Should prospects see a public citation on each answer (the reference sample shows a document and section), or do sources stay internal as the publisher enforces today?",
+    "why_it_matters": "Citations build trust with evaluators, but internal source names must not leak. Needs a decision on a client-safe citation field.",
+    "related": ["DR-ROOM-04", "S-ROOM-001"]
+  },
+  {
+    "id": "Q-ROOM-003",
+    "question": "What activity notice and consent do guests get, and should the studio show engagement per named person or by role and topic?",
+    "why_it_matters": "The design note asks for consent and role-level interest; the code tracks name and email per action with no notice.",
+    "related": ["F-ROOM-009", "UJ-C13"]
+  },
+  {
+    "id": "Q-ROOM-004",
+    "question": "Which markets must the first-release room support: UK only for the pilot, or GCC and others too?",
+    "why_it_matters": "Sets whether F-ROOM-006 is a pilot restriction to state in the studio intake, or a current-release build item.",
+    "related": ["F-ROOM-006", "DR-ROOM-07", "UJ-C09"]
+  }
+]

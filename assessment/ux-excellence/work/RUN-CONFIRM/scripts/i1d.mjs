@@ -1,0 +1,17 @@
+import {launch,ctx,go,shot,text,controls,S,R,save} from './lib.mjs';
+const b=await launch(); const c=await ctx(b); const p=await c.newPage();
+const net=[]; p.on('response',async r=>{ if(r.url().includes('/api/')&&!r.url().includes('demo-sign-in')&&r.request().method()!=='GET') net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,500)); });
+const nf=x=>x.filter(x=>!String(x.tid).startsWith('PP-GLB'));
+await go(p,S+'/deal-studio/ds-stu-02?room=RM-NEW-101&demoUser=sel',4000);
+await p.getByRole('button',{name:'Mark verified'}).click(); await p.waitForTimeout(1500);
+await p.getByRole('button',{name:'Submit for final approval'}).click(); await p.waitForTimeout(2500);
+console.log('SEL AFTER SUBMIT\n', (await text(p)).split('Collapse menu')[1]); console.log(JSON.stringify(nf(await controls(p))));
+await shot(p,'i1_stu02_submitted_sel_1440_light');
+await c.close();
+const c2=await ctx(b); const p2=await c2.newPage();
+p2.on('response',async r=>{ if(r.url().includes('/api/')&&!r.url().includes('demo-sign-in')&&r.request().method()!=='GET') net.push('FAP '+r.status()+' '+r.request().method()+' '+r.url().replace(/^.*\/api\/ds\/v1/,'')+' '+(await r.text().catch(()=>'')).slice(0,500)); });
+await go(p2,S+'/deal-studio/ds-stu-02?room=RM-NEW-101&demoUser=fap',4000);
+console.log('FAP VIEW\n', (await text(p2)).split('Collapse menu')[1]); console.log(JSON.stringify(nf(await controls(p2))));
+await shot(p2,'i1_stu02_review_fap_1440_light');
+console.log(net.join('\n'));
+await b.close();

@@ -1,0 +1,62 @@
+{
+  "setup": {
+    "clicks": 28,
+    "fields": 14,
+    "screens": 2,
+    "ms": 14314
+  },
+  "journey": [
+    {
+      "journey_ms": 351,
+      "step": "file read, columns guessed",
+      "clicks": 1,
+      "fields": 1,
+      "screens": 1
+    },
+    {
+      "journey_ms": 577,
+      "step": "lines checked",
+      "clicks": 2,
+      "fields": 1,
+      "screens": 1
+    },
+    {
+      "journey_ms": 953,
+      "step": "3 lines created",
+      "clicks": 4,
+      "fields": 1,
+      "screens": 1
+    },
+    {
+      "journey_ms": 8610,
+      "step": "FNL workbench ready on first line",
+      "clicks": 4,
+      "fields": 1,
+      "screens": 2
+    },
+    {
+      "journey_ms": 8824,
+      "step": "first answer approved",
+      "clicks": 5,
+      "fields": 1,
+      "screens": 2
+    }
+  ],
+  "setupLog": [
+    {
+      "t_ms": 8307,
+      "step": "bid set up screen ready",
+      "clicks": 0,
+      "fields": 0,
+      "screens": 1
+    },
+    {
+      "t_ms": 14314,
+      "step": "bid created (BID-2027-004), import screen ready",
+      "clicks": 28,
+      "fields": 14,
+      "screens": 2
+    }
+  ],
+  "bid": "BID-2027-004"
+}

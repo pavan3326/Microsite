@@ -1,0 +1,85 @@
+[
+ {
+  "id": "S-INT-001",
+  "title": "Bulk accept is bounded by a stated policy and reports what it held back",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:264-279",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:617-639",
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:652-668"
+  ],
+  "why_keep": "Only the person's own strong Standard or Configure lines with no flags; costed and dated never. One call, each line refused on its own. This is the core productivity win for the 92 percent of standard lines."
+ },
+ {
+  "id": "S-INT-002",
+  "title": "Four-eyes is explained, not just enforced",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.model.ts:305-330",
+   "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:21-26"
+  ],
+  "why_keep": "The person is told who signs instead, from the server's own fields. Removes a whole class of 'why is this greyed out' questions."
+ },
+ {
+  "id": "S-INT-003",
+  "title": "Bid screens keep the bid in the address and never guess",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:106",
+   "app/ui/projects/studio/src/app/features/bid-workbench/expert-queries.page.ts:91-95",
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-picker.component.ts:41"
+  ],
+  "why_keep": "Links land on the same bid, lane and line. This is the pattern the deal and room screens should copy (F-INT-003)."
+ },
+ {
+  "id": "S-INT-004",
+  "title": "Bid set-up from the tracker template flows straight into RFP import",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:43-48",
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:223-224",
+   "app/ui/projects/studio/src/app/features/bid-setup/bid-setup.page.ts:338"
+  ],
+  "why_keep": "Sections come from a template with an owner each, deadline in the bank's time zone, then the next step opens on the new bid. Matches 01_strategy.md line 11."
+ },
+ {
+  "id": "S-INT-005",
+  "title": "Readiness gaps link to the screen that fixes them, or name who does",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:288-298",
+   "app/ui/projects/studio/src/app/features/knowledge/knowledge-workspace.page.ts:438-443",
+   "app/api/src/main/java/com/intellect/dealstudio/knowledge/KnowledgeService.java:239-245"
+  ],
+  "why_keep": "Turns a checklist into a to-do list, carries the line, and is computed fresh on every view."
+ },
+ {
+  "id": "S-INT-006",
+  "title": "Version clashes reload and say so",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/workbench/workbench.page.ts:594-599",
+   "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:238-240"
+  ],
+  "why_keep": "Several people work one bid at once; nobody silently overwrites a colleague."
+ },
+ {
+  "id": "S-INT-007",
+  "title": "People and access keeps the four-eyes pair on one page",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/admin/people-access.page.ts:7-26"
+  ],
+  "why_keep": "People, requests and the quarterly review are tabs of one register, with a written rejected alternative. Good model for other admin areas."
+ },
+ {
+  "id": "S-INT-008",
+  "title": "Lists explain impact before change",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/admin/lists.page.ts:3-14"
+  ],
+  "why_keep": "Master and detail, a 'used by' count, retired values kept readable on old records, fixed lists say why they cannot grow."
+ },
+ {
+  "id": "S-INT-009",
+  "title": "New room flows into Check and send on that room",
+  "evidence": [
+   "app/ui/projects/studio/src/app/features/pursuit/intake-wizard.page.ts:97",
+   "app/ui/projects/studio/src/app/features/pursuit/studio-review.page.ts:66-67"
+  ],
+  "why_keep": "The one place in the pursuit console that carries the record id; proves the pattern works there."
+ }
+]

@@ -1,0 +1,73 @@
+[
+ {
+  "id": "S-RUN-ROOM-001",
+  "title": "All 13 built room pages load for every granted guest, in both themes and both widths, with zero console errors",
+  "evidence": [
+   "work/RUN-ROOM/room_runtime.csv",
+   "evidence/runtime/room_sweep_all.json"
+  ],
+  "why_keep": "120 of 120 loads rendered the right page and heading. Clean baseline for later changes."
+ },
+ {
+  "id": "S-RUN-ROOM-002",
+  "title": "No horizontal overflow at 390 px on any room page; a bottom tab bar replaces the rail",
+  "evidence": [
+   "evidence/screenshots/room/DR-ROOM-13_PIT_390_light.png",
+   "evidence/screenshots/room/DR-ROOM-01_PBE_390_dark.png"
+  ],
+  "why_keep": "Phone layout holds, including the two grids F-ROOM-016 suspected."
+ },
+ {
+  "id": "S-RUN-ROOM-003",
+  "title": "Read-only guests get disabled controls with a plain reason naming who decides",
+  "evidence": [
+   "evidence/screenshots/room/DR-ROOM-05_PSP_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-07_PSP_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-08_PPR_1440_light.png"
+  ],
+  "why_keep": "\"Harriet Cole picks the features\", \"Your IT and security lead sets the hosting choices\", \"...signs the confidentiality agreement\". Exactly the right disclosure."
+ },
+ {
+  "id": "S-RUN-ROOM-004",
+  "title": "One not-available page for unknown, unbuilt and not-granted addresses",
+  "evidence": [
+   "evidence/runtime/room_edges.json"
+  ],
+  "why_keep": "Seven not-granted or unknown routes all give the same page, so a guest cannot probe what exists. Area roots send each guest to their first page."
+ },
+ {
+  "id": "S-RUN-ROOM-005",
+  "title": "Invite refusals read as routine and name the inviter; the token leaves the address bar",
+  "evidence": [
+   "evidence/screenshots/room/AS-SCR-001_invite-expired_NONE_1440_light.png",
+   "evidence/runtime/room_edges.json"
+  ],
+  "why_keep": "Final URL is /invite in every case. Expired and revoked links name Sam Okafor in one sentence."
+ },
+ {
+  "id": "S-RUN-ROOM-006",
+  "title": "Dark theme renders every room page cleanly; light stays the default",
+  "evidence": [
+   "evidence/screenshots/room/DR-ROOM-11_PSP_1440_dark.png"
+  ],
+  "why_keep": "Dark (beta) is a saved choice in the user menu; the OS setting alone does not switch it, matching the stated rule that light stays default until dark passes AA."
+ },
+ {
+  "id": "S-RUN-ROOM-007",
+  "title": "Visible focus on every tab stop and a working skip link on home",
+  "evidence": [
+   "evidence/accessibility/keyboard_room.json",
+   "evidence/accessibility/skiplink_room.json"
+  ],
+  "why_keep": "335 stops walked over five pages, all with a visible ring."
+ },
+ {
+  "id": "S-RUN-ROOM-008",
+  "title": "Prospect-facing language is warm and plain",
+  "evidence": [
+   "evidence/screenshots/room/DR-ROOM-01_PBE_1440_light.png",
+   "evidence/screenshots/room/DR-ROOM-09_PPR_1440_light.png"
+  ],
+  "why_keep": "\"Welcome, Harriet\", \"What we heard\", \"Ask us anything. We reply here.\", \"Your whole team can see questions and answers.\" No internal scores or notes seen in any guest view."
+ }
+]

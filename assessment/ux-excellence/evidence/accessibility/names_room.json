@@ -1,0 +1,68 @@
+{
+ "brandInputs": [
+  {
+   "type": "text",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [
+    "Bank display name"
+   ],
+   "title": "",
+   "value": "Ashcombe & Hale"
+  },
+  {
+   "type": "color",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [
+    "Primary colour"
+   ],
+   "title": "",
+   "value": "#1d4a33"
+  },
+  {
+   "type": "text",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [],
+   "title": "",
+   "value": "#1D4A33"
+  },
+  {
+   "type": "color",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [
+    "Accent colour"
+   ],
+   "title": "",
+   "value": "#bf9659"
+  },
+  {
+   "type": "text",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [],
+   "title": "",
+   "value": "#BF9659"
+  },
+  {
+   "type": "file",
+   "id": "",
+   "aria": null,
+   "labelledby": null,
+   "labels": [
+    "Upload a logo image (PNG or SVG, optional)"
+   ],
+   "title": "",
+   "value": ""
+  }
+ ],
+ "brandAria": "- main:\n  - heading \"Your brand\" [level=1]\n  - paragraph: Pick your colours and logo. We carry your choice into your sandbox and client statements.\n  - navigation \"Pages in this section\":\n    - link \"Your requirements\":\n      - /url: /fit/dr-room-04\n    - link \"Choose features\":\n      - /url: /fit/dr-room-05\n    - link \"Your brand\":\n      - /url: /fit/dr-room-06\n  - heading \"Suggested palettes\" [level=2]\n  - button \"Forest and gold\"\n  - button \"Mayfair navy and copper\"\n  - button \"Slate and deep teal\"\n  - button \"Claret and warm sand\"\n  - button \"Highland pine and amber\"\n  - heading \"Fine-tune colours and display name\" [level=2]\n  - text: Bank display name\n  - textbox \"Bank display name\": Ashcombe & Hale\n  - text: Primary colour\n  - 'textbox \"Primary colour #1D4A33\"': \"#1d4a33\"\n  - textbox: \"#1D4A33\"\n  - text: Accent colour\n  - 'textbox \"Accent colour #BF9659\"': \"#bf9659\"\n  - textbox: \"#BF9659\"\n  - text: Upload a logo image (PNG or SVG, optional)\n  - button \"Upload a logo image (PNG or SVG, optional)\"\n  - button \"Save brand\"\n  - paragraph: Last saved by Sam Okafor, 8 Jan 2027, 4:30pm\n  - complementary:\n    - heading \"Live preview\" [level=2]\n    - strong: Ashcombe & Hale\n    - text: Private Banking Portal\n    - heading \"Quarterly Portfolio Statement\" [level=3]\n    - paragraph: Prepared for your private banking clients in your own colours.\n    - text: Open statement",
+ "sandboxAria": "- main:\n  - heading \"Your sandbox setup\" [level=1]\n  - paragraph: Follow your evaluation environment as we assemble your features, brand and UK sample data.\n  - navigation \"Pages in this section\":\n    - link \"Your sandbox\":\n      - /url: /technical/dr-room-12\n    - link \"Try the sandbox\":\n      - /url: /technical/dr-room-13\n  - article:\n    - paragraph: Setup progress\n    - heading \"Ready to use · 100%\" [level=2]\n    - text: \"Hosted in: UK London Target date: 20 Jan 2027 Brand applied: Ashcombe & Hale\"\n    - link \"Open Try the sandbox\":\n      - /url: /technical/dr-room-13\n  - article:\n    - heading \"Build milestones\" [level=2]\n    - list:\n      - listitem:\n        - heading \"UK London environment reserved\" [level=3]\n        - paragraph: Isolated UK cloud workspace with encryption keys generated.\n        - text: 8 Jan 2027\n      - listitem:\n        - heading \"Selected modules enabled\" [level=3]\n        - paragraph: Core wealth modules plus your optional feature choices activated.\n        - text: 9 Jan 2027\n      - listitem:\n        - heading \"Your brand colours applied\" [level=3]\n        - paragraph: Header, statements and client app styled with your saved brand choices.\n        - text: 9 Jan 2027\n      - listitem:\n        - heading \"Sample UK wealth data loaded\" [level=3]\n        - paragraph: 120 households, 340 portfolios and 480 instruments ready for evaluation.\n        - text: 10 Jan 2027\n      - listitem:\n        - heading \"Access ready for your team\" [level=3]\n        - paragraph: Evaluation logins and guided walkthroughs active for business and IT reviewers.\n        - text: 10 Jan 2027\n  - article:\n    - heading \"Sample UK wealth data loaded\" [level=2]\n    - text: Households\n    - strong: \"120\"\n    - text: Portfolios\n    - strong: \"340\"\n    - text: Accounts\n    - strong: \"510\"\n    - text: Instruments\n    - strong: \"480\"\n  - article:\n    - heading \"Modules active in your sandbox\" [level=2]\n    - text: Digital onboarding Portfolio management Order management Client statements Open services Single sign-on Suitability and risk profile Client mobile app"
+}
