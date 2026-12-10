@@ -10,7 +10,7 @@ Output:
   projects/studio/src/app/policy/policy.generated.ts         personas, consoles, Deal Studio screens
   projects/studio/src/app/policy/<SCREEN>.policy.ts          one per screen that has field rules
   projects/studio/src/app/policy/field-policies.generated.ts the registry of those files
-  projects/deal-room/src/app/policy/policy.generated.ts      buying-team personas and the deal room screens
+  projects/deal-room/src/app/policy/policy.generated.ts      prospect-team personas and the deal room screens
 
 Also reads scope/data/scope_items.py for each screen's title, and the API's field keys from the database seed
 generator (app/db/tools/generate_seed.py: LINE_KEYS, BID_KEYS, MTG_KEYS, camel), so a policy field here is named exactly as the
@@ -130,9 +130,10 @@ def main():
     studio_screens = [s for s in screens if s["screenId"].startswith("DS-")]
     room_screens = [s for s in screens if s["screenId"].startswith("DR-")]
     # Staff, and partners (9 Dec 2026): a partner works in the Studio's partner portal (C10, DS-PTR-01), so the
-    # Studio signs them in too. Buying-team guests sign in to the deal room only.
+    # Studio signs them in too. Prospect-team guests sign in to the deal room only.
     internal = [p for p in personas if p["side"] in ("Studio", "Partner")]
-    guests = [p for p in personas if p["group"] == "Buying team"]
+    # 10-Dec-2026: the guests are the prospect side (the group was renamed "Prospect team"; no more "buying team").
+    guests = [p for p in personas if p["side"] == "Prospect"]
 
     types = (
         "export type DsScreenMode = 'work' | 'review' | 'read';\n"

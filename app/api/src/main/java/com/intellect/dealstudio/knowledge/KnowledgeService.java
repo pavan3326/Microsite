@@ -128,7 +128,7 @@ public class KnowledgeService {
         gate.role(c, "CED");
         String name = req(body, "name", "Enter journey name.");
         String oppType = textOr(body.get("opportunityType"), "New Logo");
-        String outcome = req(body, "outcome", "Enter buyer outcome summary.");
+        String outcome = req(body, "outcome", "Enter the prospect outcome summary.");
         Map<String, Object> item = add(c, Kind.JOURNEY, productLine, map(
                 "name", name, "opportunityType", oppType, "outcome", outcome,
                 "status", "published", "updatedBy", c.displayName(), "updatedAt", now()));

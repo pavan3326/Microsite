@@ -415,7 +415,7 @@ public class ProofService {
             actions.put(a.equals("send-to-legal") ? "sendToLegal" : a, LibrarySupport.verdict(ch == null, ch == null ? null : ch.reason()));
         }
         AnswerService.Check pick = LibraryAccess.may(c, "PROOF_USE", p.bu(), p.productLine(), p.region())
-                ? usable(p, today) : new AnswerService.Check(ErrorCode.NO_PERMISSION, "Sellers pick proof for their pursuits.", null);
+                ? usable(p, today) : new AnswerService.Check(ErrorCode.NO_PERMISSION, "Sales leads pick proof for their pursuits.", null);
         actions.put("pick", LibrarySupport.verdict(pick == null, pick == null ? null : pick.reason()));
         out.put("actions", actions);
         return out;

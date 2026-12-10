@@ -83,6 +83,19 @@ for f in FILES:
                 if v['list'] in fixed or (v['list'] == 'MEETING_VISIBILITY' and v['code'] in ('DEAL_TEAM', 'COMMERCIAL_IN_CONFIDENCE')):
                     v['protected'] = True
             continue
+        # A role renamed in a later migration (V212: SEL is the Sales lead) is renamed here too.
+        rn = re.search(r"UPDATE DS_IAM_ROLE SET ROLE_NAME = '([^']*)' WHERE ROLE_CODE = '(\w+)'", st)
+        if rn:
+            for r in seed['roles']:
+                if r['code'] == rn.group(2):
+                    r['name'] = rn.group(1)
+            continue
+        rg = re.search(r"UPDATE DS_IAM_ROLE SET ROLE_GROUP = '([^']*)' WHERE ROLE_GROUP = '([^']*)'", st)
+        if rg:
+            for r in seed['roles']:
+                if r.get('group') == rg.group(2):
+                    r['group'] = rg.group(1)
+            continue
         m = INS.match(st)
         if not m: continue
         table, cols, kind, rest = m.group(1), [c.strip() for c in m.group(2).split(',')], m.group(3), m.group(4)

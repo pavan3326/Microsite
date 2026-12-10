@@ -266,7 +266,7 @@ public class AdminGovernanceService {
         String q = (query == null || query.isBlank()) ? "" : "%" + query.trim().toLowerCase(Locale.ROOT) + "%";
         String sql = q.isEmpty()
                 ? "SELECT AUDIT_ID, OCCURRED_AT, ACTOR_LOGIN, ACTOR_KIND, ACTION, ENTITY_TYPE, ENTITY_ID, DETAIL_JSON FROM DS_AUD_EVENT ORDER BY AUDIT_ID DESC FETCH FIRST 100 ROWS ONLY"
-                : "SELECT AUDIT_ID, OCCURRED_AT, ACTOR_LOGIN, ACTOR_KIND, ACTION, ENTITY_TYPE, ENTITY_ID, DETAIL_JSON FROM DS_AUD_EVENT WHERE LOWER(ACTOR_LOGIN) LIKE :q OR LOWER(ACTION) LIKE :q OR LOWER(ENTITY_TYPE) LIKE :q OR LOWER(ENTITY_ID) LIKE :q ORDER BY AUDIT_ID DESC FETCH FIRST 100 ROWS ONLY";
+                : "SELECT AUDIT_ID, OCCURRED_AT, ACTOR_LOGIN, ACTOR_KIND, ACTION, ENTITY_TYPE, ENTITY_ID, DETAIL_JSON FROM DS_AUD_EVENT WHERE LOWER(ACTOR_LOGIN) LIKE :q OR LOWER(ACTION) LIKE :q OR LOWER(ENTITY_TYPE) LIKE :q OR LOWER(ENTITY_ID) LIKE :q OR LOWER(DETAIL_JSON) LIKE :q ORDER BY AUDIT_ID DESC FETCH FIRST 100 ROWS ONLY"; // 10-Dec-2026 write sweep: the details are searched too
         var spec = jdbc.sql(sql);
         if (!q.isEmpty()) spec = spec.param("q", q);
         return spec.query((rs, rowNum) -> map(

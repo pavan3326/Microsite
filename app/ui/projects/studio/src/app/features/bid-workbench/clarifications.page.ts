@@ -1,3 +1,5 @@
+import { ActivatedRoute, Router } from '@angular/router';
+import { BidPicker } from '../bid-setup/bid-picker.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BidWorkbenchExtApi, ClarificationItem, ClarificationList } from '@wc/api/lib/domains/bid/bid-workbench-ext.api';
@@ -11,7 +13,7 @@ import { commercialProblemText } from '../commercial/commercial-context';
 /** DS-BID-13 — Clarifications after submission: log bank follow-ups, answer from locked response, and sign off promise changes. */
 @Component({
   selector: 'ds-clarifications',
-  imports: [FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [BidPicker, FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../pursuit/pursuit.scss'],
   template: `
@@ -20,7 +22,9 @@ import { commercialProblemText } from '../commercial/commercial-context';
         title="Clarifications after submission"
         description="Track post-submission bank clarification questions, draft responses from the locked bid, and require product sign-off if a promise changes." />
 
-      @if (state() === 'loading') {
+      @if (pick) {
+        <ds-bid-picker [route]="ownRoute" lead="Pick the bid you want to work on." />
+      } @else if (state() === 'loading') {
         <wc-skeleton preset="list" [rows]="5" />
       } @else if (state() === 'error') {
         <wc-state variant="error" heading="Could not load clarifications" [body]="error()" />
@@ -91,7 +95,14 @@ import { commercialProblemText } from '../commercial/commercial-context';
 })
 export class ClarificationsPage {
   private readonly api = inject(BidWorkbenchExtApi);
-  private readonly bidRef = 'BID-2027-001';
+  // 10-Dec-2026 write sweep: this screen always worked on the sample bid. It now follows ?bid=, and opened
+  // from the menu with no bid it shows the person's bids to pick from, like the set-up screens (we never guess).
+  private readonly route = inject(ActivatedRoute);
+  protected readonly pick = !this.route.snapshot.queryParamMap.get('bid');
+  protected readonly ownRoute = inject(Router).url.split('?')[0];
+  private get bidRef(): string {
+    return this.route.snapshot.queryParamMap.get('bid') ?? '';
+  }
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly error = signal('');
@@ -104,7 +115,7 @@ export class ClarificationsPage {
   protected readonly changesPromise = signal(false);
   private readonly drafts = signal<Record<string, string>>({});
 
-  constructor() { void this.load(); }
+  constructor() { if (!this.pick) void this.load(); }
 
   protected async load(): Promise<void> {
     this.state.set('loading'); this.error.set('');

@@ -2,7 +2,7 @@
   "nav": {
     "area": {
       "home": "Home",
-      "seller": "Seller workspace",
+      "seller": "Sales lead workspace",
       "studio": "Deal studio",
       "presales": "Presales workbench",
       "desk": "Deal desk",
@@ -15,7 +15,7 @@
     },
     "areaShort": {
       "home": "Home",
-      "seller": "Seller",
+      "seller": "Sales lead",
       "studio": "Studio",
       "presales": "Presales",
       "desk": "Desk",

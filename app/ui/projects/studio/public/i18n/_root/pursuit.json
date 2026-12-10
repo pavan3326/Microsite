@@ -120,7 +120,7 @@
       "expiryLabel": "Link validity (days)",
       "inviteBtn": "Create private invite link",
       "invitedToast": "Private demo link created for {{name}}.",
-      "rosterTitle": "Invited buying team ({{count}})",
+      "rosterTitle": "Invited prospect team ({{count}})",
       "emptyRoster": "No external stakeholders invited yet.",
       "statusActive": "Active",
       "statusExpiring": "Expiring soon",

@@ -349,6 +349,9 @@ public class RoomWorkspaceService {
         return out;
     }
 
+    // 10-Dec-2026 write sweep: access.launch was always "work", but the room contract and the page expect
+    // edit/read, so "Start guided session" was disabled for everyone. DR-ROOM-13 is work for the business
+    // evaluator (PBE) and the IT evaluator (PIT), the same personas launchSandbox accepts.
     private Map<String, Object> sandboxView(Map<String, Object> d, Map<String, Object> guest) {
         Map<String, Object> sandbox = map(d.get("sandbox"));
         Map<String, Object> choices = map(map(d.get("infrastructure")).get("choices"));
@@ -362,7 +365,7 @@ public class RoomWorkspaceService {
                         "primaryColor", map(d.get("brand")).get("primaryColor"), "accentColor", map(d.get("brand")).get("accentColor")),
                 "includedFeatures", included, "stages", sandbox.get("stages"),
                 "dataPack", map("households", 120, "portfolios", 340, "accounts", 510, "instruments", 480),
-                "roles", sandbox.get("roles"), "access", map("launch", "work"));
+                "roles", sandbox.get("roles"), "access", map("launch", java.util.Set.of("PBE", "PIT").contains(guest.get("persona")) ? "edit" : "read"));
         if (sandbox.containsKey("lastLaunch")) out.put("lastLaunch", sandbox.get("lastLaunch"));
         return out;
     }

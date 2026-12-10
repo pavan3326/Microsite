@@ -1038,7 +1038,7 @@ export function libraryMockHandlersFor(apiBasePath: string, access: LibraryMockA
       const ch = proofCheck(c, p, a);
       actions[a === 'send-to-legal' ? 'sendToLegal' : a] = verdict(ch === null, ch?.reason ?? null);
     }
-    const pick = may(c, 'PROOF_USE', p.bu, p.productLine, p.region) ? usable(p) : { code: 'ACCESS-NO-PERMISSION', reason: 'Sellers pick proof for their pursuits.' };
+    const pick = may(c, 'PROOF_USE', p.bu, p.productLine, p.region) ? usable(p) : { code: 'ACCESS-NO-PERMISSION', reason: 'Sales leads pick proof for their pursuits.' };
     actions['pick'] = verdict(pick === null, pick?.reason ?? null);
     out['actions'] = actions;
     return out;

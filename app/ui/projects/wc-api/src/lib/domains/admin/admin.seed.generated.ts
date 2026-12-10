@@ -267,6 +267,17 @@ export const ADMIN_SEED: AdminSeed = {
       "source": "MANUAL",
       "status": "ACTIVE",
       "version": 1
+    },
+    {
+      "userId": 25,
+      "login": "maya.fischer",
+      "name": "Maya Fischer",
+      "email": null,
+      "jobTitle": "Partner or SI",
+      "region": null,
+      "source": "DEMO",
+      "status": "ACTIVE",
+      "version": 1
     }
   ],
   "grants": [
@@ -701,12 +712,30 @@ export const ADMIN_SEED: AdminSeed = {
       "revokedBy": null,
       "revokeReason": null,
       "version": 1
+    },
+    {
+      "grantId": 25,
+      "userId": 25,
+      "role": "PAR",
+      "scopeType": "BU",
+      "scopeValue": "WEALTH",
+      "bu": "WEALTH",
+      "productLine": null,
+      "region": null,
+      "oppType": null,
+      "bidId": null,
+      "validTo": null,
+      "grantedBy": "SEED",
+      "approvedBy": null,
+      "revokedBy": null,
+      "revokeReason": null,
+      "version": 1
     }
   ],
   "roles": [
     {
       "code": "SEL",
-      "name": "Seller or sales lead",
+      "name": "Sales lead",
       "kind": "STAFF",
       "group": "Pursuit",
       "description": "Creates rooms, works deals, runs the strategy call, decides bid or no bid",
@@ -884,7 +913,7 @@ export const ADMIN_SEED: AdminSeed = {
       "code": "PBE",
       "name": "Prospect business evaluator",
       "kind": "GUEST",
-      "group": "Buying team",
+      "group": "Prospect team",
       "description": "Checks the fit, picks features, tries the sandbox",
       "wholeScope": false
     },
@@ -892,7 +921,7 @@ export const ADMIN_SEED: AdminSeed = {
       "code": "PSP",
       "name": "Prospect sponsor",
       "kind": "GUEST",
-      "group": "Buying team",
+      "group": "Prospect team",
       "description": "Reads the summary, the plan and the proposal, and decides",
       "wholeScope": false
     },
@@ -900,7 +929,7 @@ export const ADMIN_SEED: AdminSeed = {
       "code": "PIT",
       "name": "Prospect IT and security evaluator",
       "kind": "GUEST",
-      "group": "Buying team",
+      "group": "Prospect team",
       "description": "Chooses infrastructure, checks security and residency",
       "wholeScope": false
     },
@@ -908,7 +937,7 @@ export const ADMIN_SEED: AdminSeed = {
       "code": "PPR",
       "name": "Prospect procurement",
       "kind": "GUEST",
-      "group": "Buying team",
+      "group": "Prospect team",
       "description": "Checks the submission is complete and on time",
       "wholeScope": false
     },
@@ -1902,6 +1931,16 @@ export const ADMIN_SEED: AdminSeed = {
       "bidRef": "BID-2027-002",
       "login": "jordan.lee",
       "role": "Final approver"
+    },
+    {
+      "bidRef": "BID-2027-001",
+      "login": "kenji.sato",
+      "role": "Sizing engineer"
+    },
+    {
+      "bidRef": "BID-2027-001",
+      "login": "clara.novak",
+      "role": "Legal"
     }
   ]
 };

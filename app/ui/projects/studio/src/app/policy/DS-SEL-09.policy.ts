@@ -36,11 +36,11 @@ export const DS_SEL_09_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "buyerNameRoleAndRoomAccess",
-      "resource": "buyingCommittee",
-      "section": "Buying committee",
-      "label": "Buyer name, role and room access",
-      "holds": "Invited buying-team members, role, access state and last visit",
+      "field": "prospectNameRoleAndRoomAccess",
+      "resource": "prospectTeam",
+      "section": "Prospect team",
+      "label": "Prospect name, role and room access",
+      "holds": "Invited prospect-team members, role, access state and last visit",
       "input": "Shown",
       "dataType": "List",
       "values": "",

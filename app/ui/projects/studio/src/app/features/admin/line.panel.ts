@@ -59,8 +59,13 @@ export class LinePanel {
 
   protected readonly buOptions = computed<WcOption<string>[]>(() => (this.data.options?.scopes.businessUnits ?? []).map((b) => ({ value: b.code, label: b.name })));
   protected readonly regionOptions = computed<WcOption<string>[]>(() => {
+    // 10-Dec-2026 write sweep: regions are geography. Today every seeded region is tagged to Wealth, which left a
+    // Capital Markets line with no region to pick (the server accepts any region). Narrow to the unit's own regions
+    // only when it has some; otherwise offer them all.
     const bu = this.isNew ? this.bu() : this.line()?.businessUnit.code;
-    return (this.data.options?.scopes.regions ?? []).filter((r) => !bu || !r.businessUnit || r.businessUnit === bu).map((r) => ({ value: r.code, label: r.name }));
+    const all = this.data.options?.scopes.regions ?? [];
+    const own = all.filter((r) => !bu || !r.businessUnit || r.businessUnit === bu);
+    return (own.length ? own : all).map((r) => ({ value: r.code, label: r.name }));
   });
   protected readonly typeOptions = computed<WcOption<string>[]>(() => (this.data.types?.values ?? []).filter((v) => !v.retired).map((v) => ({ value: v.code, label: v.label })));
   protected readonly regionName = (r: Scope) => r.name;

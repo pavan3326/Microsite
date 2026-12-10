@@ -1036,7 +1036,7 @@ export function roomSellerMockHandlersFor(apiBasePath: string, access: SellerMoc
     if (name.length > 200) throw new Refusal('VAL-LEN', 'Keep the name under 200 characters.', 'name');
     if (!email) throw new Refusal('VAL-REQ', 'Write their work email.', 'email');
     if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Refusal('VAL-FMT', 'That does not look like an email address.', 'email');
-    if (!GUEST_ROLE_CODES.includes(b.role as GuestRole)) throw new Refusal('VAL-RANGE', 'Choose their role on the buying team.', 'role');
+    if (!GUEST_ROLE_CODES.includes(b.role as GuestRole)) throw new Refusal('VAL-RANGE', 'Choose their role on the prospect team.', 'role');
     let days: number;
     try {
       days = linkDays(b.linkDays);

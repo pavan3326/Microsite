@@ -116,6 +116,23 @@ class BidSetupApiTest {
     }
 
     @Test
+    void theSalesLeadWorkingTheOpportunityJoinsTheNewBidsTeam() throws Exception {
+        // 10-Dec-2026 write sweep: the sales lead reads the bid but was never on its team (ACCESS-NOT-ON-TEAM).
+        jdbc.sql("DELETE FROM DS_WF_TEAM WHERE RESOURCE_ID = 'OPP-2027-011'").update();
+        jdbc.sql("DELETE FROM DS_WF_RESOURCE WHERE RESOURCE_ID = 'OPP-2027-011'").update();
+        jdbc.sql("INSERT INTO DS_WF_RESOURCE (RESOURCE_ID, BU_CODE, PRODUCT_LINE, REGION_CODE, OPP_TYPE)"
+                + " VALUES ('OPP-2027-011', 'WEALTH', 'EMACH_WEALTH', 'UK', 'NEW_LOGO')").update();
+        jdbc.sql("INSERT INTO DS_WF_TEAM (RESOURCE_ID, USER_ID) SELECT 'OPP-2027-011', USER_ID FROM DS_IAM_USER"
+                + " WHERE LOGIN IN ('sam.okafor', 'asha.rao')").update();
+        String bid = created(newBid("OPP-2027-011")).get("ref").asText();
+        String team = "SELECT COUNT(*) FROM DS_BID_TEAM t JOIN DS_BID_BID b ON b.BID_ID = t.BID_ID JOIN DS_IAM_USER u"
+                + " ON u.USER_ID = t.USER_ID WHERE b.BID_REF = '" + bid + "' AND u.LOGIN = ";
+        assertThat(count(team + "'sam.okafor' AND t.TEAM_ROLE = 'Sales lead'")).isEqualTo(1);
+        // someone on the opportunity's team without the sales lead role is not added as one
+        assertThat(count(team + "'asha.rao' AND t.TEAM_ROLE = 'Sales lead'")).isZero();
+    }
+
+    @Test
     void theBidsScaleIsACopySoTheLibraryIsUntouched() throws Exception {
         String bid = created(newBid("OPP-2027-011")).get("ref").asText();
         assertThat(count("SELECT COUNT(*) FROM DS_BID_RESPONSE_SCALE WHERE SCOPE_TYPE = 'BID' AND SCOPE_VALUE = '" + bid + "'")).isEqualTo(1);

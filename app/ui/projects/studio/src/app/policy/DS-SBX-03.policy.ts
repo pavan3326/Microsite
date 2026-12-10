@@ -40,7 +40,7 @@ export const DS_SBX_03_POLICY: WcScreenFieldPolicy = {
       "resource": "cost",
       "section": "Cost",
       "label": "Estimated cost per deal",
-      "holds": "Internal lifetime estimate hidden from seller and prospect roles",
+      "holds": "Internal lifetime estimate hidden from sales lead and prospect roles",
       "input": "Shown",
       "dataType": "Money",
       "values": "",

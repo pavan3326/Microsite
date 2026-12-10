@@ -24,7 +24,7 @@ export const DS_SEL_01_POLICY: WcScreenFieldPolicy = {
       "resource": "guest",
       "section": "Guest",
       "label": "Role",
-      "holds": "Their buying-team role, which decides the pages they see",
+      "holds": "Their prospect-team role, which decides the pages they see",
       "input": "Pick one",
       "dataType": "Code",
       "values": "Buying-team roles",

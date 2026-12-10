@@ -13,7 +13,7 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
   'DS-KNW-01': { title: 'Shared corporate annexures', description: 'Maintain company profiles, ISO/SOC certificates, and CVs reused across every RFP submission kit.' },
   'DS-KNW-02': { title: 'Standard upload template (non-MSOCK)', description: 'Upload structured knowledge batches for product lines without an MSOCK feed and fix rejected rows.' },
   'DS-KNW-03': { title: 'Release diff review', description: 'Review product release changes, impacted Deal Rooms, and approve new product-line versions.' },
-  'DS-KNW-04': { title: 'Journey curation', description: 'Curate buyer journeys by opportunity type (New Logo vs. Existing Account) for each product line.' },
+  'DS-KNW-04': { title: 'Journey curation', description: 'Curate prospect journeys by opportunity type (New Logo vs. Existing Account) for each product line.' },
   'DS-KNW-05': { title: 'Feature catalogue curation', description: 'Maintain platform and optional features, delivery estimates, and release tags.' },
   'DS-KNW-06': { title: 'Answer & security library', description: 'Author canonical functional and security RFP answers with fit ratings and ownership.' },
   'DS-KNW-07': { title: 'Proof library with consent & expiry', description: 'Curate client proof assets, track expiry dates, and require Legal consent sign-off before use.' },
@@ -118,11 +118,11 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
           @case ('DS-KNW-04') {
             @if (d.access.ced) {
               <section class="ps-card">
-                <h2 class="ps-h2">Add buyer journey</h2>
+                <h2 class="ps-h2">Add prospect journey</h2>
                 <div class="ps-form-grid">
                   <input class="ps-input" placeholder="Journey name" [ngModel]="f1()" (ngModelChange)="f1.set($event)" />
                   <select class="ps-select" [ngModel]="f2()" (ngModelChange)="f2.set($event)"><option value="New Logo">New Logo</option><option value="Existing Account">Existing Account</option></select>
-                  <input class="ps-input ps-field--full" placeholder="Measurable buyer outcome" [ngModel]="f3()" (ngModelChange)="f3.set($event)" />
+                  <input class="ps-input ps-field--full" placeholder="Measurable prospect outcome" [ngModel]="f3()" (ngModelChange)="f3.set($event)" />
                 </div>
                 <div class="ps-actions"><button type="button" wcButton variant="primary" [disabled]="busy()" (click)="addJourney()">Add journey</button></div>
               </section>

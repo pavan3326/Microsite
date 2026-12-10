@@ -17,7 +17,7 @@ export interface DsConsoleArea {
 }
 
 export const DS_CONSOLE_AREAS: readonly DsConsoleArea[] = [
-  { console: 'C02', id: 'seller', route: '/seller', capability: 'area.seller', placeholderId: 'DS-SEL-01', shortcutKey: 's' },
+  { console: 'C02', id: 'seller', route: '/sales', capability: 'area.seller', placeholderId: 'DS-SEL-01', shortcutKey: 's' },
   { console: 'C03', id: 'studio', route: '/deal-studio', capability: 'area.studio', placeholderId: 'DS-STU-01', shortcutKey: 'd' },
   { console: 'C04', id: 'presales', route: '/presales', capability: 'area.presales', placeholderId: 'DS-BID-01', shortcutKey: 'p' },
   { console: 'C05', id: 'desk', route: '/deal-desk', capability: 'area.desk', placeholderId: 'DS-DSK-01', shortcutKey: 'k' },

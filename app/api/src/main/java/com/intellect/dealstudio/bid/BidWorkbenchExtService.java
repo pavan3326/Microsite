@@ -143,11 +143,16 @@ public class BidWorkbenchExtService {
         long b = bid.bidId();
         Map<String, Object> technical = dao.technical(b, false).map(t -> map("version", t.version(),
                 "architectureSummary", t.architectureSummary(), "securityPosture", t.securityPosture(),
-                "status", t.status(), "updatedBy", t.updatedBy(), "updatedAt", iso(t.updatedAt()))).orElse(null);
+                "status", t.status(), "updatedBy", t.updatedBy(), "updatedAt", iso(t.updatedAt())))
+                // 10-Dec-2026 write sweep: a bid with no outline yet came back null and the page failed on any bid but
+                // the sample one. It is the empty version 1 that updateTechnical already treats it as.
+                .orElse(map("version", 1, "architectureSummary", "", "securityPosture", "", "status", "not started"));
         Map<String, Object> sizing = dao.sizing(b, false).map(s -> map("version", s.version(),
                 "concurrentUsers", s.concurrentUsers(), "peakTps", s.peakTps(), "storageTb", s.storageTb(),
                 "recommendedTier", s.recommendedTier(), "estimatedMonthlyInfraGbp", s.estimatedMonthlyInfraGbp(),
-                "status", s.status(), "updatedBy", s.updatedBy(), "updatedAt", iso(s.updatedAt()))).orElse(null);
+                "status", s.status(), "updatedBy", s.updatedBy(), "updatedAt", iso(s.updatedAt())))
+                .orElse(map("version", 1, "concurrentUsers", null, "peakTps", null, "storageTb", null,
+                        "recommendedTier", "Not sized yet", "estimatedMonthlyInfraGbp", null, "status", "not started"));
         List<Map<String, Object>> deviations = new ArrayList<>();
         dao.deviations(b).forEach(d -> deviations.add(map("id", d.ref(), "clause", d.clause(), "position", d.position(),
                 "risk", d.risk(), "status", d.status(), "author", d.author(), "loggedAt", iso(d.loggedAt()))));

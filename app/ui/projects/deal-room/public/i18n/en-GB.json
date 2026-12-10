@@ -95,16 +95,16 @@
         "pageTitle": "Sign in",
         "heading": "Sign in to the deal room",
         "demoTitle": "Demo sign-in. Guests arrive by their invite link",
-        "demoBody": "This page lets you see the room as each member of the buying team does. It is not real security: nothing you enter here is checked against a real account.",
+        "demoBody": "This page lets you see the room as each member of your team does. It is not real security: nothing you enter here is checked against a real account.",
         "signedOut": "You have signed out.",
         "signedInAs": "You are signed in as {{name}}, {{title}}. Choose someone else below to switch.",
         "backHome": "Go back to your start page",
         "returnTo": "Sign in to open the page you asked for.",
         "pickHeading": "Choose who you are",
-        "pickIntro": "Each card opens the same demo room as one member of the bank's buying team.",
+        "pickIntro": "Each card opens the same demo room as one member of the bank's evaluation team.",
         "signInAs": "Sign in as {{name}}, {{title}}",
         "area": {
-          "buyingTeam": "The bank's buying team"
+          "buyingTeam": "The bank's evaluation team"
         },
         "formHeading": "Or sign in with a username",
         "username": "Username",
@@ -213,7 +213,7 @@
       "topicCommercial": "Commercial",
       "topicPlan": "Plan",
       "text": "Your question",
-      "textHint": "Your whole buying team can see questions and answers.",
+      "textHint": "Your whole team can see questions and answers.",
       "send": "Send question",
       "sent": "Sent. We will reply here.",
       "failed": "We could not send your question.",

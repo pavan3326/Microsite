@@ -21,28 +21,28 @@ export const DR_PERSONAS: readonly DsPersona[] = [
     "code": "PBE",
     "title": "Prospect business evaluator",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Checks the fit, picks features, tries the sandbox"
   },
   {
     "code": "PSP",
     "title": "Prospect sponsor",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Reads the summary, the plan and the proposal, and decides"
   },
   {
     "code": "PIT",
     "title": "Prospect IT and security evaluator",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Chooses infrastructure, checks security and residency"
   },
   {
     "code": "PPR",
     "title": "Prospect procurement",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Checks the submission is complete and on time"
   }
 ];

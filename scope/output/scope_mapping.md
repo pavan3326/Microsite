@@ -21,7 +21,7 @@
 | SC-A13 | Model gateway (policy, logs, redaction) | UJ-A06 Set AI governance | audit.recorded |
 | SC-A14 | Languages and terminology register | UJ-A07 Maintain languages and terminology | config.change.drafted, config.version.published |
 | SC-A15 | Notification and communication templates | UJ-A08 Maintain notification and communication templates | config.change.drafted, config.version.published |
-| SC-A16 | Notification engine (email, SMS, in-app, digests) | UJ-A08 Maintain notification and communication templates, UJ-C03 Manage the buying team's access, UJ-C13 Work the deal | prospect.invited, digest.sent, line.assigned, content.review_due |
+| SC-A16 | Notification engine (email, SMS, in-app, digests) | UJ-A08 Maintain notification and communication templates, UJ-C03 Manage the prospect team's access, UJ-C13 Work the deal | prospect.invited, digest.sent, line.assigned, content.review_due |
 | SC-A17 | Integration hub and health board | UJ-A09 Connect and monitor integrations | - |
 | SC-A18 | Integration layer through iTurmeric | UJ-A09 Connect and monitor integrations | - |
 | SC-A19 | Configuration release: versions, impact preview, promotion, rollback | UJ-A10 Release configuration safely | config.change.drafted, config.change.approved, config.version.published, config.version.rolled_back, config.impact.previewed |
@@ -71,7 +71,7 @@
 | SC-C06 | Studio review, persona preview and approval | UJ-C02 Review, approve and publish the room, UJ-C15 Update the room | room.guard.failed, room.submitted_for_approval, room.approved |
 | SC-C07 | Publisher: snapshot, release pointer, rollback | UJ-C02 Review, approve and publish the room, UJ-C15 Update the room | room.published, room.version.superseded |
 | SC-C08 | Page renderer from JSON templates with runtime brand tokens | UJ-C04 First visit to the room, UJ-C08 See it in our brand | - |
-| SC-C09 | Buying-team access: invite, extend, expire, reissue | UJ-C03 Manage the buying team's access | prospect.invited, link.expiring, link.expired |
+| SC-C09 | Buying-team access: invite, extend, expire, reissue | UJ-C03 Manage the prospect team's access | prospect.invited, link.expiring, link.expired |
 | SC-C10 | Prospect sign-in (magic link, code, password, MFA, device record) | UJ-C04 First visit to the room | prospect.signed_in |
 | SC-C11 | Room home: welcome, understanding, why now, step tracker | UJ-C04 First visit to the room | room.viewed |
 | SC-C12 | Journeys and agents pages | UJ-C05 Explore journeys for our business | room.viewed |
@@ -84,7 +84,7 @@
 | SC-C19 | Q&A threads and grounded room assistant | UJ-C12 Ask and answer questions | room.question |
 | SC-C20 | Deal room assistant | UJ-C12 Ask and answer questions | room.question |
 | SC-C21 | Mutual action plan | UJ-C17 Run a mutual action plan | - |
-| SC-C22 | Seller workspace: needs attention, feed, deals by stage | UJ-C13 Work the deal | signal.raised, opportunity.stage.changed |
+| SC-C22 | Sales lead workspace: needs attention, feed, deals by stage | UJ-C13 Work the deal | signal.raised, opportunity.stage.changed |
 | SC-C23 | Assisted mode: configure on the prospect's behalf | UJ-C14 Run a session on the prospect's behalf | room.viewed |
 | SC-C24 | Room versions and update | UJ-C15 Update the room | room.published, room.version.superseded, room.retired |
 | SC-C25 | Learn link from room and workspace | UJ-C16 Learn without waiting on an architect | - |
@@ -168,12 +168,12 @@
 | SC-H05 | Win and loss learning | UJ-H02 Learn from wins and losses, UJ-D14 Feed the library back | opportunity.closed |
 | SC-H06 | Content performance | UJ-H03 See what content works | - |
 | SC-H07 | Pilot measures and baselines | UJ-H06 Measure the pilot, UJ-A13 Set engagement rules and measures | - |
-| SC-H08 | Enablement hub: playbooks and battle cards | UJ-H04 Get sellers ready | - |
-| SC-H09 | Seller certification as a publish gate | UJ-H04 Get sellers ready | - |
-| SC-H10 | LMS integration | UJ-H04 Get sellers ready, UJ-C16 Learn without waiting on an architect | - |
-| SC-H11 | Practice rooms and deal coaching | UJ-H04 Get sellers ready | - |
+| SC-H08 | Enablement hub: playbooks and battle cards | UJ-H04 Get sales leads ready | - |
+| SC-H09 | Sales lead certification as a publish gate | UJ-H04 Get sales leads ready | - |
+| SC-H10 | LMS integration | UJ-H04 Get sales leads ready, UJ-C16 Learn without waiting on an architect | - |
+| SC-H11 | Practice rooms and deal coaching | UJ-H04 Get sales leads ready | - |
 | SC-H12 | Campaign and event rooms | UJ-H05 Run a campaign or event room | prospect.invited, lead.captured |
-| SC-H13 | Prospect intelligence panel (firmographics, triggers, buying committee, incumbent) | UJ-C13 Work the deal, UJ-D01 Decide to bid | - |
+| SC-H13 | Prospect intelligence panel (firmographics, triggers, prospect team, incumbent) | UJ-C13 Work the deal, UJ-D01 Decide to bid | - |
 
 ## Partner
 
@@ -248,7 +248,7 @@
 | UJ-B14 Keep content fresh | SC-B08, SC-B22 |
 | UJ-C01 Create a room from intake | SC-C01, SC-C02, SC-C03, SC-C04, SC-C26, SC-J05 |
 | UJ-C02 Review, approve and publish the room | SC-A08, SC-C05, SC-C06, SC-C07 |
-| UJ-C03 Manage the buying team's access | SC-A16, SC-C09 |
+| UJ-C03 Manage the prospect team's access | SC-A16, SC-C09 |
 | UJ-C04 First visit to the room | SC-C08, SC-C10, SC-C11 |
 | UJ-C05 Explore journeys for our business | SC-B19, SC-C12, SC-C13 |
 | UJ-C06 Share our RFP and see the fit | SC-C14, SC-D04 |
@@ -298,7 +298,7 @@
 | UJ-H01 See the pipeline | SC-E10, SC-H01, SC-H04 |
 | UJ-H02 Learn from wins and losses | SC-H05 |
 | UJ-H03 See what content works | SC-B22, SC-H06 |
-| UJ-H04 Get sellers ready | SC-H08, SC-H09, SC-H10, SC-H11 |
+| UJ-H04 Get sales leads ready | SC-H08, SC-H09, SC-H10, SC-H11 |
 | UJ-H05 Run a campaign or event room | SC-H12 |
 | UJ-H06 Measure the pilot | SC-H07 |
 | UJ-I01 Register a partner deal | SC-I01 |

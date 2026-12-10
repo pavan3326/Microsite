@@ -77,7 +77,7 @@
       "viewSource": "Source",
       "viewDraft": "Draft",
       "readOnlyTitle": "You can read this draft",
-      "onlyRecorder": "Only the person who recorded the meeting can change or confirm these minutes.",
+      "onlyRecorder": "The deal team corrects this draft, and the person who recorded the meeting confirms it.",
       "sourceHeading": "What the minutes said",
       "noSource": "We have no source lines for this draft. Each row still shows the line it came from.",
       "draftHeading": "What we drafted",

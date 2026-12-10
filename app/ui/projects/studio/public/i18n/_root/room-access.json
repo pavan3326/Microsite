@@ -3,12 +3,12 @@
     "description": "{{bank}}. {{title}}.",
     "intro": {
       "guests": "Who from the bank can open the room, and until when. Each person sees the pages for their role.",
-      "questions": "Questions the buying team asked in the room. They see your answer as soon as you send it.",
+      "questions": "Questions the prospect's team asked in the room. They see your answer as soon as you send it.",
       "plan": "The plan you agreed with the bank. You tick our steps; the bank ticks theirs."
     },
     "tabsLabel": "Room sections",
     "tab": {
-      "guests": "Buying team",
+      "guests": "Prospect team",
       "questions": "Questions",
       "plan": "Plan"
     },
@@ -21,12 +21,12 @@
     "retry": "Try again",
     "stale": "Someone changed this a moment ago. We have loaded the latest.",
     "failed": "That did not work.",
-    "readOnly": "You can read this page. Changes are made by the seller on the deal team.",
+    "readOnly": "You can read this page. Changes are made by the sales lead on the deal team.",
     "guests": {
       "invite": "Invite someone",
       "noun": "people",
       "nounOne": "person",
-      "caption": "Buying team",
+      "caption": "Prospect team",
       "col": {
         "person": "Person",
         "role": "Role",
@@ -76,7 +76,7 @@
       "title": "Invite someone to the room",
       "name": "Name",
       "email": "Work email",
-      "role": "Role on the buying team",
+      "role": "Role on the prospect team",
       "roleHint": "Their role decides the pages they see.",
       "days": "Link works for",
       "next": "Preview email",
@@ -108,7 +108,7 @@
         "plan": "Plan"
       },
       "answerLabel": "Your answer",
-      "answerHint": "The buying team sees it in the room as soon as you send it.",
+      "answerHint": "The prospect's team sees it in the room as soon as you send it.",
       "send": "Send answer",
       "fill": "Write your answer first.",
       "sent": "Answer sent.",

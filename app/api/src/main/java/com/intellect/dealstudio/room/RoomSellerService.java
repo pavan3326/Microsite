@@ -167,7 +167,7 @@ public class RoomSellerService {
         }
         Object role = body.get("role");
         if (!(role instanceof String r) || !RoomViews.ROLE_CODES.contains(r)) {
-            throw new RoomRefusal("VAL-RANGE", "Choose their role on the buying team.", "role");
+            throw new RoomRefusal("VAL-RANGE", "Choose their role on the prospect team.", "role");
         }
         int days = RoomViews.linkDays(body.get("linkDays"), linkDays, "linkDays");
         RoomDao.Seat removed = null;

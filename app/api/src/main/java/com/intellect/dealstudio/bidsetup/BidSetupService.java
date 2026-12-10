@@ -240,6 +240,7 @@ public class BidSetupService {
         dao.addToTeam(bidId, prv.userId(), "Product reviewer", c.login());
         dao.addToTeam(bidId, com.userId(), "Commercial", c.login());
         dao.addToTeam(bidId, fap.userId(), "Final approver", c.login());
+        dao.addSellersOf(bidId, oppRef, c.login());
 
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("opportunity", oppRef);

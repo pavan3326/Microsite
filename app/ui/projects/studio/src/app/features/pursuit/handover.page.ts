@@ -6,6 +6,7 @@ import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
 import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
+import { formatDateTime } from '@wc/ui/lib/format/format';
 import { firstValueFrom } from 'rxjs';
 import { commercialProblemText } from '../commercial/commercial-context';
 
@@ -91,7 +92,7 @@ import { commercialProblemText } from '../commercial/commercial-context';
               </div>
 
               @if (h.status === 'baselined') {
-                <p class="ps-notice">Baselined by {{ h.baselinedBy }} on {{ h.baselinedAt }}.</p>
+                <p class="ps-notice">Baselined by {{ h.baselinedBy }} on {{ when(h.baselinedAt) }}.</p>
               } @else if (h.access.edit) {
                 <div class="ps-actions">
                   <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="saveDraft()">Save progress</button>
@@ -113,6 +114,8 @@ import { commercialProblemText } from '../commercial/commercial-context';
 export class HandoverPage {
   private readonly pursuit = inject(PursuitApi);
 
+  // 10-Dec-2026 write sweep: the baseline time showed as a raw ISO stamp.
+  protected readonly when = (v: string | null | undefined) => (v ? formatDateTime(v) : '');
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly error = signal('');
   protected readonly saveError = signal('');

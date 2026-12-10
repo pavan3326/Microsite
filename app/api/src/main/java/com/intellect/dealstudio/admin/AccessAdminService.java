@@ -240,7 +240,12 @@ public class AccessAdminService {
         }
         m.put("version", g.version());
         List<String> actions = new ArrayList<>();
-        if (g.active() && !g.login().equals(v.c().login()) && canRemove(v.c(), g)) {
+        // 10-Dec-2026 write sweep: the person view belongs to the People screen (DS-ADM-01). A line admin may
+        // remove owner-group roles, but does that on the Owner groups screen (DS-ADM-02), which lists its own
+        // members. Here the button is offered only to someone the People screen lets change roles, so a
+        // read-mode viewer (PLA) no longer sees Remove.
+        boolean screenEdits = v.grant().get("roleAndScope") == FieldAccess.EDIT;
+        if (screenEdits && g.active() && !g.login().equals(v.c().login()) && canRemove(v.c(), g)) {
             actions.add("revoke");
         }
         m.put("actions", actions);
@@ -435,9 +440,12 @@ public class AccessAdminService {
         return r;
     }
 
-    /** The demo directory's rule: lower case, letters and spaces only, spaces as dots. */
+    /**
+     * The demo directory's rule: lower case, spaces as dots. 10-Dec-2026 write sweep: digits are now kept ("Gov Sweep
+     * 622443" became gov.sweep before), since a sign-in name allows them and dropping them made clashes likelier.
+     */
     static String loginOf(String name) {
-        return name.toLowerCase().replaceAll("[^a-z ]", "").strip().replaceAll(" +", ".");
+        return name.toLowerCase().replaceAll("[^a-z0-9 ]", "").strip().replaceAll(" +", ".");
     }
 
     // ================================================================== role requests

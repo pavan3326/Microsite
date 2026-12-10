@@ -19,7 +19,7 @@ export interface DsScreen {
 export const DS_PERSONAS: readonly DsPersona[] = [
   {
     "code": "SEL",
-    "title": "Seller or sales lead",
+    "title": "Sales lead",
     "side": "Studio",
     "group": "Pursuit",
     "does": "Creates rooms, works deals, runs the strategy call, decides bid or no bid"
@@ -106,7 +106,7 @@ export const DS_PERSONAS: readonly DsPersona[] = [
     "title": "Product line approver",
     "side": "Studio",
     "group": "Product line owner group",
-    "does": "Publishes new versions of a line's content to sellers"
+    "does": "Publishes new versions of a line's content to sales leads"
   },
   {
     "code": "CMO",
@@ -188,7 +188,7 @@ export const DS_CONSOLES: readonly DsConsole[] = [
   },
   {
     "id": "C02",
-    "name": "Seller workspace",
+    "name": "Sales lead workspace",
     "kind": "Internal"
   },
   {
@@ -728,7 +728,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "PLP": {
         "mode": "review",
-        "purpose": "Preview as each buyer role and open the line"
+        "purpose": "Preview as each prospect role and open the line"
       },
       "CED": {
         "mode": "read",
@@ -814,7 +814,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "personas": {
       "SEL": {
         "mode": "work",
-        "purpose": "Fix what the guard found, preview as each buyer role, send for approval"
+        "purpose": "Fix what the guard found, preview as each prospect role, send for approval"
       },
       "FAP": {
         "mode": "review",
@@ -876,9 +876,9 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "scopeId": "SC-C22",
     "screenId": "DS-SEL-02",
     "console": "C02",
-    "title": "Seller workspace",
+    "title": "Sales lead workspace",
     "menu": "My day",
-    "summary": "Seller workspace: needs attention, feed, deals by stage",
+    "summary": "Sales lead workspace: needs attention, feed, deals by stage",
     "personas": {
       "SEL": {
         "mode": "work",
@@ -886,7 +886,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
       },
       "BUH": {
         "mode": "read",
-        "purpose": "Look into a seller's deals"
+        "purpose": "Look into a sales lead's deals"
       }
     }
   },
@@ -1004,7 +1004,7 @@ export const DS_SCREENS: readonly DsScreen[] = [
     "console": "C02",
     "title": "Prospect intelligence panel",
     "menu": "Prospect brief",
-    "summary": "Prospect intelligence panel (firmographics, triggers, buying committee, incumbent)",
+    "summary": "Prospect intelligence panel (firmographics, triggers, prospect team, incumbent)",
     "personas": {
       "SEL": {
         "mode": "work",

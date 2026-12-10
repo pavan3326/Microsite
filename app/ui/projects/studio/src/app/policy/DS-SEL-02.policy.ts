@@ -21,10 +21,10 @@ export const DS_SEL_02_POLICY: WcScreenFieldPolicy = {
       }
     },
     {
-      "field": "roomStatusAccessExpiryAndBuyerActivity",
+      "field": "roomStatusAccessExpiryAndProspectActivity",
       "resource": "room",
       "section": "Room",
-      "label": "Room status, access expiry and buyer activity",
+      "label": "Room status, access expiry and prospect activity",
       "holds": "Whether the prospect room is live, who is using it and when access ends",
       "input": "Shown",
       "dataType": "Status, date, number",
@@ -40,7 +40,7 @@ export const DS_SEL_02_POLICY: WcScreenFieldPolicy = {
       "resource": "followUp",
       "section": "Follow-up",
       "label": "Open questions and next actions",
-      "holds": "The buyer's unanswered question and the next seller commitment",
+      "holds": "The prospect's unanswered question and the next sales lead commitment",
       "input": "Shown",
       "dataType": "List",
       "values": "",
