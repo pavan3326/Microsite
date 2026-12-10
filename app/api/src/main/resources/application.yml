@@ -40,6 +40,20 @@ dealstudio:
     warn-days: 3
     # How long a guest's sign-in lasts before they open their link again.
     session-hours: 12
+  matcher:
+    # Matches each imported RFP line to the approved answer library (DS-BID-04/05).
+    # strong: share of a library question's words the requirement must contain for a strong match
+    #   (also needs the bid's release, a current review date and no equally close second answer).
+    # check: the least share for the line to get the answer to read, in the Check band.
+    # margin: how far ahead of the next answer the best must be to count as clear.
+    # cover: share of the requirement's words the answer must speak to for a strong match.
+    # default-fit: the fit a strong match gets, so bulk accept may offer it. Empty leaves fit to a person.
+    enabled: true
+    strong: 0.8
+    check: 0.6
+    margin: 0.1
+    cover: 0.75
+    default-fit: STANDARD
   jobs:
     # The overdue-action scan (EV-MTG-06) queues a job on DS_JOB_QUEUE and runs it. Off with enabled: false.
     enabled: true

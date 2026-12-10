@@ -390,6 +390,44 @@ class BidSetupApiTest {
     }
 
     @Test
+    void importedLinesArriveBandedAgainstTheApprovedAnswerLibrary() throws Exception {
+        // Pin the review dates the bands depend on, so the test does not change with the calendar.
+        String pin = "UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2099-12-31' WHERE ANSWER_REF IN ('ANS-0001', 'ANS-0012')";
+        jdbc.sql(pin).update();
+        try {
+            String bid = importedBid();
+            JsonNode lines = ok(get(API + "/bids/" + bid + "/lines"), "asha.rao");
+
+            // A.01 asks what library answer ANS-0001 answers, for the bid's release: a strong match, fit Standard.
+            JsonNode a01 = find(lines.get("items"), "ref", "A.01");
+            assertThat(a01.get("band").asText()).isEqualTo("strong");
+            assertThat(a01.get("origin").asText()).isEqualTo("library");
+            assertThat(a01.get("fit").asText()).isEqualTo("Standard");
+            assertThat(a01.get("answer").asText()).startsWith("Yes. Individual and joint clients onboard digitally.");
+
+            // F.03 also asks for seven-year retention, which ANS-0012 does not cover: the answer to read, fit left open.
+            JsonNode f03 = find(lines.get("items"), "ref", "F.03");
+            assertThat(f03.get("band").asText()).isEqualTo("check");
+            assertThat(f03.get("origin").asText()).isEqualTo("library");
+            assertThat(f03.has("fit") && !f03.get("fit").isNull()).isFalse();
+
+            // Nothing in the library speaks to C.01: no source, left blank on purpose.
+            JsonNode c01 = find(lines.get("items"), "ref", "C.01");
+            assertThat(c01.get("band").asText()).isEqualTo("none");
+            assertThat(c01.has("answer") && !c01.get("answer").asText().isBlank()).isFalse();
+
+            assertThat(count("SELECT COUNT(*) FROM DS_BID_REQUIREMENT_LINE l JOIN DS_BID_BID b ON b.BID_ID = l.BID_ID"
+                    + " WHERE b.BID_REF = '" + bid + "' AND l.BAND = 'STRONG' AND l.SOURCE_WHERE LIKE '%ANS-0001'")).isEqualTo(1);
+            String detail = jdbc.sql("SELECT DETAIL_JSON FROM DS_AUD_EVENT WHERE ACTION = 'rfp.committed' AND ENTITY_ID LIKE :b"
+                    + " ORDER BY AUDIT_ID DESC FETCH FIRST 1 ROWS ONLY").param("b", bid + "%").query(String.class).single();
+            assertThat(detail).contains("libraryBands").contains("\"strong\"");
+        } finally {
+            jdbc.sql("UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2027-09-30' WHERE ANSWER_REF = 'ANS-0001'").update();
+            jdbc.sql("UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2027-04-30' WHERE ANSWER_REF = 'ANS-0012'").update();
+        }
+    }
+
+    @Test
     void importStepRefusals() throws Exception {
         String bid = created(newBid("OPP-2027-011")).get("ref").asText();
         assertThat(code(upload(bid, new MockMultipartFile("file", "rfp.txt", "text/plain", "x".getBytes()), "tom.hale", 415)))

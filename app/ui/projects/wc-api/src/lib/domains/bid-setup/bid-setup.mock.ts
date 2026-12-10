@@ -25,6 +25,7 @@ import { BID_SEEDS, BidSeed, bidLines, bidMeta, saveBidLines, setBidMeta, type L
 import type { BidRecord, PersonRef, ScaleRecord } from '../bid/bid.records';
 import { BID_DEMO } from '../bid/bid.seed';
 import * as R from './import-rules';
+import { matchLine, matchPool } from './library-match';
 import { BID_SEED_IMPORTS } from '../bid/bid-complete.seed.generated';
 import { FileKind, Grid, MAX_BYTES, MAX_ROWS, SheetError, gridWidth, kindOf, readSheet } from './sheet-reader';
 
@@ -1197,13 +1198,19 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     }
     const owners = Object.fromEntries(b.record.sections.map((x) => [x.code, x.owner]));
     const since = iso(now().getTime());
-    const lines: Line[] = rows.map((r) => ({
-      ref: r.ref!, sectionCode: r.sectionCode!, priority: r.priority, requirement: r.requirement!, answer: null, fit: null, band: 'NONE', origin: 'NONE',
-      status: 'DRAFTED', owner: owners[r.sectionCode!] ?? null, waitingFor: null, sinceDays: 0, since, source: null, approvedText: null, changedWhy: null,
+    // Each new line is matched to the approved answer library, so it arrives with a band (library-match.ts).
+    const pool = matchPool(store, b.bu, b.record.productLine, b.region);
+    const lines: Line[] = rows.map((r) => {
+      const m = matchLine(r.requirement!, pool, b.record.release, BID_DEMO.businessDate);
+      return {
+      ref: r.ref!, sectionCode: r.sectionCode!, priority: r.priority, requirement: r.requirement!, answer: m?.answer ?? null, fit: m?.fit ?? null,
+      band: m?.band ?? 'NONE', origin: m ? 'LIBRARY' : 'NONE',
+      status: 'DRAFTED' as const, owner: owners[r.sectionCode!] ?? null, waitingFor: null, sinceDays: 0, since, source: m?.source ?? null, approvedText: null, changedWhy: null,
       nameFound: null, costDays: null, costNote: null, partnerCost: null, partnerCostPer: null, partnerCostNote: null, promiseRelease: null, promiseDate: null,
       claim: null, returnNote: null, returnNoteBy: null, approvedBy: null, approvedAt: null, approvedOnLabel: null, downgradeFrom: null, downgradeReason: null,
       flags: [], signedKinds: [], version: 1, contentBy: null,
-    }));
+      };
+    });
     saveBidLines(store, b.record.ref, lines);
     let total = 0;
     const newSections = b.record.sections.map((x) => {

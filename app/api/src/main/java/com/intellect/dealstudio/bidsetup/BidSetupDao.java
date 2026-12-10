@@ -387,6 +387,15 @@ public class BidSetupDao {
         return k.getKey().longValue();
     }
 
+    /** Puts the library's proposal on a line just created by the import (LibraryMatcher). */
+    public void applyMatch(long lineId, LibraryMatcher.Match m) {
+        jdbc.sql("""
+                UPDATE DS_BID_REQUIREMENT_LINE SET ANSWER_TEXT = :ans, OUR_FIT = :fit, BAND = :band, ORIGIN = 'LIBRARY',
+                       SOURCE_WHERE = :sw, SOURCE_RELEASE = :sr, SOURCE_PASSAGE = :sp WHERE LINE_ID = :id""")
+                .param("ans", m.answer()).param("fit", m.fit()).param("band", m.band()).param("sw", m.sourceWhere())
+                .param("sr", m.sourceRelease()).param("sp", m.sourcePassage()).param("id", lineId).update();
+    }
+
     public void setSectionTotal(long bidId, String code, int total) {
         jdbc.sql("UPDATE DS_BID_SECTION SET TOTAL_LINES = :t WHERE BID_ID = :b AND SECTION_CODE = :c")
                 .param("t", total).param("b", bidId).param("c", code).update();

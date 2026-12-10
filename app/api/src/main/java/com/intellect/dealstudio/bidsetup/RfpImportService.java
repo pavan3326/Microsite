@@ -28,6 +28,7 @@ import com.intellect.dealstudio.bidsetup.ImportRows.Suggestion;
 import com.intellect.dealstudio.bidsetup.SheetReader.Grid;
 import com.intellect.dealstudio.bidsetup.SheetReader.GridRow;
 import com.intellect.dealstudio.common.ApiException;
+import com.intellect.dealstudio.common.BusinessDate;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.config.FieldAccess;
 import com.intellect.dealstudio.iam.Caller;
@@ -53,13 +54,18 @@ public class RfpImportService {
     private final BidGate gate;
     private final AuditService audit;
     private final OutboxService outbox;
+    private final LibraryMatcher matcher;
+    private final BusinessDate businessDate;
 
-    public RfpImportService(BidSetupDao dao, BidDao bids, BidGate gate, AuditService audit, OutboxService outbox) {
+    public RfpImportService(BidSetupDao dao, BidDao bids, BidGate gate, AuditService audit, OutboxService outbox,
+                            LibraryMatcher matcher, BusinessDate businessDate) {
         this.dao = dao;
         this.bids = bids;
         this.gate = gate;
         this.audit = audit;
         this.outbox = outbox;
+        this.matcher = matcher;
+        this.businessDate = businessDate;
     }
 
     // ================================================================== read
@@ -431,11 +437,22 @@ public class RfpImportService {
         bids.sections(b.bidId()).forEach(x -> secRows.put(x.code(), x));
         int sort = 0;
         List<String[]> assigned = new ArrayList<>();
+        // Each new line is matched to the approved answer library, so it arrives with a band (LibraryMatcher).
+        List<LibraryMatcher.Candidate> pool = matcher.candidates(b.buCode(), b.productLine(), b.regionCode());
+        java.time.LocalDate today = businessDate.today();
+        Map<String, Integer> bands = new LinkedHashMap<>(Map.of("strong", 0, "check", 0, "none", 0));
         for (Row r : rows) {
             SectionRow sec = secRows.get(r.sectionCode());
             Long owner = sec.owner() == null ? null : sec.owner().userId();
-            dao.insertLine(b.bidId(), sectionIds.get(r.sectionCode()), r.ref(), sort++, r.priority(), r.requirement(),
-                    owner, b.buCode(), b.productLine(), c.login());
+            long lineId = dao.insertLine(b.bidId(), sectionIds.get(r.sectionCode()), r.ref(), sort++, r.priority(),
+                    r.requirement(), owner, b.buCode(), b.productLine(), c.login());
+            var m = matcher.match(r.requirement(), pool, b.release(), today);
+            if (m.isPresent()) {
+                dao.applyMatch(lineId, m.get());
+                bands.merge(m.get().band().toLowerCase(java.util.Locale.ROOT), 1, Integer::sum);
+            } else {
+                bands.merge("none", 1, Integer::sum);
+            }
             if (sec.owner() != null) {
                 assigned.add(new String[] {r.ref(), sec.owner().login()});
             }
@@ -453,7 +470,7 @@ public class RfpImportService {
         Map<String, Integer> perSection = new LinkedHashMap<>();
         counts.forEach(m -> perSection.put((String) m.get("code"), (Integer) m.get("imported")));
         record(c, s, "rfp.committed", Map.of("lines", rows.size(), "sections", perSection,
-                "countDifferencesAccepted", off));
+                "countDifferencesAccepted", off, "libraryBands", bands));
         outbox.publish("rfp.ingested", "bid", bidRef, Map.of("bidRef", bidRef, "importId", importId,
                 "lines", rows.size(), "sections", perSection, "by", c.login()));
         for (String[] a : assigned) {
