@@ -35,7 +35,8 @@ class AdminGovernanceTest {
 
     @BeforeEach
     void clean() {
-        jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        // The console moved to its own tables on 9 Dec 2026, so we put those back to the demo rows.
+        AdminGovernanceTestData.reset(jdbc);
     }
 
     @Test

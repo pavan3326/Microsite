@@ -1,0 +1,2955 @@
+[
+ {
+  "step": "get-01-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-01",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-01",
+   "users": [
+    {
+     "id": "GRT-1",
+     "version": 1,
+     "login": "sam.okafor",
+     "displayName": "Sam Okafor",
+     "roleCode": "SEL",
+     "scope": "WEALTH / UK",
+     "status": "active",
+     "lastReviewedBy": "Security Gov",
+     "lastReviewedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+     "id": "GRT-2",
+     "version": 1,
+     "login": "asha.rao",
+     "displayName": "Asha Rao",
+     "roleCode": "FNL",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    },
+    {
+     "id": "GRT-3",
+     "version": 1,
+     "login": "sofia.costa",
+     "displayName": "Sofia Costa",
+     "roleCode": "COM",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    }
+   ],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-01-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-01",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-01",
+   "users": [
+    {
+     "id": "GRT-1",
+     "version": 1,
+     "login": "sam.okafor",
+     "displayName": "Sam Okafor",
+     "roleCode": "SEL",
+     "scope": "WEALTH / UK",
+     "status": "active",
+     "lastReviewedBy": "Security Gov",
+     "lastReviewedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+     "id": "GRT-2",
+     "version": 1,
+     "login": "asha.rao",
+     "displayName": "Asha Rao",
+     "roleCode": "FNL",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    },
+    {
+     "id": "GRT-3",
+     "version": 1,
+     "login": "sofia.costa",
+     "displayName": "Sofia Costa",
+     "roleCode": "COM",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    }
+   ],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-02-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-02",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-02",
+   "users": [],
+   "ownerGroups": [
+    {
+     "id": "OWN-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "pla": "Platform Admin",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Vikram Desai"
+    }
+   ],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-02-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-02",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-02",
+   "users": [],
+   "ownerGroups": [
+    {
+     "id": "OWN-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "pla": "Platform Admin",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Vikram Desai"
+    }
+   ],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-03-sop",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-03",
+  "login": "ben.carter",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-03",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [
+    {
+     "id": "LOV-1",
+     "version": 1,
+     "listCode": "PURSUIT_STAGE",
+     "scope": "Global",
+     "value": "P3 — Proposal & Commercial",
+     "status": "active",
+     "updatedBy": "Sales Ops"
+    },
+    {
+     "id": "LOV-2",
+     "version": 1,
+     "listCode": "OUTCOME_REASON",
+     "scope": "UK",
+     "value": "Regulatory Residency Fit",
+     "status": "active",
+     "updatedBy": "Sales Ops"
+    }
+   ],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": true,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-04-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-04",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-04",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [
+    {
+     "id": "CHN-1",
+     "version": 1,
+     "name": "Standard Commercial Discount",
+     "triggerRule": "Discount > 5% and <= 12%",
+     "steps": "COM -> BUH",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    },
+    {
+     "id": "CHN-2",
+     "version": 1,
+     "name": "Executive Discount & Margin Floor",
+     "triggerRule": "Discount > 12% or Margin < 28%",
+     "steps": "COM -> BUH -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    }
+   ],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-04-com",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-04",
+  "login": "sofia.costa",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-04",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [
+    {
+     "id": "CHN-1",
+     "version": 1,
+     "name": "Standard Commercial Discount",
+     "triggerRule": "Discount > 5% and <= 12%",
+     "steps": "COM -> BUH",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    },
+    {
+     "id": "CHN-2",
+     "version": 1,
+     "name": "Executive Discount & Margin Floor",
+     "triggerRule": "Discount > 12% or Margin < 28%",
+     "steps": "COM -> BUH -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    }
+   ],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": true
+   }
+  }
+ },
+ {
+  "step": "get-05-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-05",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-05",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [
+    {
+     "id": "TRM-1",
+     "version": 1,
+     "language": "en-GB",
+     "key": "microsite",
+     "term": "Deal Room",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-2",
+     "version": 1,
+     "language": "en-GB",
+     "key": "internal_team",
+     "term": "Intellect Pursuit Team",
+     "productLine": "Global"
+    }
+   ],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-05-ced",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-05",
+  "login": "grace.lindqvist",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-05",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [
+    {
+     "id": "TRM-1",
+     "version": 1,
+     "language": "en-GB",
+     "key": "microsite",
+     "term": "Deal Room",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-2",
+     "version": 1,
+     "language": "en-GB",
+     "key": "internal_team",
+     "term": "Intellect Pursuit Team",
+     "productLine": "Global"
+    }
+   ],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-06-mkt",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-06",
+  "login": "paolo.ricci",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-06",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [
+    {
+     "id": "NTF-1",
+     "version": 1,
+     "name": "Buyer Deal Room Invite",
+     "channel": "Email",
+     "subject": "Your Intellect Deal Room for {{bankName}} is ready",
+     "body": "Hello {{buyerName}}, explore your tailored journeys, features, and hosting model.",
+     "updatedBy": "Marketing Ops"
+    }
+   ],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": true,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-06-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-06",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-06",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [
+    {
+     "id": "NTF-1",
+     "version": 1,
+     "name": "Buyer Deal Room Invite",
+     "channel": "Email",
+     "subject": "Your Intellect Deal Room for {{bankName}} is ready",
+     "body": "Hello {{buyerName}}, explore your tailored journeys, features, and hosting model.",
+     "updatedBy": "Marketing Ops"
+    }
+   ],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-07-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-07",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-07",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [
+    {
+     "id": "INT-1",
+     "version": 1,
+     "system": "Salesforce CRM",
+     "direction": "Bi-directional",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:45:00Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-2",
+     "version": 1,
+     "system": "Corporate OIDC / Okta",
+     "direction": "Inbound",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:55:00Z",
+     "errorCount": 0
+    }
+   ],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-07-ops",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-07",
+  "login": "ivan.kowalski",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-07",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [
+    {
+     "id": "INT-1",
+     "version": 1,
+     "system": "Salesforce CRM",
+     "direction": "Bi-directional",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:45:00Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-2",
+     "version": 1,
+     "system": "Corporate OIDC / Okta",
+     "direction": "Inbound",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:55:00Z",
+     "errorCount": 0
+    }
+   ],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-08-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-08",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-08",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [
+    {
+     "id": "REL-1",
+     "version": 1,
+     "tag": "CFG-2027.01",
+     "summary": "Initial UK Wealth discount guardrails and 8-part bid kit policy",
+     "impactedAreas": "Commercial & Bid Workbench",
+     "status": "promoted",
+     "approvedBy": "Security Gov",
+     "promotedBy": "Platform Admin"
+    }
+   ],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-08-plp",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-08",
+  "login": "samuel.osei",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-08",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [
+    {
+     "id": "REL-1",
+     "version": 1,
+     "tag": "CFG-2027.01",
+     "summary": "Initial UK Wealth discount guardrails and 8-part bid kit policy",
+     "impactedAreas": "Commercial & Bid Workbench",
+     "status": "promoted",
+     "approvedBy": "Security Gov",
+     "promotedBy": "Platform Admin"
+    }
+   ],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": true,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-09-sop",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "ben.carter",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": true,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-09-com",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "sofia.costa",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": true
+   }
+  }
+ },
+ {
+  "step": "get-09-bid",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-11-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-11",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-11",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [
+    {
+     "id": "PL-1",
+     "version": 1,
+     "code": "EMACH_WEALTH",
+     "name": "iGCB / Wealth",
+     "regions": "UK, ME, APAC",
+     "opportunityTypes": "New Logo, Existing Account",
+     "status": "active"
+    },
+    {
+     "id": "PL-2",
+     "version": 1,
+     "code": "IGTB_LIQUIDITY",
+     "name": "iGTB / Corporate Liquidity",
+     "regions": "UK, EU, US",
+     "opportunityTypes": "New Logo, Expansion",
+     "status": "active"
+    }
+   ],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-11-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-11",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-11",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [
+    {
+     "id": "PL-1",
+     "version": 1,
+     "code": "EMACH_WEALTH",
+     "name": "iGCB / Wealth",
+     "regions": "UK, ME, APAC",
+     "opportunityTypes": "New Logo, Existing Account",
+     "status": "active"
+    },
+    {
+     "id": "PL-2",
+     "version": 1,
+     "code": "IGTB_LIQUIDITY",
+     "name": "iGTB / Corporate Liquidity",
+     "regions": "UK, EU, US",
+     "opportunityTypes": "New Logo, Expansion",
+     "status": "active"
+    }
+   ],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-default-screen",
+  "method": "GET",
+  "path": "/admin/overview",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-01",
+   "users": [
+    {
+     "id": "GRT-1",
+     "version": 1,
+     "login": "sam.okafor",
+     "displayName": "Sam Okafor",
+     "roleCode": "SEL",
+     "scope": "WEALTH / UK",
+     "status": "active",
+     "lastReviewedBy": "Security Gov",
+     "lastReviewedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+     "id": "GRT-2",
+     "version": 1,
+     "login": "asha.rao",
+     "displayName": "Asha Rao",
+     "roleCode": "FNL",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    },
+    {
+     "id": "GRT-3",
+     "version": 1,
+     "login": "sofia.costa",
+     "displayName": "Sofia Costa",
+     "roleCode": "COM",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    }
+   ],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "get-bad-screen",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-SEL-01",
+  "login": "sam.okafor",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-range",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Screen ID must be an Admin console screen (DS-ADM-01..DS-ADM-11).",
+   "instance": "/api/ds/v1/admin/overview",
+   "errors": [
+    {
+     "code": "VAL-RANGE",
+     "field": "screenId"
+    }
+   ]
+  }
+ },
+ {
+  "step": "get-wrong-person",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-04",
+  "login": "tom.hale",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/admin/overview",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "step": "grant-role",
+  "method": "POST",
+  "path": "/admin/users/grants",
+  "login": "casey.morgan",
+  "status": 201,
+  "body": {
+   "id": "GRT-4",
+   "version": 1,
+   "login": "noor.haddad",
+   "displayName": "Noor Haddad",
+   "roleCode": "FNL",
+   "scope": "WEALTH / ME",
+   "status": "active",
+   "grantedBy": "Casey Morgan",
+   "grantedAt": "2026-12-09T18:04:43.794979300Z"
+  }
+ },
+ {
+  "step": "confirm-review-adm-refused",
+  "method": "POST",
+  "path": "/admin/users/grants/GRT-1/actions/confirm-review",
+  "login": "casey.morgan",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/admin/users/grants/GRT-1/actions/confirm-review",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "owner-group",
+  "method": "POST",
+  "path": "/admin/owner-groups",
+  "login": "omar.haddad",
+  "status": 201,
+  "body": {
+   "id": "OWN-2",
+   "version": 1,
+   "productLine": "eMACH Lending",
+   "pla": "Omar Haddad",
+   "ced": "Elena Novak",
+   "plp": "Daniel Mensah",
+   "cmo": "Sofia Costa",
+   "sbo": "Sandbox Owner"
+  }
+ },
+ {
+  "step": "metadata",
+  "method": "POST",
+  "path": "/admin/metadata",
+  "login": "ben.carter",
+  "status": 201,
+  "body": {
+   "id": "LOV-3",
+   "version": 1,
+   "listCode": "LEAD_SOURCE",
+   "scope": "UK",
+   "value": "Event",
+   "status": "active",
+   "updatedBy": "Ben Carter"
+  }
+ },
+ {
+  "step": "approval-chain",
+  "method": "POST",
+  "path": "/admin/approval-chains",
+  "login": "casey.morgan",
+  "status": 201,
+  "body": {
+   "id": "CHN-3",
+   "version": 1,
+   "name": "Partner margin",
+   "triggerRule": "Partner share > 20%",
+   "steps": "COM -> FAP",
+   "sodChecked": true,
+   "updatedBy": "Casey Morgan"
+  }
+ },
+ {
+  "step": "terminology",
+  "method": "POST",
+  "path": "/admin/terminology",
+  "login": "casey.morgan",
+  "status": 201,
+  "body": {
+   "id": "TRM-3",
+   "version": 1,
+   "language": "en-AE",
+   "key": "profit_rate",
+   "term": "Profit rate",
+   "productLine": "iGCB / Wealth"
+  }
+ },
+ {
+  "step": "template",
+  "method": "POST",
+  "path": "/admin/templates",
+  "login": "paolo.ricci",
+  "status": 201,
+  "body": {
+   "id": "NTF-2",
+   "version": 1,
+   "name": "Reminder",
+   "channel": "Email",
+   "subject": "Your room is waiting",
+   "body": "Hello {{buyerName}}.",
+   "updatedBy": "Paolo Ricci"
+  }
+ },
+ {
+  "step": "integration",
+  "method": "POST",
+  "path": "/admin/integrations",
+  "login": "casey.morgan",
+  "status": 201,
+  "body": {
+   "id": "INT-3",
+   "version": 1,
+   "system": "DocuSign",
+   "direction": "Outbound",
+   "status": "healthy",
+   "lastSyncAt": "2026-12-09T18:04:43.890855300Z",
+   "errorCount": 0
+  }
+ },
+ {
+  "step": "release-create",
+  "method": "POST",
+  "path": "/admin/releases",
+  "login": "casey.morgan",
+  "status": 201,
+  "body": {
+   "id": "REL-2",
+   "version": 1,
+   "tag": "CFG-2027.02",
+   "summary": "Partner margin chain",
+   "impactedAreas": "RBAC & Workflows",
+   "status": "draft",
+   "createdBy": "Casey Morgan"
+  }
+ },
+ {
+  "step": "release-approve",
+  "method": "POST",
+  "path": "/admin/releases/REL-2/actions/approve",
+  "login": "samuel.osei",
+  "status": 200,
+  "body": {
+   "id": "REL-2",
+   "version": 2,
+   "tag": "CFG-2027.02",
+   "summary": "Partner margin chain",
+   "impactedAreas": "RBAC & Workflows",
+   "status": "approved",
+   "createdBy": "Casey Morgan",
+   "approvedBy": "Samuel Osei"
+  }
+ },
+ {
+  "step": "release-promote",
+  "method": "POST",
+  "path": "/admin/releases/REL-2/actions/promote",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "id": "REL-2",
+   "version": 3,
+   "tag": "CFG-2027.02",
+   "summary": "Partner margin chain",
+   "impactedAreas": "RBAC & Workflows",
+   "status": "promoted",
+   "createdBy": "Casey Morgan",
+   "approvedBy": "Samuel Osei",
+   "promotedBy": "Casey Morgan"
+  }
+ },
+ {
+  "step": "release-rollback",
+  "method": "POST",
+  "path": "/admin/releases/REL-2/actions/rollback",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "id": "REL-2",
+   "version": 4,
+   "tag": "CFG-2027.02",
+   "summary": "Partner margin chain",
+   "impactedAreas": "RBAC & Workflows",
+   "status": "rolled_back",
+   "createdBy": "Casey Morgan",
+   "approvedBy": "Samuel Osei",
+   "promotedBy": "Casey Morgan",
+   "rolledBackBy": "Casey Morgan"
+  }
+ },
+ {
+  "step": "release-rollback-seed",
+  "method": "POST",
+  "path": "/admin/releases/REL-1/actions/rollback",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "id": "REL-1",
+   "version": 2,
+   "tag": "CFG-2027.01",
+   "summary": "Initial UK Wealth discount guardrails and 8-part bid kit policy",
+   "impactedAreas": "Commercial & Bid Workbench",
+   "status": "rolled_back",
+   "approvedBy": "Security Gov",
+   "promotedBy": "Platform Admin",
+   "rolledBackBy": "Casey Morgan"
+  }
+ },
+ {
+  "step": "scale",
+  "method": "POST",
+  "path": "/admin/scales",
+  "login": "ben.carter",
+  "status": 201,
+  "body": {
+   "id": "SCL-2",
+   "version": 1,
+   "bankName": "Northgate Private Bank",
+   "codes": "Y=Yes, N=No",
+   "commercialRule": "N needs a priced estimate",
+   "moneyConfirmed": false
+  }
+ },
+ {
+  "step": "scale-confirm",
+  "method": "POST",
+  "path": "/admin/scales/SCL-2/actions/confirm-money",
+  "login": "sofia.costa",
+  "status": 200,
+  "body": {
+   "id": "SCL-2",
+   "version": 2,
+   "bankName": "Northgate Private Bank",
+   "codes": "Y=Yes, N=No",
+   "commercialRule": "N needs a priced estimate",
+   "moneyConfirmed": true,
+   "confirmedBy": "Sofia Costa"
+  }
+ },
+ {
+  "step": "product-line",
+  "method": "POST",
+  "path": "/admin/product-lines",
+  "login": "casey.morgan",
+  "status": 400,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Bad Request",
+   "status": 400,
+   "detail": "Send an Idempotency-Key with this request.",
+   "instance": "/api/ds/v1/admin/product-lines",
+   "errors": [
+    {
+     "code": "VAL-REQ",
+     "field": "Idempotency-Key"
+    }
+   ]
+  }
+ },
+ {
+  "step": "stale-scale-confirm",
+  "method": "POST",
+  "path": "/admin/scales/SCL-2/actions/confirm-money",
+  "login": "sofia.costa",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/admin/scales/SCL-2/actions/confirm-money",
+   "errors": [
+    {
+     "code": "VERSION-STALE",
+     "field": "version"
+    }
+   ]
+  }
+ },
+ {
+  "step": "no-if-match-release",
+  "method": "POST",
+  "path": "/admin/releases/REL-1/actions/approve",
+  "login": "samuel.osei",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/admin/releases/REL-1/actions/approve",
+   "errors": [
+    {
+     "code": "VERSION-STALE",
+     "field": "version"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-state-release",
+  "method": "POST",
+  "path": "/admin/releases/REL-1/actions/approve",
+  "login": "samuel.osei",
+  "status": 409,
+  "body": {
+   "type": "urn:dealstudio:problem:line-state",
+   "title": "Conflict",
+   "status": 409,
+   "detail": "Only draft releases can be approved.",
+   "instance": "/api/ds/v1/admin/releases/REL-1/actions/approve",
+   "errors": [
+    {
+     "code": "LINE-STATE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-action-release",
+  "method": "POST",
+  "path": "/admin/releases/REL-1/actions/archive",
+  "login": "casey.morgan",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-range",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Unsupported release action.",
+   "instance": "/api/ds/v1/admin/releases/REL-1/actions/archive",
+   "errors": [
+    {
+     "code": "VAL-RANGE",
+     "field": "action"
+    }
+   ]
+  }
+ },
+ {
+  "step": "not-found-release",
+  "method": "POST",
+  "path": "/admin/releases/REL-9/actions/promote",
+  "login": "casey.morgan",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Configuration release not found.",
+   "instance": "/api/ds/v1/admin/releases/REL-9/actions/promote",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "step": "not-found-scale",
+  "method": "POST",
+  "path": "/admin/scales/SCL-99/actions/confirm-money",
+  "login": "sofia.costa",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Response scale not found.",
+   "instance": "/api/ds/v1/admin/scales/SCL-99/actions/confirm-money",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-grant",
+  "method": "POST",
+  "path": "/admin/users/grants",
+  "login": "casey.morgan",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter the role code.",
+   "instance": "/api/ds/v1/admin/users/grants",
+   "errors": [
+    {
+     "code": "VAL-REQ",
+     "field": "roleCode"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-template",
+  "method": "POST",
+  "path": "/admin/templates",
+  "login": "paolo.ricci",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter template body.",
+   "instance": "/api/ds/v1/admin/templates",
+   "errors": [
+    {
+     "code": "VAL-REQ",
+     "field": "body"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-grant",
+  "method": "POST",
+  "path": "/admin/users/grants",
+  "login": "tom.hale",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/admin/users/grants",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-scale",
+  "method": "POST",
+  "path": "/admin/scales",
+  "login": "tom.hale",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/admin/scales",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-owner-group",
+  "method": "POST",
+  "path": "/admin/owner-groups",
+  "login": "ben.carter",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/admin/owner-groups",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "step": "after-01-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-01",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-01",
+   "users": [
+    {
+     "id": "GRT-4",
+     "version": 1,
+     "login": "noor.haddad",
+     "displayName": "Noor Haddad",
+     "roleCode": "FNL",
+     "scope": "WEALTH / ME",
+     "status": "active",
+     "grantedBy": "Casey Morgan",
+     "grantedAt": "2026-12-09T18:04:43.794979300Z"
+    },
+    {
+     "id": "GRT-1",
+     "version": 1,
+     "login": "sam.okafor",
+     "displayName": "Sam Okafor",
+     "roleCode": "SEL",
+     "scope": "WEALTH / UK",
+     "status": "active",
+     "lastReviewedBy": "Security Gov",
+     "lastReviewedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+     "id": "GRT-2",
+     "version": 1,
+     "login": "asha.rao",
+     "displayName": "Asha Rao",
+     "roleCode": "FNL",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    },
+    {
+     "id": "GRT-3",
+     "version": 1,
+     "login": "sofia.costa",
+     "displayName": "Sofia Costa",
+     "roleCode": "COM",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    }
+   ],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-01-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-01",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-01",
+   "users": [
+    {
+     "id": "GRT-4",
+     "version": 1,
+     "login": "noor.haddad",
+     "displayName": "Noor Haddad",
+     "roleCode": "FNL",
+     "scope": "WEALTH / ME",
+     "status": "active",
+     "grantedBy": "Casey Morgan",
+     "grantedAt": "2026-12-09T18:04:43.794979300Z"
+    },
+    {
+     "id": "GRT-1",
+     "version": 1,
+     "login": "sam.okafor",
+     "displayName": "Sam Okafor",
+     "roleCode": "SEL",
+     "scope": "WEALTH / UK",
+     "status": "active",
+     "lastReviewedBy": "Security Gov",
+     "lastReviewedAt": "2027-01-05T10:00:00Z"
+    },
+    {
+     "id": "GRT-2",
+     "version": 1,
+     "login": "asha.rao",
+     "displayName": "Asha Rao",
+     "roleCode": "FNL",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    },
+    {
+     "id": "GRT-3",
+     "version": 1,
+     "login": "sofia.costa",
+     "displayName": "Sofia Costa",
+     "roleCode": "COM",
+     "scope": "WEALTH / UK",
+     "status": "active"
+    }
+   ],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-02-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-02",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-02",
+   "users": [],
+   "ownerGroups": [
+    {
+     "id": "OWN-2",
+     "version": 1,
+     "productLine": "eMACH Lending",
+     "pla": "Omar Haddad",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Sandbox Owner"
+    },
+    {
+     "id": "OWN-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "pla": "Platform Admin",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Vikram Desai"
+    }
+   ],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-02-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-02",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-02",
+   "users": [],
+   "ownerGroups": [
+    {
+     "id": "OWN-2",
+     "version": 1,
+     "productLine": "eMACH Lending",
+     "pla": "Omar Haddad",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Sandbox Owner"
+    },
+    {
+     "id": "OWN-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "pla": "Platform Admin",
+     "ced": "Elena Novak",
+     "plp": "Daniel Mensah",
+     "cmo": "Sofia Costa",
+     "sbo": "Vikram Desai"
+    }
+   ],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-03-sop",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-03",
+  "login": "ben.carter",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-03",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [
+    {
+     "id": "LOV-3",
+     "version": 1,
+     "listCode": "LEAD_SOURCE",
+     "scope": "UK",
+     "value": "Event",
+     "status": "active",
+     "updatedBy": "Ben Carter"
+    },
+    {
+     "id": "LOV-1",
+     "version": 1,
+     "listCode": "PURSUIT_STAGE",
+     "scope": "Global",
+     "value": "P3 — Proposal & Commercial",
+     "status": "active",
+     "updatedBy": "Sales Ops"
+    },
+    {
+     "id": "LOV-2",
+     "version": 1,
+     "listCode": "OUTCOME_REASON",
+     "scope": "UK",
+     "value": "Regulatory Residency Fit",
+     "status": "active",
+     "updatedBy": "Sales Ops"
+    }
+   ],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": true,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-04-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-04",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-04",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [
+    {
+     "id": "CHN-3",
+     "version": 1,
+     "name": "Partner margin",
+     "triggerRule": "Partner share > 20%",
+     "steps": "COM -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Casey Morgan"
+    },
+    {
+     "id": "CHN-1",
+     "version": 1,
+     "name": "Standard Commercial Discount",
+     "triggerRule": "Discount > 5% and <= 12%",
+     "steps": "COM -> BUH",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    },
+    {
+     "id": "CHN-2",
+     "version": 1,
+     "name": "Executive Discount & Margin Floor",
+     "triggerRule": "Discount > 12% or Margin < 28%",
+     "steps": "COM -> BUH -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    }
+   ],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-04-com",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-04",
+  "login": "sofia.costa",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-04",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [
+    {
+     "id": "CHN-3",
+     "version": 1,
+     "name": "Partner margin",
+     "triggerRule": "Partner share > 20%",
+     "steps": "COM -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Casey Morgan"
+    },
+    {
+     "id": "CHN-1",
+     "version": 1,
+     "name": "Standard Commercial Discount",
+     "triggerRule": "Discount > 5% and <= 12%",
+     "steps": "COM -> BUH",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    },
+    {
+     "id": "CHN-2",
+     "version": 1,
+     "name": "Executive Discount & Margin Floor",
+     "triggerRule": "Discount > 12% or Margin < 28%",
+     "steps": "COM -> BUH -> FAP",
+     "sodChecked": true,
+     "updatedBy": "Platform Admin"
+    }
+   ],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": true
+   }
+  }
+ },
+ {
+  "step": "after-05-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-05",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-05",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [
+    {
+     "id": "TRM-3",
+     "version": 1,
+     "language": "en-AE",
+     "key": "profit_rate",
+     "term": "Profit rate",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-1",
+     "version": 1,
+     "language": "en-GB",
+     "key": "microsite",
+     "term": "Deal Room",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-2",
+     "version": 1,
+     "language": "en-GB",
+     "key": "internal_team",
+     "term": "Intellect Pursuit Team",
+     "productLine": "Global"
+    }
+   ],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-05-ced",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-05",
+  "login": "grace.lindqvist",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-05",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [
+    {
+     "id": "TRM-3",
+     "version": 1,
+     "language": "en-AE",
+     "key": "profit_rate",
+     "term": "Profit rate",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-1",
+     "version": 1,
+     "language": "en-GB",
+     "key": "microsite",
+     "term": "Deal Room",
+     "productLine": "iGCB / Wealth"
+    },
+    {
+     "id": "TRM-2",
+     "version": 1,
+     "language": "en-GB",
+     "key": "internal_team",
+     "term": "Intellect Pursuit Team",
+     "productLine": "Global"
+    }
+   ],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-06-mkt",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-06",
+  "login": "paolo.ricci",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-06",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [
+    {
+     "id": "NTF-2",
+     "version": 1,
+     "name": "Reminder",
+     "channel": "Email",
+     "subject": "Your room is waiting",
+     "body": "Hello {{buyerName}}.",
+     "updatedBy": "Paolo Ricci"
+    },
+    {
+     "id": "NTF-1",
+     "version": 1,
+     "name": "Buyer Deal Room Invite",
+     "channel": "Email",
+     "subject": "Your Intellect Deal Room for {{bankName}} is ready",
+     "body": "Hello {{buyerName}}, explore your tailored journeys, features, and hosting model.",
+     "updatedBy": "Marketing Ops"
+    }
+   ],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": true,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-06-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-06",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-06",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [
+    {
+     "id": "NTF-2",
+     "version": 1,
+     "name": "Reminder",
+     "channel": "Email",
+     "subject": "Your room is waiting",
+     "body": "Hello {{buyerName}}.",
+     "updatedBy": "Paolo Ricci"
+    },
+    {
+     "id": "NTF-1",
+     "version": 1,
+     "name": "Buyer Deal Room Invite",
+     "channel": "Email",
+     "subject": "Your Intellect Deal Room for {{bankName}} is ready",
+     "body": "Hello {{buyerName}}, explore your tailored journeys, features, and hosting model.",
+     "updatedBy": "Marketing Ops"
+    }
+   ],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-07-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-07",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-07",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [
+    {
+     "id": "INT-3",
+     "version": 1,
+     "system": "DocuSign",
+     "direction": "Outbound",
+     "status": "healthy",
+     "lastSyncAt": "2026-12-09T18:04:43.890855300Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-1",
+     "version": 1,
+     "system": "Salesforce CRM",
+     "direction": "Bi-directional",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:45:00Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-2",
+     "version": 1,
+     "system": "Corporate OIDC / Okta",
+     "direction": "Inbound",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:55:00Z",
+     "errorCount": 0
+    }
+   ],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-07-ops",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-07",
+  "login": "ivan.kowalski",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-07",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [
+    {
+     "id": "INT-3",
+     "version": 1,
+     "system": "DocuSign",
+     "direction": "Outbound",
+     "status": "healthy",
+     "lastSyncAt": "2026-12-09T18:04:43.890855300Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-1",
+     "version": 1,
+     "system": "Salesforce CRM",
+     "direction": "Bi-directional",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:45:00Z",
+     "errorCount": 0
+    },
+    {
+     "id": "INT-2",
+     "version": 1,
+     "system": "Corporate OIDC / Okta",
+     "direction": "Inbound",
+     "status": "healthy",
+     "lastSyncAt": "2027-01-11T08:55:00Z",
+     "errorCount": 0
+    }
+   ],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-08-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-08",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-08",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [
+    {
+     "id": "REL-2",
+     "version": 4,
+     "tag": "CFG-2027.02",
+     "summary": "Partner margin chain",
+     "impactedAreas": "RBAC & Workflows",
+     "status": "rolled_back",
+     "createdBy": "Casey Morgan",
+     "approvedBy": "Samuel Osei",
+     "promotedBy": "Casey Morgan",
+     "rolledBackBy": "Casey Morgan"
+    },
+    {
+     "id": "REL-1",
+     "version": 2,
+     "tag": "CFG-2027.01",
+     "summary": "Initial UK Wealth discount guardrails and 8-part bid kit policy",
+     "impactedAreas": "Commercial & Bid Workbench",
+     "status": "rolled_back",
+     "approvedBy": "Security Gov",
+     "promotedBy": "Platform Admin",
+     "rolledBackBy": "Casey Morgan"
+    }
+   ],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-08-plp",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-08",
+  "login": "samuel.osei",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-08",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [
+    {
+     "id": "REL-2",
+     "version": 4,
+     "tag": "CFG-2027.02",
+     "summary": "Partner margin chain",
+     "impactedAreas": "RBAC & Workflows",
+     "status": "rolled_back",
+     "createdBy": "Casey Morgan",
+     "approvedBy": "Samuel Osei",
+     "promotedBy": "Casey Morgan",
+     "rolledBackBy": "Casey Morgan"
+    },
+    {
+     "id": "REL-1",
+     "version": 2,
+     "tag": "CFG-2027.01",
+     "summary": "Initial UK Wealth discount guardrails and 8-part bid kit policy",
+     "impactedAreas": "Commercial & Bid Workbench",
+     "status": "rolled_back",
+     "approvedBy": "Security Gov",
+     "promotedBy": "Platform Admin",
+     "rolledBackBy": "Casey Morgan"
+    }
+   ],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": true,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-09-sop",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "ben.carter",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-2",
+     "version": 2,
+     "bankName": "Northgate Private Bank",
+     "codes": "Y=Yes, N=No",
+     "commercialRule": "N needs a priced estimate",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    },
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": true,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-09-com",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "sofia.costa",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-2",
+     "version": 2,
+     "bankName": "Northgate Private Bank",
+     "codes": "Y=Yes, N=No",
+     "commercialRule": "N needs a priced estimate",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    },
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": true
+   }
+  }
+ },
+ {
+  "step": "after-09-bid",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-09",
+  "login": "tom.hale",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-09",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [
+    {
+     "id": "SCL-2",
+     "version": 2,
+     "bankName": "Northgate Private Bank",
+     "codes": "Y=Yes, N=No",
+     "commercialRule": "N needs a priced estimate",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    },
+    {
+     "id": "SCL-1",
+     "version": 1,
+     "bankName": "Ashcombe & Hale UK",
+     "codes": "S=Standard, C=Configure, E=Extend, R=Roadmap, N=Not Supported",
+     "commercialRule": "E & R require priced day estimate and Product sign-off",
+     "moneyConfirmed": true,
+     "confirmedBy": "Sofia Costa"
+    }
+   ],
+   "auditEntries": [],
+   "productLines": [],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-11-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-11",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-11",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [
+    {
+     "id": "PL-1",
+     "version": 1,
+     "code": "EMACH_WEALTH",
+     "name": "iGCB / Wealth",
+     "regions": "UK, ME, APAC",
+     "opportunityTypes": "New Logo, Existing Account",
+     "status": "active"
+    },
+    {
+     "id": "PL-2",
+     "version": 1,
+     "code": "IGTB_LIQUIDITY",
+     "name": "iGTB / Corporate Liquidity",
+     "regions": "UK, EU, US",
+     "opportunityTypes": "New Logo, Expansion",
+     "status": "active"
+    }
+   ],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "after-11-pla",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-11",
+  "login": "omar.haddad",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-11",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [],
+   "productLines": [
+    {
+     "id": "PL-1",
+     "version": 1,
+     "code": "EMACH_WEALTH",
+     "name": "iGCB / Wealth",
+     "regions": "UK, ME, APAC",
+     "opportunityTypes": "New Logo, Existing Account",
+     "status": "active"
+    },
+    {
+     "id": "PL-2",
+     "version": 1,
+     "code": "IGTB_LIQUIDITY",
+     "name": "iGTB / Corporate Liquidity",
+     "regions": "UK, EU, US",
+     "opportunityTypes": "New Logo, Expansion",
+     "status": "active"
+    }
+   ],
+   "access": {
+    "adm": false,
+    "sec": false,
+    "pla": true,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "audit-adm",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-10",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-10",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [
+    {
+     "id": 24,
+     "occurredAt": "2026-12-09 18:04:43.988385",
+     "actorLogin": "sofia.costa",
+     "actorKind": "STAFF",
+     "action": "admin.scale.money_confirmed",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "SCL-2",
+     "detailJson": "{}"
+    },
+    {
+     "id": 23,
+     "occurredAt": "2026-12-09 18:04:43.975262",
+     "actorLogin": "ben.carter",
+     "actorKind": "STAFF",
+     "action": "admin.scale.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "SCL-2",
+     "detailJson": "{\"bankName\":\"Northgate Private Bank\"}"
+    },
+    {
+     "id": 22,
+     "occurredAt": "2026-12-09 18:04:43.961501",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.rollback",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-1",
+     "detailJson": "{\"status\":\"rolled_back\"}"
+    },
+    {
+     "id": 21,
+     "occurredAt": "2026-12-09 18:04:43.951589",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.rollback",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"rolled_back\"}"
+    },
+    {
+     "id": 20,
+     "occurredAt": "2026-12-09 18:04:43.937561",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.promote",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"promoted\"}"
+    },
+    {
+     "id": 19,
+     "occurredAt": "2026-12-09 18:04:43.925217",
+     "actorLogin": "samuel.osei",
+     "actorKind": "STAFF",
+     "action": "admin.release.approve",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"approved\"}"
+    },
+    {
+     "id": 18,
+     "occurredAt": "2026-12-09 18:04:43.907242",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.created",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"tag\":\"CFG-2027.02\"}"
+    },
+    {
+     "id": 17,
+     "occurredAt": "2026-12-09 18:04:43.892856",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.integration.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "INT-3",
+     "detailJson": "{\"system\":\"DocuSign\"}"
+    },
+    {
+     "id": 16,
+     "occurredAt": "2026-12-09 18:04:43.87499",
+     "actorLogin": "paolo.ricci",
+     "actorKind": "STAFF",
+     "action": "admin.template.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "NTF-2",
+     "detailJson": "{\"name\":\"Reminder\"}"
+    },
+    {
+     "id": 15,
+     "occurredAt": "2026-12-09 18:04:43.860982",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.terminology.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "TRM-3",
+     "detailJson": "{\"key\":\"profit_rate\"}"
+    },
+    {
+     "id": 14,
+     "occurredAt": "2026-12-09 18:04:43.848662",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.approval_chain.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "CHN-3",
+     "detailJson": "{\"name\":\"Partner margin\"}"
+    },
+    {
+     "id": 13,
+     "occurredAt": "2026-12-09 18:04:43.835145",
+     "actorLogin": "ben.carter",
+     "actorKind": "STAFF",
+     "action": "admin.metadata.added",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "LOV-3",
+     "detailJson": "{\"value\":\"Event\",\"listCode\":\"LEAD_SOURCE\"}"
+    },
+    {
+     "id": 12,
+     "occurredAt": "2026-12-09 18:04:43.821555",
+     "actorLogin": "omar.haddad",
+     "actorKind": "STAFF",
+     "action": "admin.owner_group.saved",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "OWN-2",
+     "detailJson": "{\"productLine\":\"eMACH Lending\"}"
+    },
+    {
+     "id": 11,
+     "occurredAt": "2026-12-09 18:04:43.796979",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.role_grant.created",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "GRT-4",
+     "detailJson": "{\"login\":\"noor.haddad\",\"scope\":\"WEALTH / ME\",\"roleCode\":\"FNL\"}"
+    },
+    {
+     "id": 10,
+     "occurredAt": "2026-12-09 18:04:42.353589",
+     "actorLogin": "sam.okafor",
+     "actorKind": "STAFF",
+     "action": "partner.deal.approved",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PTR-2",
+     "detailJson": "{\"coBrandedRoom\":\"RM-PTR-2\"}"
+    },
+    {
+     "id": 9,
+     "occurredAt": "2026-12-09 18:04:42.170809",
+     "actorLogin": "sam.okafor",
+     "actorKind": "STAFF",
+     "action": "partner.deal.approved",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PTR-1",
+     "detailJson": "{\"coBrandedRoom\":\"RM-PTR-1\"}"
+    },
+    {
+     "id": 8,
+     "occurredAt": "2026-12-09 18:04:42.154152",
+     "actorLogin": "sam.okafor",
+     "actorKind": "STAFF",
+     "action": "partner.deal.approved",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PTR-2",
+     "detailJson": "{\"coBrandedRoom\":\"RM-PTR-2\"}"
+    },
+    {
+     "id": 7,
+     "occurredAt": "2026-12-09 18:04:42.137396",
+     "actorLogin": "maya.fischer",
+     "actorKind": "STAFF",
+     "action": "partner.deal.registered",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PTR-3",
+     "detailJson": "{\"bankName\":\"Harbour Trust\"}"
+    },
+    {
+     "id": 6,
+     "occurredAt": "2026-12-09 18:04:42.121529",
+     "actorLogin": "maya.fischer",
+     "actorKind": "STAFF",
+     "action": "partner.deal.registered",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PTR-2",
+     "detailJson": "{\"bankName\":\"Northgate Private Bank\"}"
+    },
+    {
+     "id": 5,
+     "occurredAt": "2026-12-09 18:04:42.105051",
+     "actorLogin": "lena.varga",
+     "actorKind": "STAFF",
+     "action": "enablement.practice_room.created",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PRC-3",
+     "detailJson": "{\"scenario\":\"CIO walk-through\"}"
+    },
+    {
+     "id": 4,
+     "occurredAt": "2026-12-09 18:04:42.088332",
+     "actorLogin": "sam.okafor",
+     "actorKind": "STAFF",
+     "action": "enablement.practice_room.created",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PRC-2",
+     "detailJson": "{\"scenario\":\"UK Wealth Discovery Dry Run\"}"
+    },
+    {
+     "id": 3,
+     "occurredAt": "2026-12-09 18:04:42.0708",
+     "actorLogin": "lena.varga",
+     "actorKind": "STAFF",
+     "action": "enablement.playbook.published",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PLB-4",
+     "detailJson": "{\"title\":\"Second card\"}"
+    },
+    {
+     "id": 2,
+     "occurredAt": "2026-12-09 18:04:42.053039",
+     "actorLogin": "lena.varga",
+     "actorKind": "STAFF",
+     "action": "enablement.playbook.published",
+     "entityType": "STUDIO_EXT",
+     "entityId": "PLB-3",
+     "detailJson": "{\"title\":\"Islamic Wealth Objections\"}"
+    },
+    {
+     "id": 1,
+     "occurredAt": "2026-12-09 18:04:41.980051",
+     "actorLogin": "lucas.moreau",
+     "actorKind": "STAFF",
+     "action": "sandbox.mapping.updated",
+     "entityType": "STUDIO_EXT",
+     "entityId": "MAP-1",
+     "detailJson": "{\"featureFlag\":\"wealth.onboarding.v3\"}"
+    }
+   ],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ },
+ {
+  "step": "audit-search",
+  "method": "GET",
+  "path": "/admin/overview?screenId=DS-ADM-10&q=admin.release",
+  "login": "casey.morgan",
+  "status": 200,
+  "body": {
+   "screenId": "DS-ADM-10",
+   "users": [],
+   "ownerGroups": [],
+   "metadataLists": [],
+   "approvalChains": [],
+   "terminology": [],
+   "templates": [],
+   "integrations": [],
+   "releases": [],
+   "scales": [],
+   "auditEntries": [
+    {
+     "id": 22,
+     "occurredAt": "2026-12-09 18:04:43.961501",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.rollback",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-1",
+     "detailJson": "{\"status\":\"rolled_back\"}"
+    },
+    {
+     "id": 21,
+     "occurredAt": "2026-12-09 18:04:43.951589",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.rollback",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"rolled_back\"}"
+    },
+    {
+     "id": 20,
+     "occurredAt": "2026-12-09 18:04:43.937561",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.promote",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"promoted\"}"
+    },
+    {
+     "id": 19,
+     "occurredAt": "2026-12-09 18:04:43.925217",
+     "actorLogin": "samuel.osei",
+     "actorKind": "STAFF",
+     "action": "admin.release.approve",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"status\":\"approved\"}"
+    },
+    {
+     "id": 18,
+     "occurredAt": "2026-12-09 18:04:43.907242",
+     "actorLogin": "casey.morgan",
+     "actorKind": "STAFF",
+     "action": "admin.release.created",
+     "entityType": "ADMIN_CONFIG",
+     "entityId": "REL-2",
+     "detailJson": "{\"tag\":\"CFG-2027.02\"}"
+    }
+   ],
+   "productLines": [],
+   "access": {
+    "adm": true,
+    "sec": false,
+    "pla": false,
+    "sop": false,
+    "mkt": false,
+    "plp": false,
+    "com": false
+   }
+  }
+ }
+]
