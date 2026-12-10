@@ -17,6 +17,10 @@ import com.intellect.dealstudio.bidsetup.SheetReader.GridRow;
  * The rules of the RFP import that need no database: finding the header, suggesting the column mapping, building
  * rows, matching sections, spotting what needs fixing, and checking a split keeps the bank's words.
  *
+ * <p>10 Dec 2026: columns that hold our own answer (Intellect, vendor, response, fitment, SPOC, notes, remarks) are
+ * never guessed as the bank's; "objective", "scope", "functional", "feature", "specification" and "capability"
+ * headings now suggest the requirement; and a reference such as "A1" finds section A without a separator.
+ *
  * <p>The web app's stand-in carries the same rules (bid-setup/import-rules.ts). When one changes, change both.
  */
 public final class ImportRows {
@@ -94,7 +98,9 @@ public final class ImportRows {
                 || h.contains("category") || h.contains("chapter") || h.contains("domain"));
         Integer priority = pick(headers, taken, h -> h.contains("priority") || h.contains("moscow") || h.contains("importance"));
         Integer requirement = pick(headers, taken, h -> h.contains("requirement") || h.contains("description")
-                || h.contains("detail") || h.contains("question"));
+                || h.contains("detail") || h.contains("question") || h.contains("objective") || h.contains("scope")
+                || h.contains("functional") || h.contains("feature") || h.contains("specification")
+                || h.contains("capabilit"));
         return new Mapping(headerRow, ref, section, requirement, priority);
     }
 
@@ -105,12 +111,19 @@ public final class ImportRows {
     private static Integer pick(List<String> headers, List<Integer> taken, Test t) {
         for (int i = 0; i < headers.size(); i++) {
             String h = headers.get(i).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
-            if (!h.isEmpty() && !taken.contains(i) && t.ok(h)) {
+            if (!h.isEmpty() && !taken.contains(i) && !ours(h) && t.ok(h)) {
                 taken.add(i);
                 return i;
             }
         }
         return null;
+    }
+
+    /** A column that holds our own answer to the bank, not the bank's words: never suggested for any role. */
+    private static boolean ours(String h) {
+        return h.contains("intellect") || h.contains("vendor") || h.contains("response") || h.contains("fitment")
+                || h.contains("spoc") || h.contains("notes") || h.contains("remark") || h.contains("presales")
+                || h.contains("pre-sales");
     }
 
     // ------------------------------------------------------------------ rows
@@ -175,7 +188,13 @@ public final class ImportRows {
             return null;
         }
         Matcher mm = Pattern.compile("^([A-Za-z0-9]+)[.\\- ]").matcher(ref.strip());
-        if (mm.find()) {
+        boolean found = mm.find();
+        if (!found) {
+            // "A1", "B12": letters straight into digits, no separator.
+            mm = Pattern.compile("^([A-Za-z]+)[0-9]").matcher(ref.strip());
+            found = mm.find();
+        }
+        if (found) {
             String p = mm.group(1);
             for (Section s : sections) {
                 if (s.code().equalsIgnoreCase(p)) {

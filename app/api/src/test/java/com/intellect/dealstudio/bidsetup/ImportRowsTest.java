@@ -47,6 +47,22 @@ class ImportRowsTest {
         assertThat(ImportRows.resolveSection("Section b", null, SECTIONS)).isEqualTo("B");
         assertThat(ImportRows.resolveSection("", "A.17", SECTIONS)).isEqualTo("A");
         assertThat(ImportRows.resolveSection("Payments", "A.17", SECTIONS)).isNull();
+        // 10 Dec 2026: letters straight into digits, as many bank sheets number their lines.
+        assertThat(ImportRows.resolveSection("", "A1", SECTIONS)).isEqualTo("A");
+        assertThat(ImportRows.resolveSection("", "b12", SECTIONS)).isEqualTo("B");
+        assertThat(ImportRows.resolveSection("", "Z9", SECTIONS)).isNull();
+    }
+
+    @Test
+    void ourOwnAnswerColumnsAreNeverGuessedAsTheBanks() {
+        // The shape of a returned response sheet: the bank's reference and objective, then our columns.
+        Grid g = SheetReader.csv("Ref,Objective,Response,Notes,SPOC,Internal Fitment,Intellect Modules\nA1,Hold one record,S,x,y,Available,Wealth\n".getBytes());
+        Mapping m = ImportRows.suggest(g, 1);
+        assertThat(m.reference()).isEqualTo(0);
+        assertThat(m.requirement()).isEqualTo(1);
+        assertThat(m.section()).isNull();
+        Grid scope = SheetReader.csv("2.0,Scope of Work,Intellect Response,SPOC\n2.1,Open accounts,We do,L\n".getBytes());
+        assertThat(ImportRows.suggest(scope, 1).requirement()).isEqualTo(1);
     }
 
     @Test

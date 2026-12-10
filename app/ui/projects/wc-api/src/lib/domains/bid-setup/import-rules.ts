@@ -88,7 +88,7 @@ export function suggest(g: Grid, headerRow: number): Mapping {
   const pick = (t: (h: string) => boolean): number | null => {
     for (let i = 0; i < headers.length; i++) {
       const h = headers[i].toLowerCase().replace(/\s+/g, ' ').trim();
-      if (h && !taken.includes(i) && t(h)) {
+      if (h && !taken.includes(i) && !ours(h) && t(h)) {
         taken.push(i);
         return i;
       }
@@ -99,7 +99,8 @@ export function suggest(g: Grid, headerRow: number): Mapping {
     || h.endsWith(' id') || h.endsWith(' no') || h.endsWith(' no.') || h.endsWith(' number'));
   const section = pick((h) => ['section', 'area', 'module', 'category', 'chapter', 'domain'].some((w) => h.includes(w)));
   const priority = pick((h) => ['priority', 'moscow', 'importance'].some((w) => h.includes(w)));
-  const requirement = pick((h) => ['requirement', 'description', 'detail', 'question'].some((w) => h.includes(w)));
+  const requirement = pick((h) => ['requirement', 'description', 'detail', 'question', 'objective', 'scope', 'functional',
+    'feature', 'specification', 'capabilit'].some((w) => h.includes(w)));
   return { headerRow, reference, section, requirement, priority };
 }
 
@@ -107,6 +108,11 @@ export function suggest(g: Grid, headerRow: number): Mapping {
 
 const blankToNull = (s: string) => (s.trim() === '' ? null : s);
 const norm = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** 10 Dec 2026: a column that holds our own answer to the bank, never suggested for any role (same as ImportRows). */
+function ours(h: string): boolean {
+  return ['intellect', 'vendor', 'response', 'fitment', 'spoc', 'notes', 'remark', 'presales', 'pre-sales'].some((w) => h.includes(w));
+}
 
 export function build(g: Grid, m: Mapping, sections: readonly Section[]): Row[] {
   const hi = headerIndex(g, m.headerRow);
@@ -135,7 +141,8 @@ export function resolveSection(sectionText: string | null, ref: string | null, s
     return null;
   }
   if (!ref || !ref.trim()) return null;
-  const mm = /^([A-Za-z0-9]+)[.\- ]/.exec(ref.trim());
+  // 10 Dec 2026: "A1", "B12" (letters straight into digits) find their section too.
+  const mm = /^([A-Za-z0-9]+)[.\- ]/.exec(ref.trim()) ?? /^([A-Za-z]+)[0-9]/.exec(ref.trim());
   if (mm) {
     for (const s of sections) if (s.code.toLowerCase() === mm[1].toLowerCase()) return s.code;
   }
