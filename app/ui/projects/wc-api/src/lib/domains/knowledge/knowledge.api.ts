@@ -5,6 +5,11 @@ import { injectApiUrl } from '../../common/api-base';
 
 const ifMatch = (v?: number) => v === undefined ? new HttpHeaders() : new HttpHeaders({ 'If-Match': `"${v}"` });
 
+/** One of the six readiness checks for a line (registration, knowledge, journeys, features, commercials, sandbox). */
+export interface ReadinessCheck {
+  readonly code: string; readonly label: string; readonly passed: boolean; readonly detail: string; readonly fixScreen: string;
+}
+
 export interface KnowledgeOverview {
   readonly productLine: string;
   readonly productLines: readonly string[];
@@ -18,7 +23,7 @@ export interface KnowledgeOverview {
   readonly collateral: readonly { id: string; version: number; title: string; format: string; audience: string; updatedBy: string }[];
   readonly templates: readonly { id: string; version: number; name: string; blockType: string; status: string; updatedBy: string }[];
   readonly regionalTeams: readonly { id: string; version: number; region: string; person: string; roleTitle: string; active: boolean }[];
-  readonly readiness: { version: number; publishedTag: string; status: string; checksPassed: number; checksTotal: number; note: string; publishedBy?: string; publishedAt?: string };
+  readonly readiness: { version: number; publishedTag: string; status: string; checksPassed: number; checksTotal: number; note: string; publishedBy?: string; publishedAt?: string; checks?: readonly ReadinessCheck[] };
   readonly health: readonly { id: string; version: number; kind: string; item: string; severity: string; status: string; resolvedBy?: string }[];
   readonly bidPromotions: readonly { id: string; version: number; sourceBid: string; topic: string; answerText: string; suggestedBy: string; status: string }[];
   readonly performance: readonly { id: string; asset: string; roomViews: number; rfpReuses: number; winRatePct: number }[];
@@ -68,6 +73,11 @@ export class KnowledgeApi {
   addRegionalMember(productLine: string, body: { region: string; person: string; roleTitle: string }): Observable<unknown> {
     return this.http.post(this.url('regional-teams'), body, { params: { productLine } });
   }
+  /** DS-KNW-11: the product line admin runs the readiness check (UJ-B13). */
+  runReadinessCheck(productLine: string, version: number): Observable<unknown> {
+    return this.http.post(this.url('readiness/actions/check'), {}, { params: { productLine }, headers: ifMatch(version) });
+  }
+
   publishLineVersion(productLine: string, version: number, note: string): Observable<unknown> {
     return this.http.post(this.url('readiness/actions/publish'), { note }, { params: { productLine }, headers: ifMatch(version) });
   }

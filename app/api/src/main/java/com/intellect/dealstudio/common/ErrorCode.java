@@ -33,6 +33,8 @@ public enum ErrorCode {
     /** Confirm is refused while an action has no owner or no due date (decision D6). */
     MINUTES_INCOMPLETE("MINUTES-INCOMPLETE", HttpStatus.UNPROCESSABLE_ENTITY),
     VERSION_STALE("VERSION-STALE", HttpStatus.PRECONDITION_FAILED),
+    /** DS-KNW-11: a line opens only once its readiness check passes (the minimum set is in place). */
+    READINESS_GAPS("READINESS-GAPS", HttpStatus.UNPROCESSABLE_ENTITY),
     /** Bid set-up and RFP import (slice 1, DS-BID-01 to 03). */
     BID_STATE("BID-STATE", HttpStatus.CONFLICT),
     BID_EXISTS("BID-EXISTS", HttpStatus.CONFLICT),

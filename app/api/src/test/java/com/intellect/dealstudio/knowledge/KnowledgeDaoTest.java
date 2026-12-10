@@ -121,11 +121,70 @@ class KnowledgeDaoTest {
         Map<String, Object> answer = dao.list(Kind.ANSWER, WEALTH).get(0);
         assertThat(answer).containsEntry("id", "ANS-3").containsEntry("category", "Promoted from BID-2027-001");
 
+        // A line opens only once its readiness check passes: replace the rejected upload with a corrected batch first.
+        post("/api/ds/v1/knowledge/uploads", WEALTH, ced, null, Map.of("fileName", "wealth-fixed.xlsx", "rowsRejected", 0), 201);
         Map<String, Object> published = post("/api/ds/v1/knowledge/readiness/actions/publish", WEALTH,
                 plp, "\"1\"", Map.of("note", "January release"), 200);
         assertThat(published).containsEntry("version", 2).containsEntry("publishedTag", "v2027.2");
-        assertThat(dao.readiness(WEALTH).orElseThrow()).isEqualTo(published);
+        // The answer is the stored row plus the six checks worked out now.
+        Map<String, Object> stored = dao.readiness(WEALTH).orElseThrow();
+        assertThat(published).containsEntry("status", stored.get("status")).containsEntry("publishedBy", stored.get("publishedBy"))
+                .containsKey("checks");
         assertThat(client.sql("SELECT COUNT(*) FROM DS_WF_DOCUMENT WHERE DOC_NAME = 'knowledge-studio'").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void theAdminRunsTheReadinessCheckFixesTheGapAndALineWithGapsCannotOpen() throws Exception {
+        String pla = bearer("omar.haddad");
+        String plp = bearer("samuel.osei");
+        String core = "eMACH.ai Core";
+        String check = "/api/ds/v1/knowledge/readiness/actions/check";
+
+        // Wealth: its only upload has rejected rows, so knowledge is the one gap, and it names the screen that fixes it.
+        int v = version(WEALTH);
+        Map<String, Object> first = post(check, WEALTH, pla, "\"" + v + "\"", null, 200);
+        assertThat(first).containsEntry("checksPassed", 5).containsEntry("checksTotal", 6).containsEntry("version", v + 1);
+        assertThat(checks(first)).extracting(m -> m.get("code"))
+                .containsExactly("registration", "knowledge", "journeys", "features", "commercials", "sandbox");
+        assertThat(gaps(first)).singleElement().satisfies(g -> assertThat(g)
+                .containsEntry("code", "knowledge").containsEntry("fixScreen", "DS-KNW-02"));
+
+        // The publisher cannot open it yet.
+        Map<String, Object> refused = post("/api/ds/v1/knowledge/readiness/actions/publish", WEALTH, plp, "\"" + (v + 1) + "\"",
+                Map.of("note", "Try"), 422);
+        assertThat(String.valueOf(refused)).contains("READINESS-GAPS").contains("knowledge");
+
+        // The admin uploads a corrected batch; the check now passes and raises productline.ready (EV-KNW-05).
+        post("/api/ds/v1/knowledge/uploads", WEALTH, pla, null, Map.of("fileName", "wealth-fixed.xlsx", "rowsAccepted", 30, "rowsRejected", 0), 201);
+        long ready = client.sql("SELECT COUNT(*) FROM DS_WF_OUTBOX WHERE ACTION = 'productline.ready'").query(Long.class).single();
+        Map<String, Object> again = post(check, WEALTH, pla, "\"" + (v + 1) + "\"", null, 200);
+        assertThat(again).containsEntry("checksPassed", 6);
+        assertThat(client.sql("SELECT COUNT(*) FROM DS_WF_OUTBOX WHERE ACTION = 'productline.ready'").query(Long.class).single())
+                .isEqualTo(ready + 1);
+        assertThat(post("/api/ds/v1/knowledge/readiness/actions/publish", WEALTH, plp, "\"" + (v + 2) + "\"",
+                Map.of("note", "January release"), 200)).containsEntry("status", "published");
+
+        // Core lacks a price book with approved limits and a sandbox mapping too.
+        Map<String, Object> c = post(check, core, pla, "\"" + version(core) + "\"", null, 200);
+        assertThat(gaps(c)).extracting(m -> m.get("code")).containsExactly("knowledge", "commercials", "sandbox");
+        assertThat(gaps(c)).extracting(m -> m.get("fixScreen")).containsExactly("DS-KNW-02", "DS-DSK-01", "DS-SBX-01");
+
+        // Only the admin runs the check, and a stale version is refused.
+        post(check, core, plp, "\"" + version(core) + "\"", null, 403);
+        post(check, core, pla, "\"1\"", null, 412);
+    }
+
+    private int version(String line) {
+        return ((Number) dao.readiness(line).orElseThrow().get("version")).intValue();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> checks(Map<String, Object> r) {
+        return (List<Map<String, Object>>) r.get("checks");
+    }
+
+    private static List<Map<String, Object>> gaps(Map<String, Object> r) {
+        return checks(r).stream().filter(m -> Boolean.FALSE.equals(m.get("passed"))).toList();
     }
 
     private Map<String, Object> post(String path, String line, String auth, String ifMatch, Map<String, Object> body, int expect) throws Exception {

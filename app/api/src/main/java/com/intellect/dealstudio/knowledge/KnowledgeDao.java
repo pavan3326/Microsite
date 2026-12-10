@@ -282,6 +282,17 @@ public class KnowledgeDao {
                 .param("line", line).param("v", version).update() == 1;
     }
 
+    /** Records the result of a readiness check run. False if the version moved since it was read. */
+    public boolean recordCheck(String line, int version, int passed, int total, String by) {
+        return jdbc.sql("""
+                UPDATE DS_KNW_READINESS
+                   SET VERSION_NO = VERSION_NO + 1, CHECKS_PASSED = :p, CHECKS_TOTAL = :t, UPDATED_BY = :by,
+                       UPDATED_AT = SYSTIMESTAMP
+                 WHERE PRODUCT_LINE = :line AND VERSION_NO = :v""")
+                .param("p", passed).param("t", total).param("by", by).param("line", line).param("v", version)
+                .update() == 1;
+    }
+
     /** The first publish of a line that has no readiness row yet (only without demo data). */
     public void publishFirst(String line, int newVersion, String tag, String note, String byName, Instant at, String by) {
         jdbc.sql("""

@@ -37,12 +37,14 @@ public class KnowledgeService {
     private final WorkflowGate gate;
     private final KnowledgeDao dao;
     private final Clock clock;
+    private final ReadinessCheck readiness;
 
-    public KnowledgeService(WorkflowStore store, WorkflowGate gate, KnowledgeDao dao, Clock clock) {
+    public KnowledgeService(WorkflowStore store, WorkflowGate gate, KnowledgeDao dao, Clock clock, ReadinessCheck readiness) {
         this.store = store;
         this.gate = gate;
         this.dao = dao;
         this.clock = clock;
+        this.readiness = readiness;
     }
 
     public Map<String, Object> overview(Caller c, String screenId, String productLine) {
@@ -65,7 +67,7 @@ public class KnowledgeService {
                 "collateral", "DS-KNW-08".equals(screen) ? dao.list(Kind.COLLATERAL, line) : List.of(),
                 "templates", "DS-KNW-09".equals(screen) ? dao.list(Kind.TEMPLATE, line) : List.of(),
                 "regionalTeams", "DS-KNW-10".equals(screen) ? dao.list(Kind.REGIONAL_MEMBER, line) : List.of(),
-                "readiness", "DS-KNW-11".equals(screen) ? dao.readiness(line).orElseGet(LinkedHashMap::new) : Map.of(),
+                "readiness", "DS-KNW-11".equals(screen) ? readinessView(line) : Map.of(),
                 "health", "DS-KNW-12".equals(screen) ? dao.list(Kind.HEALTH, line) : List.of(),
                 "bidPromotions", "DS-KNW-13".equals(screen) ? dao.list(Kind.BID_PROMOTION, line) : List.of(),
                 "performance", "DS-KNW-14".equals(screen) ? dao.list(Kind.PERFORMANCE, line) : List.of(),
@@ -233,6 +235,38 @@ public class KnowledgeService {
     }
 
     // DS-KNW-11: Readiness check & publish line version
+
+    /** The line's readiness row with the six checks worked out now, so the screen never shows a stale count. */
+    private Map<String, Object> readinessView(String line) {
+        Map<String, Object> out = new LinkedHashMap<>(dao.readiness(line).orElseGet(LinkedHashMap::new));
+        List<Map<String, Object>> checks = readiness.run(line);
+        out.put("checks", checks);
+        out.put("checksPassed", ReadinessCheck.passed(checks));
+        out.put("checksTotal", checks.size());
+        return out;
+    }
+
+    /** UJ-B13: the product line admin runs the readiness check. A pass raises EV-KNW-05 productline.ready. */
+    @Transactional
+    public Map<String, Object> runReadinessCheck(Caller c, String productLine, String ifMatch) {
+        gate.require(c, "DS-KNW-11");
+        gate.role(c, "PLA");
+        String line = lineName(productLine);
+        var found = dao.lockReadiness(line);
+        found.ifPresent(r -> gate.version(ifMatch, r));
+        List<Map<String, Object>> checks = readiness.run(line);
+        int passed = ReadinessCheck.passed(checks);
+        if (found.isPresent() && !dao.recordCheck(line, num(found.get().get("version"), 1), passed, checks.size(), c.login())) {
+            throw stale();
+        }
+        List<String> gaps = checks.stream().filter(m -> !Boolean.TRUE.equals(m.get("passed"))).map(m -> (String) m.get("code")).toList();
+        store.changed(c, "knowledge.readiness.checked", "KNOWLEDGE", line, Map.of("passed", passed, "total", checks.size(), "gaps", gaps));
+        if (gaps.isEmpty()) {
+            store.changed(c, "productline.ready", "KNOWLEDGE", line, Map.of("checks", checks.size()));
+        }
+        return readinessView(line);
+    }
+
     @Transactional
     public Map<String, Object> publishLineVersion(Caller c, String productLine, String ifMatch, Map<String, Object> body) {
         gate.require(c, "DS-KNW-11");
@@ -241,6 +275,13 @@ public class KnowledgeService {
         var found = dao.lockReadiness(line);
         Map<String, Object> readiness = found.orElseGet(LinkedHashMap::new);
         gate.version(ifMatch, readiness);
+        // The spec's gate: a line opens only once the minimum set is in place.
+        List<Map<String, Object>> checks = this.readiness.run(line);
+        List<String> gaps = checks.stream().filter(m -> !Boolean.TRUE.equals(m.get("passed"))).map(m -> (String) m.get("label")).toList();
+        if (!gaps.isEmpty()) {
+            throw new ApiException(ErrorCode.READINESS_GAPS, "The line is not ready to open. Still missing: "
+                    + String.join(", ", gaps).toLowerCase(java.util.Locale.ROOT) + ".");
+        }
         int version = num(readiness.get("version"), 1);
         int nextVer = version + 1;
         String tag = "v2027." + nextVer;
@@ -251,9 +292,8 @@ public class KnowledgeService {
         } else {
             dao.publishFirst(line, nextVer, tag, note, c.displayName(), at, c.login());
         }
-        Map<String, Object> saved = dao.readiness(line).orElseThrow();
         store.changed(c, "knowledge.line_version.published", "KNOWLEDGE", line, Map.of("tag", tag));
-        return saved;
+        return readinessView(line);
     }
 
     // DS-KNW-12: Library health issue resolution

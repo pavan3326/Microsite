@@ -243,6 +243,12 @@ public class CommercialService {
         return withAccess(updated, caller);
     }
 
+    /** DS-KNW-11 readiness: the line has a price book whose discount limits are approved. */
+    public boolean hasApprovedPriceBook(String productLine) {
+        return priceBooks().stream().anyMatch(b -> String.valueOf(b.get("productLine")).equals(productLine)
+                && "approved".equals(b.get("limitsStatus")));
+    }
+
     // --------------------------------------------------------------------- DS-DSK-01 Price Book
     public Map<String, Object> listPriceBooks(Caller caller) {
         Set<String> roles = requireAny(caller, "DS-DSK-01", "DS-DSK-02");
