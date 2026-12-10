@@ -52,6 +52,22 @@ export const DS_BID_03_POLICY: WcScreenFieldPolicy = {
         "FNL": "R",
         "BID": "R"
       }
+    },
+    {
+      "field": "dayRate",
+      "resource": "scale",
+      "section": "Scale",
+      "label": "Day rate",
+      "holds": "Blended day rate set by commercial for this bid, with its currency",
+      "input": "Amount and currency",
+      "dataType": "Money",
+      "values": "",
+      "mandatory": "Yes to price",
+      "rules": {
+        "COM": "E",
+        "FNL": "R",
+        "BID": "R"
+      }
     }
   ]
 };

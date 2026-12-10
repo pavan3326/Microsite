@@ -234,7 +234,7 @@ class RoomApiTest {
 
         JsonNode issued = sendStaff(post(SELLER + "/guests").header("Idempotency-Key", "inv-1"), draft, "sam.okafor", 201);
         String link = issued.at("/invite/link").asText();
-        assertThat(link).startsWith("http://localhost:4267/invite?token=");
+        assertThat(link).startsWith("http://localhost:4241/invite?token=");
         JsonNode again = sendStaff(post(SELLER + "/guests").header("Idempotency-Key", "inv-1"), draft, "sam.okafor", 201);
         assertThat(again.at("/invite/link").asText()).isEqualTo(link);
         assertThat(code(sendStaff(post(SELLER + "/guests"), draft, "sam.okafor", 409))).isEqualTo("ROOM-GUEST-EXISTS");

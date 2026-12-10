@@ -52,7 +52,7 @@ public class RoomSellerService {
 
     public RoomSellerService(RoomDao dao, RoomService rooms, RoomPublisher publisher, RoomClock clock, GuestTokens tokens,
                              AccessService access, AuditService audit, OutboxService outbox,
-                             @Value("${dealstudio.room.link-base:http://localhost:4267/invite}") String linkBase,
+                             @Value("${dealstudio.room.link-base:http://localhost:4241/invite}") String linkBase,
                              @Value("${dealstudio.room.link-days:14}") int linkDays,
                              @Value("${dealstudio.room.warn-days:3}") int warnDays) {
         this.dao = dao;

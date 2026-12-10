@@ -248,7 +248,19 @@
       "pickCode": "Pick a bank code for {{fit}}.",
       "noChangesFits": "Change a code, then save.",
       "noChangesRules": "Change a rule, then save.",
-      "codesHintYou": "Set what happens to price and dates for each code."
+      "codesHintYou": "Set what happens to price and dates for each code.",
+      "rateHeading": "Day rate",
+      "rateHint": "Costed lines are priced at this rate on the workbench and in the submission.",
+      "rateHintYou": "Set the blended day rate for this bid. Costed lines are priced at it on the workbench and in the submission.",
+      "rateAmount": "Rate per day",
+      "rateCurrency": "Currency",
+      "rateCurrencyHint": "Three letters, such as USD",
+      "rateNotSet": "Not set yet. Costed lines show days without a price until commercial sets it.",
+      "ratePerDay": "{{money}} a day",
+      "rateBad": "Enter a day rate over 0 with at most two decimals.",
+      "rateBadCcy": "Give the currency as three letters, such as USD.",
+      "savedRate": "Day rate saved.",
+      "noChangesRate": "Change a rule or the day rate, then save."
     },
     "picker": {
       "heading": "Your bids",

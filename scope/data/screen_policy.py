@@ -329,6 +329,10 @@ FIELDS = [
     ("DS-BID-03", "Scale", "Score per code", "What each code scores in the bank's evaluation", "Shown", "Number", "", "", {"FNL": "R", "COM": "R", "BID": "R"}),
     ("DS-BID-03", "Scale", "Money rule per code", "Costed, dated, or free if missed", "Pick per code", "Code", "Costed, Dated, Free if missed, None", "Yes",
      {"COM": "E", "FNL": "R", "BID": "R"}),
+    # 10-Dec-2026: the day rate the workbench prototype prices costed lines at ("Blended day rate set by commercial
+    # for this bid", design/options_workbench/shared/bid.js). It was read everywhere and set nowhere.
+    ("DS-BID-03", "Scale", "Day rate", "Blended day rate set by commercial for this bid, with its currency", "Amount and currency", "Money", "", "Yes to price",
+     {"COM": "E", "FNL": "R", "BID": "R"}),
     # DS-BID-04 workbench line
     ("DS-BID-04", "Requirement", "Bank reference and section", "The line as the bank numbered it", "Shown", "Text", "", "",
      {**{p: "R" for p in BIDP}, "PRV": "R", "COM": "R", "BID": "R", "FAP": "R"}),

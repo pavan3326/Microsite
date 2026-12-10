@@ -312,6 +312,14 @@ public class BidSetupDao {
                 .param("b", bidId).param("opp", oppRef).param("by", actor).update();
     }
 
+    /** The bid's blended day rate (DS-BID-03, set by commercial). Not a setup change, so the bid's version stays. */
+    public void setDayRate(long bidId, java.math.BigDecimal amount, String currency, String actor) {
+        jdbc.sql("""
+                UPDATE DS_BID_BID SET DAY_RATE = :a, DAY_RATE_CCY = :c, UPDATED_BY = :by, UPDATED_AT = SYSTIMESTAMP
+                 WHERE BID_ID = :b""")
+                .param("a", amount).param("c", currency).param("by", actor).param("b", bidId).update();
+    }
+
     public int updateBidSetup(long bidId, long expectedVersion, Instant dueAt, String timeZone, long productId,
                               long commercialId, Long finalApproverId, String actor) {
         return jdbc.sql("""

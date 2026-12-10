@@ -116,6 +116,35 @@ class BidSetupApiTest {
     }
 
     @Test
+    void commercialSetsTheBidsDayRateOnTheScaleAndOthersReadIt() throws Exception {
+        // 10-Dec-2026: the day rate was read everywhere (line cost, submission exposure) and set nowhere.
+        String bid = created(newBid("OPP-2027-011")).get("ref").asText();
+        String path = API + "/bids/" + bid + "/scale-mapping";
+        JsonNode m = ok(get(path), "sofia.costa");
+        assertThat(m.at("/access/dayRate").asText()).isEqualTo("edit");
+        assertThat(m.path("dayRate").isMissingNode() || m.get("dayRate").isNull()).isTrue(); // not set yet
+        String v = "\"" + m.get("version").asText() + "\"";
+        // checked before anything is written
+        assertField(fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":0,\"currency\":\"USD\"}}"), "sofia.costa", 422), "VAL-RANGE", "dayRate.amount");
+        assertField(fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950,\"currency\":\"US\"}}"), "sofia.costa", 422), "VAL-FMT", "dayRate.currency");
+        // the functional lead reads the rate but may not set it
+        assertThat(ok(get(path), "asha.rao").at("/access/dayRate").asText()).isEqualTo("read");
+        fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950,\"currency\":\"USD\"}}"), "asha.rao", 403);
+        JsonNode saved = ok(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950.5,\"currency\":\"usd\"}}"), "sofia.costa");
+        assertThat(saved.at("/dayRate/amount").decimalValue()).isEqualByComparingTo("950.5");
+        assertThat(saved.at("/dayRate/currency").asText()).isEqualTo("USD");
+        // a rate alone never copies the library scale
+        assertThat(saved.get("own").asBoolean()).isEqualTo(m.get("own").asBoolean());
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_BID WHERE BID_REF = '" + bid + "' AND DAY_RATE = 950.5 AND DAY_RATE_CCY = 'USD'"))
+                .isEqualTo(1);
+        assertThat(ok(get(path), "tom.hale").at("/dayRate/currency").asText()).isEqualTo("USD");
+    }
+
+    @Test
     void theSalesLeadWorkingTheOpportunityJoinsTheNewBidsTeam() throws Exception {
         // 10-Dec-2026 write sweep: the sales lead reads the bid but was never on its team (ACCESS-NOT-ON-TEAM).
         jdbc.sql("DELETE FROM DS_WF_TEAM WHERE RESOURCE_ID = 'OPP-2027-011'").update();

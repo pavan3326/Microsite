@@ -30,7 +30,9 @@ dealstudio:
     token-hours: 8
   room:
     # Where a personal link opens the deal room (the invite page of the deal room app).
-    link-base: http://localhost:4267/invite
+    # 10-Dec-2026: was 4267, which nothing serves. Default is the deal room dev port (angular.json 4241);
+    # each deployment sets DEALSTUDIO_ROOM_LINK_BASE to its own deal room address.
+    link-base: ${DEALSTUDIO_ROOM_LINK_BASE:http://localhost:4241/invite}
     # Signs the invite links. Leave empty to make a fresh key at each start (links then end with the process).
     link-secret: ""
     # How long a new link works, and how close to its last day it shows as ending soon (EV-ACC-06).

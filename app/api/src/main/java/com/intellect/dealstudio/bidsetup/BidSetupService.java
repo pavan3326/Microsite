@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -590,6 +591,11 @@ public class BidSetupService {
         if (fa.containsKey("bankCodeForEachOfOurFits")) {
             m.put("fits", fitRows);
         }
+        if (fa.containsKey("dayRate")) {
+            // 10-Dec-2026: the bid's blended day rate, which prices costed lines on the workbench and the submission.
+            BidRow b = o.bid();
+            m.put("dayRate", b.dayRate() == null ? null : map("amount", b.dayRate(), "currency", b.dayRateCcy()));
+        }
         return m;
     }
 
@@ -604,7 +610,7 @@ public class BidSetupService {
         gate.requireChange(c, o, "BID_READ");
         BidRow b = o.bid();
         Set<String> unknown = new TreeSet<>(body.keySet());
-        unknown.removeAll(Set.of("fits", "moneyRules", "version"));
+        unknown.removeAll(Set.of("fits", "moneyRules", "dayRate", "version"));
         if (!unknown.isEmpty()) {
             String k = unknown.iterator().next();
             throw new ApiException(ErrorCode.VAL_UNKNOWN, k + " cannot be changed here.", k);
@@ -616,8 +622,11 @@ public class BidSetupService {
         if (body.containsKey("moneyRules")) {
             keys.add("moneyRulePerCode");
         }
+        if (body.containsKey("dayRate")) {
+            keys.add("dayRate");
+        }
         if (keys.isEmpty()) {
-            throw new ApiException(ErrorCode.VAL_REQ, "Send the fit mapping or the money rules to change.", "fits");
+            throw new ApiException(ErrorCode.VAL_REQ, "Send the fit mapping, the money rules or the day rate to change.", "fits");
         }
         gate.requireEdit(c, BidGate.SCREEN_SCALE, gate.fields(BidGate.SCREEN_SCALE, "scale", o.roles()), keys,
                 "bid_scale", bidRef, b.buCode(), b.productLine(), o.roles());
@@ -671,23 +680,55 @@ public class BidSetupService {
             }
         }
 
-        if (!"BID".equals(s.scopeType())) {
+        BigDecimal rateIn = null;
+        String ccyIn = null;
+        if (body.containsKey("dayRate")) {
+            if (!(body.get("dayRate") instanceof Map<?, ?> dm)) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Send the day rate as an amount and a currency.", "dayRate");
+            }
+            Object amt = dm.get("amount");
+            try {
+                rateIn = amt instanceof Number n ? new BigDecimal(n.toString()) : amt == null ? null : new BigDecimal(String.valueOf(amt).trim());
+            } catch (NumberFormatException e) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Enter the day rate as a number.", "dayRate.amount");
+            }
+            if (rateIn == null) {
+                throw new ApiException(ErrorCode.VAL_REQ, "Enter the day rate.", "dayRate.amount");
+            }
+            if (rateIn.signum() <= 0 || rateIn.compareTo(new BigDecimal("1000000")) >= 0 || rateIn.scale() > 2) {
+                throw new ApiException(ErrorCode.VAL_RANGE, "A day rate is more than 0 and under 1,000,000, with at most two decimals.", "dayRate.amount");
+            }
+            ccyIn = text(dm.get("currency"));
+            ccyIn = ccyIn == null ? null : ccyIn.toUpperCase(Locale.ROOT);
+            if (ccyIn == null || !ccyIn.matches("[A-Z]{3}")) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Give the currency as its three-letter code, such as USD.", "dayRate.currency");
+            }
+        }
+        boolean scaleChanges = !fitsIn.isEmpty() || !rulesIn.isEmpty();
+        if (scaleChanges && !"BID".equals(s.scopeType())) {
             long copy = dao.copyScale(s, bidRef, b.buCode(), b.regionCode(), c.login());
             dao.pointBidAtScale(b.bidId(), copy);
             s = dao.scale(copy).orElseThrow();
         }
-        if (dao.bumpScale(s.id(), s.version(), c.login()) == 0) {
+        // A day rate alone never copies a library scale (nor bumps the library's version); the If-Match check above still applies.
+        if ((scaleChanges || "BID".equals(s.scopeType())) && dao.bumpScale(s.id(), s.version(), c.login()) == 0) {
             throw new ApiException(ErrorCode.VERSION_STALE, "Someone changed this scale since you opened it. Reload to see their change.", "version");
         }
         long scaleId = s.id();
         fitsIn.forEach((fit, code) -> dao.setFit(scaleId, fit, code));
         rulesIn.forEach((code, rule) -> dao.setMoneyRule(scaleId, code, rule));
+        if (rateIn != null) {
+            dao.setDayRate(b.bidId(), rateIn, ccyIn, c.login());
+        }
         Map<String, Object> detail = new LinkedHashMap<>();
         if (!fitsIn.isEmpty()) {
             detail.put("fits", fitsIn);
         }
         if (!rulesIn.isEmpty()) {
             detail.put("moneyRules", rulesIn);
+        }
+        if (rateIn != null) {
+            detail.put("dayRate", Map.of("amount", rateIn, "currency", ccyIn));
         }
         audit.record(new AuditService.Entry(c.login(), "scale.mapping.updated", "bid_scale", bidRef, b.buCode(),
                 "PRODUCT_LINE", b.productLine(), detail));

@@ -689,9 +689,29 @@ components:
         access: *id005
         version:
           type: integer
+        dayRate:
+          description: The bid's blended day rate, set by commercial. Null until set. Shown when the caller may read it.
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/DayRate'
+    DayRate:
+      type: object
+      required:
+      - amount
+      - currency
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 999999.99
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
     ScaleMappingChange:
       type: object
       properties:
+        dayRate:
+          $ref: '#/components/schemas/DayRate'
         fits:
           type: object
           additionalProperties:

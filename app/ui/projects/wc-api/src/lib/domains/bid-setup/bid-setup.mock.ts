@@ -638,6 +638,8 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
       'moneyRule', fa['moneyRulePerCode'] ? r.moneyRule.toLowerCase() : null));
     const m = map('bidRef', o.b.record.ref, 'name', s.name, 'own', s.scopeType === 'BID', 'codes', codes, 'access', { ...fa }, 'version', s.version);
     if (fa['bankCodeForEachOfOurFits']) m['fits'] = FITS.map(([f, l]) => map('fit', l, 'code', s.fits[f]));
+    // 10 Dec 2026: the bid's blended day rate, as the service shows it.
+    if (fa['dayRate']) m['dayRate'] = o.b.record.dayRate ? map('amount', Number(o.b.record.dayRate), 'currency', o.b.record.currency) : null;
     return m;
   };
 
@@ -932,12 +934,13 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     const o = open(req, store, SCREEN_SCALE);
     const body = bodyOf(req);
     requireChange(store, o, 'BID_READ');
-    const unknown = Object.keys(body).filter((k) => !['fits', 'moneyRules', 'version'].includes(k)).sort(cmp);
+    const unknown = Object.keys(body).filter((k) => !['fits', 'moneyRules', 'dayRate', 'version'].includes(k)).sort(cmp);
     if (unknown.length) throw new Refusal('VAL-UNKNOWN', `${unknown[0]} cannot be changed here.`, unknown[0]);
     const keys: string[] = [];
     if ('fits' in body) keys.push('bankCodeForEachOfOurFits');
     if ('moneyRules' in body) keys.push('moneyRulePerCode');
-    if (!keys.length) throw new Refusal('VAL-REQ', 'Send the fit mapping or the money rules to change.', 'fits');
+    if ('dayRate' in body) keys.push('dayRate');
+    if (!keys.length) throw new Refusal('VAL-REQ', 'Send the fit mapping, the money rules or the day rate to change.', 'fits');
     requireEdit(fields(SCREEN_SCALE, 'scale', o.roles), keys);
     let all = scales(store);
     let s = all.find((x) => x.id === o.b.scaleId)!;
@@ -968,7 +971,32 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
         rulesIn[code] = rule;
       }
     }
+    let rateIn: { amount: number; currency: string } | null = null;
+    if ('dayRate' in body) {
+      const dm = body['dayRate'];
+      if (!isMap(dm)) throw new Refusal('VAL-FMT', 'Send the day rate as an amount and a currency.', 'dayRate');
+      const raw = dm['amount'];
+      if (raw === null || raw === undefined || String(raw).trim() === '') throw new Refusal('VAL-REQ', 'Enter the day rate.', 'dayRate.amount');
+      const amount = Number(raw);
+      if (!Number.isFinite(amount)) throw new Refusal('VAL-FMT', 'Enter the day rate as a number.', 'dayRate.amount');
+      if (amount <= 0 || amount >= 1_000_000 || Math.round(amount * 100) !== amount * 100) {
+        throw new Refusal('VAL-RANGE', 'A day rate is more than 0 and under 1,000,000, with at most two decimals.', 'dayRate.amount');
+      }
+      const currency = (text(dm['currency']) ?? '').toUpperCase();
+      if (!/^[A-Z]{3}$/.test(currency)) throw new Refusal('VAL-FMT', 'Give the currency as its three-letter code, such as USD.', 'dayRate.currency');
+      rateIn = { amount, currency };
+    }
     let b = o.b;
+    if (rateIn) {
+      b = { ...b, record: { ...b.record, dayRate: String(rateIn.amount), currency: rateIn.currency } };
+      saveSetup(store, b);
+    }
+    const scaleChanges = Object.keys(fitsIn).length > 0 || Object.keys(rulesIn).length > 0;
+    if (!scaleChanges && s.scopeType !== 'BID') {
+      // a day rate alone never copies the library scale
+      syncBidSeeds(store);
+      return withEtag(scaleView(open(req, store, SCREEN_SCALE), s));
+    }
     if (s.scopeType !== 'BID') {
       const copy: ScaleRec = { ...s, id: Math.max(...all.map((x) => x.id)) + 1, code: `BID:${b.record.ref}`, scopeType: 'BID', version: 1, codes: s.codes.map((c) => ({ ...c })), fits: { ...s.fits } };
       all = [...all, copy];

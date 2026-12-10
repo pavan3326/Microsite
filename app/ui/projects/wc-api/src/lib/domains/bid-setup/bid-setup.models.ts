@@ -148,12 +148,21 @@ export interface ScaleMapping {
   readonly fits?: readonly { readonly fit: string; readonly code?: string }[];
   readonly access: Readonly<Record<string, FieldMode>>;
   readonly version: number;
+  /** The bid's blended day rate, set by commercial (10 Dec 2026). Absent (or null) until set, and when the caller may not read it; access.dayRate says which. */
+  readonly dayRate?: DayRate | null;
+}
+
+export interface DayRate {
+  readonly amount: number;
+  /** ISO 4217 code, such as USD. */
+  readonly currency: string;
 }
 
 /** PUT /bids/{bidRef}/scale-mapping */
 export interface ScaleMappingChange {
   readonly fits?: Readonly<Record<string, string>>;
   readonly moneyRules?: Readonly<Record<string, MoneyRule>>;
+  readonly dayRate?: DayRate;
 }
 
 export interface ImportColumn {
