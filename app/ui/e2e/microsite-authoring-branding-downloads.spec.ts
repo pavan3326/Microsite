@@ -297,4 +297,135 @@ test.describe('Microsite authoring, custom branding, NDA-gated downloads, and li
 
     await sellerContext.close();
   });
+
+  test('shows determinate upload progress for a throttled multi-MB file, aborts cleanly on cancel, and succeeds on retry', async ({ browser }) => {
+    const suffix = Date.now().toString().slice(-4);
+    const uniqueName = `Meridian Capital Upload ${suffix}`;
+    const largeFileName = 'Meridian_Architecture_Pack_3MB.pdf';
+    const largeDocTitle = 'Enterprise Architecture Pack';
+    const largeFileBytes = 3 * 1024 * 1024;
+    const largeBuffer = Buffer.alloc(largeFileBytes, 0x41);
+    largeBuffer.write('%PDF-1.4\n%Meridian Architecture Pack\n', 0, 'utf8');
+
+    const sellerContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const sellerPage = await sellerContext.newPage();
+    const sellerErrors = attachErrorTracker(sellerPage);
+
+    // 1. Create an isolated draft microsite via Intake Wizard
+    await signInStudio(sellerPage, 'SEL', '/deal-studio/ds-stu-01');
+    await expect(sellerPage.locator('[data-testid="DS-STU-01"]')).toBeVisible();
+
+    const intakeInputs = sellerPage.locator('[data-testid="DS-STU-01"] input.ps-input');
+    await intakeInputs.nth(0).fill(uniqueName);
+    await intakeInputs.nth(1).fill('https://meridian-upload.example');
+
+    await sellerPage.getByRole('button', { name: 'Continue' }).click();
+    await sellerPage.getByRole('button', { name: 'Continue' }).click();
+    await sellerPage.getByRole('button', { name: 'Generate microsite draft' }).click();
+
+    await sellerPage.waitForURL(/\/deal-studio\/ds-stu-02\?room=/, { timeout: 15_000 });
+    await waitForScreenReady(sellerPage, 'DS-STU-02');
+    const createdRoomId = new URL(sellerPage.url()).searchParams.get('room');
+    expect(createdRoomId, 'Expected created room id in URL').toBeTruthy();
+
+    // 2. Select a 3 MB document and fill metadata
+    const docsCard = sellerPage.locator('[data-testid="DS-STU-02__documents"]');
+    await expect(docsCard).toBeVisible();
+
+    const fileInput = docsCard.locator('input[type="file"]');
+    const titleInput = docsCard.locator('label.ps-field', { hasText: 'Document title' }).locator('input.ps-input');
+    const categorySelect = docsCard.locator('label.ps-field', { hasText: 'Category' }).locator('select.ps-select');
+    const summaryInput = docsCard.locator('label.ps-field', { hasText: 'Summary' }).locator('input.ps-input');
+
+    await fileInput.setInputFiles({
+      name: largeFileName,
+      mimeType: 'application/pdf',
+      buffer: largeBuffer,
+    });
+    await expect(docsCard).toContainText(`Selected: ${largeFileName} (3.0 MB)`);
+
+    await titleInput.fill(largeDocTitle);
+    await categorySelect.selectOption('technical');
+    await summaryInput.fill('Multi-MB architecture pack used to verify throttled upload progress and cancellation.');
+
+    // 3. Throttle browser upload bandwidth via CDP so real XHR UploadProgress events stream over the proxy
+    const cdp = await sellerContext.newCDPSession(sellerPage);
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 100,
+      downloadThroughput: -1,
+      uploadThroughput: 256 * 1024, // 256 KB/s -> ~12s for 3 MB
+    });
+
+    const abortedUploadPromise = sellerPage.waitForEvent(
+      'requestfailed',
+      (req) => req.method() === 'POST' && req.url().includes(`/pursuit/rooms/${createdRoomId}/documents`),
+    );
+
+    const uploadBtn = docsCard.getByRole('button', { name: 'Upload to microsite' });
+    await expect(uploadBtn).toBeEnabled();
+    await uploadBtn.click();
+
+    // 4. Confirm determinate progress bar, live progress updates, disabled inputs, and Cancel upload button
+    const progressBox = docsCard.locator('[data-testid="DS-STU-02__upload-progress"]');
+    const progressBar = progressBox.locator('mat-progress-bar');
+    const cancelBtn = docsCard.locator('[data-testid="DS-STU-02__cancel-upload"]');
+
+    await expect(progressBox).toBeVisible();
+    await expect(progressBar).toBeVisible();
+    await expect(progressBar).toHaveAttribute('mode', 'determinate');
+    await expect(progressBar).toHaveAttribute('aria-valuenow', /^\d+$/);
+    await expect(progressBox).toContainText(largeFileName);
+    await expect(progressBox).toContainText(/%\s*·.*\/\s*3\.0 MB/);
+    await expect(cancelBtn).toBeVisible();
+    await expect(cancelBtn).toBeEnabled();
+    await expect(docsCard.getByRole('button', { name: /Uploading…/ })).toBeDisabled();
+    await expect(fileInput).toBeDisabled();
+    await expect(titleInput).toBeDisabled();
+
+    // 5. Cancel the in-flight upload and confirm XHR abort + clean form recovery
+    await cancelBtn.click();
+
+    const failedRequest = await abortedUploadPromise;
+    expect(failedRequest.failure()?.errorText).toContain('ERR_ABORTED');
+
+    await expect(progressBox).toBeHidden();
+    await expect(cancelBtn).toBeHidden();
+    await expect(sellerPage.locator('body')).toContainText('Document upload cancelled.');
+
+    const retryUploadBtn = docsCard.getByRole('button', { name: 'Upload to microsite' });
+    await expect(retryUploadBtn).toBeEnabled();
+    await expect(fileInput).toBeEnabled();
+    await expect(titleInput).toBeEnabled();
+    await expect(docsCard).toContainText(`Selected: ${largeFileName} (3.0 MB)`);
+    await expect(docsCard).toContainText('0 file(s)');
+
+    // 6. Lift throttling and retry the upload to confirm full end-to-end persistence
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+
+    const retryResponsePromise = sellerPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes(`/pursuit/rooms/${createdRoomId}/documents`) && res.status() === 201,
+    );
+    await retryUploadBtn.click();
+    await retryResponsePromise;
+
+    await expect(progressBox).toBeHidden();
+    await expect(cancelBtn).toBeHidden();
+    await expect(docsCard).toContainText(largeDocTitle);
+    await expect(docsCard).toContainText(largeFileName);
+    await expect(docsCard).toContainText('3.0 MB');
+    await expect(docsCard).toContainText('1 file(s)');
+    await expect(docsCard).not.toContainText(`Selected: ${largeFileName}`);
+
+    expect(sellerErrors.pageErrors).toEqual([]);
+    expect(sellerErrors.serverErrors).toEqual([]);
+
+    await cdp.detach();
+    await sellerContext.close();
+  });
 });
