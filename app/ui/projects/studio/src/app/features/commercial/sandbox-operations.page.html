@@ -1,5 +1,14 @@
 <wc-page-header [title]="'sandbox.operations.title' | transloco" [description]="'sandbox.operations.intro' | transloco" />
 <section class="cm-page" data-testid="DS-SBX-02">
+  @if (conflict()) {
+    <div class="cm-note cm-note--conflict" role="alert" data-testid="DS-SBX-02__conflict">
+      <div class="cm-note--conflict__copy">
+        <strong>{{ 'sandbox.common.conflictTitle' | transloco }}: {{ conflict() }}</strong>
+        <span>{{ 'sandbox.common.conflictBody' | transloco }}</span>
+      </div>
+      <button type="button" class="cm-button cm-button--primary" (click)="load()">{{ 'sandbox.common.reloadLatest' | transloco }}</button>
+    </div>
+  }
   @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
   @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
   @switch (state()) {
