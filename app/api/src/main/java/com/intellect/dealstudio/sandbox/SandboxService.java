@@ -8,12 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
@@ -23,12 +20,11 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 /**
  * Internal-only sandbox request and lifecycle state. It deliberately does not provision infrastructure.
  *
- * <p>9 Dec 2026: we no longer open the "pursuit" document before a room check. The pursuit rooms and their access rows
- * (DS_WF_RESOURCE) now come from the pursuit tables and their demo migration, so there is nothing to make sure of.
+ * <p>Persists sandbox requests and Day-0 readiness checks in dedicated relational tables via {@link SandboxDao}
+ * with per-record row locking and optimistic concurrency control.
  */
 @Service
 public class SandboxService {
-    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() { };
     private static final List<Map<String, Object>> CHECKS = List.of(
             Map.of("key", "scope", "label", "Requested scope and feature flags confirmed"),
             Map.of("key", "identity", "label", "Named access and identity route reviewed"),
@@ -36,13 +32,13 @@ public class SandboxService {
             Map.of("key", "security", "label", "Security controls and expiry reviewed"),
             Map.of("key", "day0", "label", "Day-0 owner, handover and support path agreed"));
 
+    private final SandboxDao dao;
     private final WorkflowStore store;
     private final WorkflowGate gate;
-    private final ObjectMapper json;
     private final Clock clock;
 
-    public SandboxService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, Clock clock) {
-        this.store = store; this.gate = gate; this.json = json; this.clock = clock;
+    public SandboxService(SandboxDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+        this.dao = dao; this.store = store; this.gate = gate; this.clock = clock;
     }
 
     public Map<String, Object> list(Caller caller) {
@@ -52,7 +48,7 @@ public class SandboxService {
         if (roles.stream().noneMatch(Set.of("SEL", "OPS", "SBO")::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot access this sandbox queue.");
         }
-        return Map.of("items", requests().stream().filter(r -> visible(caller, r)).map(r -> withAccess(r, caller)).toList(),
+        return Map.of("items", dao.requests().stream().filter(r -> visible(caller, r)).map(r -> withAccess(r, caller)).toList(),
                 "day0Checklist", CHECKS, "monthlyCostPerDay", 17.4);
     }
 
@@ -78,8 +74,9 @@ public class SandboxService {
             }
             Instant now = clock.instant();
             String timestamp = Long.toString(now.toEpochMilli());
+            String id = "SBX-" + (dao.requestCount() + 1) + "-" + timestamp.substring(Math.max(0, timestamp.length() - 6));
             Map<String, Object> created = new LinkedHashMap<>();
-            created.put("id", "SBX-" + timestamp.substring(Math.max(0, timestamp.length() - 6)));
+            created.put("id", id);
             created.put("version", 1); created.put("roomId", roomId); created.put("roomName", roomName);
             created.put("selectedFeatures", features); created.put("region", region); created.put("requestedDays", days);
             created.put("entities", entities.stream().map(String::trim).toList()); created.put("sharedMultiEntity", entities.size() > 1);
@@ -87,9 +84,10 @@ public class SandboxService {
             if (body.get("notes") instanceof String notes && !notes.isBlank()) created.put("notes", notes.trim());
             created.put("status", "requested"); created.put("requestedBy", caller.displayName());
             created.put("requestedAt", now.toString()); created.put("expiresAt", now.plusSeconds(days * 86400L).toString());
-            created.put("readiness", List.of()); created.put("internalOnly", true); created.put("access", access(caller));
-            ArrayList<Map<String, Object>> next = new ArrayList<>(requests()); next.add(0, created); save(next);
-            store.changed(caller, "sandbox.request.created", "SANDBOX_REQUEST", text(created.get("id")),
+            created.put("readiness", List.of()); created.put("internalOnly", true);
+            dao.insertRequest(created, caller.login());
+            created.put("access", access(caller));
+            store.changed(caller, "sandbox.request.created", "SANDBOX_REQUEST", id,
                     Map.of("roomId", roomId, "requestedDays", days));
             return created;
         });
@@ -102,12 +100,13 @@ public class SandboxService {
         if (Set.of("claim", "mark-failed", "retry", "extend", "expire", "reclaim", "day0-check").contains(action)) {
             gate.role(caller, "OPS");
         }
-        Map<String, Object> row = find(id); gate.resource(caller, row); gate.version(ifMatch, row);
+        Map<String, Object> row = lockRequest(id); gate.resource(caller, row); gate.version(ifMatch, row);
         String status = text(row.get("status"));
         String expiresAt = text(row.get("expiresAt"));
         int days = integer(row.get("requestedDays"));
         List<Map<String, Object>> readiness = new ArrayList<>(maps(row.get("readiness")));
         String note = text(body.get("note")).trim();
+        Map<String, Object> recordedCheck = null;
         switch (action) {
             case "claim" -> {
                 if (!Set.of("requested", "queued").contains(status)) lifecycleState("Only a new request can be claimed.");
@@ -149,21 +148,31 @@ public class SandboxService {
                 recorded.put("checkedBy", caller.displayName());
                 if (!note.isBlank()) recorded.put("note", note);
                 readiness.add(recorded);
+                recordedCheck = recorded;
                 status = complete(readiness) ? "ready" : "awaiting-readiness";
             }
             default -> fail(ErrorCode.VAL_RANGE, "That lifecycle action is not supported.");
         }
+        int currentVersion = integer(row.get("version"));
+        int nextVersion = currentVersion + 1;
         Map<String, Object> updated = new LinkedHashMap<>(row);
-        updated.put("version", integer(row.get("version")) + 1); updated.put("status", status);
+        updated.put("version", nextVersion); updated.put("status", status);
         updated.put("expiresAt", expiresAt); updated.put("requestedDays", days); updated.put("readiness", readiness);
         if (!note.isBlank()) updated.put("lifecycleNote", note);
-        replace(updated);
+        if (!dao.updateLifecycle(updated, currentVersion, caller.login())) stale();
+        if (recordedCheck != null) dao.upsertReadinessCheck(id, recordedCheck);
         store.changed(caller, "sandbox.lifecycle." + action, "SANDBOX_REQUEST", id,
-                Map.of("status", status, "version", updated.get("version")));
+                Map.of("status", status, "version", nextVersion));
         return withAccess(updated, caller);
     }
 
-    private List<Map<String, Object>> requests() { return maps(store.read("sandbox", () -> loadSeed()).get("items")); }
+    private Map<String, Object> lockRequest(String id) {
+        return dao.lockRequest(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Sandbox request not found."));
+    }
+    private static void stale() {
+        throw new ApiException(ErrorCode.VERSION_STALE, "Refresh this record before saving.", "version");
+    }
     private boolean visible(Caller caller, Map<String, Object> request) {
         try { gate.resource(caller, request); return true; }
         catch (ApiException e) {
@@ -171,19 +180,6 @@ public class SandboxService {
                     .contains(e.code())) return false;
             throw e;
         }
-    }
-    private void save(List<Map<String, Object>> values) { store.save("sandbox", Map.of("items", values)); }
-    private Map<String, Object> find(String id) {
-        return requests().stream().filter(r -> id.equals(r.get("id"))).findFirst()
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Sandbox request not found."));
-    }
-    private void replace(Map<String, Object> row) {
-        List<Map<String, Object>> next = new ArrayList<>(requests());
-        next.replaceAll(r -> row.get("id").equals(r.get("id")) ? row : r); save(next);
-    }
-    private Map<String, Object> loadSeed() {
-        try { return json.readValue(new ClassPathResource("workflow-sandbox.json").getInputStream(), MAP_TYPE); }
-        catch (Exception e) { throw new IllegalStateException("Could not load workflow seed workflow-sandbox.json", e); }
     }
     private Set<String> requireAny(Caller caller, String... screens) {
         ApiException refusal = null;
