@@ -10,6 +10,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.intellect.dealstudio.common.ApiException;
@@ -94,19 +96,24 @@ public class OfflineArtifactService {
             throw new ApiException(ErrorCode.UNEXPECTED, "Could not read uploaded file.");
         }
 
-        long id = dao.insert(
-                ref, st, sr, cleanCat, cleanTitle, cleanFileName, contentType,
-                stored.sizeBytes(), stored.key(), stored.sha256(), cleanNotes,
-                c.login(), c.displayName());
+        try {
+            long id = dao.insert(
+                    ref, st, sr, cleanCat, cleanTitle, cleanFileName, contentType,
+                    stored.sizeBytes(), stored.key(), stored.sha256(), cleanNotes,
+                    c.login(), c.displayName());
 
-        outbox.publish("OfflineArtifactUploaded", st, sr, Map.of(
-                "artifactRef", ref,
-                "category", cleanCat,
-                "fileName", cleanFileName,
-                "sizeBytes", stored.sizeBytes(),
-                "sha256", stored.sha256()));
+            outbox.publish("OfflineArtifactUploaded", st, sr, Map.of(
+                    "artifactRef", ref,
+                    "category", cleanCat,
+                    "fileName", cleanFileName,
+                    "sizeBytes", stored.sizeBytes(),
+                    "sha256", stored.sha256()));
 
-        return dao.find(id).orElseThrow();
+            return dao.find(id).orElseThrow();
+        } catch (RuntimeException e) {
+            storage.delete(stored.key());
+            throw e;
+        }
     }
 
     public DownloadResult download(Caller c, long artifactId) {
@@ -127,8 +134,23 @@ public class OfflineArtifactService {
         requireWrite(c);
         Map<String, Object> meta = dao.find(artifactId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Uploaded file not found."));
-        dao.markDeleted(artifactId);
-        storage.delete(String.valueOf(meta.get("storageKey")));
+        int updated = dao.markDeleted(artifactId);
+        if (updated != 1) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "Uploaded file not found.");
+        }
+        String storageKey = meta.get("storageKey") == null ? "" : String.valueOf(meta.get("storageKey"));
+        if (!storageKey.isBlank()) {
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        storage.delete(storageKey);
+                    }
+                });
+            } else {
+                storage.delete(storageKey);
+            }
+        }
     }
 
     public record DownloadResult(String fileName, String contentType, DocumentObjectStorage.StoredStream stream) {}

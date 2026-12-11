@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,14 +20,16 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.intellect.dealstudio.artifacts.OfflineArtifactDao;
 import com.intellect.dealstudio.audit.AuditService;
 import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.storage.DocumentObjectStorage;
 import com.intellect.dealstudio.storage.DocumentStorageProperties;
 
 /**
- * Reconciles stored room-document objects under {@code rooms/} against {@code DS_PUR_ROOM_DOC.STORAGE_KEY}.
- * Objects that are not referenced by any room document row and are older than the configured grace window
+ * Reconciles stored objects under {@code rooms/} against {@code DS_PUR_ROOM_DOC.STORAGE_KEY} and
+ * under {@code offline/} against active {@code DS_OFFLINE_ARTIFACT.STORAGE_KEY} rows.
+ * Objects that are not referenced by any active row and are older than the configured grace window
  * (protecting in-flight uploads whose DB transaction has not committed yet) are deleted from object storage.
  *
  * <p>Scheduled runs coordinate through {@code DS_JOB_QUEUE} so multi-instance deployments do not execute
@@ -37,6 +40,7 @@ public class StorageOrphanReconciliationJob {
 
     public static final String JOB_TYPE = "STORAGE_ORPHAN_RECONCILE";
     public static final String ROOMS_PREFIX = "rooms";
+    public static final String OFFLINE_PREFIX = "offline";
     static final String ACTOR = "system:storage-reconcile-job";
     static final Duration STALE_AFTER = Duration.ofMinutes(30);
     static final int MAX_ATTEMPTS = 3;
@@ -45,6 +49,7 @@ public class StorageOrphanReconciliationJob {
 
     private final JdbcClient jdbc;
     private final PursuitDao pursuitDao;
+    private final OfflineArtifactDao offlineArtifactDao;
     private final DocumentObjectStorage objectStorage;
     private final DocumentStorageProperties storageProperties;
     private final AuditService audit;
@@ -54,6 +59,7 @@ public class StorageOrphanReconciliationJob {
 
     public StorageOrphanReconciliationJob(JdbcClient jdbc,
                                           PursuitDao pursuitDao,
+                                          OfflineArtifactDao offlineArtifactDao,
                                           DocumentObjectStorage objectStorage,
                                           DocumentStorageProperties storageProperties,
                                           AuditService audit,
@@ -61,6 +67,7 @@ public class StorageOrphanReconciliationJob {
                                           Clock clock) {
         this.jdbc = jdbc;
         this.pursuitDao = pursuitDao;
+        this.offlineArtifactDao = offlineArtifactDao;
         this.objectStorage = objectStorage;
         this.storageProperties = storageProperties;
         this.audit = audit;
@@ -133,8 +140,31 @@ public class StorageOrphanReconciliationJob {
         Duration effectiveGrace = (graceWindow == null || graceWindow.isNegative()) ? Duration.ZERO : graceWindow;
         Instant cutoff = clock.instant().minus(effectiveGrace);
 
+        ReconciliationResult rooms = reconcilePrefix(
+                ROOMS_PREFIX, pursuitDao::allDocumentStorageKeys, cutoff, effectiveGrace, actorLogin);
+        ReconciliationResult offline = reconcilePrefix(
+                OFFLINE_PREFIX, offlineArtifactDao::allActiveStorageKeys, cutoff, effectiveGrace, actorLogin);
+
+        List<String> purgedKeys = new ArrayList<>(rooms.purgedKeys().size() + offline.purgedKeys().size());
+        purgedKeys.addAll(rooms.purgedKeys());
+        purgedKeys.addAll(offline.purgedKeys());
+
+        return new ReconciliationResult(
+                rooms.scannedCount() + offline.scannedCount(),
+                rooms.activePreservedCount() + offline.activePreservedCount(),
+                rooms.recentPreservedCount() + offline.recentPreservedCount(),
+                rooms.purgedCount() + offline.purgedCount(),
+                rooms.reclaimedBytes() + offline.reclaimedBytes(),
+                List.copyOf(purgedKeys));
+    }
+
+    private ReconciliationResult reconcilePrefix(String prefix,
+                                                 Supplier<Set<String>> referencedKeysSupplier,
+                                                 Instant cutoff,
+                                                 Duration effectiveGrace,
+                                                 String actorLogin) {
         // List storage BEFORE reading DB references so any upload that commits between the two calls is preserved.
-        List<DocumentObjectStorage.ListedObject> stored = objectStorage.list(ROOMS_PREFIX);
+        List<DocumentObjectStorage.ListedObject> stored = objectStorage.list(prefix);
         if (stored.isEmpty()) {
             return new ReconciliationResult(0, 0, 0, 0, 0L, List.of());
         }
@@ -153,7 +183,7 @@ public class StorageOrphanReconciliationJob {
             return new ReconciliationResult(stored.size(), 0, recentPreserved, 0, 0L, List.of());
         }
 
-        Set<String> referencedKeys = pursuitDao.allDocumentStorageKeys();
+        Set<String> referencedKeys = referencedKeysSupplier.get();
         int activePreserved = 0;
         long reclaimedBytes = 0L;
         List<String> purgedKeys = new ArrayList<>();
@@ -171,7 +201,7 @@ public class StorageOrphanReconciliationJob {
         if (!purgedKeys.isEmpty()) {
             String auditActor = (actorLogin == null || actorLogin.isBlank()) ? ACTOR : actorLogin;
             Map<String, Object> detail = new LinkedHashMap<>();
-            detail.put("prefix", ROOMS_PREFIX);
+            detail.put("prefix", prefix);
             detail.put("scannedCount", stored.size());
             detail.put("activePreservedCount", activePreserved);
             detail.put("recentPreservedCount", recentPreserved);
@@ -179,7 +209,7 @@ public class StorageOrphanReconciliationJob {
             detail.put("reclaimedBytes", reclaimedBytes);
             detail.put("graceMinutes", effectiveGrace.toMinutes());
             tx.executeWithoutResult(s -> audit.record(new AuditService.Entry(
-                    auditActor, "storage.orphans.purged", "STORAGE", ROOMS_PREFIX,
+                    auditActor, "storage.orphans.purged", "STORAGE", prefix,
                     null, "SYSTEM", "OBJECT_STORAGE", detail)));
         }
 
@@ -226,7 +256,7 @@ public class StorageOrphanReconciliationJob {
             job.enqueue();
             int purged = job.runReady();
             if (purged > 0) {
-                LOG.info("Purged {} orphaned room document objects from object storage", purged);
+                LOG.info("Purged {} orphaned document objects from object storage", purged);
             }
         }
     }

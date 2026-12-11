@@ -4,9 +4,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -79,6 +81,21 @@ public class OfflineArtifactDao {
         return jdbc.sql("UPDATE DS_OFFLINE_ARTIFACT SET STATUS = 'DELETED' WHERE ARTIFACT_ID = :id AND STATUS = 'ACTIVE'")
                 .param("id", artifactId)
                 .update();
+    }
+
+    /** All non-blank object storage keys currently referenced by active offline artifacts. */
+    public Set<String> allActiveStorageKeys() {
+        List<String> keys = jdbc.sql("""
+                SELECT DISTINCT STORAGE_KEY FROM DS_OFFLINE_ARTIFACT
+                 WHERE STATUS = 'ACTIVE' AND STORAGE_KEY IS NOT NULL""")
+                .query(String.class).list();
+        Set<String> result = new LinkedHashSet<>();
+        for (String key : keys) {
+            if (key != null && !key.isBlank()) {
+                result.add(key);
+            }
+        }
+        return result;
     }
 
     private static Map<String, Object> row(ResultSet rs) throws SQLException {

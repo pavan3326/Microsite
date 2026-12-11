@@ -29,18 +29,20 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.artifacts.OfflineArtifactService;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.iam.CallerService;
 import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.pursuit.PursuitService;
 import com.intellect.dealstudio.storage.DocumentObjectStorage;
+import org.springframework.mock.web.MockMultipartFile;
 
 /**
  * Verifies {@link StorageOrphanReconciliationJob} and the admin maintenance endpoint:
- * - Active documents referenced by DS_PUR_ROOM_DOC.STORAGE_KEY are preserved even when older than the grace window.
+ * - Active documents referenced by DS_PUR_ROOM_DOC.STORAGE_KEY or active DS_OFFLINE_ARTIFACT.STORAGE_KEY are preserved even when older than the grace window.
  * - Unreferenced objects within the grace window (simulating in-flight uploads) are preserved.
- * - Non-room objects (e.g. offline/ artifacts) are left untouched.
- * - Stale unreferenced objects (purged rooms or interrupted .upload-*.tmp files) are removed and audited.
+ * - Objects outside managed prefixes (rooms/ and offline/) are left untouched.
+ * - Stale unreferenced objects (purged rooms, soft-deleted offline artifacts, or interrupted .upload-*.tmp files) are removed and audited.
  */
 @SpringBootTest
 @ActiveProfiles("local")
@@ -66,6 +68,7 @@ class StorageOrphanReconciliationTest {
     @Autowired ObjectMapper json;
     @Autowired PursuitService pursuit;
     @Autowired PursuitDao pursuitDao;
+    @Autowired OfflineArtifactService offlineArtifacts;
     @Autowired CallerService callers;
     @Autowired DocumentObjectStorage objectStorage;
     @Autowired StorageOrphanReconciliationJob reconciliationJob;
@@ -122,11 +125,11 @@ class StorageOrphanReconciliationTest {
                 new ByteArrayInputStream("in-flight upload".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
         Files.setLastModifiedTime(storageRoot.resolve(recentInFlightKey), FileTime.from(tenMinutesAgo));
 
-        // 5. Plant a stale offline artifact outside rooms/ to ensure room reconciliation never touches it.
-        String offlineKey = "offline/bid/BID-101/ART-1-brief.pdf";
-        objectStorage.put(offlineKey,
-                new ByteArrayInputStream("offline artifact".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
-        Files.setLastModifiedTime(storageRoot.resolve(offlineKey), FileTime.from(threeHoursAgo));
+        // 5. Plant a stale object outside managed prefixes (rooms/ and offline/) to ensure reconciliation never touches it.
+        String unmanagedKey = "exports/reports/EXP-1-summary.pdf";
+        objectStorage.put(unmanagedKey,
+                new ByteArrayInputStream("export report".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
+        Files.setLastModifiedTime(storageRoot.resolve(unmanagedKey), FileTime.from(threeHoursAgo));
 
         // 6. Queue and execute via DS_JOB_QUEUE (same path as the scheduled tick).
         reconciliationJob.enqueue();
@@ -138,12 +141,12 @@ class StorageOrphanReconciliationTest {
         int purged = reconciliationJob.runReady();
         assertThat(purged).isEqualTo(2);
 
-        // 7. Verify active document, recent in-flight object, and offline artifact remain intact.
+        // 7. Verify active document, recent in-flight object, and unmanaged object remain intact.
         try (DocumentObjectStorage.StoredStream stream = objectStorage.open(activeKey).orElseThrow()) {
             assertThat(stream.content().readAllBytes()).isEqualTo(activeBytes);
         }
         assertThat(objectStorage.open(recentInFlightKey)).isPresent();
-        assertThat(objectStorage.open(offlineKey)).isPresent();
+        assertThat(objectStorage.open(unmanagedKey)).isPresent();
 
         // 8. Verify both stale unreferenced objects were purged.
         assertThat(objectStorage.open(staleOrphanKey)).isEmpty();
@@ -176,9 +179,67 @@ class StorageOrphanReconciliationTest {
                 .isEqualTo(200);
         JsonNode summary = json.readTree(adminRes.getResponse().getContentAsString());
         assertThat(summary.get("purgedCount").asInt()).isEqualTo(1);
-        assertThat(summary.get("activePreservedCount").asInt()).isEqualTo(1);
+        assertThat(summary.get("activePreservedCount").asInt()).isGreaterThanOrEqualTo(1);
         assertThat(objectStorage.open(recentInFlightKey)).isEmpty();
         assertThat(objectStorage.open(activeKey)).isPresent();
+    }
+
+    @Test
+    void offlineArtifactReconciliationPreservesActiveAndRecentWhilePurgingStaleAndSoftDeletedBlobs() throws Exception {
+        Caller sel = callers.load("sam.okafor");
+        Instant threeHoursAgo = clock.instant().minus(Duration.ofHours(3));
+        Instant tenMinutesAgo = clock.instant().minus(Duration.ofMinutes(10));
+
+        // 1. Upload an active offline artifact and age it past the grace window.
+        byte[] activeBytes = "Active offline pricing workbook".getBytes(StandardCharsets.UTF_8);
+        Map<String, Object> activeArtifact = offlineArtifacts.upload(
+                sel, "BID", "BID-ORPHAN-1", "PRICING", "Active Pricing", null,
+                new MockMultipartFile("file", "Active_Pricing.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", activeBytes));
+        String activeOfflineKey = String.valueOf(activeArtifact.get("storageKey"));
+        Files.setLastModifiedTime(storageRoot.resolve(activeOfflineKey), FileTime.from(threeHoursAgo));
+
+        // 2. Upload a second offline artifact, soft-delete it in DB only (simulating a missed post-commit storage delete),
+        //    and age its blob past the grace window.
+        Map<String, Object> softDeletedArtifact = offlineArtifacts.upload(
+                sel, "BID", "BID-ORPHAN-1", "PRICING", "Retired Pricing", null,
+                new MockMultipartFile("file", "Retired_Pricing.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "Soft-deleted blob left behind".getBytes(StandardCharsets.UTF_8)));
+        long softDeletedId = ((Number) softDeletedArtifact.get("id")).longValue();
+        String softDeletedKey = String.valueOf(softDeletedArtifact.get("storageKey"));
+        jdbc.sql("UPDATE DS_OFFLINE_ARTIFACT SET STATUS = 'DELETED' WHERE ARTIFACT_ID = :id")
+                .param("id", softDeletedId).update();
+        Files.setLastModifiedTime(storageRoot.resolve(softDeletedKey), FileTime.from(threeHoursAgo));
+
+        // 3. Plant a stale unreferenced blob under offline/ (e.g. from a crashed upload).
+        String staleUnreferencedKey = "offline/handover/OPP-999/ART-STALE-brief.pdf";
+        objectStorage.put(staleUnreferencedKey,
+                new ByteArrayInputStream("Stale unreferenced offline blob".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
+        Files.setLastModifiedTime(storageRoot.resolve(staleUnreferencedKey), FileTime.from(threeHoursAgo));
+
+        // 4. Plant a recent unreferenced blob under offline/ within the grace window (simulates in-flight upload).
+        String recentOfflineKey = "offline/meeting/MTG-999/ART-INFLIGHT-notes.txt";
+        objectStorage.put(recentOfflineKey,
+                new ByteArrayInputStream("In-flight offline upload".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
+        Files.setLastModifiedTime(storageRoot.resolve(recentOfflineKey), FileTime.from(tenMinutesAgo));
+
+        // 5. Run reconciliation.
+        StorageOrphanReconciliationJob.ReconciliationResult result = reconciliationJob.reconcile();
+
+        // Active offline artifact and recent in-flight upload are preserved.
+        try (DocumentObjectStorage.StoredStream stream = objectStorage.open(activeOfflineKey).orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(activeBytes);
+        }
+        assertThat(objectStorage.open(recentOfflineKey)).isPresent();
+
+        // Both the soft-deleted blob and the stale unreferenced blob are purged.
+        assertThat(objectStorage.open(softDeletedKey)).isEmpty();
+        assertThat(objectStorage.open(staleUnreferencedKey)).isEmpty();
+        assertThat(result.purgedKeys()).contains(softDeletedKey, staleUnreferencedKey);
+
+        Integer offlineAuditCount = jdbc.sql(
+                "SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'storage.orphans.purged' AND ENTITY_ID = 'offline'")
+                .query(Integer.class).single();
+        assertThat(offlineAuditCount).isGreaterThanOrEqualTo(1);
     }
 
     private String staffToken(String login) throws Exception {
