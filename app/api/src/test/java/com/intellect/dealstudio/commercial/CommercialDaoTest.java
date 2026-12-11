@@ -363,6 +363,167 @@ class CommercialDaoTest {
                 .andExpect(status().isUnprocessableEntity());
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void redlineResolutionEnforcesRoleGuardsOptimisticLockingAndAppendsVersionSnapshots() throws Exception {
+        String com = bearer("sofia.costa");
+        String leg = bearer("clara.novak");
+        String sel = bearer("sam.okafor");
+        String buh = bearer("elena.duarte");
+
+        Map<String, Object> createBody = Map.of(
+                "roomId", "RM-AH-2027",
+                "roomName", "Ashcombe & Hale Private Bank",
+                "currency", "GBP",
+                "features", List.of(
+                        Map.of("id", "F-CORE", "name", "Core Wealth Platform", "kind", "platform", "weeks", 8, "price", 0),
+                        Map.of("id", "O-SUIT", "name", "Suitability Engine", "kind", "optional", "weeks", 4, "price", 18000)),
+                "infrastructure", Map.of(
+                        "monthlyHosting", 5000,
+                        "annualPlatform", 180000,
+                        "implementationOnce", 60000,
+                        "region", "UK South"));
+
+        Map<String, Object> created = read(mvc.perform(post("/api/ds/v1/commercial/proposals")
+                .header("Authorization", com)
+                .header("Idempotency-Key", "redline-resolve-prop-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(createBody)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String propId = String.valueOf(created.get("id"));
+
+        // Legal adds an open redline -> version 2
+        Map<String, Object> added = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines")
+                .header("Authorization", leg)
+                .header("If-Match", "\"1\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of(
+                        "clause", "Liability Cap",
+                        "original", "12 months fees",
+                        "proposed", "18 months fees",
+                        "rationale", "Standard UK private bank requirement"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String redlineId1 = String.valueOf(((List<Map<String, Object>>) added.get("redlines")).get(0).get("id"));
+        assertThat(redlineId1).isEqualTo("RL-1");
+
+        // Role guards: SEL (read-only on DS-DSK-04) and BUH (no DS-DSK-04 access) are refused with 403
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/accept")
+                .header("Authorization", sel)
+                .header("If-Match", "\"2\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Sales attempting accept"))))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/accept")
+                .header("Authorization", buh)
+                .header("If-Match", "\"2\""))
+                .andExpect(status().isForbidden());
+
+        // Stale If-Match rejected with 412 Precondition Failed
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/accept")
+                .header("Authorization", com)
+                .header("If-Match", "\"1\""))
+                .andExpect(status().isPreconditionFailed());
+
+        // Invalid decision rejected with 422 Unprocessable Entity
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/close")
+                .header("Authorization", com)
+                .header("If-Match", "\"2\""))
+                .andExpect(status().isUnprocessableEntity());
+
+        // Unknown redline rejected with 404 Not Found
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/RL-999/actions/accept")
+                .header("Authorization", com)
+                .header("If-Match", "\"2\""))
+                .andExpect(status().isNotFound());
+
+        // Commercial (COM) accepts RL-1 -> version 3
+        Map<String, Object> accepted = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/accept")
+                .header("Authorization", com)
+                .header("If-Match", "\"2\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Aligned with commercial cap"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(accepted.get("version")).isEqualTo(3);
+        assertThat(accepted.get("marginPct")).isNotNull();
+        assertThat(((List<Map<String, Object>>) accepted.get("redlines")).get(0).get("status")).isEqualTo("accepted");
+
+        // Direct SQL verification of DS_COM_REDLINE, DS_COM_PROPOSAL, and DS_COM_PROPOSAL_VERSION
+        Map<String, Object> rl1Row = client.sql("""
+                SELECT STATUS, VERSION_NO FROM DS_COM_REDLINE WHERE PROPOSAL_ID = :id AND REDLINE_ID = :rl""")
+                .param("id", propId).param("rl", redlineId1).query().singleRow();
+        assertThat(rl1Row.get("STATUS")).isEqualTo("accepted");
+        assertThat(((Number) rl1Row.get("VERSION_NO")).intValue()).isEqualTo(2);
+
+        Map<String, Object> ver3Row = client.sql("""
+                SELECT VERSION_NUMBER, CREATED_BY_NAME, REASON, REDLINES_JSON
+                  FROM DS_COM_PROPOSAL_VERSION WHERE PROPOSAL_ID = :id AND VERSION_NUMBER = 3""")
+                .param("id", propId).query().singleRow();
+        assertThat(ver3Row.get("CREATED_BY_NAME")).isEqualTo("Sofia Costa");
+        assertThat(ver3Row.get("REASON")).isEqualTo("Redline accepted: Liability Cap · Aligned with commercial cap");
+        assertThat(String.valueOf(ver3Row.get("REDLINES_JSON"))).contains("\"status\":\"accepted\"");
+
+        // Resolving an already-accepted redline is rejected with 409 Conflict
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId1 + "/actions/reject")
+                .header("Authorization", leg)
+                .header("If-Match", "\"3\""))
+                .andExpect(status().isConflict());
+
+        // Legal adds RL-2 (version 4) and rejects RL-2 without body (version 5)
+        Map<String, Object> added2 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines")
+                .header("Authorization", leg)
+                .header("If-Match", "\"3\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of(
+                        "clause", "Data Residency",
+                        "original", "UK or EU",
+                        "proposed", "UK only",
+                        "rationale", "FCA operational resilience guidance"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String redlineId2 = String.valueOf(((List<Map<String, Object>>) added2.get("redlines")).get(1).get("id"));
+        assertThat(redlineId2).isEqualTo("RL-2");
+
+        Map<String, Object> rejected = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/" + redlineId2 + "/actions/reject")
+                .header("Authorization", leg)
+                .header("If-Match", "\"4\""))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(rejected.get("version")).isEqualTo(5);
+        assertThat(rejected).doesNotContainKey("marginPct");
+        assertThat(((List<Map<String, Object>>) rejected.get("redlines")).get(1).get("status")).isEqualTo("rejected");
+
+        Map<String, Object> rl2Row = client.sql("""
+                SELECT STATUS, VERSION_NO FROM DS_COM_REDLINE WHERE PROPOSAL_ID = :id AND REDLINE_ID = :rl""")
+                .param("id", propId).param("rl", redlineId2).query().singleRow();
+        assertThat(rl2Row.get("STATUS")).isEqualTo("rejected");
+        assertThat(((Number) rl2Row.get("VERSION_NO")).intValue()).isEqualTo(2);
+
+        Map<String, Object> ver5Row = client.sql("""
+                SELECT VERSION_NUMBER, CREATED_BY_NAME, REASON, REDLINES_JSON
+                  FROM DS_COM_PROPOSAL_VERSION WHERE PROPOSAL_ID = :id AND VERSION_NUMBER = 5""")
+                .param("id", propId).query().singleRow();
+        assertThat(ver5Row.get("CREATED_BY_NAME")).isEqualTo("Clara Novak");
+        assertThat(ver5Row.get("REASON")).isEqualTo("Redline rejected: Data Residency");
+        assertThat(String.valueOf(ver5Row.get("REDLINES_JSON"))).contains("\"status\":\"rejected\"");
+
+        // Shared proposals are immutable: resolving an open redline on a shared proposal returns 409 Conflict
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines")
+                .header("Authorization", leg)
+                .header("If-Match", "\"5\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of(
+                        "clause", "Termination Notice",
+                        "original", "90 days",
+                        "proposed", "60 days",
+                        "rationale", "Shorter notice requested"))))
+                .andExpect(status().isCreated());
+        jdbc.update("UPDATE DS_COM_PROPOSAL SET STATUS = 'shared' WHERE PROPOSAL_ID = ?", propId);
+
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/redlines/RL-3/actions/accept")
+                .header("Authorization", com)
+                .header("If-Match", "\"6\""))
+                .andExpect(status().isConflict());
+    }
+
     private String bearer(String login) throws Exception {
         String body = mvc.perform(post("/api/ds/v1/session/actions/demo-sign-in")
                 .contentType(MediaType.APPLICATION_JSON)

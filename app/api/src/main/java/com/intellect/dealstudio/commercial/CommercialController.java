@@ -106,6 +106,14 @@ public class CommercialController {
         return ResponseEntity.status(201).eTag(String.valueOf(result.get("version"))).body(result);
     }
 
+    @PostMapping("/proposals/{proposalId}/redlines/{redlineId}/actions/{decision}")
+    public ResponseEntity<Map<String, Object>> resolveRedline(Caller caller, @PathVariable String proposalId,
+            @PathVariable String redlineId, @PathVariable String decision,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody(required = false) Map<String, Object> body) {
+        return withEtag(service.resolveRedline(caller, proposalId, redlineId, decision, ifMatch, body == null ? Map.of() : body));
+    }
+
     private static ResponseEntity<Map<String, Object>> withEtag(Map<String, Object> result) {
         return ResponseEntity.ok().eTag(String.valueOf(result.get("version"))).body(result);
     }

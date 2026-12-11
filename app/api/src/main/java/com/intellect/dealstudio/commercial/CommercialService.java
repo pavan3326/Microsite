@@ -298,6 +298,62 @@ public class CommercialService {
         return withAccess(updated, caller);
     }
 
+    @Transactional
+    public Map<String, Object> resolveRedline(Caller caller, String id, String redlineId, String decision,
+                                              String ifMatch, Map<String, Object> body) {
+        gate.require(caller, "DS-DSK-04");
+        gate.role(caller, "LEG", "COM");
+        Map<String, Object> row = lockProposal(id);
+        gate.resource(caller, row);
+        gate.version(ifMatch, row);
+        if (!"accept".equals(decision) && !"reject".equals(decision)) {
+            fail(ErrorCode.VAL_RANGE, "Choose accept or reject.");
+        }
+        if ("shared".equals(row.get("status"))) {
+            fail(ErrorCode.LINE_STATE, "A shared proposal is immutable. Create a new proposal version instead.");
+        }
+        List<Map<String, Object>> redlines = new ArrayList<>(mapList(row.get("redlines")));
+        Map<String, Object> target = redlines.stream()
+                .filter(r -> redlineId.equals(r.get("id")))
+                .findFirst()
+                .orElse(null);
+        if (target == null) {
+            fail(ErrorCode.NOT_FOUND, "Redline not found.");
+        }
+        if (!"open".equals(target.get("status"))) {
+            fail(ErrorCode.LINE_STATE, "Only an open redline can be resolved.");
+        }
+        String nextStatus = "accept".equals(decision) ? "accepted" : "rejected";
+        Map<String, Object> resolved = copy(target);
+        resolved.put("status", nextStatus);
+        redlines.replaceAll(r -> redlineId.equals(r.get("id")) ? resolved : r);
+        int currentVersion = integer(row.get("version"));
+        int nextVersion = currentVersion + 1;
+        String note = text(body == null ? null : body.get("note")).trim();
+        String reason = "Redline " + nextStatus + ": " + text(target.get("clause"));
+        if (!note.isEmpty()) {
+            String withNote = reason + " · " + note;
+            reason = withNote.length() > 500 ? withNote.substring(0, 500) : withNote;
+        }
+        Map<String, Object> nextVersionRow = version(nextVersion, clock.instant(), caller.displayName(), reason,
+                totals(mapList(row.get("features")), map(row.get("infrastructure")), number(row.get("discountPct"))),
+                number(row.get("discountPct")), mapList(row.get("features")), stringList(row.get("assumptions")), redlines);
+        List<Map<String, Object>> versions = new ArrayList<>(mapList(row.get("versions")));
+        versions.add(nextVersionRow);
+        if (!dao.resolveRedline(id, redlineId, nextStatus)) {
+            fail(ErrorCode.LINE_STATE, "Only an open redline can be resolved.");
+        }
+        if (!dao.updateProposalStatusAndVersion(id, text(row.get("status")), nextVersion, currentVersion, caller.login())) stale();
+        dao.insertVersion(id, nextVersionRow);
+        Map<String, Object> updated = copy(row);
+        updated.put("version", nextVersion);
+        updated.put("redlines", redlines);
+        updated.put("versions", versions);
+        store.changed(caller, "commercial.proposal.redline_" + nextStatus, "COMMERCIAL_PROPOSAL", id,
+                Map.of("redlineId", redlineId, "status", nextStatus));
+        return withAccess(updated, caller);
+    }
+
     /** DS-KNW-11 readiness: the line has a price book whose discount limits are approved. */
     public boolean hasApprovedPriceBook(String productLine) {
         return dao.hasApprovedPriceBook(productLine);

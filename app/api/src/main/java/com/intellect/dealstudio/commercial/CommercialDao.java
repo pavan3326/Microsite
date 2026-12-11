@@ -356,6 +356,20 @@ public class CommercialDao {
                 .update();
     }
 
+    public boolean resolveRedline(String proposalId, String redlineId, String status) {
+        return jdbc.sql("""
+                UPDATE DS_COM_REDLINE
+                   SET STATUS = :status,
+                       VERSION_NO = VERSION_NO + 1
+                 WHERE PROPOSAL_ID = :proposalId
+                   AND REDLINE_ID = :redlineId
+                   AND STATUS = 'open'""")
+                .param("status", status)
+                .param("proposalId", proposalId)
+                .param("redlineId", redlineId)
+                .update() == 1;
+    }
+
     // ------------------------------------------------------------------ Hydration & Row Mapping
 
     private List<Map<String, Object>> hydrateProposals(List<Map<String, Object>> rows) {
