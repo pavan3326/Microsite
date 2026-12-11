@@ -244,4 +244,133 @@ test.describe('End-to-end Deal Studio & Deal Room business flows', () => {
     expect(errors.serverErrors).toEqual([]);
     await context.close();
   });
+
+  test('propagates cross-module spine impacts across Opportunity (Sales), Workbench (Presales), and Proposal Builder (Commercial)', async ({ browser }) => {
+    const secondaryProduct = `eMACH.ai Digital Engagement ${Date.now().toString().slice(-4)}`;
+
+    // 1. Sales (SEL) signs in, opens OPP-2027-014 on Opportunity (DS-SEL-04), and adds a secondary product
+    const salesContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const salesPage = await salesContext.newPage();
+    const salesErrors = attachErrorTracker(salesPage);
+
+    await signInStudio(salesPage, 'SEL', '/sales/ds-sel-04');
+    await expect(salesPage.locator('[data-testid="DS-SEL-04"]')).toBeVisible();
+    await salesPage.locator('[data-testid="DS-SEL-04"] button.ps-item', { hasText: 'OPP-2027-014' }).click();
+
+    const salesBar = salesPage.locator('[data-testid="DS-SPINE-CONTEXT"]');
+    await expect(salesBar).toBeVisible();
+    await expect(salesBar.locator('[data-testid="DS-SPINE-ORG"]')).toContainText('Ashcombe & Hale Private Bank');
+
+    // Expand connected context and clear any pre-existing open impacts so the test starts from a clean baseline
+    await salesBar.locator('[data-testid="DS-SPINE-TOGGLE"]').click();
+    await expect(salesBar.locator('[data-testid="DS-SPINE-DRAWER"]')).toBeVisible();
+    const preExistingResolve = salesBar.locator('[data-testid="DS-SPINE-IMPACT-RESOLVE"]');
+    for (let i = 0; i < 10 && (await preExistingResolve.count()) > 0; i++) {
+      const resolveRes = salesPage.waitForResponse(
+        (res) => res.request().method() === 'POST' && res.url().includes('/spine/opportunities/OPP-2027-014/impacts/') && res.ok(),
+      );
+      await preExistingResolve.first().click();
+      await resolveRes;
+    }
+    await expect(salesBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toHaveCount(0);
+
+    // Add a secondary product to raise an OpportunityProductChanged impact
+    await salesBar.locator('[data-testid="DS-SPINE-PRODUCT-NAME"]').fill(secondaryProduct);
+    await salesBar.locator('[data-testid="DS-SPINE-PRODUCT-ROLE"]').selectOption('SECONDARY');
+    const addProductRes = salesPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/spine/opportunities/OPP-2027-014/products') && res.ok(),
+    );
+    await salesBar.locator('[data-testid="DS-SPINE-PRODUCT-ADD"]').click();
+    await addProductRes;
+
+    await expect(salesBar.locator('[data-testid="DS-SPINE-PRODUCT"]', { hasText: secondaryProduct })).toBeVisible();
+    await expect(salesBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('1 open change impact(s)');
+    expect(salesErrors.pageErrors).toEqual([]);
+    expect(salesErrors.serverErrors).toEqual([]);
+    await salesContext.close();
+
+    // 2. Presales (FNL) opens Requirements Workbench (DS-BID-04) linked to OPP-2027-014 and sees the open impact banner
+    const presalesContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const presalesPage = await presalesContext.newPage();
+    const presalesErrors = attachErrorTracker(presalesPage);
+
+    await signInStudio(presalesPage, 'FNL', '/presales/ds-bid-04?bid=BID-2027-001');
+    await expect(presalesPage.locator('[data-testid="DS-BID-04"]')).toBeVisible();
+    const wbBar = presalesPage.locator('[data-testid="DS-SPINE-CONTEXT"]');
+    await expect(wbBar).toBeVisible();
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('1 open change impact(s)');
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACT-BANNER"]')).toContainText(secondaryProduct);
+
+    // 3. Commercial (COM) opens Proposal Builder (DS-DSK-02) for RM-AH-2027 and sees the same open impact banner
+    const commercialContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const commercialPage = await commercialContext.newPage();
+    const commercialErrors = attachErrorTracker(commercialPage);
+
+    await signInStudio(commercialPage, 'COM', '/deal-desk/ds-dsk-02?room=RM-AH-2027');
+    await expect(commercialPage.locator('[data-testid="DS-DSK-02"]')).toBeVisible();
+    const propBar = commercialPage.locator('[data-testid="DS-SPINE-CONTEXT"]');
+    await expect(propBar).toBeVisible();
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('1 open change impact(s)');
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACT-BANNER"]')).toContainText(secondaryProduct);
+
+    // 4. Presales expands the context drawer on Workbench, disputes a Knowledge Book fact, and resolves one impact
+    await wbBar.locator('[data-testid="DS-SPINE-IMPACT-REVIEW-OPEN"]').click();
+    await expect(wbBar.locator('[data-testid="DS-SPINE-DRAWER"]')).toBeVisible();
+
+    const disputeBtn = wbBar.locator('[data-testid="DS-SPINE-FACT-DISPUTE"]');
+    if ((await disputeBtn.count()) === 0) {
+      const verifyRes = presalesPage.waitForResponse(
+        (res) => res.request().method() === 'PATCH' && res.url().includes('/spine/opportunities/OPP-2027-014/facts/') && res.ok(),
+      );
+      await wbBar.locator('[data-testid="DS-SPINE-FACTS"]').getByRole('button', { name: 'Verify' }).first().click();
+      await verifyRes;
+    }
+
+    const disputeRes = presalesPage.waitForResponse(
+      (res) => res.request().method() === 'PATCH' && res.url().includes('/spine/opportunities/OPP-2027-014/facts/') && res.ok(),
+    );
+    await disputeBtn.first().click();
+    await disputeRes;
+
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('2 open change impact(s)');
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACTS-LIST"]')).toContainText('marked DISPUTED');
+
+    // Resolve the first open impact from Workbench
+    const wbResolveRes = presalesPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/spine/opportunities/OPP-2027-014/impacts/') && res.ok(),
+    );
+    await wbBar.locator('[data-testid="DS-SPINE-IMPACT-RESOLVE"]').first().click();
+    await wbResolveRes;
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('1 open change impact(s)');
+
+    // 5. Commercial reloads Proposal Builder, sees 1 remaining impact, and resolves it inline from the banner
+    await commercialPage.reload({ waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(commercialPage, 'DS-DSK-02-after-wb-resolve');
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toContainText('1 open change impact(s)');
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACT-BANNER"]')).toBeVisible();
+
+    const propResolveRes = commercialPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/spine/opportunities/OPP-2027-014/impacts/') && res.ok(),
+    );
+    await propBar.locator('[data-testid="DS-SPINE-IMPACT-QUICK-RESOLVE"]').click();
+    await propResolveRes;
+
+    // Banner and open-impact pill clear on Proposal Builder
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACT-BANNER"]')).toHaveCount(0);
+    await expect(propBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toHaveCount(0);
+    expect(commercialErrors.pageErrors).toEqual([]);
+    expect(commercialErrors.serverErrors).toEqual([]);
+    await commercialContext.close();
+
+    // 6. Presales reloads Workbench and confirms the open impact banner is cleared there as well
+    await presalesPage.reload({ waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(presalesPage, 'DS-BID-04-cleared');
+    await expect(wbBar).toBeVisible();
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACT-BANNER"]')).toHaveCount(0);
+    await expect(wbBar.locator('[data-testid="DS-SPINE-IMPACTS"]')).toHaveCount(0);
+
+    expect(presalesErrors.pageErrors).toEqual([]);
+    expect(presalesErrors.serverErrors).toEqual([]);
+    await presalesContext.close();
+  });
 });
