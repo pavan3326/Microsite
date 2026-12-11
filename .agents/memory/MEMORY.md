@@ -1,1 +1,2 @@
 - [Domain terminology](domain-terminology.md) — Deal Studio is for Intellect sales, presales, product, admin, and leadership teams (not "seller"); Deal Room microsites are for prospects and existing customers.
+- [Knowledge Base updates](knowledge-base-maintenance.md) — Keep docs/knowledge-base/ and generated-artifacts/deal-studio-knowledge-base.html updated continuously as new features land.

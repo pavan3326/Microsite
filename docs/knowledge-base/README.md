@@ -1,7 +1,7 @@
 # Intellect Deal Acceleration Platform — Complete Product Knowledge Base
 
 **Platform:** eMACH.ai Deal Studio (Internal) + eMACH.ai Deal Room (Prospect / Customer Microsite)  
-**Version:** Release 2026.12 · Schema V245 · Companion 01–03 Aligned  
+**Version:** Release 2026.12 · Schema V246 · Companion 01–04 Aligned  
 **Last Updated:** 11 December 2026
 
 ---
@@ -25,6 +25,7 @@ Every API route, database table, role code, and workflow documented here is veri
 | 05 | **Technical Architecture & Integration Guide** | Engineering, Architects, DevOps | [05-technical-architecture-and-integrations.md](05-technical-architecture-and-integrations.md) |
 | 06 | **Security, Governance & Compliance Manual** | InfoSec, Legal, Audit, Admin | [06-security-governance-and-compliance.md](06-security-governance-and-compliance.md) |
 | 07 | **Demo Scripts, FAQ & Operations Runbook** | Sales Leadership, SEs, Support | [07-demo-scripts-faq-and-runbook.md](07-demo-scripts-faq-and-runbook.md) |
+| 08 | **Engagement & Relationship Intelligence (V246)** | Sales, Presales, Leadership, Architects | [08-engagement-and-relationship-intelligence.md](08-engagement-and-relationship-intelligence.md) |
 
 ---
 
