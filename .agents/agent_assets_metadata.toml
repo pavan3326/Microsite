@@ -84,3 +84,17 @@ mtime_ms = 1796815191288
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/6575074b-fc81-49b2-a6a0-336b25c03a7b/d66b136c-74c8-49e1-81c4-08205ba958c0"
 storage_version_token = "1796815271041676"
 content_type = "image/png"
+
+[[outputs]]
+id = "sCBLZc0TxYCE1OG7_SYhM"
+uri = "file://generated-artifacts/drive-artifacts/ux-excellence/dashboard/index.html"
+type = "html"
+title = "UX Excellence Evaluation Dashboard (from Google Drive)"
+description = "Interactive 1.4 MB evaluation dashboard covering all 110 findings (1 blocker, 16 high, 49 medium, 42 low), 102 strengths, 49 remediation items, and 93 inventoried screens."
+logical_id = "39bd6acb-56dd-4505-a59c-1f494a32dcba"
+content_hash = "sha256:2b1ebe83898e545c7aaad66728d683fbe803ff07ac1498c07a22b82ed9d03b3d"
+size = 1404981
+mtime_ms = 1796949709825
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/39bd6acb-56dd-4505-a59c-1f494a32dcba/334fa917-0a5a-46c9-b84d-ef03c212bd94"
+storage_version_token = "1796949891978800"
+content_type = "text/html"
