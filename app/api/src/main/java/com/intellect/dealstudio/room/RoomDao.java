@@ -359,6 +359,18 @@ public class RoomDao {
                 .query((rs, n) -> seat(rs)).list();
     }
 
+    public List<Seat> seatsByRoomRef(String roomRef) {
+        if (roomRef == null || roomRef.isBlank()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                SELECT g.* FROM DS_IAM_GUEST g
+                  JOIN DS_ROOM_ROOM r ON r.ROOM_ID = g.ROOM_ID
+                 WHERE r.ROOM_REF = :ref
+                 ORDER BY g.GUEST_ID""")
+                .param("ref", roomRef).query((rs, n) -> seat(rs)).list();
+    }
+
     public Optional<Seat> seat(long guestId) {
         return jdbc.sql("SELECT * FROM DS_IAM_GUEST WHERE GUEST_ID = :g").param("g", guestId).query((rs, n) -> seat(rs)).optional();
     }

@@ -277,6 +277,16 @@ test.describe('Microsite authoring, custom branding, NDA-gated downloads, and li
     await expect(intelligence.locator('.eng-visit-row', { hasText: 'Executive overview' }).locator('strong')).not.toHaveText('0');
     await expect(intelligence.locator('.eng-visit-row', { hasText: 'Documents' }).locator('strong')).not.toHaveText('0');
 
+    // Confirm the newly invited Deal Room guest appears in the Buying Committee panel with role, status, and visit timestamp
+    const buyingCommittee = intelligence.locator('[data-testid="DS-SEL-09__buying-committee"]');
+    await expect(buyingCommittee).toBeVisible();
+    await expect(buyingCommittee.locator('.eng-count')).toHaveText('1');
+    const claireRow = buyingCommittee.locator('.eng-committee li', { hasText: 'Claire Hughes' });
+    await expect(claireRow).toBeVisible();
+    await expect(claireRow).toContainText('IT and security');
+    await expect(claireRow.locator('.eng-status')).toContainText('Access active');
+    await expect(claireRow.locator('time')).toBeVisible();
+
     // Zero runtime or server errors across all contexts
     expect(sellerErrors.pageErrors).toEqual([]);
     expect(sellerErrors.serverErrors).toEqual([]);

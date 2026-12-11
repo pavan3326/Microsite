@@ -2,9 +2,13 @@ package com.intellect.dealstudio.engagement;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,6 +22,8 @@ import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.pursuit.PursuitDao;
+import com.intellect.dealstudio.room.RoomDao;
+import com.intellect.dealstudio.room.RoomTelemetry;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -45,26 +51,42 @@ public class EngagementService {
             map("id", "ACT-MW-01", "text", "Resolve the room copy check and re-share", "dueDate", "2027-01-12", "status", "open", "roomId", "RM-MW-2027"),
             map("id", "ACT-CB-01", "text", "Confirm discovery attendees and success measures", "dueDate", "2027-01-14", "status", "open", "accountContains", "Caledonian"));
 
+    private static final Map<String, String> DEAL_ROOM_ROLE_TITLES = Map.of(
+            "PBE", "Business evaluator",
+            "PSP", "Sponsor",
+            "PIT", "IT and security",
+            "PPR", "Procurement");
+    private static final int EXPIRING_SOON_DAYS = 7;
+
     private final PursuitDao pursuit;
     private final EngagementDao dao;
     private final WorkflowStore store;
     private final WorkflowGate gate;
     private final Clock clock;
     private final CommercialService commercial;
+    private final RoomDao roomDao;
+    private final RoomTelemetry roomTelemetry;
 
     @Autowired
     public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock,
-                             CommercialService commercial) {
+                             CommercialService commercial, RoomDao roomDao, RoomTelemetry roomTelemetry) {
         this.pursuit = pursuit;
         this.dao = dao;
         this.store = store;
         this.gate = gate;
         this.clock = clock;
         this.commercial = commercial;
+        this.roomDao = roomDao;
+        this.roomTelemetry = roomTelemetry;
+    }
+
+    public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock,
+                             CommercialService commercial) {
+        this(pursuit, dao, store, gate, clock, commercial, null, null);
     }
 
     public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
-        this(pursuit, dao, store, gate, clock, null);
+        this(pursuit, dao, store, gate, clock, null, null, null);
     }
 
     public Map<String, Object> workspace(Caller caller) {
@@ -251,7 +273,9 @@ public class EngagementService {
         Map<String, Map<String, Object>> latestProposalByRoom = latestProposalsByRoom(visibleRooms);
         List<Map<String, Object>> items = open.stream().map(opportunity -> {
             Map<String, Object> room = readableRoomFor(caller, opportunity);
-            int score = scoreFor(room);
+            List<Map<String, Object>> roomEvents = eventsFor(room);
+            List<Map<String, Object>> roomGuests = mergedGuestsFor(room);
+            int score = scoreFor(room, roomEvents, roomGuests);
             String roomId = room == null ? null : text(room.get("id"));
             Map<String, Object> proposal = roomId == null ? null : latestProposalByRoom.get(roomId);
             Instant expires = room == null ? null : parseInstant(room.get("expiresAt"));
@@ -272,8 +296,8 @@ public class EngagementService {
                     "estRevenue", opportunity.get("estRevenue"), "currency", opportunity.get("currency"),
                     "updatedAt", opportunity.get("updatedAt"), "engagementScore", score, "roomId", roomId,
                     "roomStatus", room == null ? "none" : room.get("status"), "roomExpiresAt", room == null ? null : room.get("expiresAt"),
-                    "guests", room == null ? 0 : maps(room.get("guests")).size(),
-                    "lastEngagedAt", lastEngaged(room), "openQuestionCount", questionCount,
+                    "guests", roomGuests.size(),
+                    "lastEngagedAt", lastEngaged(roomEvents, roomGuests), "openQuestionCount", questionCount,
                     "nextAction", nextAction == null ? "Confirm the next client milestone" : nextAction.get("text"));
             if (proposal != null) {
                 result.put("proposalId", proposal.get("id"));
@@ -290,8 +314,9 @@ public class EngagementService {
 
     private Map<String, Object> buildIntelligence(Map<String, Object> opportunity, Map<String, Object> room) {
         List<Map<String, Object>> events = eventsFor(room);
-        int score = scoreFor(room);
-        List<Map<String, Object>> committee = maps(room == null ? null : room.get("guests")).stream().map(guest ->
+        List<Map<String, Object>> guests = mergedGuestsFor(room);
+        int score = scoreFor(room, events, guests);
+        List<Map<String, Object>> committee = guests.stream().map(guest ->
                 map("name", guest.get("name"), "role", guest.get("roleTitle"), "status", guest.get("status"),
                         "lastVisitAt", guest.get("lastVisitAt"))).toList();
         List<Map<String, Object>> sections = SECTION_NAMES.stream().map(name -> {
@@ -315,6 +340,75 @@ public class EngagementService {
         return result;
     }
 
+    private List<Map<String, Object>> mergedGuestsFor(Map<String, Object> room) {
+        if (room == null) return List.of();
+        Map<String, Map<String, Object>> byKey = new LinkedHashMap<>();
+        for (Map<String, Object> guest : maps(room.get("guests"))) {
+            String key = guestDedupKey(guest.get("email"), guest.get("name"));
+            byKey.putIfAbsent(key, new LinkedHashMap<>(guest));
+        }
+        if (roomDao != null) {
+            String roomId = text(room.get("id"));
+            String dealRoomRef = roomTelemetry != null ? roomTelemetry.databaseRoomFor(roomId) : roomId;
+            for (RoomDao.Seat seat : roomDao.seatsByRoomRef(dealRoomRef)) {
+                if ("REMOVED".equalsIgnoreCase(seat.state())) continue;
+                String key = guestDedupKey(seat.email(), seat.name());
+                String status = seatStatus(seat);
+                String seatLastVisit = seat.lastSeenAt() != null ? seat.lastSeenAt().toString() : null;
+                Map<String, Object> existing = byKey.get(key);
+                if (existing != null) {
+                    if (seatLastVisit != null) {
+                        Instant existingAt = parseInstant(existing.get("lastVisitAt"));
+                        if (existingAt == null || seat.lastSeenAt().isAfter(existingAt)) {
+                            existing.put("lastVisitAt", seatLastVisit);
+                        }
+                    }
+                    if ("invited".equals(existing.get("status")) && ("active".equals(status) || "expiring_soon".equals(status))) {
+                        existing.put("status", status);
+                    }
+                    if (blank(existing.get("roleTitle"))) {
+                        existing.put("roleTitle", roleTitleFor(seat.role()));
+                    }
+                } else {
+                    byKey.put(key, map(
+                            "name", seat.name(),
+                            "email", seat.email(),
+                            "role", seat.role(),
+                            "roleTitle", roleTitleFor(seat.role()),
+                            "status", status,
+                            "lastVisitAt", seatLastVisit));
+                }
+            }
+        }
+        return new ArrayList<>(byKey.values());
+    }
+
+    private static String guestDedupKey(Object email, Object name) {
+        String normalizedEmail = text(email).trim().toLowerCase(Locale.ROOT);
+        if (!normalizedEmail.isEmpty()) return normalizedEmail;
+        return "name:" + text(name).trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String roleTitleFor(String role) {
+        String code = text(role).trim();
+        return DEAL_ROOM_ROLE_TITLES.getOrDefault(code, code);
+    }
+
+    private String seatStatus(RoomDao.Seat seat) {
+        String state = text(seat.state()).toUpperCase(Locale.ROOT);
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+        if ("EXPIRED".equals(state) || (seat.linkExpiresOn() != null && seat.linkExpiresOn().isBefore(today))) {
+            return "expired";
+        }
+        if ("INVITED".equals(state)) {
+            return "invited";
+        }
+        if (seat.linkExpiresOn() != null && ChronoUnit.DAYS.between(today, seat.linkExpiresOn()) <= EXPIRING_SOON_DAYS) {
+            return "expiring_soon";
+        }
+        return "active";
+    }
+
     private List<Map<String, Object>> eventsFor(Map<String, Object> room) {
         if (room == null) return List.of();
         return liveTelemetry(text(room.get("id")));
@@ -325,10 +419,8 @@ public class EngagementService {
         return pursuit.roomEvents(roomId);
     }
 
-    private int scoreFor(Map<String, Object> room) {
+    private int scoreFor(Map<String, Object> room, List<Map<String, Object>> events, List<Map<String, Object>> guests) {
         if (room == null) return 0;
-        String roomId = text(room.get("id"));
-        List<Map<String, Object>> events = liveTelemetry(roomId);
         int eventPoints = 0;
         for (Map<String, Object> ev : events) {
             String kind = text(ev.get("kind"));
@@ -336,7 +428,7 @@ public class EngagementService {
             else if ("section_visit".equals(kind)) eventPoints += 8;
             else eventPoints += 5;
         }
-        long activeGuests = maps(room.get("guests")).stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
+        long activeGuests = guests.stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
         return Math.min(100, eventPoints + (int) activeGuests * 10);
     }
 
@@ -344,10 +436,9 @@ public class EngagementService {
         return score >= 70 ? "active" : score >= 35 ? "warming" : "quiet";
     }
 
-    private String lastEngaged(Map<String, Object> room) {
-        List<Map<String, Object>> events = eventsFor(room);
+    private String lastEngaged(List<Map<String, Object>> events, List<Map<String, Object>> guests) {
         if (!events.isEmpty()) return text(events.getFirst().get("occurredAt"));
-        return maps(room == null ? null : room.get("guests")).stream()
+        return guests.stream()
                 .map(guest -> guest.get("lastVisitAt")).filter(value -> !blank(value)).findFirst().map(String::valueOf).orElse(null);
     }
 

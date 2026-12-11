@@ -123,6 +123,18 @@ class Wave3EndToEndLoopTest {
         assertTrue(liveEvents.stream().anyMatch(e -> "section_visit".equals(e.get("kind"))));
         assertTrue(liveEvents.stream().anyMatch(e -> "download".equals(e.get("kind"))));
 
+        // Verify Prospect Intelligence includes the invited Deal Room guest in Buying Committee
+        Map<String, Object> intelligence = engagement.prospect(sel, roomId);
+        List<Map<String, Object>> buyingCommittee = (List<Map<String, Object>>) intelligence.get("buyingCommittee");
+        assertNotNull(buyingCommittee);
+        Map<String, Object> helena = buyingCommittee.stream()
+                .filter(m -> "Helena Ward".equals(m.get("name")))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Expected Helena Ward in buyingCommittee, got " + buyingCommittee));
+        assertEquals("IT and security", helena.get("role"));
+        assertEquals("active", helena.get("status"));
+        assertNotNull(helena.get("lastVisitAt"));
+
         // 5. Commercial reconciles live rooms, builds a proposal on RM-AH-2027, requests a 10% discount, BUH approves
         Map<String, Object> commercialRooms = commercial.listRooms(com);
         List<Map<String, Object>> roomList = (List<Map<String, Object>>) commercialRooms.get("items");

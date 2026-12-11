@@ -98,7 +98,7 @@
           </div>
 
           <aside class="eng-side-column">
-            <section class="eng-surface" aria-labelledby="eng-buyers-heading">
+            <section class="eng-surface" aria-labelledby="eng-buyers-heading" data-testid="DS-SEL-09__buying-committee">
               <header class="eng-section-head">
                 <div><p class="eng-kicker">{{ 'engagement.intelligence.buyingGroup' | transloco }}</p><h2 id="eng-buyers-heading">{{ 'engagement.intelligence.committee' | transloco }}</h2></div>
                 <span class="eng-count">{{ prospect.buyingCommittee.length }}</span>
@@ -107,12 +107,12 @@
                 <div class="eng-empty-filter"><strong>{{ 'engagement.intelligence.noBuyers' | transloco }}</strong><p>{{ 'engagement.intelligence.noBuyersCopy' | transloco }}</p></div>
               } @else {
                 <ul class="eng-committee">
-                  @for (member of prospect.buyingCommittee; track member.name) {
+                  @for (member of prospect.buyingCommittee; track member.name + '|' + member.role + '|' + $index) {
                     <li>
                       <span class="eng-initials" aria-hidden="true">{{ member.name.slice(0, 1) }}</span>
                       <span class="eng-committee-person"><strong>{{ member.name }}</strong><span>{{ member.role }}</span></span>
                       <span class="eng-status" [class]="'eng-status eng-status--' + member.status">{{ ('engagement.intelligence.memberStatus.' + member.status) | transloco }}</span>
-                      @if (member.lastVisitAt) { <time>{{ member.lastVisitAt | date:'d MMM' }}</time> }
+                      @if (member.lastVisitAt) { <time [attr.datetime]="member.lastVisitAt">{{ member.lastVisitAt | date:'d MMM' }}</time> }
                     </li>
                   }
                 </ul>

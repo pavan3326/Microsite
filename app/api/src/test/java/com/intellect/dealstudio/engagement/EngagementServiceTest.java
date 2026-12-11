@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.io.InputStream;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,8 @@ import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.pursuit.PursuitDao;
+import com.intellect.dealstudio.room.RoomDao;
+import com.intellect.dealstudio.room.RoomTelemetry;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -130,5 +133,55 @@ class EngagementServiceTest {
             assertEquals(ErrorCode.VERSION_STALE, error.code());
             assertEquals("This lesson changed while you were editing. Refresh and try again.", error.getMessage());
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void buildIntelligenceMergesDealRoomGuestsDeduplicatedByEmailAndExcludesRemoved() {
+        RoomDao roomDao = mock(RoomDao.class);
+        RoomTelemetry roomTelemetry = mock(RoomTelemetry.class);
+        Clock fixedClock = Clock.fixed(Instant.parse("2027-01-11T10:00:00Z"), ZoneOffset.UTC);
+        EngagementService mergedService = new EngagementService(pursuit, dao, store, gate, fixedClock, null, roomDao, roomTelemetry);
+
+        when(pursuit.roomEvents("RM-AH-2027")).thenReturn(List.of());
+        when(roomTelemetry.databaseRoomFor("RM-AH-2027")).thenReturn("ROOM-1001");
+        when(roomDao.seatsByRoomRef("ROOM-1001")).thenReturn(List.of(
+                // Duplicate email (different case) with newer lastSeenAt -> updates Harriet Cole's lastVisitAt without duplicating
+                new RoomDao.Seat(1L, 1001L, "HARRIET.COLE@ashcombehale.example", "Harriet Cole", "PBE", "ACTIVE",
+                        LocalDate.of(2027, 2, 20), "Sam Okafor", Instant.parse("2027-01-01T10:00:00Z"),
+                        Instant.parse("2027-01-11T09:50:00Z"), null, "k1", 2L),
+                // Brand-new active guest invited via DS-SEL-01
+                new RoomDao.Seat(2L, 1001L, "claire.hughes@ashcombehale.example", "Claire Hughes", "PIT", "ACTIVE",
+                        LocalDate.of(2027, 2, 10), "Sam Okafor", Instant.parse("2027-01-10T10:00:00Z"),
+                        Instant.parse("2027-01-11T09:45:00Z"), null, "k2", 2L),
+                // Invited guest who has not visited yet
+                new RoomDao.Seat(3L, 1001L, "eleanor.marsh@ashcombehale.example", "Eleanor Marsh", "PSP", "INVITED",
+                        LocalDate.of(2027, 1, 25), "Sam Okafor", Instant.parse("2027-01-10T11:00:00Z"),
+                        null, null, "k3", 1L),
+                // Removed guest -> must not appear in buyingCommittee
+                new RoomDao.Seat(4L, 1001L, "removed.guest@ashcombehale.example", "Removed Guest", "PPR", "REMOVED",
+                        LocalDate.of(2027, 1, 25), "Sam Okafor", Instant.parse("2027-01-05T11:00:00Z"),
+                        null, null, "k4", 2L)));
+
+        Map<String, Object> intelligence = mergedService.prospect(caller, "OPP-2027-014");
+        List<Map<String, Object>> committee = (List<Map<String, Object>>) intelligence.get("buyingCommittee");
+
+        // 4 seeded DS_PUR_ROOM_GUEST + 2 new non-removed Deal Room seats (Harriet deduplicated, Removed excluded)
+        assertEquals(6, committee.size());
+
+        Map<String, Object> harriet = committee.stream().filter(m -> "Harriet Cole".equals(m.get("name"))).findFirst().orElseThrow();
+        assertEquals("2027-01-11T09:50:00Z", harriet.get("lastVisitAt"));
+
+        Map<String, Object> claire = committee.stream().filter(m -> "Claire Hughes".equals(m.get("name"))).findFirst().orElseThrow();
+        assertEquals("IT and security", claire.get("role"));
+        assertEquals("active", claire.get("status"));
+        assertEquals("2027-01-11T09:45:00Z", claire.get("lastVisitAt"));
+
+        Map<String, Object> eleanor = committee.stream().filter(m -> "Eleanor Marsh".equals(m.get("name"))).findFirst().orElseThrow();
+        assertEquals("Sponsor", eleanor.get("role"));
+        assertEquals("invited", eleanor.get("status"));
+        assertEquals(null, eleanor.get("lastVisitAt"));
+
+        assertEquals(0L, committee.stream().filter(m -> "Removed Guest".equals(m.get("name"))).count());
     }
 }
