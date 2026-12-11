@@ -18,7 +18,7 @@ export default defineConfig({
     acceptDownloads: true,
     launchOptions: {
       ...(SYSTEM_CHROMIUM ? { executablePath: SYSTEM_CHROMIUM } : {}),
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     },
     viewport: { width: 1280, height: 800 },
     trace: 'retain-on-failure',

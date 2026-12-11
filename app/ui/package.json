@@ -31,6 +31,7 @@
     "contracts:check": "python tools/check_contracts.py",
     "e2e": "playwright test",
     "e2e:workflows": "playwright test e2e/workflows.spec.ts",
+    "e2e:microsite": "playwright test e2e/microsite-authoring-branding-downloads.spec.ts",
     "e2e:screens": "playwright test e2e/all-screens.spec.ts"
   },
   "private": true,

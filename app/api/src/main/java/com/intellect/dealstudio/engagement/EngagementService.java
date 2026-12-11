@@ -77,9 +77,29 @@ public class EngagementService {
         Map<String, Object> opportunity = opportunities().stream()
                 .filter(row -> opportunityRef.equals(text(row.get("ref"))))
                 .filter(row -> readable(caller, row))
+                .findFirst().orElse(null);
+        if (opportunity != null) {
+            Map<String, Object> room = readableRoomFor(caller, opportunity);
+            return buildIntelligence(opportunity, room);
+        }
+        Map<String, Object> room = rooms().stream()
+                .filter(row -> opportunityRef.equals(text(row.get("id"))))
+                .filter(row -> readable(caller, row))
                 .findFirst().orElseThrow(() -> notFound("We could not find that pursuit."));
-        Map<String, Object> room = readableRoomFor(caller, opportunity);
-        return buildIntelligence(opportunity, room);
+        Map<String, Object> linkedOpportunity = opportunities().stream()
+                .filter(row -> opportunityRef.equals(text(row.get("roomId"))))
+                .filter(row -> readable(caller, row))
+                .findFirst().orElseGet(() -> map(
+                        "ref", room.get("id"),
+                        "accountName", room.get("accountName"),
+                        "topic", blank(room.get("templateName")) ? "Deal Room Microsite" : room.get("templateName"),
+                        "stage", "P3",
+                        "ownerName", blank(room.get("ownerName")) ? caller.displayName() : room.get("ownerName"),
+                        "businessUnit", blank(room.get("productLine")) ? "Intellect Wealth" : room.get("productLine"),
+                        "currency", "GBP",
+                        "updatedAt", room.get("updatedAt"),
+                        "roomId", room.get("id")));
+        return buildIntelligence(linkedOpportunity, room);
     }
 
     public Map<String, Object> pipeline(Caller caller) {
