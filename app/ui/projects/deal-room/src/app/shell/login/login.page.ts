@@ -43,6 +43,7 @@ export class LoginPage {
   protected readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
   /** Already signed in (Switch user): who, so the page can say that choosing someone else switches. */
   protected readonly current = computed(() => (this.auth.identity()?.userId ? this.demo?.person() ?? null : null));
+  protected readonly primaryGuest = DEMO_PEOPLE[0];
   protected readonly groups = DEMO_AREAS.map((area) => ({ area, people: DEMO_PEOPLE.filter((p) => p.area === area) }));
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);

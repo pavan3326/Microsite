@@ -45,6 +45,12 @@ export class LoginPage {
   protected readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
   /** Already signed in (Switch user): who, so the page can say that choosing someone else switches. */
   protected readonly current = computed(() => (this.auth.identity()?.userId ? this.demo?.person() ?? null : null));
+  private static readonly CORE_KEYS = new Set(['sel', 'fnl', 'com', 'buh', 'adm']);
+  protected readonly corePeople = DEMO_PEOPLE.filter((p) => LoginPage.CORE_KEYS.has(p.key));
+  protected readonly moreGroups = DEMO_AREAS
+    .map((area) => ({ area, people: DEMO_PEOPLE.filter((p) => p.area === area && !LoginPage.CORE_KEYS.has(p.key)) }))
+    .filter((g) => g.people.length > 0);
+  protected readonly moreCount = DEMO_PEOPLE.filter((p) => !LoginPage.CORE_KEYS.has(p.key)).length;
   protected readonly groups = DEMO_AREAS.map((area) => ({ area, people: DEMO_PEOPLE.filter((p) => p.area === area) }));
   protected readonly failed = signal<'invalid-credentials' | 'unavailable' | null>(null);
   protected readonly busy = signal(false);

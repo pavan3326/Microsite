@@ -22,33 +22,62 @@
 
     <div class="dr-login__grid">
       <section class="dr-login__people" aria-labelledby="dr-login-pick" data-testid="DR-GLB-00__people">
-        <h2 id="dr-login-pick" class="dr-login__h2">{{ t('pickHeading') }}</h2>
-        <p class="dr-login__intro">{{ t('pickIntro') }}</p>
-        @for (g of groups; track g.area) {
-          <h3 class="dr-login__h3" [id]="'dr-login-area-' + g.area">{{ t('area.' + g.area) }}</h3>
-          <ul class="dr-login__cards" [attr.aria-labelledby]="'dr-login-area-' + g.area">
-            @for (p of g.people; track p.key) {
-              <li>
-                <button
-                  type="button"
-                  class="dr-login__card"
-                  [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
-                  [attr.aria-describedby]="'dr-login-does-' + p.key"
-                  [disabled]="busy()"
-                  (click)="chooseCard(p)"
-                  [attr.data-testid]="'DR-GLB-00__persona-' + p.key"
-                >
-                  <span class="dr-login__who">
-                    <span class="dr-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
-                    <span class="dr-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
-                  </span>
-                  <span class="dr-login__does" [id]="'dr-login-does-' + p.key">{{ p.does }}</span>
-                  <span class="dr-login__meta"><code>{{ p.username }}</code></span>
-                </button>
-              </li>
-            }
-          </ul>
+        <h2 id="dr-login-pick" class="dr-login__h2">Enter your Deal Room</h2>
+        <p class="dr-login__intro">Every invited prospect or customer sees the same unified Deal Room microsite — proposal, fitment, sandbox, security, and Q&amp;A in one place.</p>
+
+        @if (primaryGuest; as guest) {
+          <div style="margin: 1rem 0 1.25rem; padding: 1.25rem; border: 1px solid #c5d1c5; border-radius: 10px; background: #fff; display: grid; gap: 0.75rem;">
+            <div>
+              <strong style="font-size: 1rem; color: #163022;">Unified Prospect &amp; Customer View</strong>
+              <p style="margin: 0.25rem 0 0; font-size: 0.88rem; color: #4c5e52;">
+                Open the shared microsite directly as an invited guest (no role selection needed).
+              </p>
+            </div>
+            <div>
+              <button
+                wcButton
+                variant="primary"
+                type="button"
+                [loading]="busy()"
+                (click)="chooseCard(guest)"
+                data-testid="DR-GLB-00__enter-unified"
+              >
+                Open Deal Room microsite
+              </button>
+            </div>
+          </div>
         }
+
+        <details style="margin-top: 0.5rem;" data-testid="DR-GLB-00__guest-list">
+          <summary style="cursor: pointer; font-weight: 600; font-size: 0.88rem; color: #1d4a33;">
+            Optional: sign in as a specific named guest
+          </summary>
+          @for (g of groups; track g.area) {
+            <h3 class="dr-login__h3" [id]="'dr-login-area-' + g.area">{{ t('area.' + g.area) }}</h3>
+            <ul class="dr-login__cards" [attr.aria-labelledby]="'dr-login-area-' + g.area">
+              @for (p of g.people; track p.key) {
+                <li>
+                  <button
+                    type="button"
+                    class="dr-login__card"
+                    [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
+                    [attr.aria-describedby]="'dr-login-does-' + p.key"
+                    [disabled]="busy()"
+                    (click)="chooseCard(p)"
+                    [attr.data-testid]="'DR-GLB-00__persona-' + p.key"
+                  >
+                    <span class="dr-login__who">
+                      <span class="dr-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
+                      <span class="dr-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
+                    </span>
+                    <span class="dr-login__does" [id]="'dr-login-does-' + p.key">{{ p.does }}</span>
+                    <span class="dr-login__meta"><code>{{ p.username }}</code></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </details>
       </section>
 
       <section class="dr-login__form" aria-labelledby="dr-login-form" data-testid="DR-GLB-00__form">
