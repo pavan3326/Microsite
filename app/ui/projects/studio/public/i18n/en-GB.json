@@ -572,7 +572,11 @@
       },
       "saveCountsFirst": "Save the counts first.",
       "maxParts": "Up to 10 parts.",
-      "uploadRules": "Excel or CSV, one file, up to 10 MB"
+      "uploadRules": "Excel or CSV, one file, up to 10 MB",
+      "uploadingFile": "Uploading {{name}}…",
+      "finalisingFile": "Finalising {{name}}…",
+      "cancelUpload": "Cancel upload",
+      "uploadCancelled": "RFP upload cancelled."
     },
     "scale": {
       "description": "How our six fits read in the bank's own scale, and what each code means for price and dates.",
@@ -693,7 +697,7 @@
       "buh": "Business unit head",
       "noteRequired": "Reason and decision note required.",
       "executive": "Executive escalation",
-      "executiveOwner": "Final approver (FAP) · executive escalation",
+      "executiveOwner": "Executive approver · escalation only",
       "ceiling": "Absolute ceiling: 18%; no bypass.",
       "guardNotice": "Requests that breach the 28% estimated margin floor or exceed 18% are rejected before submission.",
       "emptyTitle": "No proposals to review",
@@ -705,7 +709,7 @@
       "submitted": "Discount request sent to the matching approval level.",
       "approved": "Discount approved and applied to the proposal.",
       "rejected": "Discount request rejected; the current price is unchanged.",
-      "executiveWait": "This exceeds business-unit authority and requires executive approval (FAP).",
+      "executiveWait": "This exceeds business-unit authority. It stays pending until an executive approval chain is configured.",
       "notePlaceholder": "Decision rationale (required)",
       "approve": "Approve",
       "reject": "Reject",

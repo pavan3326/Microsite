@@ -209,7 +209,11 @@
       },
       "saveCountsFirst": "Save the counts first.",
       "maxParts": "Up to 10 parts.",
-      "uploadRules": "Excel or CSV, one file, up to 10 MB"
+      "uploadRules": "Excel or CSV, one file, up to 10 MB",
+      "uploadingFile": "Uploading {{name}}…",
+      "finalisingFile": "Finalising {{name}}…",
+      "cancelUpload": "Cancel upload",
+      "uploadCancelled": "RFP upload cancelled."
     },
     "scale": {
       "description": "How our six fits read in the bank's own scale, and what each code means for price and dates.",

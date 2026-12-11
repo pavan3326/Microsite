@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
@@ -52,10 +52,13 @@ export class BidSetupApi {
   }
 
   /** operationId uploadRfp - POST /bids/{bidRef}/imports (multipart, form field "file") */
-  upload(bidRef: string, file: File): Observable<RfpImport> {
+  upload(bidRef: string, file: File): Observable<HttpEvent<RfpImport>> {
     const form = new FormData();
     form.append('file', file, file.name);
-    return this.http.post<RfpImport>(this.bid(bidRef, 'imports'), form);
+    return this.http.post<RfpImport>(this.bid(bidRef, 'imports'), form, {
+      reportProgress: true,
+      observe: 'events',
+    });
   }
 
   /** operationId getCurrentImport - GET /bids/{bidRef}/imports/current (404 before any upload) */

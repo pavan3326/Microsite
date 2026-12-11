@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpEvent, HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { WC_ENVIRONMENT, WC_MARKET } from '@wc/core';
@@ -97,12 +97,18 @@ describe('bid set-up: the client', () => {
     r.flush({});
   });
 
-  it('uploads the file as the form field "file"', () => {
-    api.upload('BID-2027-003', new File(['Ref,Text'], 'rfp.csv', { type: 'text/csv' })).subscribe();
+  it('uploads the file as the form field "file" with reportProgress and observes events', () => {
+    const events: HttpEvent<RfpImport>[] = [];
+    api.upload('BID-2027-003', new File(['Ref,Text'], 'rfp.csv', { type: 'text/csv' })).subscribe((ev) => events.push(ev));
     const r = http.expectOne('/api/ds/v1/bids/BID-2027-003/imports');
+    expect(r.request.method).toBe('POST');
+    expect(r.request.reportProgress).toBe(true);
     expect(r.request.body instanceof FormData).toBe(true);
     expect((r.request.body as FormData).get('file')).toBeTruthy();
-    r.flush({});
+    r.event({ type: HttpEventType.UploadProgress, loaded: 4, total: 8 });
+    r.flush({ id: 7, version: 1, status: 'uploaded' });
+    expect(events.some((e) => e.type === HttpEventType.UploadProgress && e.loaded === 4 && e.total === 8)).toBe(true);
+    expect(events.some((e) => e.type === HttpEventType.Response && e.body?.id === 7)).toBe(true);
   });
 
   it('sends each import step with the import version', () => {
