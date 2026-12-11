@@ -34,9 +34,11 @@ public class RoomController {
     private static final String AUTH = HttpHeaders.AUTHORIZATION;
 
     private final RoomService rooms;
+    private final DealRoomConciergeService concierge;
 
-    public RoomController(RoomService rooms) {
+    public RoomController(RoomService rooms, DealRoomConciergeService concierge) {
         this.rooms = rooms;
+        this.concierge = concierge;
     }
 
     @ExceptionHandler(RoomRefusal.class)
@@ -116,6 +118,22 @@ public class RoomController {
     }
 
     // ------------------------------------------------------------------ guest sign-in
+
+    @PostMapping(ROOM + "/concierge/ask")
+    public Map<String, Object> conciergeAsk(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String roomId,
+            @RequestBody Map<String, Object> body) {
+        return concierge.ask(auth, roomId, body);
+    }
+
+    @PostMapping(ROOM + "/concierge/escalate")
+    public Map<String, Object> conciergeEscalate(
+            @RequestHeader(value = AUTH, required = false) String auth,
+            @PathVariable String roomId,
+            @RequestBody Map<String, Object> body) {
+        return concierge.escalate(auth, roomId, body);
+    }
 
     @PostMapping(API + "/guest-session/actions/accept-invite")
     public Map<String, Object> acceptInvite(@RequestBody(required = false) Map<String, Object> body) {

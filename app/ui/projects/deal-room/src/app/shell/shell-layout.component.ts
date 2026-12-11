@@ -27,6 +27,7 @@ import { SessionBootstrap } from '../core/session/session.bootstrap';
 import { DS_DOCUMENT_NAVIGATION } from '../core/auth/navigation';
 import { DS_THEMES, DsThemeService } from '../core/theme/theme';
 import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
+import { DealRoomConciergePanel } from '../shared/concierge-panel.component';
 
 /**
  * The application frame (GLB-01), composed from the @wc/ui shell: header, dark rail, drawer (below
@@ -36,7 +37,7 @@ import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
  */
 @Component({
   selector: 'dr-shell',
-  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner],
+  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner, DealRoomConciergePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-layout.component.html',
   styles: `
@@ -99,8 +100,12 @@ export class ShellLayout {
   );
   protected readonly currentUrl = computed(() => this.url());
   private readonly queryParams = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
-  /** Only the Help panel exists in the scaffold (`?panel=help`). */
+  /** Help panel (`?panel=help`) and Grounded AI Solution Concierge drawer. */
   protected readonly helpOpen = computed(() => this.queryParams().get('panel') === 'help');
+  protected readonly conciergeOpen = signal(false);
+  protected toggleConcierge(): void {
+    this.conciergeOpen.update((v) => !v);
+  }
 
   protected readonly drawerOpen = signal(false);
   protected readonly moreOpen = signal(false);

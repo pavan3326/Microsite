@@ -26,6 +26,7 @@ Every API route, database table, role code, and workflow documented here is veri
 | 06 | **Security, Governance & Compliance Manual** | InfoSec, Legal, Audit, Admin | [06-security-governance-and-compliance.md](06-security-governance-and-compliance.md) |
 | 07 | **Demo Scripts, FAQ & Operations Runbook** | Sales Leadership, SEs, Support | [07-demo-scripts-faq-and-runbook.md](07-demo-scripts-faq-and-runbook.md) |
 | 08 | **Engagement & Relationship Intelligence (V246)** | Sales, Presales, Leadership, Architects | [08-engagement-and-relationship-intelligence.md](08-engagement-and-relationship-intelligence.md) |
+| 09 | **Master Backlog Reconciliation & 5-Capability Status** | Leadership, Product, Engineering | [09-master-backlog-reconciliation.md](09-master-backlog-reconciliation.md) |
 
 ---
 

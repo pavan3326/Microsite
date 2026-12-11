@@ -1,4 +1,4 @@
-<wc-app-shell [band]="band()" [railMode]="railMode()" [density]="density()" [asideDocked]="helpOpen() && panelMode() === 'docked'" [announcement]="announcement()">
+<wc-app-shell [band]="band()" [railMode]="railMode()" [density]="density()" [asideDocked]="(helpOpen() || conciergeOpen()) && panelMode() === 'docked'" [announcement]="announcement()">
   <wc-app-header
     wcShellHeader
     [productName]="productName()"
@@ -7,7 +7,8 @@
     [band]="band()"
     [isMac]="isMac"
     [showNotifications]="false"
-    [showAssistant]="false"
+    [showAssistant]="true"
+    [assistantOpen]="conciergeOpen()"
     [showSearch]="false"
     [showMyPractice]="false"
     [helpOpen]="helpOpen()"
@@ -23,6 +24,7 @@
     (themeChange)="themeSvc.setTheme($any($event))"
     (home)="goHome()"
     (menuToggle)="toggleMenu()"
+    (assistantToggle)="toggleConcierge()"
     (helpToggle)="toggleHelp()"
     (densityChange)="onDensity($event)"
     (singleKeyShortcutsChange)="onSingleKey($event)"
@@ -37,7 +39,11 @@
 
   <router-outlet />
 
-  @if (helpOpen()) {
+  @if (conciergeOpen()) {
+    <wc-right-panel wcShellAside [mode]="panelMode()" title="AI Solution Concierge" headingId="dr-panel-concierge" testId="DR-CONCIERGE-ASIDE" (closed)="conciergeOpen.set(false)">
+      <dr-concierge-panel roomId="ROOM-1001" />
+    </wc-right-panel>
+  } @else if (helpOpen()) {
     <wc-right-panel wcShellAside [mode]="panelMode()" [title]="'nav.shell.panel.help' | transloco" headingId="wc-panel-help" testId="DR-GLB-06" (closed)="closeHelp()">
       <wc-help-panel [pageTitle]="titles.pageTitle()" [screenId]="helpScreenId()" [shortcuts]="shortcutRows()" [singleKeyEnabled]="prefs.preferences().singleKeyShortcuts" />
     </wc-right-panel>
