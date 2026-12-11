@@ -6,12 +6,12 @@ import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { formatDateTime } from '@wc/ui/lib/format/format';
 import { AiActivityStore } from '../core/ai/ai-activity.store';
 
-type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
+type PanelTab = 'ALL' | 'REVIEW' | 'DRAFTS' | 'OPS';
 
 /**
- * Global AI Activity Centre drawer body (Companion 03 Waves 1 & 2).
- * Non-blocking, dismissible, keyboard-accessible, with truthful progress,
- * evidence-backed Knowledge Book review queue, and honest connector readiness.
+ * Global AI Activity Centre drawer body (Companion 03 Waves 1–5).
+ * Non-blocking, dismissible, keyboard-accessible, covering all 13 agents,
+ * evidence-backed Review Queue, Fitment & Versioned Drafts (PUB-01), and AI Ops/Connectors.
  */
 @Component({
   selector: 'ds-ai-activity-panel',
@@ -23,7 +23,7 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
     .ai-ctr__bar { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
     .ai-chip {
       border: 1px solid #c5d1c5; background: #fff; color: #1d3527;
-      border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
     .ai-chip--on { background: #1d4a33; color: #fff; border-color: #1d4a33; }
     .ai-quick {
@@ -41,7 +41,7 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
     .ai-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .ai-card__title { font-weight: 700; font-size: 0.84rem; color: #163022; }
     .ai-pill {
-      padding: 0.12rem 0.48rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      padding: 0.12rem 0.48rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
       background: #e9f1ec; color: #1d4a33; white-space: nowrap;
     }
     .ai-pill--warn { background: #fff4df; color: #8a5300; }
@@ -58,6 +58,10 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
       background: #f7faf8; border-left: 3px solid #2b6a48; font-size: 0.75rem; display: grid; gap: 0.2rem;
     }
     .ai-ev--quar { border-left-color: #8c1d18; background: #fdf4f4; }
+    .ai-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+    .ai-kpi__box { padding: 0.55rem; border-radius: 6px; background: #f5f8f5; border: 1px solid #dce3dc; }
+    .ai-kpi__num { font-size: 1.05rem; font-weight: 700; color: #163022; }
+    .ai-kpi__lbl { font-size: 0.7rem; color: #526458; }
   `,
   template: `
     <div class="ai-ctr" data-testid="DS-AI-ACTIVITY-CENTRE">
@@ -66,11 +70,21 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
       </p>
 
       <div class="ai-quick">
-        <strong style="font-size: 0.82rem;">Start background intelligence agent</strong>
+        <strong style="font-size: 0.82rem;">Start background intelligence agent (A01–A13)</strong>
         <select class="ai-input" [ngModel]="selectedAgent()" (ngModelChange)="selectedAgent.set($event)" aria-label="Choose AI agent">
           <option value="PROSPECT_RESEARCH">A01 · Prospect &amp; product intelligence</option>
           <option value="STRATEGIC_PRIORITIES">A02 · Strategic priorities &amp; initiatives</option>
+          <option value="TECH_LANDSCAPE">A03 · Technical &amp; architecture landscape</option>
           <option value="STAKEHOLDER_MAP">A04 · Stakeholder &amp; buying committee</option>
+          <option value="REGULATORY_BRIEF">A05 · Regulatory &amp; compliance brief</option>
+          <option value="COMPETITIVE_INTEL">A06 · Competitive battlecard (Internal only)</option>
+          <option value="RFP_EXTRACTION">A07 · RFP requirement extraction</option>
+          <option value="PRODUCT_FITMENT">A08 · Multi-product capability fitment</option>
+          <option value="RESPONSE_SYNTHESIS">A09 · Cited RFP response synthesis</option>
+          <option value="STRATEGY_BRIEF">A10 · Win strategy &amp; executive brief</option>
+          <option value="COLLATERAL_DRAFT">A11 · Client collateral draft (PUB-01 gated)</option>
+          <option value="ENGAGEMENT_SUMMARY">A12 · Permitted engagement digest</option>
+          <option value="OUTCOME_LEARNING">A13 · Outcome learning &amp; lessons</option>
         </select>
         <div style="display: flex; gap: 0.4rem;">
           <input class="ai-input" style="flex: 1;" type="text" [ngModel]="quickOppRef()" (ngModelChange)="quickOppRef.set($event)" placeholder="Opportunity ref (e.g. OPP-2027-014)" />
@@ -84,14 +98,14 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
         <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'ALL'" (click)="tab.set('ALL')">
           Jobs ({{ store.items().length }})
         </button>
-        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'ACTIVE'" (click)="tab.set('ACTIVE')">
-          Active ({{ store.activeCount() }})
-        </button>
         <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'REVIEW'" (click)="tab.set('REVIEW')">
-          Review Queue ({{ store.pendingReviewCount() }})
+          Review ({{ store.pendingReviewCount() }})
         </button>
-        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'CONNECTORS'" (click)="tab.set('CONNECTORS')">
-          Connectors
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'DRAFTS'" (click)="tab.set('DRAFTS')">
+          Fitment &amp; Drafts ({{ store.fitments().length + store.artifacts().length }})
+        </button>
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'OPS'" (click)="tab.set('OPS')">
+          Ops &amp; Connectors
         </button>
         <button type="button" class="ai-chip" (click)="store.refresh()">Refresh</button>
       </div>
@@ -119,8 +133,7 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
                   <div class="ai-ev" [class.ai-ev--quar]="ev.sanitisedStatus !== 'CLEAN'">
                     <div>
                       <strong>Evidence ({{ ev.evidenceGrade }}):</strong> {{ ev.sourceTitle }}
-                      · <span>{{ ev.connectorCode }}</span>
-                      · <span>{{ ev.sanitisedStatus }}</span>
+                      · {{ ev.connectorCode }} · {{ ev.sanitisedStatus }}
                     </div>
                     <div class="ai-meta">"{{ ev.quotedExcerpt }}"</div>
                     <div class="ai-meta">Locator: {{ ev.locator }}</div>
@@ -143,19 +156,104 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
             }
           </div>
         }
-      } @else if (tab() === 'CONNECTORS') {
-        @if (store.readiness(); as r) {
+      } @else if (tab() === 'DRAFTS') {
+        <div class="ai-list">
+          @if (store.fitments().length === 0 && store.artifacts().length === 0) {
+            <p class="ai-meta">No fitment rows or derived drafts yet. Run A07, A08, A09, A10, or A11 above.</p>
+          }
+          @for (fit of store.fitments(); track fit.id) {
+            <article class="ai-card">
+              <div class="ai-card__top">
+                <div>
+                  <div class="ai-card__title">{{ fit.requirementCode }} · {{ fit.productCode }}</div>
+                  <div class="ai-meta">{{ fit.oppRef }} · Rev {{ fit.sourceRevision }}</div>
+                </div>
+                <span class="ai-pill" [class.ai-pill--warn]="fit.fitStatus === 'UNKNOWN' || fit.stale" [class.ai-pill--err]="fit.fitStatus === 'GAP'">
+                  {{ fit.stale ? 'STALE · ' + fit.fitStatus : fit.fitStatus }}
+                </span>
+              </div>
+              <div class="ai-phase">{{ fit.requirementText }}</div>
+              <div class="ai-meta">{{ fit.rationale }}</div>
+              @if (fit.staleReason) {
+                <div class="ai-meta" style="color: #8a5300;">Stale: {{ fit.staleReason }}</div>
+              }
+            </article>
+          }
+
+          @for (art of store.artifacts(); track art.id) {
+            <article class="ai-card">
+              <div class="ai-card__top">
+                <div>
+                  <div class="ai-card__title">{{ art.title }} (v{{ art.versionNo }})</div>
+                  <div class="ai-meta">{{ art.agentCode }} · {{ art.artifactKind }} · {{ art.visibility }}</div>
+                </div>
+                <span class="ai-pill" [class.ai-pill--warn]="art.approvalStatus === 'DRAFT' || art.stale">
+                  {{ art.stale ? 'STALE' : art.approvalStatus }}
+                </span>
+              </div>
+              <div class="ai-meta" style="white-space: pre-line;">{{ art.contentMd }}</div>
+              <div class="ai-actions">
+                @if (art.approvalStatus === 'DRAFT' && !art.stale) {
+                  <button type="button" wcButton variant="primary" size="small" (click)="store.approveArtifact(art)">
+                    Approve internal
+                  </button>
+                }
+                @if (art.approvalStatus === 'APPROVED_INTERNAL' && art.artifactKind !== 'COMPETITIVE_BATTLECARD' && !art.stale) {
+                  <button type="button" wcButton variant="primary" size="small" (click)="store.publishArtifact(art)">
+                    Publish to Deal Room
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (tab() === 'OPS') {
+        @if (store.ops(); as o) {
+          <div class="ai-kpi">
+            <div class="ai-kpi__box">
+              <div class="ai-kpi__num">{{ o.metrics.totalJobs }}</div>
+              <div class="ai-kpi__lbl">Total AI jobs ({{ o.metrics.activeJobs }} active)</div>
+            </div>
+            <div class="ai-kpi__box">
+              <div class="ai-kpi__num">{{ o.metrics.totalUnitsUsed }}</div>
+              <div class="ai-kpi__lbl">Units used (\${{ o.metrics.estimatedCostUsd.toFixed(4) }})</div>
+            </div>
+            <div class="ai-kpi__box">
+              <div class="ai-kpi__num">{{ o.metrics.pendingReviews }}</div>
+              <div class="ai-kpi__lbl">Pending human reviews</div>
+            </div>
+            <div class="ai-kpi__box">
+              <div class="ai-kpi__num">{{ o.metrics.staleFitments + o.metrics.staleArtifacts }}</div>
+              <div class="ai-kpi__lbl">Stale items needing refresh</div>
+            </div>
+          </div>
+
           <div class="ai-list">
             <article class="ai-card">
               <div class="ai-card__top">
-                <div class="ai-card__title">Model Provider · {{ r.modelProvider.code }}</div>
-                <span class="ai-pill" [class.ai-pill--warn]="!r.modelProvider.liveModelConfigured">
-                  {{ r.modelProvider.status }}
+                <div class="ai-card__title">Model Provider · {{ o.readiness.modelProvider.code }}</div>
+                <span class="ai-pill" [class.ai-pill--warn]="!o.readiness.modelProvider.liveModelConfigured">
+                  {{ o.readiness.modelProvider.status }}
                 </span>
               </div>
-              <div class="ai-meta">{{ r.modelProvider.detail }}</div>
+              <div class="ai-meta">{{ o.readiness.modelProvider.detail }}</div>
             </article>
-            @for (c of r.connectors; track c.code) {
+
+            @for (p of o.policies; track p.code) {
+              <article class="ai-card">
+                <div class="ai-card__top">
+                  <div>
+                    <div class="ai-card__title">{{ p.displayName }}</div>
+                    <div class="ai-meta">{{ p.agentCode }} · every {{ p.cadenceDays }} day(s)</div>
+                  </div>
+                  <button type="button" class="ai-chip" [class.ai-chip--on]="p.enabled" (click)="store.togglePolicy(p.code, !p.enabled)">
+                    {{ p.enabled ? 'Enabled' : 'Paused' }}
+                  </button>
+                </div>
+              </article>
+            }
+
+            @for (c of o.readiness.connectors; track c.code) {
               <article class="ai-card">
                 <div class="ai-card__top">
                   <div>
@@ -172,11 +270,11 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
           </div>
         }
       } @else {
-        @if (filteredJobs().length === 0) {
-          <p class="ai-meta">No AI tasks match this filter yet.</p>
+        @if (store.items().length === 0) {
+          <p class="ai-meta">No AI tasks yet. Launch any agent above to run in the background.</p>
         } @else {
           <div class="ai-list">
-            @for (job of filteredJobs(); track job.id) {
+            @for (job of store.items(); track job.id) {
               <article class="ai-card" [attr.data-testid]="'DS-AI-JOB-' + job.ref">
                 <div class="ai-card__top">
                   <div>
@@ -207,9 +305,6 @@ type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
                 <div class="ai-meta">Updated {{ when(job.updatedAt) }} · Started by {{ job.createdByName }}</div>
 
                 <div class="ai-actions">
-                  @if (job.reviewCount > 0) {
-                    <button type="button" wcButton variant="primary" size="small" (click)="tab.set('REVIEW')">Review findings</button>
-                  }
                   @if (job.resultRoute) {
                     <button type="button" wcButton variant="ghost" size="small" (click)="openWorkspace(job)">Open workspace</button>
                   }
@@ -250,13 +345,6 @@ export class AiActivityPanel {
   protected readonly selectedAgent = signal<AiJobType>('PROSPECT_RESEARCH');
   protected readonly quickOppRef = signal('OPP-2027-014');
   protected readonly when = (v: string | null | undefined) => (v ? formatDateTime(v) : '');
-
-  protected readonly filteredJobs = computed(() => {
-    const f = this.tab();
-    const list = this.store.items();
-    if (f === 'ACTIVE') return list.filter((j) => j.status === 'QUEUED' || j.status === 'RUNNING' || j.status === 'WAITING_INPUT');
-    return list;
-  });
 
   protected async runQuickResearch(): Promise<void> {
     const ref = this.quickOppRef().trim();

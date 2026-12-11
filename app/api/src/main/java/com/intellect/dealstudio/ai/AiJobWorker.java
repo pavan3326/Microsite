@@ -28,12 +28,15 @@ public class AiJobWorker {
     private final AiJobDao dao;
     private final SpineDao spineDao;
     private final AiResearchAgentEngine agentEngine;
+    private final AiWorkflowArtifactsService workflowArtifacts;
     private final String workerId = "worker-" + UUID.randomUUID().toString().substring(0, 8);
 
-    public AiJobWorker(AiJobDao dao, SpineDao spineDao, AiResearchAgentEngine agentEngine) {
+    public AiJobWorker(AiJobDao dao, SpineDao spineDao, AiResearchAgentEngine agentEngine,
+                       AiWorkflowArtifactsService workflowArtifacts) {
         this.dao = dao;
         this.spineDao = spineDao;
         this.agentEngine = agentEngine;
+        this.workflowArtifacts = workflowArtifacts;
     }
 
     /** Periodic lease recovery + queue drain. */
@@ -174,13 +177,27 @@ public class AiJobWorker {
                     "{\"externalConnectors\":\"NOT_CONFIGURED\",\"internalSpine\":\"AVAILABLE\"}",
                     "Evaluated canonical pursuit context; external live search connectors marked NOT_CONFIGURED (no fabricated claims).");
         }
-        if ("record_candidates".equals(stepKey) && oppRef != null) {
+        if ("record_candidates".equals(stepKey)) {
             long jobId = ((Number) job.get("id")).longValue();
-            int created = agentEngine.executeCandidates(jobId, job, oppRef, actor);
-            if (created > 0) {
-                return new StepOutcome(1, created,
-                        "{\"candidateFactsCreated\":" + created + "}",
-                        "Recorded " + created + " evidence-backed candidate finding(s) in Knowledge Book & Review Queue.");
+            String jobType = String.valueOf(job.get("jobType"));
+            boolean isResearchAgent = "PROSPECT_RESEARCH".equals(jobType)
+                    || "STRATEGIC_PRIORITIES".equals(jobType)
+                    || "STAKEHOLDER_MAP".equals(jobType);
+            if (isResearchAgent && oppRef != null) {
+                int created = agentEngine.executeCandidates(jobId, job, oppRef, actor);
+                workflowArtifacts.recordUsage(jobId, AiResearchAgentEngine.agentCodeFor(jobType), oppRef, 1);
+                if (created > 0) {
+                    return new StepOutcome(1, created,
+                            "{\"candidateFactsCreated\":" + created + "}",
+                            "Recorded " + created + " evidence-backed candidate finding(s) in Knowledge Book & Review Queue.");
+                }
+            } else if (!isResearchAgent) {
+                int created = workflowArtifacts.executeWorkflowAgent(jobId, job, oppRef, actor);
+                if (created > 0) {
+                    return new StepOutcome(1, created,
+                            "{\"workflowArtifactsCreated\":" + created + "}",
+                            "Generated " + created + " reviewable AI fitment / draft artifact(s) ready for human verification.");
+                }
             }
         }
         return new StepOutcome(1, 0, "{\"candidateFactsCreated\":0}", "No duplicate findings needed.");

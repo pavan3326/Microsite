@@ -31,9 +31,11 @@ import com.intellect.dealstudio.jobs.OutboxService;
 public class AiJobService {
 
     private static final Set<String> VALID_TYPES = Set.of(
-            "PROSPECT_RESEARCH", "STRATEGIC_PRIORITIES", "STAKEHOLDER_MAP",
-            "RFP_EXTRACTION", "PRODUCT_FITMENT",
-            "RESPONSE_SYNTHESIS", "STRATEGY_BRIEF", "ENGAGEMENT_SUMMARY");
+            "PROSPECT_RESEARCH", "STRATEGIC_PRIORITIES", "TECH_LANDSCAPE", "STAKEHOLDER_MAP",
+            "REGULATORY_BRIEF", "COMPETITIVE_INTEL",
+            "RFP_EXTRACTION", "PRODUCT_FITMENT", "RESPONSE_SYNTHESIS",
+            "STRATEGY_BRIEF", "COLLATERAL_DRAFT",
+            "ENGAGEMENT_SUMMARY", "OUTCOME_LEARNING");
     private static final Set<String> VALID_SCOPES = Set.of("ORGANISATION", "OPPORTUNITY", "BID", "ROOM");
     private static final Set<String> WRITE_ROLES = Set.of("SEL", "FNL", "TCH", "BMG", "FAP", "ADM", "SOP", "PLA", "CED");
     private static final List<String> ALLOWED_SCREENS = List.of(
@@ -300,12 +302,18 @@ public class AiJobService {
         return switch (jobType) {
             case "PROSPECT_RESEARCH" -> "A01 Prospect & product intelligence — " + scopeRef;
             case "STRATEGIC_PRIORITIES" -> "A02 Strategic priorities & initiatives — " + scopeRef;
+            case "TECH_LANDSCAPE" -> "A03 Technical & architecture landscape — " + scopeRef;
             case "STAKEHOLDER_MAP" -> "A04 Stakeholder & buying committee — " + scopeRef;
+            case "REGULATORY_BRIEF" -> "A05 Regulatory & compliance brief — " + scopeRef;
+            case "COMPETITIVE_INTEL" -> "A06 Competitive battlecard — " + scopeRef;
             case "RFP_EXTRACTION" -> "A07 RFP requirement extraction — " + scopeRef;
-            case "PRODUCT_FITMENT" -> "A08 Product capability fitment — " + scopeRef;
-            case "RESPONSE_SYNTHESIS" -> "A09 Draft response synthesis — " + scopeRef;
-            case "STRATEGY_BRIEF" -> "A10 Win strategy & battlecard brief — " + scopeRef;
-            default -> "A12 Engagement intelligence — " + scopeRef;
+            case "PRODUCT_FITMENT" -> "A08 Multi-product capability fitment — " + scopeRef;
+            case "RESPONSE_SYNTHESIS" -> "A09 Cited response synthesis — " + scopeRef;
+            case "STRATEGY_BRIEF" -> "A10 Win strategy & executive brief — " + scopeRef;
+            case "COLLATERAL_DRAFT" -> "A11 Client collateral draft — " + scopeRef;
+            case "ENGAGEMENT_SUMMARY" -> "A12 Permitted engagement intelligence — " + scopeRef;
+            case "OUTCOME_LEARNING" -> "A13 Outcome learning & handover lessons — " + scopeRef;
+            default -> "AI intelligence task — " + scopeRef;
         };
     }
 

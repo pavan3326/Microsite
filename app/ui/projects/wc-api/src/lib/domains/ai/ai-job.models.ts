@@ -10,12 +10,17 @@ export type AiJobStatus =
 export type AiJobType =
   | 'PROSPECT_RESEARCH'
   | 'STRATEGIC_PRIORITIES'
+  | 'TECH_LANDSCAPE'
   | 'STAKEHOLDER_MAP'
+  | 'REGULATORY_BRIEF'
+  | 'COMPETITIVE_INTEL'
   | 'RFP_EXTRACTION'
   | 'PRODUCT_FITMENT'
   | 'RESPONSE_SYNTHESIS'
   | 'STRATEGY_BRIEF'
-  | 'ENGAGEMENT_SUMMARY';
+  | 'COLLATERAL_DRAFT'
+  | 'ENGAGEMENT_SUMMARY'
+  | 'OUTCOME_LEARNING';
 
 export interface AiJobStep {
   readonly id: number;
@@ -141,4 +146,64 @@ export interface AiConnectorReadinessResponse {
     readonly status: string;
     readonly detail: string;
   };
+}
+
+export interface AiFitmentRecord {
+  readonly id: number;
+  readonly ref: string;
+  readonly jobId: number;
+  readonly oppRef: string;
+  readonly productCode: string;
+  readonly requirementCode: string;
+  readonly requirementText: string;
+  readonly fitStatus: 'FIT' | 'PARTIAL' | 'GAP' | 'UNKNOWN';
+  readonly rationale: string;
+  readonly citationFactId?: number | null;
+  readonly sourceRevision: number;
+  readonly stale: boolean;
+  readonly staleReason?: string | null;
+  readonly createdAt: string;
+}
+
+export interface AiDerivedArtifact {
+  readonly id: number;
+  readonly ref: string;
+  readonly jobId: number;
+  readonly agentCode: string;
+  readonly oppRef: string;
+  readonly artifactKind: string;
+  readonly title: string;
+  readonly versionNo: number;
+  readonly contentMd: string;
+  readonly visibility: 'INTERNAL' | 'CLIENT_READY';
+  readonly approvalStatus: 'DRAFT' | 'APPROVED_INTERNAL' | 'PUBLISHED_TO_ROOM' | 'SUPERSEDED';
+  readonly stale: boolean;
+  readonly staleReason?: string | null;
+  readonly approvedBy?: string | null;
+  readonly publishedBy?: string | null;
+  readonly createdAt: string;
+}
+
+export interface AiRefreshPolicy {
+  readonly code: string;
+  readonly displayName: string;
+  readonly agentCode: string;
+  readonly cadenceDays: number;
+  readonly enabled: boolean;
+  readonly updatedBy: string;
+}
+
+export interface AiOpsOverviewResponse {
+  readonly metrics: {
+    readonly totalJobs: number;
+    readonly activeJobs: number;
+    readonly failedOrPartialJobs: number;
+    readonly pendingReviews: number;
+    readonly staleFitments: number;
+    readonly staleArtifacts: number;
+    readonly totalUnitsUsed: number;
+    readonly estimatedCostUsd: number;
+  };
+  readonly policies: readonly AiRefreshPolicy[];
+  readonly readiness: AiConnectorReadinessResponse;
 }

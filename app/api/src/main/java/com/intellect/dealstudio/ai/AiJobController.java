@@ -26,10 +26,12 @@ public class AiJobController {
 
     private final AiJobService jobs;
     private final AiProvenanceService provenance;
+    private final AiWorkflowArtifactsService workflow;
 
-    public AiJobController(AiJobService jobs, AiProvenanceService provenance) {
+    public AiJobController(AiJobService jobs, AiProvenanceService provenance, AiWorkflowArtifactsService workflow) {
         this.jobs = jobs;
         this.provenance = provenance;
+        this.workflow = workflow;
     }
 
     @PostMapping("/jobs")
@@ -97,5 +99,48 @@ public class AiJobController {
     @GetMapping("/facts/{factId}/evidence")
     public Map<String, Object> factEvidence(Caller c, @PathVariable long factId) {
         return provenance.evidenceForFact(c, factId);
+    }
+
+    @GetMapping("/fitment")
+    public Map<String, Object> fitment(
+            Caller c,
+            @RequestParam(value = "oppRef", required = false) String oppRef) {
+        return workflow.listFitment(c, oppRef);
+    }
+
+    @PostMapping("/dependencies/mark-stale")
+    public Map<String, Object> markStale(Caller c, @RequestBody Map<String, Object> body) {
+        return workflow.propagateStale(c, body);
+    }
+
+    @GetMapping("/artifacts")
+    public Map<String, Object> artifacts(
+            Caller c,
+            @RequestParam(value = "oppRef", required = false) String oppRef) {
+        return workflow.listArtifacts(c, oppRef);
+    }
+
+    @PostMapping("/artifacts/{artifactId}/approve")
+    public Map<String, Object> approveArtifact(Caller c, @PathVariable long artifactId) {
+        return workflow.approveArtifact(c, artifactId);
+    }
+
+    @PostMapping("/artifacts/{artifactId}/publish")
+    public Map<String, Object> publishArtifact(Caller c, @PathVariable long artifactId) {
+        return workflow.publishArtifact(c, artifactId);
+    }
+
+    @GetMapping("/ops/overview")
+    public Map<String, Object> opsOverview(Caller c) {
+        return workflow.opsOverview(c);
+    }
+
+    @PostMapping("/ops/policies/{policyCode}/toggle")
+    public Map<String, Object> togglePolicy(
+            Caller c,
+            @PathVariable String policyCode,
+            @RequestBody Map<String, Object> body) {
+        boolean enabled = Boolean.TRUE.equals(body.get("enabled"));
+        return workflow.togglePolicy(c, policyCode, enabled);
     }
 }

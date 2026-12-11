@@ -4,9 +4,12 @@ import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
 import type {
   AiConnectorReadinessResponse,
+  AiDerivedArtifact,
+  AiFitmentRecord,
   AiJobListResponse,
   AiJobRecord,
   AiJobType,
+  AiOpsOverviewResponse,
   AiReviewQueueResponse,
   AiReviewTask,
 } from './ai-job.models';
@@ -77,5 +80,33 @@ export class AiJobApi {
       expectedVersion,
       notes,
     });
+  }
+
+  fitment(oppRef?: string): Observable<{ items: readonly AiFitmentRecord[]; staleCount: number; unknownCount: number }> {
+    let params = new HttpParams();
+    if (oppRef) params = params.set('oppRef', oppRef);
+    return this.http.get<{ items: readonly AiFitmentRecord[]; staleCount: number; unknownCount: number }>(this.url('fitment'), { params });
+  }
+
+  artifacts(oppRef?: string): Observable<{ items: readonly AiDerivedArtifact[] }> {
+    let params = new HttpParams();
+    if (oppRef) params = params.set('oppRef', oppRef);
+    return this.http.get<{ items: readonly AiDerivedArtifact[] }>(this.url('artifacts'), { params });
+  }
+
+  approveArtifact(artifactId: number): Observable<AiDerivedArtifact> {
+    return this.http.post<AiDerivedArtifact>(this.url(`artifacts/${artifactId}/approve`), {});
+  }
+
+  publishArtifact(artifactId: number): Observable<AiDerivedArtifact> {
+    return this.http.post<AiDerivedArtifact>(this.url(`artifacts/${artifactId}/publish`), {});
+  }
+
+  opsOverview(): Observable<AiOpsOverviewResponse> {
+    return this.http.get<AiOpsOverviewResponse>(this.url('ops/overview'));
+  }
+
+  togglePolicy(policyCode: string, enabled: boolean): Observable<unknown> {
+    return this.http.post(this.url(`ops/policies/${policyCode}/toggle`), { enabled });
   }
 }
