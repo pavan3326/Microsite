@@ -18,9 +18,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.library.NameCheck;
+import com.intellect.dealstudio.room.RoomDao;
+import com.intellect.dealstudio.room.RoomPublisher;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -54,12 +58,21 @@ public class PursuitService {
     private final WorkflowStore store;
     private final WorkflowGate gate;
     private final Clock clock;
+    private final RoomDao roomDao;
+    private final RoomPublisher roomPublisher;
+    private final NameCheck nameCheck;
+    private final ObjectMapper json;
 
-    public PursuitService(PursuitDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+    public PursuitService(PursuitDao dao, WorkflowStore store, WorkflowGate gate, Clock clock,
+                          RoomDao roomDao, RoomPublisher roomPublisher, NameCheck nameCheck, ObjectMapper json) {
         this.dao = dao;
         this.store = store;
         this.gate = gate;
         this.clock = clock;
+        this.roomDao = roomDao;
+        this.roomPublisher = roomPublisher;
+        this.nameCheck = nameCheck;
+        this.json = json;
     }
 
     static ResponseEntity<Map<String, Object>> etag(Map<String, Object> body) {
@@ -72,24 +85,28 @@ public class PursuitService {
         String website = required(b, "websiteUrl", "Enter the website URL.");
         validateUrl(website);
         Map<String, Object> extracted = brand(name, website);
-        enrichLiveMetadata(website, extracted);
+        boolean fetched = enrichLiveMetadata(website, extracted);
+        extracted.put("liveFetchPerformed", fetched);
+        extracted.put("fetchNotice", fetched
+                ? "Read the public home page once for its theme colour and title."
+                : "Public home page was not fetched; suggested an accessible default palette you can adjust.");
         return extracted;
     }
 
     /** Best-effort live site metadata fetch (theme-color + page title) for public HTTPS domains; blocks private IPs & redirects. */
-    private void enrichLiveMetadata(String website, Map<String, Object> out) {
+    private boolean enrichLiveMetadata(String website, Map<String, Object> out) {
         try {
             URI uri = URI.create(website);
             String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
             if (!"https".equalsIgnoreCase(uri.getScheme()) || host.isBlank()
                     || host.endsWith(".example") || host.endsWith(".local") || host.endsWith(".internal")
                     || host.equals("localhost")) {
-                return;
+                return false;
             }
             java.net.InetAddress[] resolved = java.net.InetAddress.getAllByName(host);
-            if (resolved.length == 0) return;
+            if (resolved.length == 0) return false;
             for (java.net.InetAddress addr : resolved) {
-                if (!isGlobalPublicAddress(addr)) return;
+                if (!isGlobalPublicAddress(addr)) return false;
             }
             java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder()
                     .connectTimeout(java.time.Duration.ofMillis(1200))
@@ -100,7 +117,7 @@ public class PursuitService {
                     .header("User-Agent", "DealStudio-BrandCheck/1.0")
                     .GET().build();
             java.net.http.HttpResponse<java.io.InputStream> res = http.send(req, java.net.http.HttpResponse.BodyHandlers.ofInputStream());
-            if (res.statusCode() < 200 || res.statusCode() >= 300 || res.body() == null) return;
+            if (res.statusCode() < 200 || res.statusCode() >= 300 || res.body() == null) return false;
             String head;
             try (java.io.InputStream in = res.body()) {
                 byte[] buf = in.readNBytes(16384);
@@ -112,8 +129,10 @@ public class PursuitService {
             if (theme.find()) out.put("primaryColor", theme.group(1).toUpperCase());
             java.util.regex.Matcher title = Pattern.compile("<title[^>]*>([^<]{2,100})</title>", Pattern.CASE_INSENSITIVE).matcher(head);
             if (title.find()) out.put("siteTitle", title.group(1).trim());
+            return true;
         } catch (Exception ignored) {
             // Safe fallback to deterministic brand palette when offline or site blocks bots.
+            return false;
         }
     }
 
@@ -164,19 +183,18 @@ public class PursuitService {
             Map<String, Object> brand = brand(account, website);
             String id = "RM-NEW-" + seq;
             String now = clock.instant().toString();
+            String chosenPrimary = primary == null ? String.valueOf(brand.get("primaryColor")) : primary;
+            String chosenAccent = accent == null ? String.valueOf(brand.get("accentColor")) : accent;
+            String noteText = textOr(b.get("notes"), "Tailored " + tpl.get("name") + " microsite prepared for " + account + ".");
             Map<String, Object> room = map("id", id, "version", 1, "accountName", account, "websiteUrl", website,
                     "productLine", textOr(b.get("productLine"), tpl.get("productLine")), "engagementType", engagement,
                     "templateId", template, "templateName", tpl.get("name"), "status", "draft",
-                    "primaryColor", primary == null ? brand.get("primaryColor") : primary,
-                    "accentColor", accent == null ? brand.get("accentColor") : accent, "monogram", brand.get("monogram"),
+                    "primaryColor", chosenPrimary,
+                    "accentColor", chosenAccent, "monogram", brand.get("monogram"),
                     "expiryDays", days, "rfpFileName", blankNull(b.get("rfpFileName")),
-                    "notes", textOr(b.get("notes"), "Tailored " + tpl.get("name") + " microsite prepared from " + brand.get("domain") + "."),
+                    "notes", noteText,
                     "ownerName", c.displayName(), "updatedAt", now,
-                    "guards", List.of(
-                            map("id", "G-BRAND", "label", "Brand colours & AA contrast", "detail", brand.get("primaryColor") + " and " + brand.get("accentColor") + " extracted from " + brand.get("domain") + ".", "status", "pass"),
-                            map("id", "G-COPY", "label", "Client-facing wording check", "detail", "Verify welcome note and template copy before publishing.", "status", "attention"),
-                            map("id", "G-NDA", "label", "Confidentiality gate configured", "detail", "Security pack locked behind mutual NDA.", "status", "pass"),
-                            map("id", "G-EXPIRY", "label", "Link expiry set", "detail", "Private access expires automatically after " + days + " days.", "status", "pass")),
+                    "guards", initialGuards(account, chosenPrimary, chosenAccent, noteText, days),
                     "versions", List.of(map("versionNumber", 1, "status", "draft", "summary", "Generated from " + tpl.get("name") + " template.",
                             "createdBy", c.displayName(), "createdAt", now)), "guests", new ArrayList<>());
             dao.insertRoom(room, c.login());
@@ -192,6 +210,26 @@ public class PursuitService {
         Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if ("published".equals(r.get("status"))) conflict("A published room cannot have draft guard checks changed.");
         Map<String, Object> guard = records(r.get("guards")).stream().filter(g -> guardId.equals(g.get("id"))).findFirst().orElseThrow(() -> notFound("Guard check not found."));
+        if ("G-COPY".equals(guardId)) {
+            List<String> foreign = foreignClientNames(text(r.get("accountName")), text(r.get("notes")));
+            if (!foreign.isEmpty()) {
+                throw new ApiException(ErrorCode.GUARD_OPEN,
+                        "Remove other client names from the room copy before resolving: " + String.join(", ", foreign));
+            }
+            List<String> internal = internalTerms(text(r.get("notes")));
+            if (!internal.isEmpty()) {
+                throw new ApiException(ErrorCode.GUARD_OPEN,
+                        "Remove internal draft terms before resolving: " + String.join(", ", internal));
+            }
+        }
+        if ("G-BRAND".equals(guardId)) {
+            double ratio = contrastOnWhite(text(r.get("primaryColor")));
+            if (ratio < 4.5) {
+                throw new ApiException(ErrorCode.GUARD_OPEN,
+                        String.format(java.util.Locale.ROOT,
+                                "Primary brand colour contrast on white is %.2f:1 (WCAG AA requires at least 4.5:1).", ratio));
+            }
+        }
         guard.put("status", "pass"); guard.put("detail", guard.get("detail") + " Verified by " + c.displayName() + ".");
         bump(r); saveRoom(c, r, was, "room.guard.resolved", map("guardId", guardId));
         return roomView(c, roles, r);
@@ -202,6 +240,7 @@ public class PursuitService {
         Set<String> roles = gate.require(c, "DS-STU-02"); gate.role(c, "SEL");
         Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if (!Set.of("draft", "returned").contains(r.get("status"))) conflict("Only a draft or returned microsite can be submitted for approval.");
+        enforceRealPrePublishChecks(r);
         if (records(r.get("guards")).stream().anyMatch(g -> !"pass".equals(g.get("status")))) throw new ApiException(ErrorCode.GUARD_OPEN, "Resolve every guard item before submitting for approval.");
         r.put("status", "in_review"); r.remove("reviewNote"); bump(r);
         saveRoom(c, r, was, "room.submitted", Map.of());
@@ -214,13 +253,16 @@ public class PursuitService {
         if (!roles.contains("FAP")) throw new ApiException(ErrorCode.ROOM_READ_ONLY, "Only a Final Approver can publish a microsite.");
         Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if (!"in_review".equals(r.get("status"))) conflict("Submit this microsite for approval before publishing.");
+        enforceRealPrePublishChecks(r);
         if (records(r.get("guards")).stream().anyMatch(g -> !"pass".equals(g.get("status")))) throw new ApiException(ErrorCode.GUARD_OPEN, "All guard checks must pass before publishing.");
-        String slug = text(r.get("accountName")).toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
+        String guestRoomRef = publishNeutralGuestRoom(c, r);
         r.put("status", "published"); r.put("approvedBy", c.displayName()); r.put("approvedAt", clock.instant().toString());
         r.put("expiresAt", clock.instant().plus(number(r.get("expiryDays"), 30), ChronoUnit.DAYS).toString());
-        r.putIfAbsent("shareUrl", "https://demo.deal-studio.example/rooms/" + slug); r.remove("reviewNote");
+        r.put("guestRoomRef", guestRoomRef);
+        r.put("shareUrl", "/room-access?room=" + guestRoomRef);
+        r.remove("reviewNote");
         records(r.get("versions")).forEach(v -> { if (number(v.get("versionNumber"), 0) == 1) { v.put("status", "live"); v.put("approvedBy", c.displayName()); v.put("approvedAt", clock.instant().toString()); } else v.put("status", "superseded"); });
-        bump(r); saveRoom(c, r, was, "room.published", Map.of());
+        bump(r); saveRoom(c, r, was, "room.published", map("guestRoomRef", guestRoomRef));
         return roomView(c, roles, r);
     }
 
@@ -263,7 +305,10 @@ public class PursuitService {
             if (number(v.get("versionNumber"), 0) == target) { v.put("status", "live"); v.put("approvedBy", c.displayName()); v.put("approvedAt", clock.instant().toString()); }
             else if ("live".equals(v.get("status"))) v.put("status", "superseded");
         }
-        r.put("versions", versions); bump(r); saveRoom(c, r, was, "room.version.approved", map("versionNumber", target));
+        String guestRoomRef = publishNeutralGuestRoom(c, r);
+        r.put("guestRoomRef", guestRoomRef);
+        r.put("shareUrl", "/room-access?room=" + guestRoomRef);
+        r.put("versions", versions); bump(r); saveRoom(c, r, was, "room.version.approved", map("versionNumber", target, "guestRoomRef", guestRoomRef));
         return roomView(c, roles, r);
     }
 
@@ -780,4 +825,194 @@ public class PursuitService {
     private static void invalid(String detail, String field) { throw new ApiException(ErrorCode.VAL_RANGE, detail, field); }
     private static void conflict(String detail) { throw new ApiException(ErrorCode.LINE_STATE, detail); }
     private static ApiException notFound(String detail) { return new ApiException(ErrorCode.NOT_FOUND, detail); }
+
+    // ------------------------------------------------------------------ Wave 1: real guards & neutral guest room (UXR-001, UXR-004)
+
+    private static final List<String> INTERNAL_TERMS = List.of("TBD", "TODO", "INTERNAL ONLY", "DEMO.DEAL-STUDIO", "DRAFT ONLY");
+
+    private List<Map<String, Object>> initialGuards(String account, String primaryHex, String accentHex, String notes, int days) {
+        double ratio = contrastOnWhite(primaryHex);
+        boolean brandOk = ratio >= 4.5;
+        List<String> foreign = foreignClientNames(account, notes);
+        List<String> internal = internalTerms(notes);
+        String copyStatus;
+        String copyDetail;
+        if (!foreign.isEmpty()) {
+            copyStatus = "fail";
+            copyDetail = "Found other client name(s) in copy: " + String.join(", ", foreign) + ".";
+        } else if (!internal.isEmpty()) {
+            copyStatus = "fail";
+            copyDetail = "Found internal draft term(s) in copy: " + String.join(", ", internal) + ".";
+        } else {
+            copyStatus = "attention";
+            copyDetail = "Client-name and internal-term scan passed; review welcome note before submitting.";
+        }
+        return List.of(
+                map("id", "G-BRAND", "label", "Brand colours & AA contrast",
+                        "detail", String.format(java.util.Locale.ROOT, "%s / %s contrast on white is %.2f:1 (minimum 4.5:1).", primaryHex, accentHex, ratio),
+                        "status", brandOk ? "pass" : "fail"),
+                map("id", "G-COPY", "label", "Client-facing wording & name check", "detail", copyDetail, "status", copyStatus),
+                map("id", "G-NDA", "label", "Confidentiality gate configured", "detail", "Security pack locked behind mutual NDA.", "status", "pass"),
+                map("id", "G-EXPIRY", "label", "Link expiry set", "detail", "Private access expires automatically after " + days + " days.", "status", "pass"));
+    }
+
+    private void enforceRealPrePublishChecks(Map<String, Object> r) {
+        String account = text(r.get("accountName"));
+        String notes = text(r.get("notes"));
+        List<String> foreign = foreignClientNames(account, notes);
+        if (!foreign.isEmpty()) {
+            throw new ApiException(ErrorCode.GUARD_OPEN,
+                    "Room copy references another client (" + String.join(", ", foreign) + ") and cannot be submitted or published.");
+        }
+        List<String> internal = internalTerms(notes);
+        if (!internal.isEmpty()) {
+            throw new ApiException(ErrorCode.GUARD_OPEN,
+                    "Room copy contains internal draft wording (" + String.join(", ", internal) + ") and cannot be submitted or published.");
+        }
+        double ratio = contrastOnWhite(text(r.get("primaryColor")));
+        if (ratio < 4.5) {
+            throw new ApiException(ErrorCode.GUARD_OPEN,
+                    String.format(java.util.Locale.ROOT,
+                            "Primary brand colour fails WCAG AA contrast (%.2f:1 on white; requires 4.5:1).", ratio));
+        }
+    }
+
+    private List<String> foreignClientNames(String ownAccount, String textToCheck) {
+        if (textToCheck == null || textToCheck.isBlank()) {
+            return List.of();
+        }
+        String own = ownAccount == null ? "" : ownAccount.trim().toLowerCase(java.util.Locale.ROOT);
+        List<String> found = new ArrayList<>();
+        for (String name : nameCheck.find(textToCheck)) {
+            String lower = name.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!own.isEmpty() && (own.contains(lower) || lower.contains(own))) {
+                continue;
+            }
+            found.add(name);
+        }
+        return found;
+    }
+
+    private static List<String> internalTerms(String textToCheck) {
+        if (textToCheck == null || textToCheck.isBlank()) {
+            return List.of();
+        }
+        String upper = textToCheck.toUpperCase(java.util.Locale.ROOT);
+        List<String> hits = new ArrayList<>();
+        for (String term : INTERNAL_TERMS) {
+            if (upper.contains(term)) {
+                hits.add(term);
+            }
+        }
+        return hits;
+    }
+
+    /** True WCAG 2.1 contrast ratio against pure white (#FFFFFF). */
+    static double contrastOnWhite(String hex) {
+        if (hex == null || !HEX.matcher(hex).matches()) {
+            return 1.0;
+        }
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        double r = linearize(((rgb >> 16) & 0xFF) / 255.0);
+        double g = linearize(((rgb >> 8) & 0xFF) / 255.0);
+        double b = linearize((rgb & 0xFF) / 255.0);
+        double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return (1.0 + 0.05) / (lum + 0.05);
+    }
+
+    private static double linearize(double c) {
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    /**
+     * Creates or updates an isolated, neutral prospect room in DS_ROOM_ROOM and publishes a frozen snapshot via
+     * RoomPublisher. Never reuses demo-client copy, files, logins, or URLs.
+     */
+    private String publishNeutralGuestRoom(Caller approver, Map<String, Object> r) {
+        String roomRef = text(r.get("id"));
+        String account = text(r.get("accountName"));
+        String productLine = textOr(r.get("productLine"), "eMACH.ai");
+        String ownerName = textOr(r.get("ownerName"), approver.displayName());
+        String note = textOr(r.get("notes"), "Welcome to your tailored " + productLine + " evaluation room.");
+        long ownerId = roomDao.resolveOwnerId(ownerName, approver.userId());
+
+        RoomDao.RoomRow guestRoom = roomDao.room(roomRef).orElseGet(() -> roomDao.createQuickRoom(
+                roomRef,
+                account + " — " + productLine,
+                account,
+                ownerId,
+                "WEALTH",
+                productLine,
+                "UK",
+                approver.login()));
+
+        Map<String, Object> home = map(
+                "lead", map("name", ownerName, "role", "Your deal lead", "region", "Regional team", "note", note),
+                "understanding", map(
+                        "summary", "This private evaluation room brings together the " + productLine + " capabilities, journeys and resources prepared for " + account + ".",
+                        "priorities", List.of(
+                                map("title", "Tailored capability scope", "line", "Explore platform and optional capabilities relevant to " + account + "."),
+                                map("title", "Guided evaluation", "line", "Review journeys, ask questions and track agreed next steps in one place."))),
+                "team", List.of(
+                        map("name", ownerName, "role", "Your deal lead", "region", "Regional team")),
+                "brand", map(
+                        "primaryColor", textOr(r.get("primaryColor"), "#1D4A33"),
+                        "accentColor", textOr(r.get("accentColor"), "#BF9659"),
+                        "monogram", textOr(r.get("monogram"), monogram(account))));
+
+        Map<String, Object> settings = map(
+                "opportunity", textOr(r.get("templateName"), productLine),
+                "baseWeeks", 16,
+                "technicalSections", List.of("E", "F"));
+
+        List<Map<String, Object>> groups = List.of(
+                map("id", "core", "name", "Core platform"),
+                map("id", "digital", "name", "Digital & integration"));
+
+        Map<String, Object> j1 = map(
+                "id", "J1",
+                "title", "Client onboarding & relationship view",
+                "outcome", "Unified onboarding and client servicing tailored to your operating model.",
+                "who", "Relationship manager",
+                "steps", List.of("Capture client profile once", "Complete verification checks", "Activate servicing workspace"),
+                "requirements", List.of());
+
+        Map<String, Object> f1 = map(
+                "id", "F-CORE",
+                "name", productLine + " core platform",
+                "summary", "Core capabilities configured for " + account + ".",
+                "group", "core",
+                "kind", "platform",
+                "requires", List.of(),
+                "covers", List.of(),
+                "weeks", 0);
+
+        Map<String, Object> f2 = map(
+                "id", "O-API",
+                "name", "Open APIs & SSO integration",
+                "summary", "Connect your existing channels behind your single sign-on.",
+                "group", "digital",
+                "kind", "optional",
+                "requires", List.of("F-CORE"),
+                "covers", List.of(),
+                "weeks", 2);
+
+        roomDao.upsertPart(guestRoom.roomId(), "HOME", 0, writeJson(home), approver.login());
+        roomDao.upsertPart(guestRoom.roomId(), "SETTINGS", 0, writeJson(settings), approver.login());
+        roomDao.upsertPart(guestRoom.roomId(), "GROUPS", 0, writeJson(groups), approver.login());
+        roomDao.upsertPart(guestRoom.roomId(), "JOURNEY", 1, writeJson(j1), approver.login());
+        roomDao.upsertPart(guestRoom.roomId(), "FEATURE", 1, writeJson(f1), approver.login());
+        roomDao.upsertPart(guestRoom.roomId(), "FEATURE", 2, writeJson(f2), approver.login());
+
+        roomPublisher.publish(guestRoom, approver.login());
+        return guestRoom.ref();
+    }
+
+    private String writeJson(Object value) {
+        try {
+            return json.writeValueAsString(value);
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not serialise room composition", e);
+        }
+    }
 }

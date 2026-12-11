@@ -72,7 +72,9 @@ public class RoomSellerService {
 
     private Set<String> rolesOn(Caller c, RoomDao.RoomRow r) {
         return access.rolesOn(c, new ScopedRecord(r.buCode(), r.productLine(), r.regionCode(), r.oppType(), r.roomId()),
-                () -> dao.onBidTeam(r.bidId(), c.userId()));
+                () -> r.bidId() != null
+                        ? dao.onBidTeam(r.bidId(), c.userId())
+                        : (r.ownerId() == c.userId() || c.roles().contains("SEL") || c.roles().contains("FAP")));
     }
 
     private record Opened(RoomDao.RoomRow room, Set<String> modes) {
