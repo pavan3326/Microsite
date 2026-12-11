@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HandoverApi } from '@wc/api/lib/domains/handover/handover.api';
+import type { SolutionBaseline } from '@wc/api/lib/domains/handover/handover.models';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
 import type { HandoverChecklistItem, HandoverRecord } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -104,6 +106,70 @@ import { commercialProblemText } from '../commercial/commercial-context';
 
               @if (notice()) { <p class="ps-notice">{{ notice() }}</p> }
               @if (saveError()) { <p class="ps-error">{{ saveError() }}</p> }
+
+              <hr style="border: 0; border-top: 1px solid #dce3dc; margin: 1.25rem 0;" />
+
+              <div class="ps-row" data-testid="DS-HND-BASELINES">
+                <div>
+                  <h3 class="ps-h3">Immutable solution baselines</h3>
+                  <p class="ps-small">Tamper-evident SHA-256 snapshots of mapped products, confirmed stakeholders, and Knowledge Book facts.</p>
+                </div>
+                @if (h.access.edit) {
+                  <button type="button" wcButton variant="primary" [disabled]="busy()" (click)="freezeSnapshot()">
+                    Freeze solution snapshot
+                  </button>
+                }
+              </div>
+
+              @if (h.access.edit) {
+                <div class="ps-list" style="margin-top: 0.6rem;">
+                  <label class="ps-field">
+                    <span class="ps-eyebrow">Key delivery commitment (optional)</span>
+                    <input class="ps-input" type="text" [ngModel]="newCommitment()" (ngModelChange)="newCommitment.set($event)" placeholder="e.g. Complete OJK Jakarta region security audit before UAT" />
+                  </label>
+                  <label class="ps-field">
+                    <span class="ps-eyebrow">Open-impact override reason (only if unresolved impacts exist)</span>
+                    <input class="ps-input" type="text" [ngModel]="overrideReason()" (ngModelChange)="overrideReason.set($event)" placeholder="Leave blank if all change impacts are resolved" />
+                  </label>
+                </div>
+              }
+
+              @if (baselines().length === 0) {
+                <p class="ps-small" style="margin-top: 0.65rem;">No immutable solution baseline frozen yet for {{ h.opportunityRef }}.</p>
+              } @else {
+                <div class="ps-list" style="margin-top: 0.75rem;">
+                  @for (bl of baselines(); track bl.id) {
+                    <div class="ps-item">
+                      <div class="ps-row">
+                        <strong>{{ bl.ref }} (v{{ bl.versionNo }})</strong>
+                        <span class="ps-pill" [class.ps-pill--pass]="bl.status === 'FROZEN'">{{ bl.status }}</span>
+                      </div>
+                      <p class="ps-small">
+                        Frozen by {{ bl.frozenBy }} on {{ when(bl.frozenAt) }} · Lead: {{ bl.deliveryLead }}
+                      </p>
+                      <p class="ps-small">
+                        {{ bl.productCount }} product(s) · {{ bl.stakeholderCount }} stakeholder(s) · {{ bl.factCount }} fact(s) · SHA-256 {{ bl.sha256Hash.slice(0, 12) }}…
+                      </p>
+                      @if (bl.commitments.length > 0) {
+                        <ul class="ps-small" style="margin: 0.35rem 0 0 1.1rem; padding: 0;">
+                          @for (cm of bl.commitments; track cm.id) {
+                            <li>[{{ cm.category }}] {{ cm.statement }}</li>
+                          }
+                        </ul>
+                      }
+                      @if (bl.deliveryAcceptedBy) {
+                        <p class="ps-notice" style="margin-top: 0.4rem;">Accepted for delivery by {{ bl.deliveryAcceptedBy }} on {{ when(bl.deliveryAcceptedAt) }}.</p>
+                      } @else if (bl.status === 'FROZEN' && h.access.edit) {
+                        <div class="ps-actions" style="margin-top: 0.5rem;">
+                          <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="acceptSnapshot(bl.id)">
+                            Sign off delivery acceptance
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
             </section>
           }
         </div>
@@ -113,6 +179,7 @@ import { commercialProblemText } from '../commercial/commercial-context';
 })
 export class HandoverPage {
   private readonly pursuit = inject(PursuitApi);
+  private readonly handoverApi = inject(HandoverApi);
 
   // 10-Dec-2026 write sweep: the baseline time showed as a raw ISO stamp.
   protected readonly when = (v: string | null | undefined) => (v ? formatDateTime(v) : '');
@@ -122,6 +189,9 @@ export class HandoverPage {
   protected readonly notice = signal('');
   protected readonly busy = signal(false);
   protected readonly items = signal<readonly HandoverRecord[]>([]);
+  protected readonly baselines = signal<readonly SolutionBaseline[]>([]);
+  protected readonly newCommitment = signal('');
+  protected readonly overrideReason = signal('');
   protected readonly selectedRef = signal('');
   protected readonly deliveryLead = signal('');
   protected readonly kickoffDate = signal('');
@@ -156,6 +226,58 @@ export class HandoverPage {
     this.checklist.set(item.checklist.map((c) => ({ ...c })));
     this.notice.set('');
     this.saveError.set('');
+    void this.loadBaselines(item.opportunityRef);
+  }
+
+  private async loadBaselines(oppRef: string): Promise<void> {
+    try {
+      this.baselines.set(await firstValueFrom(this.handoverApi.baselines(oppRef)));
+    } catch {
+      this.baselines.set([]);
+    }
+  }
+
+  protected async freezeSnapshot(): Promise<void> {
+    const h = this.current();
+    if (!h || this.busy()) return;
+    this.busy.set(true);
+    this.notice.set('');
+    this.saveError.set('');
+    try {
+      const commitmentText = this.newCommitment().trim();
+      const created = await firstValueFrom(this.handoverApi.freezeBaseline(h.opportunityRef, {
+        deliveryLead: this.deliveryLead().trim() || 'Delivery Lead',
+        kickoffDate: this.kickoffDate() || undefined,
+        handoverNotes: this.notes() || undefined,
+        overrideReason: this.overrideReason().trim() || undefined,
+        commitments: commitmentText ? [{ category: 'SCOPE', statement: commitmentText }] : [],
+      }));
+      this.newCommitment.set('');
+      this.overrideReason.set('');
+      this.notice.set(`Immutable baseline ${created.ref} frozen (SHA-256 ${created.sha256Hash.slice(0, 12)}…).`);
+      await this.loadBaselines(h.opportunityRef);
+    } catch (e) {
+      this.saveError.set(commercialProblemText(e, 'Could not freeze solution baseline.'));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async acceptSnapshot(baselineId: number): Promise<void> {
+    const h = this.current();
+    if (!h || this.busy()) return;
+    this.busy.set(true);
+    this.notice.set('');
+    this.saveError.set('');
+    try {
+      const accepted = await firstValueFrom(this.handoverApi.acceptBaseline(h.opportunityRef, baselineId));
+      this.notice.set(`Delivery handover accepted for ${accepted.ref}.`);
+      await this.loadBaselines(h.opportunityRef);
+    } catch (e) {
+      this.saveError.set(commercialProblemText(e, 'Could not accept solution baseline.'));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected toggleChecklist(id: string): void {
