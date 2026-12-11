@@ -55,7 +55,7 @@ public class RoomDao {
 
     // ------------------------------------------------------------------ rooms
 
-    public record RoomRow(long roomId, String ref, long bidId, String title, String bank, long ownerId, String status,
+    public record RoomRow(long roomId, String ref, Long bidId, String title, String bank, long ownerId, String status,
                           Long liveVersion, String selectionIds, long selectionVersion, String selectionBy,
                           Instant selectionAt, long planVersion, String buCode, String productLine, String regionCode,
                           String oppType) {
@@ -64,12 +64,13 @@ public class RoomDao {
     private static final String ROOM_SQL = """
             SELECT r.ROOM_ID, r.ROOM_REF, r.BID_ID, r.TITLE, r.BANK_NAME, r.OWNER_ID, r.STATUS, r.LIVE_VERSION,
                    r.SELECTION_IDS, r.SELECTION_VERSION, r.SELECTION_BY, r.SELECTION_AT, r.PLAN_VERSION, r.BU_CODE,
-                   r.PRODUCT_LINE, r.REGION_CODE, b.OPP_TYPE
-              FROM DS_ROOM_ROOM r JOIN DS_BID_BID b ON b.BID_ID = r.BID_ID""";
+                   r.PRODUCT_LINE, r.REGION_CODE, COALESCE(b.OPP_TYPE, 'NEW_LOGO') AS OPP_TYPE
+              FROM DS_ROOM_ROOM r LEFT JOIN DS_BID_BID b ON b.BID_ID = r.BID_ID""";
 
     private static RoomRow room(ResultSet rs) throws SQLException {
         Long live = rs.getObject("LIVE_VERSION") == null ? null : rs.getLong("LIVE_VERSION");
-        return new RoomRow(rs.getLong("ROOM_ID"), rs.getString("ROOM_REF"), rs.getLong("BID_ID"), rs.getString("TITLE"),
+        Long bidId = rs.getObject("BID_ID") == null ? null : rs.getLong("BID_ID");
+        return new RoomRow(rs.getLong("ROOM_ID"), rs.getString("ROOM_REF"), bidId, rs.getString("TITLE"),
                 rs.getString("BANK_NAME"), rs.getLong("OWNER_ID"), rs.getString("STATUS"), live,
                 rs.getString("SELECTION_IDS"), rs.getLong("SELECTION_VERSION"), rs.getString("SELECTION_BY"),
                 instant(rs, "SELECTION_AT"), rs.getLong("PLAN_VERSION"), rs.getString("BU_CODE"),
@@ -93,9 +94,53 @@ public class RoomDao {
         jdbc.sql("SELECT ROOM_ID FROM DS_ROOM_ROOM WHERE ROOM_ID = :id FOR UPDATE").param("id", roomId).query(Long.class).single();
     }
 
-    public boolean onBidTeam(long bidId, long userId) {
+    public boolean onBidTeam(Long bidId, long userId) {
+        if (bidId == null) {
+            return false;
+        }
         return jdbc.sql("SELECT COUNT(*) FROM DS_BID_TEAM WHERE BID_ID = :b AND USER_ID = :u")
                 .param("b", bidId).param("u", userId).query(Long.class).single() > 0;
+    }
+
+    /** Creates a standalone quick room (no formal bid required) so approved pursuit rooms become real guest rooms. */
+    public RoomRow createQuickRoom(String ref, String title, String bank, long ownerId, String buCode,
+                                   String productLine, String regionCode, String createdBy) {
+        KeyHolder key = new GeneratedKeyHolder();
+        jdbc.sql("""
+                INSERT INTO DS_ROOM_ROOM (ROOM_REF, BID_ID, TITLE, BANK_NAME, OWNER_ID, STATUS, SELECTION_IDS,
+                                          SELECTION_VERSION, PLAN_VERSION, BU_CODE, PRODUCT_LINE, REGION_CODE,
+                                          SCOPE_TYPE, SCOPE_VALUE, CREATED_BY)
+                VALUES (:ref, NULL, :title, :bank, :owner, 'DRAFT', '[]', 1, 1, :bu, :pl, :reg, 'ROOM', :ref, :by)""")
+                .param("ref", ref).param("title", title).param("bank", bank).param("owner", ownerId)
+                .param("bu", buCode).param("pl", productLine).param("reg", regionCode).param("by", actor(createdBy))
+                .update(key, new String[] { "ROOM_ID" });
+        return room(ref).orElseThrow();
+    }
+
+    /** Inserts or replaces a composed room part (HOME, SETTINGS, GROUPS, JOURNEY, FEATURE). */
+    public void upsertPart(long roomId, String kind, int no, String contentJson, String by) {
+        int updated = jdbc.sql("""
+                UPDATE DS_ROOM_PART SET CONTENT_JSON = :json, VERSION_NO = VERSION_NO + 1,
+                       UPDATED_BY = :by, UPDATED_AT = SYSTIMESTAMP
+                 WHERE ROOM_ID = :id AND PART_KIND = :kind AND PART_NO = :no""")
+                .param("json", contentJson).param("by", actor(by)).param("id", roomId).param("kind", kind).param("no", no)
+                .update();
+        if (updated == 0) {
+            jdbc.sql("""
+                    INSERT INTO DS_ROOM_PART (ROOM_ID, PART_KIND, PART_NO, CONTENT_JSON, CREATED_BY)
+                    VALUES (:id, :kind, :no, :json, :by)""")
+                    .param("id", roomId).param("kind", kind).param("no", no).param("json", contentJson).param("by", actor(by))
+                    .update();
+        }
+    }
+
+    /** Resolves an internal user ID by display name, falling back to the given default user ID. */
+    public long resolveOwnerId(String displayName, long fallbackUserId) {
+        if (displayName == null || displayName.isBlank()) {
+            return fallbackUserId;
+        }
+        return jdbc.sql("SELECT USER_ID FROM DS_IAM_USER WHERE LOWER(DISPLAY_NAME) = LOWER(:name) FETCH FIRST 1 ROWS ONLY")
+                .param("name", displayName.trim()).query(Long.class).optional().orElse(fallbackUserId);
     }
 
     public int updateSelection(long roomId, long expectedVersion, String idsJson, String by, Instant at) {
@@ -314,6 +359,18 @@ public class RoomDao {
                 .query((rs, n) -> seat(rs)).list();
     }
 
+    public List<Seat> seatsByRoomRef(String roomRef) {
+        if (roomRef == null || roomRef.isBlank()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                SELECT g.* FROM DS_IAM_GUEST g
+                  JOIN DS_ROOM_ROOM r ON r.ROOM_ID = g.ROOM_ID
+                 WHERE r.ROOM_REF = :ref
+                 ORDER BY g.GUEST_ID""")
+                .param("ref", roomRef).query((rs, n) -> seat(rs)).list();
+    }
+
     public Optional<Seat> seat(long guestId) {
         return jdbc.sql("SELECT * FROM DS_IAM_GUEST WHERE GUEST_ID = :g").param("g", guestId).query((rs, n) -> seat(rs)).optional();
     }
@@ -370,6 +427,22 @@ public class RoomDao {
                        STATUS = CASE WHEN :acc = 'Y' AND STATUS = 'INVITED' THEN 'ACTIVE' ELSE STATUS END
                  WHERE GUEST_ID = :g""")
                 .param("at", utc(at)).param("acc", accepted ? "Y" : "N").param("g", guestId).update();
+    }
+
+    /**
+     * A returning guest opened a section or downloaded a document: moves LAST_SEEN_AT on the room's matching seat
+     * (any email case) without bumping VERSION_NO.
+     */
+    public int touchSeat(String roomRef, String email, Instant at) {
+        if (roomRef == null || roomRef.isBlank() || email == null || email.isBlank() || at == null) {
+            return 0;
+        }
+        return jdbc.sql("""
+                UPDATE DS_IAM_GUEST SET LAST_SEEN_AT = :at
+                 WHERE ROOM_ID IN (SELECT ROOM_ID FROM DS_ROOM_ROOM WHERE ROOM_REF = :ref)
+                   AND LOWER(EMAIL) = LOWER(:email)
+                   AND STATUS <> 'REMOVED'""")
+                .param("at", utc(at)).param("ref", roomRef).param("email", email.trim()).update();
     }
 
     public record Invite(long inviteId, long guestId, long roomId, boolean revoked) {

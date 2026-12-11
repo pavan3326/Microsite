@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { CommercialApi, PriceBookRecord } from '@wc/api/lib/domains/commercial/commercial.api';
+import { CommercialApi, CommercialRoomSummary, PriceBookRecord } from '@wc/api/lib/domains/commercial/commercial.api';
 import type { CommercialProposal } from '@wc/api/lib/domains/commercial/commercial.models';
 import type { FeatureBoard, InfrastructurePlan, Room } from '@wc/api/lib/domains/room/room.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -9,22 +10,26 @@ import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
 import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { commercialContext, commercialProblemText } from './commercial-context';
 
 @Component({
   selector: 'ds-proposal-builder',
-  imports: [FormsModule, TranslocoPipe, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [FormsModule, RouterLink, TranslocoPipe, WcButton, WcSkeleton, WcState, WcPageHeader, OpportunityContextBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./commercial.scss'],
   templateUrl: './proposal-builder.page.html',
 })
 export class ProposalBuilderPage {
   private readonly api = inject(CommercialApi);
+  private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(TranslocoService);
   protected readonly ctx = commercialContext();
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly error = signal('');
   protected readonly proposals = signal<readonly CommercialProposal[]>([]);
+  protected readonly availableRooms = signal<readonly CommercialRoomSummary[]>([]);
+  protected readonly selectedRoomId = signal('RM-AH-2027');
   protected readonly activePriceBook = signal<PriceBookRecord | null>(null);
   protected readonly selectedId = signal('');
   protected readonly room = signal<Room | null>(null);
@@ -36,10 +41,17 @@ export class ProposalBuilderPage {
   protected readonly busy = signal(false);
   protected readonly message = signal('');
 
-  constructor() { void this.load(); }
+  constructor() {
+    const queryRoom = this.route.snapshot.queryParamMap.get('room');
+    if (queryRoom) this.selectedRoomId.set(queryRoom);
+    void this.load();
+  }
 
   protected get current(): CommercialProposal | null {
     return this.proposals().find((p) => p.id === this.selectedId()) ?? this.proposals()[0] ?? null;
+  }
+  protected get selectedRoomSummary(): CommercialRoomSummary | null {
+    return this.availableRooms().find((r) => r.roomId === this.selectedRoomId()) ?? null;
   }
   protected get canEdit(): boolean { return this.ctx.hasRole('COM'); }
   protected money(value: number, currency = this.current?.currency ?? this.infrastructure()?.estimate.currency ?? 'GBP'): string {
@@ -53,22 +65,50 @@ export class ProposalBuilderPage {
     this.state.set('loading');
     this.error.set('');
     try {
-      const [list, scope, books] = await Promise.all([
+      const [list, roomsRes, books] = await Promise.all([
         firstValueFrom(this.api.listProposals()),
-        firstValueFrom(this.api.roomScope('RM-AH-2027')),
+        firstValueFrom(this.api.listRooms()).catch(() => ({ items: [] as CommercialRoomSummary[] })),
         firstValueFrom(this.api.listPriceBooks()).catch(() => ({ items: [] as PriceBookRecord[] })),
       ]);
       this.proposals.set(list.items);
+      this.availableRooms.set(roomsRes.items);
+      const chosenRoom = roomsRes.items.some((r) => r.roomId === this.selectedRoomId())
+        ? this.selectedRoomId()
+        : (roomsRes.items[0]?.roomId ?? 'RM-AH-2027');
+      this.selectedRoomId.set(chosenRoom);
+      const scope = await firstValueFrom(this.api.roomScope(chosenRoom));
       this.activePriceBook.set(books.items[0] ?? null);
       this.room.set(scope.room);
       this.board.set(scope.board);
       this.infrastructure.set(scope.infrastructure);
-      this.selectedId.set(list.items[0]?.id ?? '');
-      if (list.items[0]) this.fill(list.items[0]);
+      const matchingProposal = list.items.find((p) => p.roomId === chosenRoom) ?? list.items[0];
+      this.selectedId.set(matchingProposal?.id ?? '');
+      if (matchingProposal) this.fill(matchingProposal);
       this.state.set('ready');
     } catch (e) {
       this.error.set(commercialProblemText(e, this.i18n.translate('commercial.common.loadError')));
       this.state.set('error');
+    }
+  }
+  protected async selectRoom(roomId: string): Promise<void> {
+    if (!roomId || roomId === this.selectedRoomId()) return;
+    this.selectedRoomId.set(roomId);
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const scope = await firstValueFrom(this.api.roomScope(roomId));
+      this.room.set(scope.room);
+      this.board.set(scope.board);
+      this.infrastructure.set(scope.infrastructure);
+      const matching = this.proposals().find((p) => p.roomId === roomId);
+      if (matching) {
+        this.selectedId.set(matching.id);
+        this.fill(matching);
+      }
+    } catch (e) {
+      this.error.set(commercialProblemText(e, this.i18n.translate('commercial.common.loadError')));
+    } finally {
+      this.busy.set(false);
     }
   }
   protected select(id: string): void {

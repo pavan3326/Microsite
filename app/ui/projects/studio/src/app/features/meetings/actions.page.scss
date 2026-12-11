@@ -1,4 +1,5 @@
 .ds-act__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wc-space-3); margin: 0 0 var(--wc-space-3); }
+.ds-act__bar wc-segmented { flex: none; width: 184px; max-width: 100%; }
 .ds-act__intro { margin: 0; font: var(--wc-type-body-m); color: var(--color-body-m); }
 .ds-act__text { display: block; font: var(--wc-type-body-m-bold); color: var(--color-heading); overflow-wrap: anywhere; }
 .ds-act__src { display: block; margin-top: 2px; font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); overflow-wrap: anywhere; }

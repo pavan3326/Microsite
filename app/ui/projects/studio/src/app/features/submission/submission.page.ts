@@ -20,6 +20,10 @@ import { formatDate, formatDateTime, formatMoney } from '@wc/ui/lib/format/forma
 import { WcTab, WcTabs } from '@wc/ui/lib/navigation/tabs.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { WcEntitlementService, personasFromCapabilities } from '@wc/core';
+import { screenById, screenRoute, taskOn } from '../../core/consoles';
+import { BidLifecycleBar } from '../bid-setup/bid-lifecycle-bar.component';
+import { OfflineUploadPanel } from '../../shared/offline-upload-panel.component';
 import { Segment, answerRuns, blockingCount, daysSince, saveBlob, segments } from './submission.model';
 
 type Tab = 'check' | 'bank';
@@ -38,7 +42,7 @@ type Tab = 'check' | 'bank';
  */
 @Component({
   selector: 'ds-submission',
-  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcTabs, WcDecisionPanel],
+  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcTabs, WcDecisionPanel, BidLifecycleBar, OfflineUploadPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './submission.page.html',
   styleUrls: ['./submission.page.scss', './submission-detail.scss'],
@@ -52,6 +56,13 @@ export class SubmissionPage {
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
   private readonly bp = inject(WcBreakpoints);
+  private readonly entitlement = inject(WcEntitlementService);
+
+  protected readonly roomReviewRoute = computed(() => {
+    const personas = personasFromCapabilities(this.entitlement.granted());
+    const screen = screenById('DS-STU-02');
+    return screen && taskOn(screen, personas) !== null ? screenRoute(screen) : null;
+  });
 
   /**
    * Slice-1 fix 18: on a phone the sign-off starts as one bar (title, what holds it, Open) so the evidence above stays

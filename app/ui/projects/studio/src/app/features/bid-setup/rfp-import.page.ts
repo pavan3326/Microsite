@@ -1,5 +1,5 @@
-import { HttpEvent, HttpResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { HttpEvent, HttpEventType } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -9,14 +9,15 @@ import type { ColumnMapping, ImportRow, RfpImport, SectionCount, SplitPart } fro
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcIconButton } from '@wc/ui/lib/actions/icon-button.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
-import { WcBanner, WcSkeleton, WcState, WcToastService } from '@wc/ui/lib/feedback';
-import { WcField, WcFileUpload, WcInput, WcSegmented, WcSelect } from '@wc/ui/lib/forms';
+import { WcBanner, WcProgressBar, WcSkeleton, WcState, WcToastService } from '@wc/ui/lib/feedback';
+import { WcField, WcFileUpload, WcInput, WcSegmented, WcSelect, type WcUploadedFile } from '@wc/ui/lib/forms';
 import type { WcStep } from '@wc/ui/lib/navigation/stepper.component';
 import { WcStepper } from '@wc/ui/lib/navigation/stepper.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption, WcTone } from '@wc/ui/lib/core/types';
-import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
+import { Observable, Subject, catchError, finalize, firstValueFrom, takeUntil, tap, throwError } from 'rxjs';
 import { screenById, taskOn } from '../../core/consoles';
+import { BidLifecycleBar } from './bid-lifecycle-bar.component';
 import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
@@ -49,8 +50,8 @@ interface SplitDraft {
 @Component({
   selector: 'ds-rfp-import',
   imports: [
-    FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
-    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker,
+    FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcProgressBar, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
+    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker, BidLifecycleBar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rfp-import.page.html',
@@ -60,6 +61,8 @@ export class RfpImportPage {
   private readonly api = inject(BidSetupApi);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cancelUpload$ = new Subject<void>();
   protected readonly ctx = bidSetupContext();
   protected readonly screen = screenById(BID.import);
   /** With no bid on the address: this screen's own route, and what the person comes here to do, for the bid picker. */
@@ -82,6 +85,11 @@ export class RfpImportPage {
   protected readonly busy = signal<string | null>(null);
   protected readonly actionError = signal('');
   protected readonly uploadError = signal('');
+  protected readonly uploadFiles = signal<WcUploadedFile[]>([]);
+  protected readonly uploading = signal(false);
+  protected readonly uploadFileName = signal('');
+  protected readonly uploadLoadedBytes = signal(0);
+  protected readonly uploadTotalBytes = signal(0);
   protected readonly staleNote = signal(false);
   protected readonly mapping = signal<ColumnMapping>({});
   protected readonly counts = signal<Record<string, number | null>>({});
@@ -90,6 +98,20 @@ export class RfpImportPage {
   protected readonly acceptCounts = signal(false);
 
   protected readonly canUpload = computed(() => this.ctx.modeOn(BID.import) === 'work');
+  protected readonly uploadPercent = computed(() => {
+    const total = this.uploadTotalBytes();
+    if (total <= 0) return 0;
+    return Math.min(100, Math.round((this.uploadLoadedBytes() / total) * 100));
+  });
+  protected readonly uploadProgressLabel = computed(() => {
+    const name = this.uploadFileName() || this.i18n.translate('bidSetup.import.uploadLabel');
+    return this.uploadPercent() >= 100
+      ? this.i18n.translate('bidSetup.import.finalisingFile', { name })
+      : this.i18n.translate('bidSetup.import.uploadingFile', { name });
+  });
+  protected readonly uploadProgressValueText = computed(
+    () => `${this.uploadPercent()}% · ${this.formatBytes(this.uploadLoadedBytes())} / ${this.formatBytes(this.uploadTotalBytes())}`,
+  );
   /** The step the import is on, from its status; the person may step back to look at an earlier one. */
   protected readonly atStep = computed<StepId>(() => {
     const i = this.imp();
@@ -148,6 +170,10 @@ export class RfpImportPage {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.cancelUpload$.next();
+      this.cancelUpload$.complete();
+    });
     effect(() => {
       const ref = this.ctx.bid();
       untracked(() => (ref ? void this.load(ref) : this.state.set('gone')));
@@ -155,6 +181,7 @@ export class RfpImportPage {
   }
 
   protected async load(ref: string): Promise<void> {
+    this.abortActiveUpload();
     this.state.set('loading');
     try {
       // Before any upload the service answers the current import with 404, which the browser logs as an error.
@@ -201,19 +228,79 @@ export class RfpImportPage {
 
   protected readonly uploadFile = (file: File): Observable<HttpEvent<unknown>> => {
     this.uploadError.set('');
+    this.busy.set('upload');
+    this.uploading.set(true);
+    this.uploadFileName.set(file.name);
+    this.uploadLoadedBytes.set(0);
+    this.uploadTotalBytes.set(file.size);
+
     return this.api.upload(this.ctx.bid(), file).pipe(
-      map((body) => new HttpResponse<unknown>({ body, status: 201 })),
+      takeUntil(this.cancelUpload$),
+      tap((event) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          const total = event.total && event.total > 0 ? event.total : file.size;
+          this.uploadTotalBytes.set(total);
+          this.uploadLoadedBytes.set(Math.min(event.loaded, total));
+        } else if (event.type === HttpEventType.Response) {
+          this.resetUploadState();
+        }
+      }),
       catchError((e: unknown) => {
+        this.resetUploadState();
         this.uploadError.set(problemText(e, this.i18n.translate('bidSetup.loadError')));
         return throwError(() => e);
+      }),
+      finalize(() => {
+        if (this.uploading()) {
+          this.resetUploadState();
+        }
       }),
     );
   };
 
+  protected cancelUpload(): void {
+    if (!this.uploading()) return;
+    this.abortActiveUpload();
+    this.toast.show({ tone: 'info', message: this.i18n.translate('bidSetup.import.uploadCancelled') });
+  }
+
+  protected onFileRemoved(file: WcUploadedFile): void {
+    if (file.status === 'uploading' || file.status === 'scanning') {
+      this.resetUploadState();
+      this.toast.show({ tone: 'info', message: this.i18n.translate('bidSetup.import.uploadCancelled') });
+    }
+  }
+
+  private abortActiveUpload(): void {
+    if (this.uploading()) {
+      this.cancelUpload$.next();
+    }
+    this.uploadFiles.set([]);
+    this.resetUploadState();
+  }
+
+  private resetUploadState(): void {
+    this.uploading.set(false);
+    this.uploadFileName.set('');
+    this.uploadLoadedBytes.set(0);
+    this.uploadTotalBytes.set(0);
+    if (this.busy() === 'upload') {
+      this.busy.set(null);
+    }
+  }
+
   protected uploaded(body: unknown): void {
     if (!body) return;
+    this.uploadFiles.set([]);
+    this.resetUploadState();
     this.use(body as RfpImport);
     this.state.set('ready');
+  }
+
+  private formatBytes(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
   protected fileSize(bytes: number | undefined): string {

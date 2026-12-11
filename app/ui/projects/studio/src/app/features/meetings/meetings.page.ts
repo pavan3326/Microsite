@@ -16,6 +16,7 @@ import { MTG, dealOf, edits, fieldLabel, meetingPageContext, problemText, shows 
 import type { MeetingListId } from './meeting-refs';
 import { actionTone, meetingStatusTone, visibilityTone } from './meeting-tones';
 import { RecordMeetingPanel, RecordMeetingPanelData } from './record-meeting.panel';
+import { OfflineUploadPanel } from '../../shared/offline-upload-panel.component';
 
 /**
  * DS-MTG-01 Meeting notes on the deal (slice 1a). One page, master and detail: the deal's meetings on the left, newest
@@ -27,7 +28,7 @@ import { RecordMeetingPanel, RecordMeetingPanelData } from './record-meeting.pan
  */
 @Component({
   selector: 'ds-meetings',
-  imports: [WcPageHeader, WcButton, WcStatusChip, WcState, WcBanner, WcSkeleton, RouterLink, TranslocoPipe, WcDatePipe, WcDateTimePipe],
+  imports: [WcPageHeader, WcButton, WcStatusChip, WcState, WcBanner, WcSkeleton, RouterLink, TranslocoPipe, WcDatePipe, WcDateTimePipe, OfflineUploadPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meetings.page.html',
   styleUrl: './meetings.page.scss',

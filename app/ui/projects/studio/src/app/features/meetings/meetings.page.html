@@ -168,6 +168,13 @@
                     }
                   </section>
                 }
+
+                <ds-offline-upload-panel
+                  scopeType="MEETING"
+                  [scopeRef]="'' + m.id"
+                  [readOnly]="!canRecord()"
+                  heading="Offline meeting notes & workshop files"
+                  subtitle="Captured notes, client feedback sheets, transcripts, or workshop slides offline? Upload them directly to this meeting." />
               }
             }
           }

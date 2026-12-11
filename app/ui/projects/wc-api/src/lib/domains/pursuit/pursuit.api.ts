@@ -1,11 +1,11 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey } from '../../common/api-base';
 import type {
-  BidDecisionUpdate, BrandExtraction, CampaignRoomList, CampaignRoomRecord, CloseOpportunityRequest,
+  AddMicrositeDocumentRequest, BidDecisionUpdate, BrandExtraction, CampaignRoomList, CampaignRoomRecord, CloseOpportunityRequest,
   HandoverList, HandoverRecord, InviteGuestRequest, MicrositeList, MicrositeRecord, NewCampaignRoomRequest,
-  NewMicrositeRequest, NewOpportunityRequest, OpportunityList, OpportunityRecord,
+  NewMicrositeRequest, NewOpportunityRequest, OpportunityList, OpportunityRecord, UpdateMicrositeRequest,
 } from './pursuit.models';
 
 const ifMatch = (version?: number) => version === undefined ? new HttpHeaders() : new HttpHeaders({ 'If-Match': `"${version}"` });
@@ -26,6 +26,39 @@ export class PursuitApi {
 
   createMicrosite(body: NewMicrositeRequest, key = newIdempotencyKey()): Observable<MicrositeRecord> {
     return this.http.post<MicrositeRecord>(this.url('rooms'), body, { headers: idempotencyKey(key) });
+  }
+
+  updateMicrosite(roomId: string, version: number, body: UpdateMicrositeRequest): Observable<MicrositeRecord> {
+    return this.http.put<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}`), body, { headers: ifMatch(version) });
+  }
+
+  addMicrositeDocument(roomId: string, version: number, body: AddMicrositeDocumentRequest): Observable<MicrositeRecord> {
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), body, { headers: ifMatch(version) });
+  }
+
+  uploadMicrositeDocument(
+    roomId: string,
+    version: number,
+    file: File,
+    meta: { title: string; category: 'submission' | 'technical' | 'security'; summary?: string; requiresNda: boolean },
+  ): Observable<HttpEvent<MicrositeRecord>> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    form.append('title', meta.title);
+    form.append('category', meta.category);
+    if (meta.summary) form.append('summary', meta.summary);
+    form.append('requiresNda', String(meta.requiresNda));
+    form.append('fileName', file.name);
+    if (file.type) form.append('mimeType', file.type);
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), form, {
+      headers: ifMatch(version),
+      reportProgress: true,
+      observe: 'events',
+    });
+  }
+
+  deleteMicrositeDocument(roomId: string, docId: string, version: number): Observable<MicrositeRecord> {
+    return this.http.delete<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents/${encodeURIComponent(docId)}`), { headers: ifMatch(version) });
   }
 
   resolveGuard(roomId: string, guardId: string, version: number): Observable<MicrositeRecord> {

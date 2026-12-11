@@ -124,6 +124,8 @@
               </div>
             </div>
 
+            <ds-opportunity-context-bar [oppRef]="d.ref" />
+
             <div class="ps-stage-bar" [attr.aria-label]="'pursuit.opp.stageLadder' | transloco">
               @for (st of stages; track st; let i = $index) {
                 <div

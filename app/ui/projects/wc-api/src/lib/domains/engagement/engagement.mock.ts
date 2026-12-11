@@ -311,12 +311,44 @@ export function engagementMockHandlersFor(apiBasePath: string, access: Engagemen
           count: open.filter((item) => levelFor(item.engagementScore) === label).length,
         }));
         const { rooms } = activePursuits(ctx.store);
+        const proposals = ctx.store.getDoc<Array<{ id: string; roomId: string; status: string; yearOneTotal: number; discounts?: Array<{ status: string }> }>>('commercial.proposals', () => []);
+        const latestByRoom = new Map<string, typeof proposals[number]>();
+        for (const p of proposals) {
+          if (p.roomId && !latestByRoom.has(p.roomId)) latestByRoom.set(p.roomId, p);
+        }
+        const reconciliation = open.map((item) => {
+          const prop = item.roomId ? latestByRoom.get(item.roomId) : undefined;
+          return {
+            opportunityRef: item.opportunityRef,
+            accountName: item.accountName,
+            stage: item.stage,
+            ownerName: item.ownerName,
+            estRevenue: item.estRevenue,
+            currency: item.currency,
+            roomId: item.roomId,
+            roomStatus: item.roomStatus,
+            guests: item.guests,
+            engagementScore: item.engagementScore,
+            ...(prop ? {
+              proposalId: prop.id,
+              proposalStatus: prop.status,
+              proposalValue: prop.yearOneTotal,
+              pendingDiscount: (prop.discounts ?? []).some((d) => d.status === 'pending'),
+            } : {}),
+          };
+        });
         return {
           stages,
           engagement,
           alerts: buildAlerts(workspace),
           totalOpenValue: open.reduce((sum, item) => sum + (item.estRevenue ?? 0), 0),
           activeRooms: rooms.filter((room) => room.status === 'published' && (!room.expiresAt || new Date(room.expiresAt) > now())).length,
+          roomsInReview: rooms.filter((room) => room.status === 'in_review').length,
+          draftRooms: rooms.filter((room) => room.status === 'draft' || room.status === 'returned').length,
+          proposalCount: proposals.length,
+          proposalsAwaitingDiscount: proposals.filter((p) => (p.discounts ?? []).some((d) => d.status === 'pending')).length,
+          commercialPipelineValue: reconciliation.reduce((sum, r) => sum + (r.proposalValue ?? 0), 0),
+          reconciliation,
         };
       }),
     },

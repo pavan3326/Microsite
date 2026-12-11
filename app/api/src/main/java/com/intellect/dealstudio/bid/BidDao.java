@@ -36,7 +36,7 @@ public class BidDao {
                          String regionCode, String oppType, String stageCode, String release, Instant dueAt,
                          long scaleId, BigDecimal dayRate, String dayRateCcy, Integer totalLines, String status,
                          String buCode, long version, Person bidManager, Person commercialSigner,
-                         Person productSigner, Person finalApprover, String scaleName) {
+                         Person productSigner, Person finalApprover, String scaleName, String oppRef) {
     }
 
     public record SectionRow(String code, String name, Person owner, Integer totalLines, int loaded, int approved) {
@@ -64,7 +64,7 @@ public class BidDao {
                    b.PRODUCT_RELEASE, b.DUE_AT, b.SCALE_ID, b.DAY_RATE, b.DAY_RATE_CCY, b.TOTAL_LINES, b.STATUS, b.BU_CODE,
                    b.VERSION_NO,
                    m.USER_ID, m.LOGIN, m.DISPLAY_NAME, c.USER_ID, c.LOGIN, c.DISPLAY_NAME,
-                   p.USER_ID, p.LOGIN, p.DISPLAY_NAME, f.USER_ID, f.LOGIN, f.DISPLAY_NAME, sc.SCALE_NAME
+                   p.USER_ID, p.LOGIN, p.DISPLAY_NAME, f.USER_ID, f.LOGIN, f.DISPLAY_NAME, sc.SCALE_NAME, b.OPP_REF
               FROM DS_BID_BID b
               JOIN DS_BID_RESPONSE_SCALE sc ON sc.SCALE_ID = b.SCALE_ID
               JOIN DS_IAM_USER m ON m.USER_ID = b.BID_MANAGER_ID
@@ -86,7 +86,7 @@ public class BidDao {
                 rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9), instant(rs.getTimestamp(10)),
                 rs.getLong(11), rs.getBigDecimal(12), rs.getString(13), (Integer) rs.getObject(14, Integer.class),
                 rs.getString(15), rs.getString(16), rs.getLong(17),
-                person(rs, 18), person(rs, 21), person(rs, 24), person(rs, 27), rs.getString(30));
+                person(rs, 18), person(rs, 21), person(rs, 24), person(rs, 27), rs.getString(30), rs.getString(31));
     }
 
     public List<SectionRow> sections(long bidId) {

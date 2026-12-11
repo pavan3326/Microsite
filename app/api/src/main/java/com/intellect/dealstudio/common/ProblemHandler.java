@@ -60,6 +60,9 @@ public class ProblemHandler {
         if (isRfpImport(req)) {
             return problem(ErrorCode.MEDIA_TYPE, "Upload the RFP as multipart/form-data with the field \"file\".", "file");
         }
+        if (isRoomDocumentUpload(req)) {
+            return problem(ErrorCode.MEDIA_TYPE, "Upload microsite documents as multipart/form-data with the field \"file\".", "file");
+        }
         return problem(ErrorCode.MEDIA_TYPE, "Send the body as application/json.", null);
     }
 
@@ -84,6 +87,9 @@ public class ProblemHandler {
         if (isRfpImport(req)) {
             return problem(ErrorCode.IMPORT_TOO_LARGE, "RFP files can be up to 10 MB.", "file");
         }
+        if (isRoomDocumentUpload(req)) {
+            return problem(ErrorCode.VAL_RANGE, "Keep uploaded documents under 25 MB.", "file");
+        }
         return problem(ErrorCode.VAL_RANGE, "Minutes files can be up to 10 MB.", "document");
     }
 
@@ -93,12 +99,19 @@ public class ProblemHandler {
         if (isRfpImport(req)) {
             return problem(ErrorCode.VAL_REQ, "Attach the RFP spreadsheet as the form field \"file\".", "file");
         }
+        if (isRoomDocumentUpload(req)) {
+            return problem(ErrorCode.VAL_REQ, "Attach the document as the form field \"file\".", "file");
+        }
         return problem(ErrorCode.VAL_REQ, "Attach the minutes file as the form field \"document\".", "document");
     }
 
     /** RFP import uploads (DS-BID-02) name their own file field and limit. */
     private static boolean isRfpImport(jakarta.servlet.http.HttpServletRequest req) {
         return req != null && req.getRequestURI() != null && req.getRequestURI().endsWith("/imports");
+    }
+
+    private static boolean isRoomDocumentUpload(jakarta.servlet.http.HttpServletRequest req) {
+        return req != null && req.getRequestURI() != null && req.getRequestURI().endsWith("/documents");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

@@ -1,6 +1,6 @@
 <div class="ds-login" data-testid="DS-GLB-00__login">
   <header class="ds-login__bar">
-    <span class="wc-shell-brand"><span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">{{ 'nav.shell.productName' | transloco }}</span></span> <!-- i18n-ok: brand mark, as in the shell header -->
+    <span class="wc-shell-brand"><span class="wc-shell-brand__emach">Intellect Engage360</span><span class="wc-shell-brand__prod">· {{ 'nav.shell.productName' | transloco }}</span></span> <!-- i18n-ok: brand mark, as in the shell header -->
   </header>
 
   <main class="ds-login__main" id="main">
@@ -26,32 +26,62 @@
     <div class="ds-login__grid">
       <section class="ds-login__people" aria-labelledby="ds-login-pick" data-testid="DS-GLB-00__people">
         <h2 id="ds-login-pick" class="ds-login__h2">{{ t('pickHeading') }}</h2>
-        <p class="ds-login__intro">{{ t('pickIntro') }}</p>
-        @for (g of groups; track g.area) {
-          <h3 class="ds-login__h3" [id]="'ds-login-area-' + g.area">{{ t('area.' + g.area) }}</h3>
-          <ul class="ds-login__cards" [attr.aria-labelledby]="'ds-login-area-' + g.area">
-            @for (p of g.people; track p.key) {
-              <li>
-                <button
-                  type="button"
-                  class="ds-login__card"
-                  [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
-                  [attr.aria-describedby]="'ds-login-does-' + p.key"
-                  [disabled]="busy()"
-                  (click)="chooseCard(p)"
-                  [attr.data-testid]="'DS-GLB-00__persona-' + p.key"
-                >
-                  <span class="ds-login__who">
-                    <span class="ds-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
-                    <span class="ds-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
-                  </span>
-                  <span class="ds-login__does" [id]="'ds-login-does-' + p.key">{{ p.does }}</span>
-                  <span class="ds-login__meta"><code>{{ p.username }}</code></span>
-                </button>
-              </li>
-            }
-          </ul>
-        }
+        <p class="ds-login__intro">Start with one of the 5 core deal roles below. In production with SSO, one person can hold multiple roles.</p>
+
+        <h3 class="ds-login__h3" id="ds-login-area-core">Core deal team</h3>
+        <ul class="ds-login__cards" aria-labelledby="ds-login-area-core">
+          @for (p of corePeople; track p.key) {
+            <li>
+              <button
+                type="button"
+                class="ds-login__card"
+                [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
+                [attr.aria-describedby]="'ds-login-does-' + p.key"
+                [disabled]="busy()"
+                (click)="chooseCard(p)"
+                [attr.data-testid]="'DS-GLB-00__persona-' + p.key"
+              >
+                <span class="ds-login__who">
+                  <span class="ds-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
+                  <span class="ds-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
+                </span>
+                <span class="ds-login__does" [id]="'ds-login-does-' + p.key">{{ p.does }}</span>
+                <span class="ds-login__meta"><code>{{ p.username }}</code></span>
+              </button>
+            </li>
+          }
+        </ul>
+
+        <details style="margin-top: 1.25rem;" data-testid="DS-GLB-00__more-roles">
+          <summary style="cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #1d4a33;">
+            Show all governance &amp; specialist roles ({{ moreCount }} more)
+          </summary>
+          @for (g of moreGroups; track g.area) {
+            <h3 class="ds-login__h3" [id]="'ds-login-area-' + g.area">{{ t('area.' + g.area) }}</h3>
+            <ul class="ds-login__cards" [attr.aria-labelledby]="'ds-login-area-' + g.area">
+              @for (p of g.people; track p.key) {
+                <li>
+                  <button
+                    type="button"
+                    class="ds-login__card"
+                    [attr.aria-label]="t('signInAs', { name: p.name, title: p.jobTitle })"
+                    [attr.aria-describedby]="'ds-login-does-' + p.key"
+                    [disabled]="busy()"
+                    (click)="chooseCard(p)"
+                    [attr.data-testid]="'DS-GLB-00__persona-' + p.key"
+                  >
+                    <span class="ds-login__who">
+                      <span class="ds-login__avatar" aria-hidden="true">{{ initials(p) }}</span>
+                      <span class="ds-login__id"><b>{{ p.name }}</b><span>{{ p.jobTitle }}</span></span>
+                    </span>
+                    <span class="ds-login__does" [id]="'ds-login-does-' + p.key">{{ p.does }}</span>
+                    <span class="ds-login__meta"><code>{{ p.username }}</code></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </details>
       </section>
 
       <section class="ds-login__form" aria-labelledby="ds-login-form" data-testid="DS-GLB-00__form">

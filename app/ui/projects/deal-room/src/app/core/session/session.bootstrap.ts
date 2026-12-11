@@ -22,14 +22,23 @@ export class SessionBootstrap {
    * callback). Nobody signed in: no session is loaded, and the shell's guard sends the person to sign in.
    */
   async load(): Promise<void> {
-    if (!this.auth.identity() && !(await this.auth.restore())) {
+    try {
+      if (!this.auth.identity() && !(await this.auth.restore())) {
+        this.session.clear();
+        return;
+      }
+      const guestAuth = this.auth as WcAuthProvider & { getGuestSession?: () => Promise<AppSession> };
+      this.apply(guestAuth.getGuestSession
+        ? await guestAuth.getGuestSession()
+        : await firstValueFrom(this.api.getSession()));
+    } catch (err: unknown) {
+      // Wave 1 (UXR-007): Never stall Angular bootstrap on expired/revoked tokens (401/403) or transient API failure.
+      const status = (err as { status?: number } | null)?.status;
+      if (status === 401 || status === 403) {
+        await this.auth.signOut().catch(() => undefined);
+      }
       this.session.clear();
-      return;
     }
-    const guestAuth = this.auth as WcAuthProvider & { getGuestSession?: () => Promise<AppSession> };
-    this.apply(guestAuth.getGuestSession
-      ? await guestAuth.getGuestSession()
-      : await firstValueFrom(this.api.getSession()));
   }
 
   apply(s: AppSession): void {

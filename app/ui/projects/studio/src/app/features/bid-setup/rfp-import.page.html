@@ -8,6 +8,10 @@
   }
 </wc-page-header>
 
+@if (ctx.bid()) {
+  <ds-bid-lifecycle-bar active="import" [bidRef]="ctx.bid()" [statusText]="imp()?.status === 'committed' ? ((imp()?.linesCreated ?? 0) + ' lines ready in workbench') : (imp()?.status ?? 'Ready for upload')" />
+}
+
 @switch (state()) {
   @case ('loading') {
     <div class="ds-bs__card"><wc-skeleton preset="table" [rows]="6" /></div>
@@ -48,7 +52,22 @@
                 <p class="ds-bs__note">{{ 'bidSetup.import.file' | transloco: { name: imp()!.fileName, size: fileSize(imp()!.fileSize) } }}</p>
                 <p class="ds-bs__muted">{{ 'bidSetup.import.replaceHint' | transloco }}</p>
               }
-              <wc-file-upload [accept]="accept" [maxSizeMb]="10" [maxFiles]="1" [label]="'bidSetup.import.uploadLabel' | transloco" [rules]="'bidSetup.import.uploadRules' | transloco" [upload]="uploadFile" (uploaded)="uploaded($event.body)" data-testid="DS-BID-02__upload" />
+              <wc-file-upload [(files)]="uploadFiles" [accept]="accept" [maxSizeMb]="10" [maxFiles]="1" [label]="'bidSetup.import.uploadLabel' | transloco" [rules]="'bidSetup.import.uploadRules' | transloco" [upload]="uploadFile" (uploaded)="uploaded($event.body)" (removed)="onFileRemoved($event)" data-testid="DS-BID-02__upload" />
+              @if (uploading()) {
+                <div class="ds-im__upload-progress" data-testid="DS-BID-02__upload-progress">
+                  <wc-progress-bar
+                    [value]="uploadPercent()"
+                    [label]="uploadProgressLabel()"
+                    [valueText]="uploadProgressValueText()"
+                    state="running"
+                  />
+                  <div class="ds-im__upload-actions">
+                    <button type="button" wcButton variant="ghost" size="small" (click)="cancelUpload()" data-testid="DS-BID-02__cancel-upload">
+                      {{ 'bidSetup.import.cancelUpload' | transloco }}
+                    </button>
+                  </div>
+                </div>
+              }
               @if (uploadError()) {
                 <wc-banner tone="error" [title]="uploadError()" data-testid="DS-BID-02__upload-error" />
               }
@@ -278,6 +297,9 @@
                 }
                 @if (opens('DS-BID-04')) {
                   <a wcButton variant="primary" [icon]="icons.workbench" [routerLink]="linkTo('DS-BID-04')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-02__to-workbench">{{ 'bidSetup.links.workbench' | transloco }}</a>
+                }
+                @if (opens('DS-BID-08')) {
+                  <a wcButton variant="ghost" [routerLink]="linkTo('DS-BID-08')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-02__to-cockpit">Open Bid Cockpit</a>
                 }
               </wc-state>
             </section>

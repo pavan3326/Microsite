@@ -58,7 +58,13 @@ class PursuitScopingTest {
         Caller caller = new Caller(1, "sel.uk", "Sam Okafor", "Sales lead", List.of(
                 new Grant("SEL", "REGION", null, "UK", null, null, null, false, Set.of())));
         PursuitService service = new PursuitService(dao, store, gate,
-                Clock.fixed(Instant.parse("2027-01-11T09:00:00Z"), ZoneOffset.UTC));
+                Clock.fixed(Instant.parse("2027-01-11T09:00:00Z"), ZoneOffset.UTC),
+                mock(com.intellect.dealstudio.room.RoomDao.class),
+                mock(com.intellect.dealstudio.room.RoomPublisher.class),
+                mock(com.intellect.dealstudio.library.NameCheck.class),
+                new com.fasterxml.jackson.databind.ObjectMapper(),
+                mock(com.intellect.dealstudio.storage.DocumentObjectStorage.class),
+                26_214_400L);
 
         List<Map<String, Object>> rooms = service.rooms(caller);
         assertEquals(1, rooms.size());

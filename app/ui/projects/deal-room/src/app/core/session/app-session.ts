@@ -5,6 +5,7 @@ import { injectApiUrl } from '@wc/api/lib/common/api-base';
 import { Observable, map } from 'rxjs';
 import type { DrEnvironment } from '../../../environments/dr-environment';
 import { DemoAuthProvider } from '../auth/demo-auth.provider';
+import { DsThemeService } from '../theme/theme';
 import { GuestSession, fromGuestSession } from './guest-session';
 
 /**
@@ -40,13 +41,21 @@ export class AppSessionApi {
   private readonly guestUrl = injectApiUrl('guest-session');
   private readonly live = (inject(WC_ENVIRONMENT) as DrEnvironment).liveService === true;
   private readonly auth = inject(WcAuthProvider);
+  private readonly theme = inject(DsThemeService);
 
   /**
    * operationId getSession — GET /session. Live, the Room API answers the guest session instead
    * (operationId getGuestSession — GET /guest-session), adapted to this shape.
    */
   getSession(): Observable<AppSession> {
-    if (this.live) return this.http.get<GuestSession>(this.guestUrl()).pipe(map(fromGuestSession));
+    if (this.live) {
+      return this.http.get<GuestSession>(this.guestUrl()).pipe(
+        map((gs) => {
+          this.theme.applyRoomBrand(gs.room?.brand);
+          return fromGuestSession(gs);
+        }),
+      );
+    }
     return this.http.get<AppSession>(this.url());
   }
 

@@ -15,7 +15,12 @@ import java.security.MessageDigest;
 import java.util.*;
 import java.util.function.Supplier;
 
-/** Transactional, database-backed aggregate snapshots; no process-local source of truth. */
+/**
+ * Shared workflow infrastructure: audit and outbox recording, idempotency-key replay, and static fixture loading.
+ *
+ * <p>All workflow areas (pursuit, engagement, commercial, sandbox, and Deal Room workspace) persist in dedicated
+ * relational tables; legacy single-document read/save helpers against {@code DS_WF_DOCUMENT} have been retired.
+ */
 @Service
 public class WorkflowStore {
     private final JdbcClient jdbc;
@@ -29,26 +34,6 @@ public class WorkflowStore {
     }
 
     @Transactional
-    public Map<String, Object> read(String name, Supplier<Map<String, Object>> seed) {
-        var found = jdbc.sql("SELECT BODY_JSON FROM DS_WF_DOCUMENT WHERE DOC_NAME = :name FOR UPDATE")
-                .param("name", name).query(String.class).optional();
-        if (found.isPresent()) return decode(found.get());
-        Map<String, Object> initial = seed.get();
-        jdbc.sql("INSERT INTO DS_WF_DOCUMENT(DOC_NAME, REVISION, BODY_JSON) VALUES (:name, 1, :body)")
-                .param("name", name).param("body", encode(initial)).update();
-        register(initial, true);
-        return decode(encode(initial));
-    }
-
-    @Transactional
-    public void save(String name, Map<String, Object> body) {
-        int updated = jdbc.sql("UPDATE DS_WF_DOCUMENT SET BODY_JSON=:body, REVISION=REVISION+1 WHERE DOC_NAME=:name")
-                .param("name", name).param("body", encode(body)).update();
-        if (updated != 1) throw new IllegalStateException("Workflow aggregate was not opened: " + name);
-        register(body, false);
-    }
-
-    @Transactional
     public void changed(Caller caller, String action, String type, String id, Map<String, ?> detail) {
         audit.record(new AuditService.Entry(caller.login(), action, type, id, null, null, null, detail));
         jdbc.sql("""
@@ -58,7 +43,7 @@ public class WorkflowStore {
                 .param("type", type).param("id", id).param("body", encode(detail)).update();
         long exists = jdbc.sql("SELECT COUNT(*) FROM DS_WF_RESOURCE WHERE RESOURCE_ID=:id")
                 .param("id", id).query(Long.class).single();
-        if (exists > 0) addTeam(id, caller.userId());
+        if (exists > 0 && caller.userId() > 0) addTeam(id, caller.userId());
     }
 
     @Transactional
@@ -89,39 +74,6 @@ public class WorkflowStore {
             return json.readValue(in, new TypeReference<LinkedHashMap<String, Object>>() {});
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Cannot read workflow fixture " + name, e);
-        }
-    }
-
-    private void register(Map<String, Object> state, boolean seeded) {
-        for (String collection : List.of("rooms", "opportunities")) {
-            Object values = state.get(collection);
-            if (!(values instanceof Collection<?> records)) continue;
-            for (Object value : records) {
-                if (!(value instanceof Map<?, ?> record)) continue;
-                Object rawId = record.containsKey("ref") ? record.get("ref") : record.get("id");
-                if (!(rawId instanceof String id)) continue;
-                if (jdbc.sql("SELECT COUNT(*) FROM DS_WF_RESOURCE WHERE RESOURCE_ID=:id")
-                        .param("id", id).query(Long.class).single() > 0) continue;
-                String line = Objects.toString(record.get("productLine"), "Intellect Wealth");
-                line = line.toLowerCase().contains("lend") ? "EMACH_LENDING" : "EMACH_WEALTH";
-                String region = Objects.toString(record.get("regionHint"), "UK");
-                region = region.equals("UK") || region.equals("ME") ? region : "UK";
-                jdbc.sql("""
-                        INSERT INTO DS_WF_RESOURCE(RESOURCE_ID,BU_CODE,PRODUCT_LINE,REGION_CODE,OPP_TYPE)
-                        VALUES (:id,'WEALTH',:line,:region,:type)
-                        """).param("id", id).param("line", line).param("region", region)
-                        .param("type", "new-logo".equals(record.get("engagementType")) ? "NEW_LOGO" : "EXISTING").update();
-                // Demo team membership is explicit and removable, not an always-true team predicate.
-                jdbc.sql("""
-                        INSERT INTO DS_WF_TEAM(RESOURCE_ID,USER_ID)
-                        SELECT :id,USER_ID FROM DS_IAM_USER WHERE SOURCE='DEMO' AND STATUS='ACTIVE'
-                        """).param("id", id).update();
-                Object owner = record.containsKey("createdBy") ? record.get("createdBy") : record.get("ownerName");
-                if (owner instanceof String name) {
-                    jdbc.sql("SELECT USER_ID FROM DS_IAM_USER WHERE LOGIN=:name OR DISPLAY_NAME=:name")
-                            .param("name", name).query(Long.class).list().forEach(user -> addTeam(id, user));
-                }
-            }
         }
     }
 

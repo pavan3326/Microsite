@@ -1,8 +1,12 @@
 package com.intellect.dealstudio.pursuit;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,8 +14,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.intellect.dealstudio.common.ApiException;
+import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.config.WebConfig;
 import com.intellect.dealstudio.iam.Caller;
 
@@ -39,6 +48,49 @@ public class PursuitController {
                                                            @RequestBody Map<String, Object> body) {
         Map<String, Object> room = service.createRoom(c, key, body);
         return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @PutMapping("/rooms/{roomId}")
+    public ResponseEntity<Map<String, Object>> updateRoom(Caller c, @PathVariable String roomId,
+                                                          @RequestHeader(value = "If-Match", required = false) String match,
+                                                          @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.updateRoom(c, roomId, match, body));
+    }
+
+    @PostMapping(value = "/rooms/{roomId}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Object>> uploadDocument(Caller c, @PathVariable String roomId,
+                                                              @RequestHeader(value = "If-Match", required = false) String match,
+                                                              @RequestPart("file") MultipartFile file,
+                                                              @RequestParam("title") String title,
+                                                              @RequestParam(value = "category", defaultValue = "submission") String category,
+                                                              @RequestParam(value = "summary", required = false) String summary,
+                                                              @RequestParam(value = "requiresNda", defaultValue = "false") boolean requiresNda,
+                                                              @RequestParam(value = "fileName", required = false) String fileName,
+                                                              @RequestParam(value = "mimeType", required = false) String mimeType) {
+        String resolvedFileName = fileName != null && !fileName.isBlank() ? fileName : file.getOriginalFilename();
+        String resolvedMimeType = mimeType != null && !mimeType.isBlank() ? mimeType : file.getContentType();
+        try (InputStream in = file.getInputStream()) {
+            Map<String, Object> room = service.addDocumentStream(c, roomId, match, title, category, summary,
+                    resolvedFileName, resolvedMimeType, requiresNda, in);
+            return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+        } catch (IOException e) {
+            throw new ApiException(ErrorCode.VAL_FMT, "The uploaded file could not be read.", "file");
+        }
+    }
+
+    @PostMapping(value = "/rooms/{roomId}/documents", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> addDocument(Caller c, @PathVariable String roomId,
+                                                           @RequestHeader(value = "If-Match", required = false) String match,
+                                                           @RequestBody Map<String, Object> body) {
+        Map<String, Object> room = service.addDocument(c, roomId, match, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @DeleteMapping("/rooms/{roomId}/documents/{docId}")
+    public ResponseEntity<Map<String, Object>> deleteDocument(Caller c, @PathVariable String roomId,
+                                                              @PathVariable String docId,
+                                                              @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.deleteDocument(c, roomId, docId, match));
     }
 
     @PostMapping("/rooms/{roomId}/guards/{guardId}/actions/resolve")

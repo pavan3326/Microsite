@@ -1,4 +1,5 @@
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { BidLifecycleBar } from '../bid-setup/bid-lifecycle-bar.component';
 import { BidPicker } from '../bid-setup/bid-picker.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { commercialProblemText } from '../commercial/commercial-context';
 /** DS-BID-08 — Bid cockpit: section readiness, open blockers, and chase reminders. */
 @Component({
   selector: 'ds-bid-cockpit',
-  imports: [BidPicker, FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [BidLifecycleBar, BidPicker, FormsModule, RouterLink, WcButton, WcSkeleton, WcState, WcPageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../pursuit/pursuit.scss'],
   template: `
@@ -21,6 +22,10 @@ import { commercialProblemText } from '../commercial/commercial-context';
       <wc-page-header
         title="Bid cockpit"
         description="Monitor RFP readiness by section, track open expert and pre-bid blockers, and chase section owners." />
+
+      @if (!pick) {
+        <ds-bid-lifecycle-bar active="cockpit" [bidRef]="bidRef" [statusText]="cockpit() ? (cockpit()!.readinessPct + '% ready · ' + cockpit()!.approvedLines + '/' + cockpit()!.totalLines + ' approved') : ''" />
+      }
 
       @if (pick) {
         <ds-bid-picker [route]="ownRoute" lead="Pick the bid you want to work on." />
@@ -35,9 +40,13 @@ import { commercialProblemText } from '../commercial/commercial-context';
               <h2 class="ps-h2">{{ c.title }} ({{ c.bidRef }})</h2>
               <p class="ps-small">Submission deadline: {{ c.dueAt }}</p>
             </div>
-            <span class="ps-pill" [class.ps-pill--pass]="c.readinessPct >= 80" [class.ps-pill--warn]="c.readinessPct < 80">
-              {{ c.readinessPct }}% ready
-            </span>
+            <div class="ps-actions">
+              <span class="ps-pill" [class.ps-pill--pass]="c.readinessPct >= 80" [class.ps-pill--warn]="c.readinessPct < 80">
+                {{ c.readinessPct }}% ready
+              </span>
+              <a wcButton variant="ghost" size="small" routerLink="../ds-bid-04" [queryParams]="{ bid: c.bidRef }" data-testid="DS-BID-08__open-workbench">Open workbench</a>
+              <a wcButton variant="primary" size="small" routerLink="../ds-bid-11" [queryParams]="{ bid: c.bidRef }" data-testid="DS-BID-08__open-submission">Submission check</a>
+            </div>
           </div>
           <div class="ps-metrics">
             <div class="ps-metric">
@@ -71,7 +80,10 @@ import { commercialProblemText } from '../commercial/commercial-context';
                       {{ s.approvedLines }}/{{ s.totalLines }} approved
                     </span>
                   </div>
-                  <div class="ps-small">Owner: {{ s.owner }} · {{ s.flaggedLines }} flagged line(s)</div>
+                  <div class="ps-row">
+                    <span class="ps-small">Owner: {{ s.owner }} · {{ s.flaggedLines }} flagged line(s)</span>
+                    <a class="ps-small" routerLink="../ds-bid-04" [queryParams]="{ bid: c.bidRef, lane: s.flaggedLines > 0 ? 'needs' : 'all' }">Review lines →</a>
+                  </div>
                 </div>
               }
             </div>
@@ -124,7 +136,7 @@ export class BidCockpitPage {
   private readonly route = inject(ActivatedRoute);
   protected readonly pick = !this.route.snapshot.queryParamMap.get('bid');
   protected readonly ownRoute = inject(Router).url.split('?')[0];
-  private get bidRef(): string {
+  protected get bidRef(): string {
     return this.route.snapshot.queryParamMap.get('bid') ?? '';
   }
 

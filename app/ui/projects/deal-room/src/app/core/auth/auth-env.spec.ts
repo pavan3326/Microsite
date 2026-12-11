@@ -1,40 +1,47 @@
 /**
- * Wave 11 (28 Oct 2026; handover-pack refresh finding 3) — the identity provider follows the environment: the demo
- * provider only where the in-browser mock answers; with the mock off (production, integration) the ARX stub, which
- * sends no token to the real gateway and fails sign-in with a clear "not wired" error.
+ * Wave 1 (UXR-005): Deal Room auth binding follows the environment:
+ * - development (mock on): DemoAuthProvider with its sign-in page;
+ * - production / integration (mock off): dedicated GuestAuthProvider (supports invite links,
+ *   never exposes DemoAuthProvider or staff ARX stub).
  */
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { WC_AUTH_TOKEN_PROVIDER, WcAuthProvider } from '@wc/core';
+import { WC_AUTH_TOKEN_PROVIDER, WC_ENVIRONMENT, WcAuthProvider } from '@wc/core';
 import { environment as development } from '../../../environments/environment.development';
 import { environment as integration } from '../../../environments/environment.integration';
-import { ARX_NOT_WIRED, ArxAuthProvider } from './arx-auth.provider';
 import { provideAppAuth } from './auth';
 import { DemoAuthProvider } from './demo-auth.provider';
+import { GuestAuthProvider } from './guest-auth.provider';
 
-const bind = (env: { useMockApi: boolean }) => {
+const bind = (env: { useMockApi: boolean; apiBaseUrl?: string }) => {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ providers: [provideAppAuth(env)] });
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      { provide: WC_ENVIRONMENT, useValue: { apiBaseUrl: '', ...env } },
+      provideAppAuth(env),
+    ],
+  });
   return TestBed.inject(WcAuthProvider);
 };
 
-describe('provideAppAuth per environment (wave 11)', () => {
+describe('provideAppAuth per environment (Wave 1 UXR-005)', () => {
   it('development (mock on): the demo provider with its sign-in page', () => {
     const auth = bind(development);
     expect(auth).toBeInstanceOf(DemoAuthProvider);
     expect(auth.loginRoute).toBe('/login');
   });
 
-  // environments/environment.ts (production) is swapped for the development file in the test build, so production is
-  // taken as written there: `useMockApi: false`.
   for (const [name, env] of [['production', { useMockApi: false }], ['integration', integration]] as const) {
-    it(`${name} (mock off): the ARX stub — no demo provider, no token, sign-in fails with a clear error`, async () => {
+    it(`${name} (mock off): dedicated GuestAuthProvider — no demo provider, no loginRoute, invite-link ready`, async () => {
       const auth = bind(env);
-      expect(auth).toBeInstanceOf(ArxAuthProvider);
+      expect(auth).toBeInstanceOf(GuestAuthProvider);
       expect(TestBed.inject(DemoAuthProvider, null)).toBeNull();
       expect(auth.loginRoute).toBeNull();
       expect(await auth.restore()).toBeNull();
       expect(await TestBed.inject(WC_AUTH_TOKEN_PROVIDER)()).toBeNull();
-      await expect(auth.signIn({ returnUrl: '/today' })).rejects.toThrow(ARX_NOT_WIRED);
+      expect(typeof (auth as GuestAuthProvider).signInWithLink).toBe('function');
+      expect(await auth.signIn({ returnUrl: '/' })).toEqual({ ok: false, reason: 'unavailable' });
     });
   }
 });

@@ -1,5 +1,55 @@
 <wc-page-header [title]="'pursuit.intake.title' | transloco" [description]="'pursuit.intake.intro' | transloco" />
 <section class="ps-page" data-testid="DS-STU-01">
+  <!-- Symphony v8 Slide 6: Quick Pursuit (From prospect to private room in minutes) -->
+  <div class="ps-card" data-testid="DS-STU-01__quick-pursuit" style="border-left: 4px solid #8a6420; display: grid; gap: 0.75rem;">
+    <div class="ps-row" style="align-items: center; justify-content: space-between; flex-wrap: wrap;">
+      <div>
+        <p class="ps-eyebrow" style="margin: 0; color: #8a6420;">Symphony v8 · Quick Pursuit</p>
+        <h2 class="ps-h2" style="margin: 2px 0 0;">From a prospect to a private Deal Room in 60 seconds</h2>
+        <p class="ps-small" style="margin: 2px 0 0;">Auto-deduplicates the organisation, reuses Knowledge Book facts, queues async AI research, and drafts a private Deal Room.</p>
+      </div>
+      <div class="ps-chips">
+        <button type="button" class="ps-chip" [class.ps-chip--active]="quickMode()" (click)="quickMode.set(true)">Quick Pursuit</button>
+        <button type="button" class="ps-chip" [class.ps-chip--active]="!quickMode()" (click)="quickMode.set(false)">Full 3-step studio wizard</button>
+      </div>
+    </div>
+    @if (quickMode()) {
+      <div class="ps-form-grid">
+        <label class="ps-field">
+          <span class="ps-eyebrow">Prospect bank / organisation *</span>
+          <input type="text" class="ps-input" placeholder="e.g. Bank Danamon Indonesia" [ngModel]="accountName()" (ngModelChange)="accountName.set($event)" />
+        </label>
+        <label class="ps-field">
+          <span class="ps-eyebrow">Lead Intellect product</span>
+          <input type="text" class="ps-input" [ngModel]="productLine()" (ngModelChange)="productLine.set($event)" />
+        </label>
+        <label class="ps-field">
+          <span class="ps-eyebrow">Region</span>
+          <select class="ps-select" [ngModel]="quickRegion()" (ngModelChange)="quickRegion.set($event)">
+            <option value="APAC">APAC</option>
+            <option value="UK_EU">UK &amp; Europe</option>
+            <option value="MENA">Middle East &amp; Africa</option>
+            <option value="AMERICAS">Americas</option>
+          </select>
+        </label>
+        <label class="ps-field">
+          <span class="ps-eyebrow">Website (optional)</span>
+          <input type="url" class="ps-input" placeholder="https://..." [ngModel]="websiteUrl()" (ngModelChange)="websiteUrl.set($event)" />
+        </label>
+      </div>
+      <div class="ps-actions">
+        <button type="button" wcButton variant="primary" [disabled]="busy() || accountName().trim().length < 2" (click)="launchQuickPursuit()">
+          {{ busy() ? 'Creating Quick Pursuit…' : 'Launch Quick Pursuit & Draft Room' }}
+        </button>
+      </div>
+      @if (quickResult(); as qr) {
+        <p class="ps-small" role="status" style="color: #14532d; font-weight: 600;">
+          Ready: Opportunity {{ qr.opportunityRef ?? 'linked' }} · Draft Room {{ qr.roomId ?? 'created' }} · {{ qr.aiJobIds?.length ?? 0 }} async AI job(s) running in the AI Activity Centre.
+        </p>
+      }
+    }
+  </div>
+
   <p class="ps-small">{{ 'pursuit.intake.demoNotice' | transloco }}</p>
   <div class="ps-chips">
     <button type="button" class="ps-chip" [class.ps-chip--active]="step() === 1" (click)="step.set(1)">
@@ -46,6 +96,9 @@
             </div>
             @if (extracted(); as ext) {
               <p class="ps-small">{{ 'pursuit.intake.extractedHint' | transloco : { domain: ext.domain, region: ext.regionHint } }}</p>
+              @if (ext.fetchNotice) {
+                <p class="ps-small" role="status" data-testid="DS-STU-01__fetch-notice">{{ ext.fetchNotice }}</p>
+              }
             }
           </div>
           <label class="ps-field">

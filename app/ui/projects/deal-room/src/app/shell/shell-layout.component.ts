@@ -27,6 +27,7 @@ import { SessionBootstrap } from '../core/session/session.bootstrap';
 import { DS_DOCUMENT_NAVIGATION } from '../core/auth/navigation';
 import { DS_THEMES, DsThemeService } from '../core/theme/theme';
 import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
+import { DealRoomConciergePanel } from '../shared/concierge-panel.component';
 
 /**
  * The application frame (GLB-01), composed from the @wc/ui shell: header, dark rail, drawer (below
@@ -36,7 +37,7 @@ import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
  */
 @Component({
   selector: 'dr-shell',
-  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner],
+  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner, DealRoomConciergePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-layout.component.html',
   styles: `
@@ -82,7 +83,12 @@ export class ShellLayout {
 
   protected readonly band = this.breakpoints.band;
   protected readonly isMac = this.shortcuts.isMac;
-  protected readonly showDevTools = this.demoReset !== null;
+  /** Wave 1 (UXR-006): Guest-only Deal Room shell never exposes staff/demo reset controls or internal screen codes. */
+  protected readonly showDevTools = false;
+  protected readonly showSwitchUser = computed(() => {
+    const hasToken = (this.auth as { hasRoomToken?: () => boolean }).hasRoomToken?.() === true;
+    return this.env.useMockApi === true && !hasToken && !!this.auth.loginRoute;
+  });
   protected readonly productName = computed(() => this.text.get('nav.shell.productName'));
 
   private readonly url = toSignal(
@@ -94,8 +100,12 @@ export class ShellLayout {
   );
   protected readonly currentUrl = computed(() => this.url());
   private readonly queryParams = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
-  /** Only the Help panel exists in the scaffold (`?panel=help`). */
+  /** Help panel (`?panel=help`) and Grounded AI Solution Concierge drawer. */
   protected readonly helpOpen = computed(() => this.queryParams().get('panel') === 'help');
+  protected readonly conciergeOpen = signal(false);
+  protected toggleConcierge(): void {
+    this.conciergeOpen.update((v) => !v);
+  }
 
   protected readonly drawerOpen = signal(false);
   protected readonly moreOpen = signal(false);
@@ -110,7 +120,7 @@ export class ShellLayout {
 
   protected readonly user = computed(() => {
     const u = this.session.user();
-    return { name: u?.name ?? '', initials: u?.initials ?? '', role: this.session.activeRole() ?? '', businessDate: formatDate(this.session.businessDate()) };
+    return { name: u?.name ?? '', initials: u?.initials ?? '', role: this.session.activeRole() ?? '', businessDate: '' };
   });
   protected readonly contextLabel = computed(() => this.text.get('nav.shell.context', { office: this.session.user()?.officeName ?? '' }));
 
@@ -126,10 +136,8 @@ export class ShellLayout {
   protected readonly phone = computed(() => buildPhoneNav(this.nav()));
 
   protected readonly shortcutRows = computed(() => this.shortcuts.registry().map((s) => ({ group: s.group, display: s.display, description: s.description })));
-  protected readonly helpScreenId = computed(() => {
-    this.url();
-    return deepestData(this.router.routerState.snapshot.root, 'screenId') ?? '';
-  });
+  /** Wave 1 (UXR-006): Never expose internal DR-/DS- screen IDs to prospects in the Help panel. */
+  protected readonly helpScreenId = computed(() => '');
 
   protected readonly announcement = this.titles.announcement;
   /** A 401 from any call: the banner stays until the user signs in again. */

@@ -35,6 +35,8 @@
 .cm-table th { background:color-mix(in srgb,var(--color-container) 88%,var(--color-aurum-500)); color:var(--color-heading); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; }
 .cm-table tr:last-child td { border-bottom:0; }
 .cm-note { border-left:3px solid var(--color-aurum-500); padding:10px 12px; background:color-mix(in srgb,var(--color-aurum-500) 12%,var(--color-container)); color:var(--color-body-m); font-size:.8125rem; line-height:1.5; }
+.cm-note--conflict { border-left-color:var(--color-error-600); background:var(--wc-color-status-error-tint); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--wc-space-3); }
+.cm-note--conflict__copy { display:grid; gap:2px; min-width:0; flex:1 1 260px; }
 .cm-empty { text-align:center; padding:var(--wc-space-6); border:1px dashed var(--color-divider); border-radius:var(--wc-radius-card); }
 .cm-check { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--color-divider); }
 .cm-check:last-child { border-bottom:0; }

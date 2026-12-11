@@ -131,49 +131,51 @@ public class RoomPublisher {
         settings.path("technicalSections").forEach(s -> technical.add(s.asText()));
 
         ArrayNode scale = json.createArrayNode();
-        Map<String, RoomDao.ScaleCode> codes = new LinkedHashMap<>();
-        for (RoomDao.ScaleCode c : dao.scaleCodes(room.bidId())) {
-            codes.put(c.code(), c);
-            ObjectNode o = scale.addObject();
-            o.put("code", c.code());
-            o.put("label", c.label());
-            putScore(o, c.score());
-        }
-        Map<String, String> fits = dao.scaleFits(room.bidId());
-        Map<String, String> months = dao.releaseMonths();
-
         ArrayNode requirements = json.createArrayNode();
         Set<String> shared = new HashSet<>();
-        for (RoomDao.BidLine l : dao.bidLines(room.bidId())) {
-            String text = l.approvedText(); // the signed text only: a line without one is not shared
-            boolean shareable = SHAREABLE.contains(l.status()) && l.fit() != null && text != null && !text.isEmpty()
-                    && (l.nameFound() == null || l.nameFound().isEmpty()) && !l.nameFlag();
-            if (!shareable) {
-                continue;
+        if (room.bidId() != null) {
+            Map<String, RoomDao.ScaleCode> codes = new LinkedHashMap<>();
+            for (RoomDao.ScaleCode c : dao.scaleCodes(room.bidId())) {
+                codes.put(c.code(), c);
+                ObjectNode o = scale.addObject();
+                o.put("code", c.code());
+                o.put("label", c.label());
+                putScore(o, c.score());
             }
-            RoomDao.ScaleCode code = codes.get(fits.getOrDefault(l.fit(), ""));
-            if (code == null) {
-                continue;
+            Map<String, String> fits = dao.scaleFits(room.bidId());
+            Map<String, String> months = dao.releaseMonths();
+
+            for (RoomDao.BidLine l : dao.bidLines(room.bidId())) {
+                String text = l.approvedText(); // the signed text only: a line without one is not shared
+                boolean shareable = SHAREABLE.contains(l.status()) && l.fit() != null && text != null && !text.isEmpty()
+                        && (l.nameFound() == null || l.nameFound().isEmpty()) && !l.nameFlag();
+                if (!shareable) {
+                    continue;
+                }
+                RoomDao.ScaleCode code = codes.get(fits.getOrDefault(l.fit(), ""));
+                if (code == null) {
+                    continue;
+                }
+                ObjectNode r = requirements.addObject();
+                r.put("ref", l.ref());
+                ObjectNode section = r.putObject("section");
+                section.put("code", l.sectionCode());
+                section.put("name", l.sectionName());
+                r.put("area", technical.contains(l.sectionCode()) ? "technical" : "business");
+                if (l.priority() != null && !l.priority().isEmpty()) {
+                    r.put("priority", l.priority());
+                }
+                r.put("requirement", l.requirement());
+                r.put("answer", text);
+                r.put("code", code.code());
+                r.put("label", code.label());
+                putScore(r, code.score());
+                String month = l.promiseRelease() != null ? months.get(l.promiseRelease()) : null;
+                if ("DATED".equals(code.moneyRule()) && month != null) {
+                    r.putObject("planned").put("month", month);
+                }
+                shared.add(l.ref());
             }
-            ObjectNode r = requirements.addObject();
-            r.put("ref", l.ref());
-            ObjectNode section = r.putObject("section");
-            section.put("code", l.sectionCode());
-            section.put("name", l.sectionName());
-            r.put("area", technical.contains(l.sectionCode()) ? "technical" : "business");
-            if (l.priority() != null && !l.priority().isEmpty()) {
-                r.put("priority", l.priority());
-            }
-            r.put("requirement", l.requirement());
-            r.put("answer", text);
-            r.put("code", code.code());
-            r.put("label", code.label());
-            putScore(r, code.score());
-            String month = l.promiseRelease() != null ? months.get(l.promiseRelease()) : null;
-            if ("DATED".equals(code.moneyRule()) && month != null) {
-                r.putObject("planned").put("month", month);
-            }
-            shared.add(l.ref());
         }
 
         ObjectNode out = json.createObjectNode();

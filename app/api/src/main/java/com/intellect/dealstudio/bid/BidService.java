@@ -51,13 +51,19 @@ import com.intellect.dealstudio.jobs.OutboxService;
 public class BidService {
 
     static final String SCREEN_SETUP = "DS-BID-01";
+    static final String SCREEN_IMPORT = "DS-BID-02";
     static final String SCREEN_SCALE = "DS-BID-03";
     static final String SCREEN_WORKBENCH = "DS-BID-04";
+    static final String SCREEN_EXPERT_QUERIES = "DS-BID-06";
     static final String SCREEN_READINESS = "DS-BID-08";
     static final List<String> BID_SCREENS = List.of(SCREEN_SETUP, SCREEN_WORKBENCH, SCREEN_READINESS);
+    /** Any formal-bid screen that renders the bid picker (GET /bids), including Ask an expert (CED). */
+    static final List<String> BID_LIST_SCREENS = List.of(
+            SCREEN_SETUP, SCREEN_IMPORT, SCREEN_SCALE, SCREEN_WORKBENCH, SCREEN_EXPERT_QUERIES,
+            SCREEN_READINESS, "DS-BID-09", "DS-BID-10", "DS-BID-12", "DS-BID-13");
 
     static final Set<String> BID_STRUCTURAL = Set.of("ref", "title", "status", "productLine", "release", "totalLines",
-            "progress", "version", "sections", "signOff");
+            "progress", "version", "sections", "signOff", "oppRef");
     static final BigDecimal MAX_DAYS = new BigDecimal("100000");
     static final BigDecimal MAX_MONEY = new BigDecimal("999999999999.9999");
     static final Set<String> WRITABLE = Set.of("answer", "fit", "downgradeReason", "costDays", "costNote", "promise",
@@ -92,7 +98,7 @@ public class BidService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listBids(Caller c) {
-        policy.requireAnyScreen(BID_SCREENS, c.roles());
+        policy.requireAnyScreen(BID_LIST_SCREENS, c.roles());
         List<FieldRule> rules = policy.rules(SCREEN_SETUP, "bid");
         List<Map<String, Object>> out = new ArrayList<>();
         for (BidRow b : dao.bids()) {
@@ -797,7 +803,7 @@ public class BidService {
         return LineView.map("ref", b.bidRef(), "title", b.title(), "account", b.accountName(), "stage", b.stageCode(),
                 "productLine", b.productLine(), "release", b.release(), "status", b.status().toLowerCase(),
                 "dueAt", b.dueAt() == null ? null : b.dueAt().toString(), "scale", b.scaleName(),
-                "totalLines", b.totalLines(), "version", b.version());
+                "totalLines", b.totalLines(), "version", b.version(), "oppRef", b.oppRef());
     }
 
     /** The pending change to one line: columns, flags, events and the audit detail. */

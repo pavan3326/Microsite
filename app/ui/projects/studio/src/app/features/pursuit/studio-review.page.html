@@ -1,6 +1,5 @@
 <wc-page-header [title]="'pursuit.review.title' | transloco" [description]="'pursuit.review.intro' | transloco" />
 <section class="ps-page" data-testid="DS-STU-02">
-  <p class="ps-small">{{ 'pursuit.review.demoNotice' | transloco }}</p>
   @switch (state()) {
     @case ('loading') {
       <div class="ps-card"><wc-skeleton preset="list" [rows]="5" /></div>
@@ -14,7 +13,7 @@
       <div class="ps-row">
         <label class="ps-field" style="min-width: 280px">
           <span class="ps-eyebrow">{{ 'pursuit.review.selectRoom' | transloco }}</span>
-          <select class="ps-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+          <select class="ps-select" [disabled]="uploading()" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
             @for (r of rooms(); track r.id) {
               <option [value]="r.id">{{ r.accountName }} ({{ r.status }})</option>
             }
@@ -56,75 +55,311 @@
         }
 
         <div class="ps-grid-2">
-          <div class="ps-card">
-            <div class="ps-row">
-              <h2 class="ps-h2">{{ 'pursuit.review.guardsTitle' | transloco }}</h2>
-              <span class="ps-pill" [class.ps-pill--pass]="r.status === 'published'" [class.ps-pill--warn]="r.status !== 'published'">
-                @switch (r.status) {
-                  @case ('published') { {{ 'pursuit.review.statusPublished' | transloco }} }
-                  @case ('in_review') { {{ 'pursuit.review.statusReview' | transloco }} }
-                  @case ('returned') { {{ 'pursuit.review.statusReturned' | transloco }} }
-                  @default { {{ 'pursuit.review.statusDraft' | transloco }} }
+          <div style="display: grid; gap: var(--wc-space-5); min-width: 0;">
+            <!-- Visual Section Composer & Brand Controls (Wave 2) -->
+            <div class="ps-card" data-testid="DS-STU-02__composer">
+              <div class="ps-row">
+                <div>
+                  <h2 class="ps-h2">Microsite sections &amp; branding</h2>
+                  <p class="ps-small">Compose, reorder, and tailor prospect-facing sections, brand colours, and confidentiality rules before approval.</p>
+                </div>
+                @if (canEditDraft()) {
+                  <div class="ps-actions">
+                    <button type="button" wcButton variant="ghost" [disabled]="composing()" (click)="composeEditorial()" data-testid="DS-STU-02__ai-compose">
+                      {{ composing() ? 'Composing…' : 'AI Editorial Compose' }}
+                    </button>
+                    <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="addCustomSection()">
+                      + Add section
+                    </button>
+                    <button type="button" wcButton variant="primary" [disabled]="busy() || !dirty()" (click)="saveAuthoring()">
+                      Save changes
+                    </button>
+                  </div>
                 }
-              </span>
-            </div>
+              </div>
 
-            <div class="ps-list">
-              @for (g of r.guards; track g.id) {
-                <div class="ps-item">
-                  <div class="ps-row">
-                    <strong class="ps-h3">{{ g.label }}</strong>
-                    @if (g.status === 'pass') {
-                      <span class="ps-pill ps-pill--pass">{{ 'pursuit.review.guardPass' | transloco }}</span>
-                    } @else {
+              <!-- Symphony v8 Slide 15: Device-Frame Preview & Draft vs Published Diff Bar -->
+              <div class="ps-row" data-testid="DS-STU-02__device-bar" style="align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: 8px; background: #f6f9f7; border: 1px solid #dce5df; flex-wrap: wrap; gap: 0.5rem;">
+                <div class="ps-chips">
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'desktop'" (click)="previewDevice.set('desktop')">Desktop</button>
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'tablet'" (click)="previewDevice.set('tablet')">Tablet (768px)</button>
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'mobile'" (click)="previewDevice.set('mobile')">Mobile (390px)</button>
+                </div>
+                <button type="button" class="ps-chip" [class.ps-chip--active]="showDiff()" (click)="showDiff.set(!showDiff())">
+                  {{ showDiff() ? 'Hide Draft vs Published diff' : 'Compare Draft vs Published' }}
+                </button>
+              </div>
+              @if (showDiff()) {
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; background: #fbfcf9; border: 1px solid #dce5df; font-size: 0.82rem;">
+                  <div>
+                    <strong>Draft ({{ draftSections().length }} sections)</strong>
+                    <div class="ps-small">Brand: {{ draftPrimaryColor() }} / {{ draftAccentColor() }} · {{ dirty() ? 'Unsaved edits' : 'Saved' }}</div>
+                  </div>
+                  <div>
+                    <strong>Published ({{ r.sections?.length ?? 0 }} sections)</strong>
+                    <div class="ps-small">Status: {{ r.status }} · Share URL: {{ r.shareUrl ?? 'Not yet published' }}</div>
+                  </div>
+                </div>
+              }
+
+              <div class="ps-form-grid">
+                <label class="ps-field">
+                  <span class="ps-eyebrow">Primary brand colour</span>
+                  <div class="ps-actions">
+                    <input type="color" [disabled]="!canEditDraft()" [ngModel]="draftPrimaryColor()" (ngModelChange)="draftPrimaryColor.set($event); markDirty()" style="width: 40px; height: 38px; border: 1px solid var(--color-divider); border-radius: 6px; padding: 2px;" />
+                    <input class="ps-input" type="text" [disabled]="!canEditDraft()" [ngModel]="draftPrimaryColor()" (ngModelChange)="draftPrimaryColor.set($event); markDirty()" />
+                  </div>
+                </label>
+                <label class="ps-field">
+                  <span class="ps-eyebrow">Accent colour</span>
+                  <div class="ps-actions">
+                    <input type="color" [disabled]="!canEditDraft()" [ngModel]="draftAccentColor()" (ngModelChange)="draftAccentColor.set($event); markDirty()" style="width: 40px; height: 38px; border: 1px solid var(--color-divider); border-radius: 6px; padding: 2px;" />
+                    <input class="ps-input" type="text" [disabled]="!canEditDraft()" [ngModel]="draftAccentColor()" (ngModelChange)="draftAccentColor.set($event); markDirty()" />
+                  </div>
+                </label>
+                <label class="ps-field">
+                  <span class="ps-eyebrow">Brand monogram (2–4 chars)</span>
+                  <input class="ps-input" type="text" maxlength="4" [disabled]="!canEditDraft()" [ngModel]="draftMonogram()" (ngModelChange)="draftMonogram.set($event); markDirty()" />
+                </label>
+                <label class="ps-field">
+                  <span class="ps-eyebrow">Confidentiality gate</span>
+                  <label class="ps-check-row" style="min-height: 38px; align-items: center;">
+                    <input type="checkbox" [disabled]="!canEditDraft()" [ngModel]="draftNdaRequired()" (ngModelChange)="draftNdaRequired.set($event); markDirty()" />
+                    <span class="ps-small">Require mutual NDA before confidential downloads</span>
+                  </label>
+                </label>
+                <label class="ps-field ps-field--full">
+                  <span class="ps-eyebrow">Executive welcome note</span>
+                  <textarea class="ps-textarea" rows="2" [disabled]="!canEditDraft()" [ngModel]="draftNotes()" (ngModelChange)="draftNotes.set($event); markDirty()"></textarea>
+                </label>
+              </div>
+
+              <div class="ps-list" data-testid="DS-STU-02__section-list">
+                @for (sec of draftSections(); track sec.id; let idx = $index; let first = $first; let last = $last) {
+                  <div class="ps-item" [style.opacity]="sec.visible ? 1 : 0.65">
+                    <div class="ps-row">
                       <div class="ps-actions">
-                        <span class="ps-pill ps-pill--warn">{{ 'pursuit.review.guardAttention' | transloco }}</span>
-                        @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
-                          <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="resolveGuard(g.id)">
-                            {{ 'pursuit.review.resolveBtn' | transloco }}
-                          </button>
+                        <span class="ps-pill">{{ idx + 1 }}</span>
+                        <strong class="ps-h3">{{ sec.title }}</strong>
+                        <span class="ps-pill">{{ sec.kind }}</span>
+                        @if (!sec.visible) {
+                          <span class="ps-pill ps-pill--warn">Hidden</span>
                         }
                       </div>
+                      @if (canEditDraft()) {
+                        <div class="ps-actions">
+                          <button type="button" wcButton variant="ghost" [disabled]="first" (click)="moveSection(idx, -1)" title="Move section up">↑</button>
+                          <button type="button" wcButton variant="ghost" [disabled]="last" (click)="moveSection(idx, 1)" title="Move section down">↓</button>
+                          <button type="button" wcButton variant="ghost" (click)="updateSectionField(idx, { visible: !sec.visible })">
+                            {{ sec.visible ? 'Hide' : 'Show' }}
+                          </button>
+                          @if (draftSections().length > 1) {
+                            <button type="button" wcButton variant="ghost" (click)="removeSection(idx)">Remove</button>
+                          }
+                        </div>
+                      }
+                    </div>
+                    <div class="ps-form-grid">
+                      <label class="ps-field">
+                        <span class="ps-eyebrow">Section title</span>
+                        <input class="ps-input" type="text" [disabled]="!canEditDraft()" [ngModel]="sec.title" (ngModelChange)="updateSectionField(idx, { title: $event })" />
+                      </label>
+                      <label class="ps-field">
+                        <span class="ps-eyebrow">Visible to persona</span>
+                        <select class="ps-select" [disabled]="!canEditDraft()" [ngModel]="sec.audience" (ngModelChange)="updateSectionField(idx, { audience: $event })">
+                          @for (opt of audienceOptions; track opt.value) {
+                            <option [value]="opt.value">{{ opt.label }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label class="ps-field ps-field--full">
+                        <span class="ps-eyebrow">Headline</span>
+                        <input class="ps-input" type="text" [disabled]="!canEditDraft()" [ngModel]="sec.heading" (ngModelChange)="updateSectionField(idx, { heading: $event })" />
+                      </label>
+                      <label class="ps-field ps-field--full">
+                        <span class="ps-eyebrow">Prospect-facing narrative</span>
+                        <textarea class="ps-textarea" rows="2" [disabled]="!canEditDraft()" [ngModel]="sec.body" (ngModelChange)="updateSectionField(idx, { body: $event })"></textarea>
+                      </label>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Real Document & NDA Pack Upload (Wave 2) -->
+            <div class="ps-card" data-testid="DS-STU-02__documents">
+              <div class="ps-row">
+                <div>
+                  <h2 class="ps-h2">Microsite documents &amp; NDA pack</h2>
+                  <p class="ps-small">Files uploaded here are stored directly on this room and served only to its invited guests.</p>
+                </div>
+                <span class="ps-pill">{{ currentDocs().length }} file(s)</span>
+              </div>
+
+              @if (currentDocs().length) {
+                <div class="ps-list">
+                  @for (doc of currentDocs(); track doc.id) {
+                    <div class="ps-item">
+                      <div class="ps-row">
+                        <div>
+                          <strong class="ps-h3">{{ doc.title }}</strong>
+                          <p class="ps-small">{{ doc.fileName }} · {{ doc.sizeLabel }} · {{ doc.category }} · {{ doc.downloads }} download(s)</p>
+                        </div>
+                        <div class="ps-actions">
+                          @if (doc.requiresNda) {
+                            <span class="ps-pill ps-pill--warn">NDA gated</span>
+                          } @else {
+                            <span class="ps-pill ps-pill--pass">Open</span>
+                          }
+                          @if (canEditDraft()) {
+                            <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="removeDocument(doc.id)">Delete</button>
+                          }
+                        </div>
+                      </div>
+                      @if (doc.summary) {
+                        <p class="ps-small">{{ doc.summary }}</p>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="ps-small">No documents attached yet. Upload a proposal brief, architecture pack, or security dossier below.</p>
+              }
+
+              @if (canEditDraft()) {
+                <div class="ps-item">
+                  <strong class="ps-h3">Upload document (max 25 MB)</strong>
+                  @if (docError()) {
+                    <p class="ps-error">{{ docError() }}</p>
+                  }
+                  <div class="ps-form-grid">
+                    <label class="ps-field ps-field--full">
+                      <span class="ps-eyebrow">Choose file</span>
+                      <input #docFileInput class="ps-input" type="file" [disabled]="uploading()" (change)="onDocumentFilePicked($event)" />
+                      @if (docFileName()) {
+                        <span class="ps-small">Selected: {{ docFileName() }} ({{ docFileSizeLabel() }})</span>
+                      }
+                    </label>
+                    <label class="ps-field">
+                      <span class="ps-eyebrow">Document title</span>
+                      <input class="ps-input" type="text" placeholder="e.g. Executive Proposal Pack" [disabled]="uploading()" [ngModel]="docTitle()" (ngModelChange)="docTitle.set($event)" />
+                    </label>
+                    <label class="ps-field">
+                      <span class="ps-eyebrow">Category</span>
+                      <select class="ps-select" [disabled]="uploading()" [ngModel]="docCategory()" (ngModelChange)="docCategory.set($event)">
+                        <option value="submission">Proposal &amp; submission</option>
+                        <option value="technical">Technical architecture</option>
+                        <option value="security">Security &amp; compliance</option>
+                      </select>
+                    </label>
+                    <label class="ps-field ps-field--full">
+                      <span class="ps-eyebrow">Summary</span>
+                      <input class="ps-input" type="text" placeholder="Short description visible to guests" [disabled]="uploading()" [ngModel]="docSummary()" (ngModelChange)="docSummary.set($event)" />
+                    </label>
+                    <label class="ps-check-row ps-field--full" style="align-items: center;">
+                      <input type="checkbox" [disabled]="uploading()" [ngModel]="docRequiresNda()" (ngModelChange)="docRequiresNda.set($event)" />
+                      <span class="ps-small">Require mutual NDA signature before guests can download this file</span>
+                    </label>
+                  </div>
+                  @if (uploading()) {
+                    <div data-testid="DS-STU-02__upload-progress">
+                      <wc-progress-bar
+                        [value]="uploadPercent()"
+                        [label]="uploadProgressLabel()"
+                        [valueText]="uploadProgressValueText()"
+                        state="running"
+                      />
+                    </div>
+                  }
+                  <div class="ps-actions">
+                    <button type="button" wcButton variant="primary" [disabled]="busy() || !docFile() || !docTitle().trim()" (click)="uploadDocument()">
+                      {{ uploading() ? 'Uploading… ' + uploadPercent() + '%' : 'Upload to microsite' }}
+                    </button>
+                    @if (uploading()) {
+                      <button type="button" wcButton variant="ghost" data-testid="DS-STU-02__cancel-upload" (click)="cancelUpload()">
+                        Cancel upload
+                      </button>
                     }
                   </div>
-                  <p class="ps-small">{{ g.detail }}</p>
                 </div>
               }
             </div>
 
-            <div class="ps-actions">
-              @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
-                <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="submitForApproval()">
-                  {{ 'pursuit.review.submitBtn' | transloco }}
-                </button>
-              }
-              @if (r.access.approve && r.status === 'in_review') {
-                <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="approve()">
-                  {{ 'pursuit.review.approveBtn' | transloco }}
-                </button>
-              }
-            </div>
-
-            @if (r.access.approve && r.status === 'in_review') {
-              <div class="ps-field">
-                <textarea
-                  class="ps-textarea"
-                  [placeholder]="'pursuit.review.returnPlaceholder' | transloco"
-                  [ngModel]="returnNote()"
-                  (ngModelChange)="returnNote.set($event)"
-                ></textarea>
-                <div>
-                  <button type="button" wcButton variant="ghost" [disabled]="busy() || returnNote().trim().length < 4" (click)="returnDraft()">
-                    {{ 'pursuit.review.returnBtn' | transloco }}
-                  </button>
-                </div>
+            <!-- Pre-publish Guards & Approval Gate -->
+            <div class="ps-card">
+              <div class="ps-row">
+                <h2 class="ps-h2">{{ 'pursuit.review.guardsTitle' | transloco }}</h2>
+                <span class="ps-pill" [class.ps-pill--pass]="r.status === 'published'" [class.ps-pill--warn]="r.status !== 'published'">
+                  @switch (r.status) {
+                    @case ('published') { {{ 'pursuit.review.statusPublished' | transloco }} }
+                    @case ('in_review') { {{ 'pursuit.review.statusReview' | transloco }} }
+                    @case ('returned') { {{ 'pursuit.review.statusReturned' | transloco }} }
+                    @default { {{ 'pursuit.review.statusDraft' | transloco }} }
+                  }
+                </span>
               </div>
-            }
+
+              <div class="ps-list">
+                @for (g of r.guards; track g.id) {
+                  <div class="ps-item">
+                    <div class="ps-row">
+                      <strong class="ps-h3">{{ g.label }}</strong>
+                      @if (g.status === 'pass') {
+                        <span class="ps-pill ps-pill--pass">{{ 'pursuit.review.guardPass' | transloco }}</span>
+                      } @else {
+                        <div class="ps-actions">
+                          <span class="ps-pill ps-pill--warn">{{ 'pursuit.review.guardAttention' | transloco }}</span>
+                          @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
+                            <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="resolveGuard(g.id)">
+                              {{ 'pursuit.review.resolveBtn' | transloco }}
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                    <p class="ps-small">{{ g.detail }}</p>
+                  </div>
+                }
+              </div>
+
+              <div class="ps-actions">
+                @if (r.access.edit && (r.status === 'draft' || r.status === 'returned')) {
+                  <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed() || dirty()" (click)="submitForApproval()">
+                    {{ 'pursuit.review.submitBtn' | transloco }}
+                  </button>
+                }
+                @if (r.access.approve && r.status === 'in_review') {
+                  <button type="button" wcButton variant="primary" [disabled]="busy() || !allGuardsPassed()" (click)="approve()">
+                    {{ 'pursuit.review.approveBtn' | transloco }}
+                  </button>
+                }
+              </div>
+              @if (dirty() && canEditDraft()) {
+                <p class="ps-small">Save your section or branding changes before submitting for approval.</p>
+              }
+
+              @if (r.access.approve && r.status === 'in_review') {
+                <div class="ps-field">
+                  <textarea
+                    class="ps-textarea"
+                    [placeholder]="'pursuit.review.returnPlaceholder' | transloco"
+                    [ngModel]="returnNote()"
+                    (ngModelChange)="returnNote.set($event)"
+                  ></textarea>
+                  <div>
+                    <button type="button" wcButton variant="ghost" [disabled]="busy() || returnNote().trim().length < 4" (click)="returnDraft()">
+                      {{ 'pursuit.review.returnBtn' | transloco }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
 
-          <aside class="ps-card">
+          <!-- Live Pre-Approval Branded Prospect Preview -->
+          <aside class="ps-card" style="position: sticky; top: var(--wc-space-4);" data-testid="DS-STU-02__preview">
             <h2 class="ps-h2">{{ 'pursuit.review.previewTitle' | transloco }}</h2>
-            <p class="ps-small">{{ 'pursuit.review.previewIntro' | transloco }}</p>
+            <p class="ps-small">Live prospect preview reflecting your current brand colours, monogram, visible section order, and persona filter.</p>
 
             <div class="ps-chips">
               @for (role of roles; track role.code) {
@@ -140,9 +375,9 @@
             </div>
 
             <div class="ps-preview-card">
-              <div class="ps-preview-card__head" [style.background]="r.primaryColor">
+              <div class="ps-preview-card__head" [style.background]="draftPrimaryColor()">
                 <div style="display: flex; align-items: center; gap: 10px">
-                  <span class="ps-monogram" [style.background]="r.accentColor">{{ r.monogram }}</span>
+                  <span class="ps-monogram" [style.background]="draftAccentColor()">{{ draftMonogram() }}</span>
                   <div>
                     <strong>{{ r.accountName }}</strong>
                     <div style="font-size: 0.75rem; opacity: 0.85">{{ r.templateName }}</div>
@@ -150,11 +385,47 @@
                 </div>
               </div>
               <div class="ps-preview-card__body">
+                @if (draftNotes()) {
+                  <p class="ps-small" style="border-left: 3px solid; padding-left: 10px;" [style.border-color]="draftAccentColor()">{{ draftNotes() }}</p>
+                }
+                <p class="ps-eyebrow">Authored sections visible to {{ previewRole() }} ({{ previewSections().length }})</p>
                 <div class="ps-list">
-                  @for (pg of previewPages(); track pg) {
+                  @for (sec of previewSections(); track sec.id) {
                     <div class="ps-item">
-                      <span class="ps-body">{{ pg }}</span>
+                      <strong class="ps-h3">{{ sec.title }}</strong>
+                      @if (sec.heading) {
+                        <p class="ps-body">{{ sec.heading }}</p>
+                      }
+                      @if (sec.body) {
+                        <p class="ps-small">{{ sec.body }}</p>
+                      }
                     </div>
+                  }
+                  @if (!previewSections().length) {
+                    <p class="ps-small">No authored sections are currently visible to {{ previewRole() }}.</p>
+                  }
+                </div>
+
+                @if (currentDocs().length) {
+                  <p class="ps-eyebrow" style="margin-top: 8px;">Attached documents ({{ currentDocs().length }})</p>
+                  <div class="ps-list">
+                    @for (doc of currentDocs(); track doc.id) {
+                      <div class="ps-item">
+                        <div class="ps-row">
+                          <span class="ps-body">{{ doc.title }}</span>
+                          <span class="ps-pill" [class.ps-pill--warn]="doc.requiresNda" [class.ps-pill--pass]="!doc.requiresNda">
+                            {{ doc.requiresNda ? 'NDA' : 'Open' }}
+                          </span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <p class="ps-eyebrow" style="margin-top: 8px;">Deal Room navigation for {{ previewRole() }}</p>
+                <div class="ps-chips">
+                  @for (pg of previewPages(); track pg) {
+                    <span class="ps-pill">{{ pg }}</span>
                   }
                 </div>
               </div>

@@ -2,7 +2,10 @@
   "sandbox": {
     "common": {
       "loadError": "We could not load the sandbox workspace.",
-      "saveError": "We could not save this lifecycle change."
+      "saveError": "We could not save this lifecycle change.",
+      "conflictTitle": "Version conflict",
+      "conflictBody": "This sandbox request was updated in another session. Reload the latest state before saving again.",
+      "reloadLatest": "Reload latest"
     },
     "request": {
       "title": "Sandbox request",

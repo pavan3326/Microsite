@@ -18,6 +18,7 @@ export const DS_DSK_03_POLICY: WcScreenFieldPolicy = {
       "rules": {
         "COM": "E",
         "BUH": "R",
+        "FAP": "R",
         "SEL": "R"
       }
     },
@@ -29,10 +30,11 @@ export const DS_DSK_03_POLICY: WcScreenFieldPolicy = {
       "holds": "Approve or reject with a durable decision note at the authorized threshold",
       "input": "Action and text area",
       "dataType": "Code and text",
-      "values": "Approve, reject; executive tier remains pending without configured authority",
+      "values": "Approve, reject; business-unit tier by BUH, executive tier by FAP",
       "mandatory": "Yes",
       "rules": {
         "BUH": "E",
+        "FAP": "E",
         "COM": "R",
         "SEL": "R"
       }
@@ -50,6 +52,7 @@ export const DS_DSK_03_POLICY: WcScreenFieldPolicy = {
       "rules": {
         "COM": "R",
         "BUH": "R",
+        "FAP": "R",
         "SEL": "R"
       }
     }

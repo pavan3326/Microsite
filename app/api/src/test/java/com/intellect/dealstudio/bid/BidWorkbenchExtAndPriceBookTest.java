@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.commercial.CommercialTestData;
 
 /** End-to-end integration tests for Task #12: DS-BID-06/08/09/10/12/13, DS-DSK-01 Price Book, and DS-LDR-03 Pilot Measures. */
 @SpringBootTest
@@ -36,9 +37,9 @@ class BidWorkbenchExtAndPriceBookTest {
 
     @BeforeEach
     void clean() {
-        // The price book still lives in a workflow document; the bid extras live in their own tables (9 Dec 2026).
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
         BidWorkbenchExtTestData.reset(jdbc);
+        CommercialTestData.reset(jdbc);
     }
 
     @Test

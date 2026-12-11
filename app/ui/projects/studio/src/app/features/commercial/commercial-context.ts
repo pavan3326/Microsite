@@ -33,3 +33,16 @@ export function commercialProblemText(err: unknown, fallback: string): string {
   }
   return fallback;
 }
+export function isConflictError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as {
+    status?: number;
+    isConflict?: boolean;
+    fieldErrors?: readonly { code?: string }[];
+    error?: { errors?: readonly { code?: string }[] };
+  };
+  if (e.isConflict === true || e.status === 412) return true;
+  if (Array.isArray(e.fieldErrors) && e.fieldErrors.some((item) => item?.code === 'VERSION-STALE')) return true;
+  if (Array.isArray(e.error?.errors) && e.error.errors.some((item) => item?.code === 'VERSION-STALE')) return true;
+  return false;
+}

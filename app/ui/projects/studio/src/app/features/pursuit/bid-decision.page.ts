@@ -10,11 +10,12 @@ import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { OfflineUploadPanel } from '../../shared/offline-upload-panel.component';
 import { problemText, pursuitContext } from './pursuit-context';
 
 @Component({
   selector: 'ds-bid-decision',
-  imports: [FormsModule, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState],
+  imports: [FormsModule, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, OfflineUploadPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./pursuit.scss'],
   templateUrl: './bid-decision.page.html',

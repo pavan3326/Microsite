@@ -1388,6 +1388,10 @@ export const DS_SCREENS: readonly DsScreen[] = [
         "mode": "review",
         "purpose": "Approve or reject with a reason"
       },
+      "FAP": {
+        "mode": "review",
+        "purpose": "Approve or reject executive-tier discounts with a reason"
+      },
       "SEL": {
         "mode": "read",
         "purpose": "See the decision"

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { CommercialApi } from '@wc/api/lib/domains/commercial/commercial.api';
+import { CommercialApi, CommercialRoomSummary } from '@wc/api/lib/domains/commercial/commercial.api';
 import { SandboxApi } from '@wc/api/lib/domains/sandbox/sandbox.api';
 import type { SandboxRequest } from '@wc/api/lib/domains/sandbox/sandbox.models';
 import type { FeatureBoard, InfrastructurePlan, Room } from '@wc/api/lib/domains/room/room.models';
@@ -27,6 +27,8 @@ export class SandboxRequestPage {
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly error = signal('');
   protected readonly notice = signal('');
+  protected readonly rooms = signal<readonly CommercialRoomSummary[]>([]);
+  protected readonly selectedRoomId = signal('RM-AH-2027');
   protected readonly room = signal<Room | null>(null);
   protected readonly board = signal<FeatureBoard | null>(null);
   protected readonly infra = signal<InfrastructurePlan | null>(null);
@@ -38,15 +40,26 @@ export class SandboxRequestPage {
   protected readonly created = signal<SandboxRequest | null>(null);
   constructor() { void this.load(); }
   protected get canRequest(): boolean { return this.ctx.hasRole('SEL'); }
-  protected async load(): Promise<void> {
+  protected async load(roomId?: string): Promise<void> {
     this.state.set('loading'); this.error.set('');
     try {
-      const scope = await firstValueFrom(this.commercial.roomScope('RM-AH-2027'));
+      const list = this.rooms().length
+        ? { items: this.rooms() }
+        : await firstValueFrom(this.commercial.listRooms()).catch(() => ({ items: [] as CommercialRoomSummary[] }));
+      this.rooms.set(list.items);
+      const targetId = roomId ?? (list.items.some((r) => r.roomId === this.selectedRoomId()) ? this.selectedRoomId() : (list.items[0]?.roomId ?? 'RM-AH-2027'));
+      this.selectedRoomId.set(targetId);
+      const scope = await firstValueFrom(this.commercial.roomScope(targetId));
       this.room.set(scope.room);
       this.board.set(scope.board);
       this.infra.set(scope.infrastructure);
+      if (scope.room?.bank) this.entities.set(scope.room.bank);
       this.state.set('ready');
     } catch (e) { this.error.set(commercialProblemText(e, this.i18n.translate('sandbox.common.loadError'))); this.state.set('error'); }
+  }
+  protected onRoomChange(roomId: string): void {
+    this.created.set(null);
+    void this.load(roomId);
   }
   protected get selectedNames(): string[] {
     const board = this.board();

@@ -45,6 +45,10 @@ import { BidApi } from '@wc/api/lib/domains/bid/bid.api';
 import type { Bid, BidLine, BidLineUpdate, BidScale, Fit } from '@wc/api/lib/domains/bid/bid.models';
 import { FITS } from '@wc/api/lib/domains/bid/bid.models';
 import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
+import { LibraryApi } from '@wc/api/lib/domains/library/library.api';
+import type { AnswerMatch } from '@wc/api/lib/domains/library/library.models';
+import { BidLifecycleBar } from '../bid-setup/bid-lifecycle-bar.component';
+import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcIcon } from '@wc/ui/lib/core/icon.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
@@ -107,7 +111,7 @@ const LANE_ICONS = { needs: LucideInbox, held: LucideHourglass, costs: LucideCoi
  */
 @Component({
   selector: 'ds-workbench',
-  imports: [FormsModule, NgTemplateOutlet, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcSegmented, WcFieldPolicyDirective, WorkbenchGrid],
+  imports: [FormsModule, NgTemplateOutlet, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcSegmented, WcFieldPolicyDirective, WorkbenchGrid, BidLifecycleBar, OpportunityContextBar],
   providers: [provideWcFieldPolicy(DS_BID_04_POLICY)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workbench.page.html',
@@ -116,6 +120,7 @@ const LANE_ICONS = { needs: LucideInbox, held: LucideHourglass, costs: LucideCoi
 })
 export class WorkbenchPage {
   private readonly api = inject(BidApi);
+  private readonly library = inject(LibraryApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly session = inject(WcSessionService);
@@ -222,6 +227,20 @@ export class WorkbenchPage {
     const c = this.current();
     return c ? fourEyesOf(c, this.me().login) : null;
   });
+  /** Wave 3: four-eyes sign-off queue summary across the whole bid. */
+  protected readonly signoffQueue = computed(() => {
+    const login = this.me().login;
+    const all = this.lines().filter((l) => l.status === 'signoff');
+    const mine = all.filter((l) => l.holder?.login === login && !fourEyesOf(l, login));
+    const others = all.filter((l) => !mine.includes(l));
+    return { total: all.length, mine, others };
+  });
+  /** Wave 3: inline approved library reuse state for the active line. */
+  protected readonly libraryOpen = signal(false);
+  protected readonly libraryQuery = signal('');
+  protected readonly libraryLoading = signal(false);
+  protected readonly libraryMatches = signal<readonly AnswerMatch[]>([]);
+  protected readonly libraryError = signal('');
   /** On a phone the list and the line are two views; this is which one shows. */
   /** A link that names a line (an alert, a colleague's link) opens on that line, not on the list. */
   protected readonly phoneLine = signal(!!this.route.snapshot.queryParamMap.get('line'));
@@ -258,6 +277,10 @@ export class WorkbenchPage {
         this.daysInput.set('');
         this.releaseInput.set(Object.keys(this.scale()?.releases ?? {})[0] ?? '');
         this.escArmed = false;
+        this.libraryOpen.set(false);
+        this.libraryMatches.set([]);
+        this.libraryQuery.set('');
+        this.libraryError.set('');
       });
     });
     // Leaving the page inside the undo window keeps the person's decision: send it now.
@@ -793,6 +816,63 @@ export class WorkbenchPage {
 
   protected releaseDate(release: string | undefined): string {
     return (release && this.scale()?.releases[release]) || '';
+  }
+
+  protected readonly lifecycleStatus = computed(() => {
+    const f = this.figures();
+    if (!f.total) return '';
+    return f.toClear === 0
+      ? `${f.approved}/${f.total} approved · Ready for submission`
+      : `${f.approved}/${f.total} approved · ${f.toClear} to clear`;
+  });
+
+  protected jumpToSignoff(): void {
+    const q = this.signoffQueue();
+    const target = q.mine[0] ?? q.others[0];
+    if (!target) return;
+    this.setParams({ lane: this.laneFor(target), line: target.ref, view: 'focus' });
+    this.phoneLine.set(true);
+  }
+
+  protected async openLibraryReuse(): Promise<void> {
+    if (this.libraryOpen()) {
+      this.libraryOpen.set(false);
+      return;
+    }
+    this.libraryOpen.set(true);
+    await this.searchLibrary();
+  }
+
+  protected async searchLibrary(): Promise<void> {
+    const l = this.current();
+    if (!l) return;
+    this.libraryLoading.set(true);
+    this.libraryError.set('');
+    try {
+      const q = this.libraryQuery().trim();
+      const res = await firstValueFrom(
+        this.library.findAnswers(q ? { q, limit: 5 } : { bidRef: this.bidRef(), lineRef: l.ref, limit: 5 }),
+      );
+      this.libraryMatches.set(res.items ?? []);
+    } catch (e) {
+      this.libraryMatches.set([]);
+      this.libraryError.set(problemText(e, 'Could not search the approved answer library.'));
+    } finally {
+      this.libraryLoading.set(false);
+    }
+  }
+
+  protected async applyLibraryAnswer(match: AnswerMatch): Promise<void> {
+    const l = this.current();
+    if (!l || !edits(l, 'answer') || this.busy() || !match.usable.ok) return;
+    await this.run(l, async () => {
+      const used = await firstValueFrom(this.library.useAnswer(match.ref, { bidRef: this.bidRef(), lineRef: l.ref }));
+      const next = await firstValueFrom(this.api.updateLine(this.bidRef(), l.ref, l.version, { answer: used.answerText }));
+      this.replace(next);
+      this.editing.set(false);
+      this.libraryOpen.set(false);
+      this.toast.show({ tone: 'success', message: `Applied approved library answer ${match.ref} to ${l.ref}.` });
+    });
   }
 
   /** A release in plain words (fix 16): "Jun 2027", or "26.3" when its month is not known. */

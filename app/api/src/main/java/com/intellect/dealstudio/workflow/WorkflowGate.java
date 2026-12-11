@@ -24,6 +24,11 @@ public class WorkflowGate {
         return caller.roles();
     }
 
+    public Set<String> requireAny(Caller caller, String... screens) {
+        policy.requireAnyScreen(List.of(screens), caller.roles());
+        return caller.roles();
+    }
+
     public void role(Caller caller, String... allowed) {
         if (Arrays.stream(allowed).noneMatch(caller.roles()::contains))
             throw new ApiException(ErrorCode.ACCESS_ROLE, "Your role cannot perform this action.");

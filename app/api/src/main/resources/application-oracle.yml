@@ -17,3 +17,37 @@ dealstudio:
     # Demo sign-in, stated on purpose for this pilot schema, which holds only demo people.
     # Set to oidc before any real person or real bid is loaded here.
     mode: demo
+  storage:
+    # Shared object storage so uploaded proposals and security packs survive multi-instance
+    # Oracle/Kubernetes deployments. Uses OCI Object Storage's S3-compatible API (mode: s3 or oci).
+    # Supply endpoint, bucket, region, and customer secret key credentials via environment variables
+    # or the secrets file — never commit credentials here.
+    #
+    # Required environment variables when mode=s3 (or oci):
+    #   DEALSTUDIO_STORAGE_S3_ENDPOINT   e.g. https://<namespace>.compat.objectstorage.<region>.oraclecloud.com
+    #   DEALSTUDIO_STORAGE_S3_REGION     e.g. us-ashburn-1, uk-london-1, ap-mumbai-1
+    #   DEALSTUDIO_STORAGE_S3_BUCKET     target OCI Object Storage bucket name
+    #   DEALSTUDIO_STORAGE_S3_ACCESS_KEY OCI Customer Secret Key access key ID
+    #   DEALSTUDIO_STORAGE_S3_SECRET_KEY OCI Customer Secret Key secret value
+    # Optional environment variables:
+    #   DEALSTUDIO_STORAGE_S3_KEY_PREFIX     namespace prefix inside the bucket (default: dealstudio)
+    #   DEALSTUDIO_STORAGE_S3_PATH_STYLE     keep true for OCI Object Storage S3-compat (default: true)
+    #   DEALSTUDIO_STORAGE_S3_SESSION_TOKEN  temporary STS session token if using ephemeral credentials
+    #   DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES multipart chunk size in bytes (default: 5242880 = 5 MiB)
+    #   DEALSTUDIO_STORAGE_S3_READINESS_TIMEOUT_SECONDS HEAD bucket readiness timeout in seconds (default: 5)
+    #   DEALSTUDIO_STORAGE_S3_VERIFY_ON_STARTUP set true to fail fast on startup if HEAD bucket fails (default: false)
+    #
+    # Readiness probes (/health/ready) run a lightweight signed HEAD bucket check before traffic is routed.
+    mode: ${DEALSTUDIO_STORAGE_MODE:s3}
+    s3:
+      endpoint: ${DEALSTUDIO_STORAGE_S3_ENDPOINT:}
+      region: ${DEALSTUDIO_STORAGE_S3_REGION:us-ashburn-1}
+      bucket: ${DEALSTUDIO_STORAGE_S3_BUCKET:}
+      key-prefix: ${DEALSTUDIO_STORAGE_S3_KEY_PREFIX:dealstudio}
+      path-style-access: ${DEALSTUDIO_STORAGE_S3_PATH_STYLE:true}
+      access-key: ${DEALSTUDIO_STORAGE_S3_ACCESS_KEY:}
+      secret-key: ${DEALSTUDIO_STORAGE_S3_SECRET_KEY:}
+      session-token: ${DEALSTUDIO_STORAGE_S3_SESSION_TOKEN:}
+      part-size-bytes: ${DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES:5242880}
+      readiness-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_READINESS_TIMEOUT_SECONDS:5}
+      verify-on-startup: ${DEALSTUDIO_STORAGE_S3_VERIFY_ON_STARTUP:false}

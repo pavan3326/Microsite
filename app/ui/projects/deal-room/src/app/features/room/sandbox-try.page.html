@@ -1,81 +1,35 @@
-<wc-page-header [title]="'room.sandboxTry.title' | transloco" [description]="'room.sandboxTry.intro' | transloco" />
+<wc-page-header [title]="'room.sandboxTry.title' | transloco" description="Interactive sandbox provisioning is a planned integration and is not yet connected in this release." />
 <section class="dr-page" data-testid="DR-ROOM-13">
   <dr-section-tabs [current]="ROOM.sandboxTry" />
 
-  @switch (state()) {
-    @case ('loading') {
-      <div class="dr-card"><wc-skeleton preset="list" [rows]="5" /></div>
-    }
-    @case ('error') {
-      <wc-state variant="error" [heading]="'room.common.loadFailed' | transloco" [body]="'room.common.loadFailedBody' | transloco">
-        <button type="button" wcButton variant="primary" (click)="load()">{{ 'room.common.retry' | transloco }}</button>
-      </wc-state>
-    }
-    @case ('ready') {
-      @if (sandbox(); as s) {
-        @if (s.lastLaunch; as last) {
-          <wc-banner
-            tone="success"
-            [title]="'room.sandboxTry.lastLaunch' | transloco : { role: last.roleTitle, name: last.by, date: (last.at | wcDateTime) }"
-          />
-        }
+  <wc-banner
+    tone="info"
+    title="Planned integration — live sandbox not connected"
+    body="Self-service sandbox environments are not provisioned from this room yet. Request a guided demo below and your Intellect deal team will arrange a live walkthrough."
+    data-testid="DR-ROOM-13__planned-notice"
+  />
 
-        <article class="dr-card dr-env-bar">
-          <div>
-            <p class="dr-eyebrow">{{ 'room.sandboxTry.envLabel' | transloco }}</p>
-            <p class="dr-body"><strong>{{ s.environmentUrl }}</strong></p>
-          </div>
-          <div>
-            <p class="dr-eyebrow">{{ 'room.sandboxTry.regionLabel' | transloco }}</p>
-            <p class="dr-body">{{ s.region }}</p>
-          </div>
-          <div>
-            <p class="dr-eyebrow">{{ 'room.sandboxTry.brandLabel' | transloco }}</p>
-            <p class="dr-body">
-              <i class="dr-swatch" [style.background]="s.brandApplied.primaryColor"></i>
-              {{ s.brandApplied.bankName }}
-            </p>
-          </div>
-        </article>
-
-        <h2 class="dr-h2">{{ 'room.sandboxTry.rolesTitle' | transloco }}</h2>
-
-        <div class="dr-role-grid">
-          @for (role of s.roles; track role.id) {
-            <article class="dr-card dr-role-card">
-              <div class="dr-role-head">
-                <h3 class="dr-h3">{{ role.title }}</h3>
-                <span class="dr-planned">
-                  {{ (role.audience === 'technical' ? 'room.sandboxTry.technicalTag' : 'room.sandboxTry.businessTag') | transloco }}
-                </span>
-              </div>
-              <p class="dr-body">{{ role.summary }}</p>
-              <p class="dr-small">{{ 'room.sandboxTry.loginLabel' | transloco }}: <strong>{{ role.loginHint }}</strong></p>
-
-              <div class="dr-walkthrough">
-                <p class="dr-eyebrow">{{ 'room.sandboxTry.walkthroughTitle' | transloco }}</p>
-                <ol class="dr-walk-list">
-                  @for (step of role.walkthrough; track step) {
-                    <li class="dr-small">{{ step }}</li>
-                  }
-                </ol>
-              </div>
-
-              <div class="dr-role-foot">
-                <button
-                  type="button"
-                  wcButton
-                  variant="primary"
-                  [disabled]="s.access.launch !== 'edit' || launching() === role.id"
-                  (click)="launch(role)"
-                >
-                  {{ 'room.sandboxTry.launch' | transloco }}
-                </button>
-              </div>
-            </article>
-          }
-        </div>
+  <article class="dr-card" style="display: grid; gap: 1rem; max-width: 720px;">
+    <p class="dr-eyebrow">Planned integration</p>
+    <h2 class="dr-h2">Request a guided live walkthrough</h2>
+    <p class="dr-body">
+      Instead of a self-service sandbox, your deal team can walk you through the agreed journeys, architecture, and
+      capability scope in a live session tailored to your team.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+      <button
+        type="button"
+        wcButton
+        variant="primary"
+        [disabled]="requesting() || requested()"
+        (click)="requestGuidedDemo()"
+        data-testid="DR-ROOM-13__ask-demo"
+      >
+        {{ requested() ? 'Guided demo requested' : (requesting() ? 'Sending request…' : 'Ask for a guided demo') }}
+      </button>
+      @if (ctx.canOpen(ROOM.questions)) {
+        <a class="dr-action-link dr-focus" [routerLink]="ctx.route(ROOM.questions)">Open Questions</a>
       }
-    }
-  }
+    </div>
+  </article>
 </section>

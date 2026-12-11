@@ -25,6 +25,11 @@ public class CommercialController {
         this.rooms = rooms;
     }
 
+    @GetMapping("/rooms")
+    public Map<String, Object> listRooms(Caller caller) {
+        return service.listRooms(caller);
+    }
+
     @GetMapping("/room-scope/{roomId}")
     public Map<String, Object> roomScope(Caller caller, @PathVariable String roomId) {
         service.authorizeRoomScope(caller, roomId);
@@ -99,6 +104,14 @@ public class CommercialController {
             @RequestBody Map<String, Object> body) {
         Map<String, Object> result = service.addRedline(caller, proposalId, ifMatch, body);
         return ResponseEntity.status(201).eTag(String.valueOf(result.get("version"))).body(result);
+    }
+
+    @PostMapping("/proposals/{proposalId}/redlines/{redlineId}/actions/{decision}")
+    public ResponseEntity<Map<String, Object>> resolveRedline(Caller caller, @PathVariable String proposalId,
+            @PathVariable String redlineId, @PathVariable String decision,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestBody(required = false) Map<String, Object> body) {
+        return withEtag(service.resolveRedline(caller, proposalId, redlineId, decision, ifMatch, body == null ? Map.of() : body));
     }
 
     private static ResponseEntity<Map<String, Object>> withEtag(Map<String, Object> result) {

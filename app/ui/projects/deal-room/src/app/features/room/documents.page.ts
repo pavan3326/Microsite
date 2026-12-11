@@ -83,8 +83,9 @@ export class DocumentsPage {
     if (this.busy()) return;
     this.busy.set(true);
     try {
-      const file = await firstValueFrom(this.api.downloadDocument(this.ctx.roomId(), doc.id));
-      this.triggerBrowserDownload(file.fileName, file.contentSummary);
+      const streamed = await firstValueFrom(this.api.downloadDocumentStream(this.ctx.roomId(), doc.id));
+      const fileName = streamed.fileName || doc.fileName;
+      this.triggerBlobDownload(fileName, streamed.blob);
       const current = this.room();
       if (current) {
         this.room.set({
@@ -92,17 +93,31 @@ export class DocumentsPage {
           items: current.items.map((item) => (item.id === doc.id ? { ...item, downloads: item.downloads + 1 } : item)),
         });
       }
-      this.toast.show({ tone: 'success', message: this.i18n.translate('room.documents.downloaded', { name: file.fileName }) });
+      this.toast.show({ tone: 'success', message: this.i18n.translate('room.documents.downloaded', { name: fileName }) });
     } catch (e) {
-      this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('room.documents.failed')) });
+      const msg = await this.errorMessage(e);
+      this.toast.show({ tone: 'error', message: msg });
     } finally {
       this.busy.set(false);
     }
   }
 
-  private triggerBrowserDownload(fileName: string, content: string): void {
+  private async errorMessage(e: unknown): Promise<string> {
+    const fallback = this.i18n.translate('room.documents.failed');
+    if (e && typeof e === 'object' && 'error' in e && (e as { error?: unknown }).error instanceof Blob) {
+      try {
+        const text = await ((e as { error: Blob }).error).text();
+        const parsed = JSON.parse(text) as { detail?: string };
+        if (parsed?.detail) return parsed.detail;
+      } catch {
+        // fall through to standard problemText
+      }
+    }
+    return problemText(e, fallback);
+  }
+
+  private triggerBlobDownload(fileName: string, blob: Blob): void {
     try {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
