@@ -437,6 +437,100 @@ class S3DocumentObjectStorageTest {
                 .hasMessageContaining("dealstudio.storage.s3.bucket");
     }
 
+    @Test
+    void headBucketCheckReportsHealthyOn200() {
+        S3DocumentObjectStorage storage = newStorage(16 * 1024, "dealstudio/prod", null);
+
+        DocumentObjectStorage.StorageHealth health = storage.checkHealth();
+
+        assertThat(health.healthy()).isTrue();
+        assertThat(health.mode()).isEqualTo("s3");
+        assertThat(s3Server.requestCounts.get("HEAD").get()).isEqualTo(1);
+        assertThat(s3Server.lastHeadPath).isEqualTo("/dealstudio-bucket");
+        assertThat(s3Server.lastAuthHeader)
+                .startsWith("AWS4-HMAC-SHA256 Credential=oci-access-key/20261211/us-ashburn-1/s3/aws4_request");
+    }
+
+    @Test
+    void headBucketCheckReportsDownOn403ForbiddenWithoutRetrying() {
+        s3Server.enqueueOverride("HEAD", new ScriptedResponse(403, null, ""));
+        S3DocumentObjectStorage storage = newStorage(16 * 1024, "dealstudio/prod", null);
+
+        DocumentObjectStorage.StorageHealth health = storage.checkHealth();
+
+        assertThat(health.healthy()).isFalse();
+        assertThat(health.mode()).isEqualTo("s3");
+        assertThat(health.detail()).contains("403");
+        assertThat(s3Server.requestCounts.get("HEAD").get()).isEqualTo(1);
+    }
+
+    @Test
+    void headBucketCheckReportsDownOn404NotFound() {
+        s3Server.enqueueOverride("HEAD", new ScriptedResponse(404, null, ""));
+        S3DocumentObjectStorage storage = newStorage(16 * 1024, "", null);
+
+        DocumentObjectStorage.StorageHealth health = storage.checkHealth();
+
+        assertThat(health.healthy()).isFalse();
+        assertThat(health.mode()).isEqualTo("s3");
+        assertThat(health.detail()).contains("404");
+        assertThat(s3Server.requestCounts.get("HEAD").get()).isEqualTo(1);
+    }
+
+    @Test
+    void headBucketCheckReportsDownWhenEndpointUnreachable() throws IOException {
+        MockS3Server stopped = new MockS3Server();
+        String deadEndpoint = stopped.endpointUrl();
+        stopped.close();
+
+        DocumentStorageProperties.S3 cfg = baseS3Config(16 * 1024, "", null);
+        cfg.setEndpoint(deadEndpoint);
+        cfg.setReadinessTimeoutSeconds(2);
+        S3DocumentObjectStorage storage = new S3DocumentObjectStorage(cfg, FIXED_CLOCK);
+
+        DocumentObjectStorage.StorageHealth health = storage.checkHealth();
+
+        assertThat(health.healthy()).isFalse();
+        assertThat(health.mode()).isEqualTo("s3");
+        assertThat(health.detail()).isEqualTo("Storage endpoint unreachable");
+    }
+
+    @Test
+    void storageConfigVerifyOnStartupFailsFastWhenBucketInaccessible() throws IOException {
+        StorageConfig config = new StorageConfig();
+
+        // Default verifyOnStartup=false does not issue a HEAD probe on bean creation.
+        DocumentStorageProperties defaultProps = new DocumentStorageProperties();
+        defaultProps.setMode("s3");
+        defaultProps.setS3(baseS3Config(5 * 1024 * 1024, "", null));
+        config.documentObjectStorage(defaultProps, FIXED_CLOCK);
+        assertThat(s3Server.requestCounts.getOrDefault("HEAD", new AtomicInteger()).get()).isZero();
+
+        // verifyOnStartup=true succeeds when HEAD returns 200.
+        DocumentStorageProperties verifiedProps = new DocumentStorageProperties();
+        verifiedProps.setMode("oci");
+        verifiedProps.setS3(baseS3Config(5 * 1024 * 1024, "", null));
+        verifiedProps.getS3().setVerifyOnStartup(true);
+        assertThat(config.documentObjectStorage(verifiedProps, FIXED_CLOCK))
+                .isInstanceOf(S3DocumentObjectStorage.class);
+        assertThat(s3Server.requestCounts.get("HEAD").get()).isEqualTo(1);
+
+        // verifyOnStartup=true fails fast when HEAD returns 403.
+        s3Server.enqueueOverride("HEAD", new ScriptedResponse(403, null, ""));
+        assertThatThrownBy(() -> config.documentObjectStorage(verifiedProps, FIXED_CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("403");
+
+        // verifyOnStartup=true fails fast when endpoint is unreachable.
+        MockS3Server stopped = new MockS3Server();
+        String deadEndpoint = stopped.endpointUrl();
+        stopped.close();
+        verifiedProps.getS3().setEndpoint(deadEndpoint);
+        assertThatThrownBy(() -> config.documentObjectStorage(verifiedProps, FIXED_CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("unreachable");
+    }
+
     private S3DocumentObjectStorage newStorage(int partSizeBytes, String prefix, String sessionToken) {
         return new S3DocumentObjectStorage(baseS3Config(partSizeBytes, prefix, sessionToken), FIXED_CLOCK);
     }
@@ -548,6 +642,8 @@ class S3DocumentObjectStorageTest {
 
         volatile String lastAuthHeader;
         volatile String lastSecurityToken;
+        volatile String lastHeadPath;
+        volatile int headBucketStatus = 200;
         volatile int failOnPartNumber = -1;
         volatile boolean returnXmlErrorOnComplete = false;
         volatile int listPageSize = 1000;
@@ -744,6 +840,22 @@ class S3DocumentObjectStorageTest {
                          InputStream in = new ByteArrayInputStream(data)) {
                         in.transferTo(out);
                     }
+                    return;
+                }
+
+                if ("HEAD".equals(method)) {
+                    requestCounts.computeIfAbsent("HEAD", k -> new AtomicInteger()).incrementAndGet();
+                    lastHeadPath = path;
+                    Queue<ScriptedResponse> scripted = methodOverrides.get("HEAD");
+                    int status = headBucketStatus;
+                    if (scripted != null) {
+                        ScriptedResponse next = scripted.poll();
+                        if (next != null) {
+                            status = next.status();
+                        }
+                    }
+                    ex.sendResponseHeaders(status, -1);
+                    ex.close();
                     return;
                 }
 

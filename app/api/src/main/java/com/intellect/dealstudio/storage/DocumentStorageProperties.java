@@ -83,6 +83,10 @@ public class DocumentStorageProperties {
         private int partSizeBytes = 5 * 1024 * 1024;
         private int connectTimeoutSeconds = 15;
         private int requestTimeoutSeconds = 120;
+        /** Timeout in seconds for lightweight HEAD bucket readiness checks. */
+        private int readinessTimeoutSeconds = 5;
+        /** When true, verify bucket connectivity with a signed HEAD bucket request during application startup. */
+        private boolean verifyOnStartup = false;
         /** Maximum retry attempts after an initial transient failure on idempotent requests (0 disables retries). */
         private int maxRetryAttempts = 3;
         /** Initial exponential backoff delay in milliseconds before the first retry. */
@@ -176,6 +180,22 @@ public class DocumentStorageProperties {
 
         public void setRequestTimeoutSeconds(int requestTimeoutSeconds) {
             this.requestTimeoutSeconds = requestTimeoutSeconds;
+        }
+
+        public int getReadinessTimeoutSeconds() {
+            return readinessTimeoutSeconds;
+        }
+
+        public void setReadinessTimeoutSeconds(int readinessTimeoutSeconds) {
+            this.readinessTimeoutSeconds = readinessTimeoutSeconds;
+        }
+
+        public boolean isVerifyOnStartup() {
+            return verifyOnStartup;
+        }
+
+        public void setVerifyOnStartup(boolean verifyOnStartup) {
+            this.verifyOnStartup = verifyOnStartup;
         }
 
         public int getMaxRetryAttempts() {

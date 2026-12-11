@@ -170,6 +170,27 @@ public class LocalDocumentObjectStorage implements DocumentObjectStorage {
         return results;
     }
 
+    @Override
+    public StorageHealth checkHealth() {
+        if (Files.exists(rootDir)) {
+            if (!Files.isDirectory(rootDir)) {
+                return StorageHealth.down("local", "Local storage path is not a directory");
+            }
+            if (!Files.isWritable(rootDir)) {
+                return StorageHealth.down("local", "Local storage directory is not writable");
+            }
+            return StorageHealth.up("local", "Local storage writable");
+        }
+        Path ancestor = rootDir.getParent();
+        while (ancestor != null && !Files.exists(ancestor)) {
+            ancestor = ancestor.getParent();
+        }
+        if (ancestor == null || !Files.isDirectory(ancestor) || !Files.isWritable(ancestor)) {
+            return StorageHealth.down("local", "Local storage parent directory is not writable");
+        }
+        return StorageHealth.up("local", "Local storage parent writable");
+    }
+
     private static String normalizePrefix(String prefix) {
         if (prefix == null) return "";
         String p = prefix.trim();

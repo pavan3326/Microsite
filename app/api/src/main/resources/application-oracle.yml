@@ -34,6 +34,10 @@ dealstudio:
     #   DEALSTUDIO_STORAGE_S3_PATH_STYLE     keep true for OCI Object Storage S3-compat (default: true)
     #   DEALSTUDIO_STORAGE_S3_SESSION_TOKEN  temporary STS session token if using ephemeral credentials
     #   DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES multipart chunk size in bytes (default: 5242880 = 5 MiB)
+    #   DEALSTUDIO_STORAGE_S3_READINESS_TIMEOUT_SECONDS HEAD bucket readiness timeout in seconds (default: 5)
+    #   DEALSTUDIO_STORAGE_S3_VERIFY_ON_STARTUP set true to fail fast on startup if HEAD bucket fails (default: false)
+    #
+    # Readiness probes (/health/ready) run a lightweight signed HEAD bucket check before traffic is routed.
     mode: ${DEALSTUDIO_STORAGE_MODE:s3}
     s3:
       endpoint: ${DEALSTUDIO_STORAGE_S3_ENDPOINT:}
@@ -45,3 +49,5 @@ dealstudio:
       secret-key: ${DEALSTUDIO_STORAGE_S3_SECRET_KEY:}
       session-token: ${DEALSTUDIO_STORAGE_S3_SESSION_TOKEN:}
       part-size-bytes: ${DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES:5242880}
+      readiness-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_READINESS_TIMEOUT_SECONDS:5}
+      verify-on-startup: ${DEALSTUDIO_STORAGE_S3_VERIFY_ON_STARTUP:false}

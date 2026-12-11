@@ -28,9 +28,18 @@ public class StorageConfig {
             }
             case "s3", "oci" -> {
                 DocumentStorageProperties.S3 s3 = properties.getS3();
-                LOG.info("Using S3/OCI DocumentObjectStorage (endpoint={}, bucket={}, region={}, pathStyle={})",
-                        s3.getEndpoint(), s3.getBucket(), s3.getRegion(), s3.isPathStyleAccess());
-                yield new S3DocumentObjectStorage(s3, clock);
+                LOG.info("Using S3/OCI DocumentObjectStorage (endpoint={}, bucket={}, region={}, pathStyle={}, verifyOnStartup={})",
+                        s3.getEndpoint(), s3.getBucket(), s3.getRegion(), s3.isPathStyleAccess(), s3.isVerifyOnStartup());
+                S3DocumentObjectStorage storage = new S3DocumentObjectStorage(s3, clock);
+                if (s3.isVerifyOnStartup()) {
+                    DocumentObjectStorage.StorageHealth health = storage.checkHealth();
+                    if (!health.healthy()) {
+                        throw new IllegalStateException(
+                                "S3/OCI bucket startup check failed for bucket '" + s3.getBucket() + "': " + health.detail());
+                    }
+                    LOG.info("Verified S3/OCI bucket connectivity on startup (bucket={})", s3.getBucket());
+                }
+                yield storage;
             }
             default -> throw new IllegalStateException(
                     "dealstudio.storage.mode must be local, s3, or oci, not " + properties.getMode());

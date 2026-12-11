@@ -65,6 +65,7 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
     private final boolean pathStyleAccess;
     private final int partSizeBytes;
     private final Duration requestTimeout;
+    private final Duration readinessTimeout;
     private final int maxRetryAttempts;
     private final long retryBaseDelayMs;
     private final long retryMaxDelayMs;
@@ -130,6 +131,7 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         this.pathStyleAccess = config.isPathStyleAccess();
         this.partSizeBytes = config.getPartSizeBytes();
         this.requestTimeout = Duration.ofSeconds(Math.max(5, config.getRequestTimeoutSeconds()));
+        this.readinessTimeout = Duration.ofSeconds(Math.max(1, config.getReadinessTimeoutSeconds()));
         this.maxRetryAttempts = config.getMaxRetryAttempts();
         this.retryBaseDelayMs = config.getRetryBaseDelayMs();
         this.retryMaxDelayMs = config.getRetryMaxDelayMs();
@@ -353,6 +355,44 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         }
     }
 
+    @Override
+    public StorageHealth checkHealth() {
+        URI uri = bucketUri(null);
+        try {
+            HttpRequest request = signedRequest("HEAD", uri, Map.of(),
+                    HttpRequest.BodyPublishers.noBody(), AwsSigV4Signer.EMPTY_PAYLOAD_SHA256, readinessTimeout);
+            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            int status = response.statusCode();
+            if (status >= 200 && status < 300) {
+                return StorageHealth.up("s3", "Bucket reachable");
+            }
+            if (status == 403) {
+                LOG.warn("S3/OCI bucket readiness check denied for bucket {} at {}: HTTP 403", bucket, endpoint);
+                return StorageHealth.down("s3", "Bucket access denied (HTTP 403)");
+            }
+            if (status == 404) {
+                LOG.warn("S3/OCI bucket readiness check failed for bucket {} at {}: HTTP 404", bucket, endpoint);
+                return StorageHealth.down("s3", "Bucket not found (HTTP 404)");
+            }
+            if (status == 301 || status == 307) {
+                LOG.warn("S3/OCI bucket readiness check redirected for bucket {} at {}: HTTP {}", bucket, endpoint, status);
+                return StorageHealth.down("s3", "Bucket redirect / region mismatch (HTTP " + status + ")");
+            }
+            LOG.warn("S3/OCI bucket readiness check failed for bucket {} at {}: HTTP {}", bucket, endpoint, status);
+            return StorageHealth.down("s3", "Bucket check failed (HTTP " + status + ")");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOG.warn("S3/OCI bucket readiness check interrupted for bucket {} at {}", bucket, endpoint);
+            return StorageHealth.down("s3", "Storage readiness check interrupted");
+        } catch (IOException e) {
+            String reason = e.getMessage() == null || e.getMessage().isBlank()
+                    ? e.getClass().getSimpleName()
+                    : e.getClass().getSimpleName() + ": " + e.getMessage();
+            LOG.warn("S3/OCI bucket readiness check unreachable for bucket {} at {}: {}", bucket, endpoint, reason);
+            return StorageHealth.down("s3", "Storage endpoint unreachable");
+        }
+    }
+
     private void putSingleObject(String remoteKey, byte[] body, String sha256Hex) throws IOException, InterruptedException {
         URI uri = objectUri(remoteKey, null);
         HttpResponse<String> response = sendWithRetry(
@@ -539,8 +579,14 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
 
     private HttpRequest signedRequest(String method, URI uri, Map<String, String> extraHeaders,
                                       HttpRequest.BodyPublisher bodyPublisher, String payloadSha256) {
+        return signedRequest(method, uri, extraHeaders, bodyPublisher, payloadSha256, requestTimeout);
+    }
+
+    private HttpRequest signedRequest(String method, URI uri, Map<String, String> extraHeaders,
+                                      HttpRequest.BodyPublisher bodyPublisher, String payloadSha256,
+                                      Duration timeout) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
-                .timeout(requestTimeout)
+                .timeout(timeout)
                 .method(method, bodyPublisher);
         signer.sign(builder, method, uri, extraHeaders, payloadSha256);
         return builder.build();

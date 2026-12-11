@@ -29,6 +29,21 @@ public interface DocumentObjectStorage {
         }
     }
 
+    /** Result of a lightweight backend connectivity and access check for readiness probes. */
+    record StorageHealth(boolean healthy, String mode, String detail) {
+        public static StorageHealth up(String mode) {
+            return new StorageHealth(true, mode, "OK");
+        }
+
+        public static StorageHealth up(String mode, String detail) {
+            return new StorageHealth(true, mode, detail);
+        }
+
+        public static StorageHealth down(String mode, String detail) {
+            return new StorageHealth(false, mode, detail);
+        }
+    }
+
     /**
      * Streams {@code content} into object storage under {@code key}, enforcing {@code maxBytes} while reading.
      * Cleans up any partial upload if the limit is exceeded or an I/O error occurs.
@@ -46,4 +61,11 @@ public interface DocumentObjectStorage {
      * (or all objects when {@code keyPrefix} is null or blank).
      */
     List<ListedObject> list(String keyPrefix);
+
+    /**
+     * Lightweight, non-mutating connectivity check used by readiness probes and optional startup checks.
+     */
+    default StorageHealth checkHealth() {
+        return StorageHealth.up("unknown");
+    }
 }

@@ -32,12 +32,18 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.health.HealthController;
+import com.intellect.dealstudio.iam.AuthProvider;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.iam.CallerService;
 import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.pursuit.PursuitService;
 import com.intellect.dealstudio.room.RoomSellerService;
 import com.intellect.dealstudio.room.RoomService;
+import org.flywaydb.core.Flyway;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import java.time.Clock;
 
 /**
  * End-to-end Spring integration test verifying {@code dealstudio.storage.mode=s3} wires
@@ -89,6 +95,61 @@ class S3StorageSpringIntegrationTest {
     @Autowired RoomService roomService;
     @Autowired CallerService callers;
     @Autowired DocumentObjectStorage objectStorage;
+    @Autowired JdbcClient jdbc;
+    @Autowired Flyway flyway;
+    @Autowired AuthProvider authProvider;
+
+    @Test
+    void readinessEndpointChecksS3BucketAccessAndReports403AndUnreachable() throws Exception {
+        // Healthy bucket -> 200 UP
+        MvcResult okRes = mvc.perform(get("/health/ready")).andReturn();
+        assertThat(okRes.getResponse().getStatus()).isEqualTo(200);
+        JsonNode okBody = json.readTree(okRes.getResponse().getContentAsString());
+        assertThat(okBody.get("status").asText()).isEqualTo("UP");
+        assertThat(okBody.get("database").asText()).isEqualTo("UP");
+        assertThat(okBody.get("storage").asText()).isEqualTo("UP");
+        assertThat(okBody.get("storageMode").asText()).isEqualTo("s3");
+        assertThat(okBody.has("storageError")).isFalse();
+        assertThat(s3Server.lastHeadPath).isEqualTo("/intellect-dealstudio-prod");
+
+        // 403 Forbidden from bucket HEAD -> 503 DOWN, while /health/live stays 200 UP
+        s3Server.enqueueOverride("HEAD", new S3DocumentObjectStorageTest.ScriptedResponse(403, null, ""));
+        MvcResult deniedRes = mvc.perform(get("/health/ready")).andReturn();
+        assertThat(deniedRes.getResponse().getStatus()).isEqualTo(503);
+        JsonNode deniedBody = json.readTree(deniedRes.getResponse().getContentAsString());
+        assertThat(deniedBody.get("status").asText()).isEqualTo("DOWN");
+        assertThat(deniedBody.get("database").asText()).isEqualTo("UP");
+        assertThat(deniedBody.get("storage").asText()).isEqualTo("DOWN");
+        assertThat(deniedBody.get("storageMode").asText()).isEqualTo("s3");
+        assertThat(deniedBody.get("storageError").asText()).contains("403");
+
+        MvcResult liveRes = mvc.perform(get("/health/live")).andReturn();
+        assertThat(liveRes.getResponse().getStatus()).isEqualTo(200);
+        assertThat(json.readTree(liveRes.getResponse().getContentAsString()).get("status").asText()).isEqualTo("UP");
+
+        // Unreachable endpoint -> 503 DOWN
+        S3DocumentObjectStorageTest.MockS3Server stopped = new S3DocumentObjectStorageTest.MockS3Server();
+        String deadEndpoint = stopped.endpointUrl();
+        stopped.close();
+        DocumentStorageProperties.S3 unreachableCfg = new DocumentStorageProperties.S3();
+        unreachableCfg.setEndpoint(deadEndpoint);
+        unreachableCfg.setRegion("us-ashburn-1");
+        unreachableCfg.setBucket("intellect-dealstudio-prod");
+        unreachableCfg.setPathStyleAccess(true);
+        unreachableCfg.setAccessKey("test-oci-access");
+        unreachableCfg.setSecretKey("test-oci-secret");
+        unreachableCfg.setReadinessTimeoutSeconds(2);
+        HealthController unreachableHealth = new HealthController(
+                jdbc, flyway, authProvider, new S3DocumentObjectStorage(unreachableCfg, Clock.systemUTC()));
+        ResponseEntity<Map<String, Object>> unreachableRes = unreachableHealth.ready();
+        assertThat(unreachableRes.getStatusCode().value()).isEqualTo(503);
+        assertThat(unreachableRes.getBody())
+                .containsEntry("status", "DOWN")
+                .containsEntry("database", "UP")
+                .containsEntry("storage", "DOWN")
+                .containsEntry("storageMode", "s3")
+                .containsEntry("storageError", "Storage endpoint unreachable");
+    }
 
     @Test
     @SuppressWarnings("unchecked")
