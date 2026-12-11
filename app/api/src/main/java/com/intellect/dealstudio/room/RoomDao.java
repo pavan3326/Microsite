@@ -429,6 +429,22 @@ public class RoomDao {
                 .param("at", utc(at)).param("acc", accepted ? "Y" : "N").param("g", guestId).update();
     }
 
+    /**
+     * A returning guest opened a section or downloaded a document: moves LAST_SEEN_AT on the room's matching seat
+     * (any email case) without bumping VERSION_NO.
+     */
+    public int touchSeat(String roomRef, String email, Instant at) {
+        if (roomRef == null || roomRef.isBlank() || email == null || email.isBlank() || at == null) {
+            return 0;
+        }
+        return jdbc.sql("""
+                UPDATE DS_IAM_GUEST SET LAST_SEEN_AT = :at
+                 WHERE ROOM_ID IN (SELECT ROOM_ID FROM DS_ROOM_ROOM WHERE ROOM_REF = :ref)
+                   AND LOWER(EMAIL) = LOWER(:email)
+                   AND STATUS <> 'REMOVED'""")
+                .param("at", utc(at)).param("ref", roomRef).param("email", email.trim()).update();
+    }
+
     public record Invite(long inviteId, long guestId, long roomId, boolean revoked) {
     }
 
