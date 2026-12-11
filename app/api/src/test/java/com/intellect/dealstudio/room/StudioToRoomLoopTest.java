@@ -37,6 +37,13 @@ class StudioToRoomLoopTest {
     @BeforeEach
     void resetState() {
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        jdbc.update("DELETE FROM DS_ROOM_WS_DOCUMENT");
+        jdbc.update("DELETE FROM DS_ROOM_WS_SELECTION");
+        jdbc.update("DELETE FROM DS_ROOM_WS_SANDBOX");
+        jdbc.update("DELETE FROM DS_ROOM_WS_PROPOSAL");
+        jdbc.update("DELETE FROM DS_ROOM_WS_NDA");
+        jdbc.update("DELETE FROM DS_ROOM_WS_INFRA");
+        jdbc.update("DELETE FROM DS_ROOM_WS_BRAND");
         // 9 Dec 2026: the pursuit, engagement and visit-log documents are tables now; put them back to the demo too.
         com.intellect.dealstudio.pursuit.PursuitTestData.reset(jdbc);
     }
