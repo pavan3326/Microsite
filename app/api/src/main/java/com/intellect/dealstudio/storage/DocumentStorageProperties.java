@@ -17,6 +17,9 @@ public class DocumentStorageProperties {
     /** Maximum permitted document upload size in bytes (default 25 MiB). */
     private long maxDocumentBytes = 26_214_400L;
 
+    /** Grace window before an unreferenced stored object is eligible for orphan cleanup (default 60 minutes). */
+    private long orphanGraceMinutes = 60L;
+
     /** Settings for {@code mode=s3} or {@code mode=oci}. */
     private S3 s3 = new S3();
 
@@ -42,6 +45,14 @@ public class DocumentStorageProperties {
 
     public void setMaxDocumentBytes(long maxDocumentBytes) {
         this.maxDocumentBytes = maxDocumentBytes;
+    }
+
+    public long getOrphanGraceMinutes() {
+        return orphanGraceMinutes;
+    }
+
+    public void setOrphanGraceMinutes(long orphanGraceMinutes) {
+        this.orphanGraceMinutes = orphanGraceMinutes;
     }
 
     public S3 getS3() {

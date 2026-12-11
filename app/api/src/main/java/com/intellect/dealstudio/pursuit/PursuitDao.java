@@ -478,6 +478,19 @@ public class PursuitDao {
                 .param("at", LocalDateTime.ofInstant(at, ZoneOffset.UTC)).param("room", roomId).param("doc", docId).update();
     }
 
+    /** All non-blank object storage keys currently referenced by room documents. */
+    public Set<String> allDocumentStorageKeys() {
+        List<String> keys = jdbc.sql("SELECT DISTINCT STORAGE_KEY FROM DS_PUR_ROOM_DOC WHERE STORAGE_KEY IS NOT NULL")
+                .query(String.class).list();
+        Set<String> result = new LinkedHashSet<>();
+        for (String key : keys) {
+            if (key != null && !key.isBlank()) {
+                result.add(key);
+            }
+        }
+        return result;
+    }
+
     /**
      * A guest opened the room: moves lastVisitAt on every guest of that pursuit room with this email (any case).
      * Takes the room's row lock first, so it never interleaves with a seller saving the same room.

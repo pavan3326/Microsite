@@ -55,16 +55,19 @@ dealstudio:
     cover: 0.75
     default-fit: STANDARD
   jobs:
-    # The overdue-action scan (EV-MTG-06) queues a job on DS_JOB_QUEUE and runs it. Off with enabled: false.
+    # The overdue-action scan (EV-MTG-06) and orphaned-object reconciliation queue jobs on DS_JOB_QUEUE. Off with enabled: false.
     enabled: true
     overdue-scan-ms: 900000
     overdue-first-run-ms: 120000
+    storage-reconcile-ms: 3600000
+    storage-reconcile-first-run-ms: 300000
   storage:
     # Storage backend: local (node-local filesystem, default for dev/test) or s3 / oci (S3-compatible / OCI Object Storage).
     mode: ${DEALSTUDIO_STORAGE_MODE:local}
     # Object storage directory when mode=local (25 MB+ proposals, architecture PDFs, security bundles).
     local-dir: ${DEALSTUDIO_STORAGE_DIR:${java.io.tmpdir}/dealstudio-objects}
     max-document-bytes: 26214400
+    orphan-grace-minutes: ${DEALSTUDIO_STORAGE_ORPHAN_GRACE_MINUTES:60}
     s3:
       # S3-compatible endpoint URL. For OCI Object Storage:
       # https://<namespace>.compat.objectstorage.<region>.oraclecloud.com

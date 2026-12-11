@@ -87,6 +87,27 @@ class S3DocumentObjectStorageTest {
     }
 
     @Test
+    void listObjectsV2PaginatesAndStripsConfiguredPrefix() {
+        S3DocumentObjectStorage storage = newStorage(16 * 1024, "dealstudio/prod", null);
+        s3Server.listPageSize = 2;
+
+        storage.put("rooms/RM-1/DOC-1", new ByteArrayInputStream("one".getBytes(StandardCharsets.UTF_8)), 1024);
+        storage.put("rooms/RM-1/DOC-2", new ByteArrayInputStream("two2".getBytes(StandardCharsets.UTF_8)), 1024);
+        storage.put("rooms/RM-2/DOC-3", new ByteArrayInputStream("three".getBytes(StandardCharsets.UTF_8)), 1024);
+        storage.put("offline/bid/BID-1/ART-1", new ByteArrayInputStream("off".getBytes(StandardCharsets.UTF_8)), 1024);
+
+        List<DocumentObjectStorage.ListedObject> roomObjects = storage.list("rooms");
+        assertThat(roomObjects)
+                .extracting(DocumentObjectStorage.ListedObject::key)
+                .containsExactlyInAnyOrder("rooms/RM-1/DOC-1", "rooms/RM-1/DOC-2", "rooms/RM-2/DOC-3");
+        assertThat(roomObjects)
+                .allSatisfy(obj -> {
+                    assertThat(obj.sizeBytes()).isGreaterThan(0);
+                    assertThat(obj.lastModified()).isNotNull();
+                });
+    }
+
+    @Test
     void exactPartSizeUsesSinglePutWithoutMultipart() throws Exception {
         int partSize = 8 * 1024;
         S3DocumentObjectStorage storage = newStorage(partSize, "", null);
@@ -284,6 +305,7 @@ class S3DocumentObjectStorageTest {
         volatile String lastSecurityToken;
         volatile int failOnPartNumber = -1;
         volatile boolean returnXmlErrorOnComplete = false;
+        volatile int listPageSize = 1000;
 
         MockS3Server() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -395,6 +417,38 @@ class S3DocumentObjectStorageTest {
                     ex.getResponseHeaders().add("ETag", "\"single-" + actualSha.substring(0, 8) + "\"");
                     ex.sendResponseHeaders(200, -1);
                     ex.close();
+                    return;
+                }
+
+                if ("GET".equals(method) && query.contains("list-type=2")) {
+                    String prefix = java.net.URLDecoder.decode(queryParam(query, "prefix"), StandardCharsets.UTF_8);
+                    String token = java.net.URLDecoder.decode(queryParam(query, "continuation-token"), StandardCharsets.UTF_8);
+                    String bucketPrefix = path.endsWith("/") ? path : path + "/";
+                    List<Map.Entry<String, byte[]>> matching = new ArrayList<>();
+                    for (Map.Entry<String, byte[]> entry : new TreeMap<>(objects).entrySet()) {
+                        if (!entry.getKey().startsWith(bucketPrefix)) continue;
+                        String objKey = entry.getKey().substring(bucketPrefix.length());
+                        if (prefix.isEmpty() || objKey.startsWith(prefix)) {
+                            matching.add(Map.entry(objKey, entry.getValue()));
+                        }
+                    }
+                    int start = token.isEmpty() ? 0 : Integer.parseInt(token);
+                    int end = Math.min(matching.size(), start + Math.max(1, listPageSize));
+                    boolean truncated = end < matching.size();
+                    StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+                    xml.append("<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">");
+                    xml.append("<IsTruncated>").append(truncated).append("</IsTruncated>");
+                    if (truncated) {
+                        xml.append("<NextContinuationToken>").append(end).append("</NextContinuationToken>");
+                    }
+                    for (int i = start; i < end; i++) {
+                        Map.Entry<String, byte[]> item = matching.get(i);
+                        xml.append("<Contents><Key>").append(item.getKey())
+                                .append("</Key><Size>").append(item.getValue().length)
+                                .append("</Size><LastModified>2026-12-11T09:00:00Z</LastModified></Contents>");
+                    }
+                    xml.append("</ListBucketResult>");
+                    send(ex, 200, "application/xml", xml.toString());
                     return;
                 }
 

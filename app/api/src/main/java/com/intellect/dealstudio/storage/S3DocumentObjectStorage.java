@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -27,6 +28,8 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import com.intellect.dealstudio.common.ApiException;
@@ -237,6 +240,81 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         }
     }
 
+    @Override
+    public List<ListedObject> list(String keyPrefix) {
+        String cleanPrefix = normalizePrefix(keyPrefix);
+        if (!cleanPrefix.isEmpty() && (cleanPrefix.contains("..") || !SAFE_KEY.matcher(cleanPrefix).matches())) {
+            throw new ApiException(ErrorCode.VAL_FMT, "Invalid document storage key prefix.", "storageKey");
+        }
+        String remotePrefix;
+        if (!this.keyPrefix.isEmpty() && !cleanPrefix.isEmpty()) {
+            remotePrefix = this.keyPrefix + "/" + cleanPrefix + "/";
+        } else if (!this.keyPrefix.isEmpty()) {
+            remotePrefix = this.keyPrefix + "/";
+        } else if (!cleanPrefix.isEmpty()) {
+            remotePrefix = cleanPrefix + "/";
+        } else {
+            remotePrefix = "";
+        }
+
+        List<ListedObject> results = new ArrayList<>();
+        String continuationToken = null;
+        int pages = 0;
+        try {
+            while (pages++ < 10_000) {
+                StringBuilder query = new StringBuilder();
+                if (continuationToken != null && !continuationToken.isBlank()) {
+                    query.append("continuation-token=").append(AwsSigV4Signer.uriEncode(continuationToken, true)).append('&');
+                }
+                query.append("list-type=2");
+                if (!remotePrefix.isEmpty()) {
+                    query.append("&prefix=").append(AwsSigV4Signer.uriEncode(remotePrefix, true));
+                }
+                URI uri = bucketUri(query.toString());
+                HttpRequest request = signedRequest("GET", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
+                        AwsSigV4Signer.EMPTY_PAYLOAD_SHA256);
+                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                int status = response.statusCode();
+                if (status != 200) {
+                    LOG.error("Failed to list objects in S3/OCI bucket {} (prefix={}): HTTP {} {}",
+                            bucket, remotePrefix, status, truncate(response.body()));
+                    throw new ApiException(ErrorCode.UNEXPECTED, "Stored documents could not be listed. Try again.");
+                }
+                Document doc = parseXmlDocument(response.body());
+                NodeList contents = elementsByLocalName(doc, "Contents");
+                for (int i = 0; i < contents.getLength(); i++) {
+                    Node node = contents.item(i);
+                    if (!(node instanceof Element el)) continue;
+                    String rawKey = childText(el, "Key");
+                    if (rawKey == null || rawKey.isBlank() || rawKey.endsWith("/")) continue;
+                    String logicalKey = toLogicalKey(rawKey);
+                    if (logicalKey == null || !SAFE_KEY.matcher(logicalKey).matches()) continue;
+                    long size = parseLongOrZero(childText(el, "Size"));
+                    Instant lastModified = parseInstantOrNull(childText(el, "LastModified"));
+                    results.add(new ListedObject(logicalKey, size, lastModified));
+                }
+                String truncated = firstElementText(doc, "IsTruncated");
+                if (!"true".equalsIgnoreCase(truncated)) {
+                    break;
+                }
+                continuationToken = firstElementText(doc, "NextContinuationToken");
+                if (continuationToken == null || continuationToken.isBlank()) {
+                    break;
+                }
+            }
+            return results;
+        } catch (ApiException e) {
+            throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOG.error("Interrupted while listing objects in bucket {}", bucket, e);
+            throw new ApiException(ErrorCode.UNEXPECTED, "Stored documents could not be listed. Try again.");
+        } catch (IOException e) {
+            LOG.error("Failed to list objects in S3/OCI bucket {}", bucket, e);
+            throw new ApiException(ErrorCode.UNEXPECTED, "Stored documents could not be listed. Try again.");
+        }
+    }
+
     private void putSingleObject(String remoteKey, byte[] body, String sha256Hex) throws IOException, InterruptedException {
         URI uri = objectUri(remoteKey, null);
         HttpRequest request = signedRequest("PUT", uri, Map.of("Content-Type", "application/octet-stream"),
@@ -362,6 +440,39 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         return URI.create(sb.toString());
     }
 
+    URI bucketUri(String rawQuery) {
+        String basePath = endpoint.getRawPath() == null ? "" : endpoint.getRawPath();
+        if (basePath.endsWith("/")) {
+            basePath = basePath.substring(0, basePath.length() - 1);
+        }
+        String host = endpoint.getHost();
+        String path;
+        if (pathStyleAccess) {
+            path = basePath + "/" + AwsSigV4Signer.uriEncode(bucket, true);
+        } else {
+            host = bucket + "." + host;
+            path = basePath.isEmpty() ? "/" : basePath;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(endpoint.getScheme()).append("://").append(host);
+        if (endpoint.getPort() != -1) {
+            sb.append(':').append(endpoint.getPort());
+        }
+        sb.append(path);
+        if (rawQuery != null && !rawQuery.isEmpty()) {
+            sb.append('?').append(rawQuery);
+        }
+        return URI.create(sb.toString());
+    }
+
+    private String toLogicalKey(String remoteKey) {
+        if (keyPrefix.isEmpty()) {
+            return remoteKey;
+        }
+        String expected = keyPrefix + "/";
+        return remoteKey.startsWith(expected) ? remoteKey.substring(expected.length()) : null;
+    }
+
     private String resolveRemoteKey(String key) {
         if (key == null || key.isBlank() || key.contains("..") || !SAFE_KEY.matcher(key).matches()) {
             throw new ApiException(ErrorCode.VAL_FMT, "Invalid document storage key.", "storageKey");
@@ -412,8 +523,10 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         }
     }
 
-    private static String extractXmlText(String xml, String localName) throws IOException {
-        if (xml == null || xml.isBlank()) return null;
+    private static Document parseXmlDocument(String xml) throws IOException {
+        if (xml == null || xml.isBlank()) {
+            throw new IOException("Empty S3 XML response");
+        }
         try {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
             dbf.setNamespaceAware(true);
@@ -422,16 +535,57 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
             dbf.setXIncludeAware(false);
             dbf.setExpandEntityReferences(false);
             DocumentBuilder builder = dbf.newDocumentBuilder();
-            Document doc = builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-            NodeList nodes = doc.getElementsByTagNameNS("*", localName);
-            if (nodes.getLength() == 0) {
-                nodes = doc.getElementsByTagName(localName);
-            }
-            if (nodes.getLength() == 0) return null;
-            return nodes.item(0).getTextContent().trim();
+            return builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
             throw new IOException("Could not parse S3 XML response", e);
         }
+    }
+
+    private static NodeList elementsByLocalName(Document doc, String localName) {
+        NodeList nodes = doc.getElementsByTagNameNS("*", localName);
+        return nodes.getLength() > 0 ? nodes : doc.getElementsByTagName(localName);
+    }
+
+    private static String firstElementText(Document doc, String localName) {
+        NodeList nodes = elementsByLocalName(doc, localName);
+        return nodes.getLength() == 0 ? null : nodes.item(0).getTextContent().trim();
+    }
+
+    private static String childText(Element parent, String localName) {
+        NodeList children = parent.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            Node child = children.item(i);
+            if (child instanceof Element el) {
+                String name = el.getLocalName() != null ? el.getLocalName() : el.getTagName();
+                if (localName.equals(name)) {
+                    return el.getTextContent().trim();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static long parseLongOrZero(String value) {
+        if (value == null || value.isBlank()) return 0L;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException ignored) {
+            return 0L;
+        }
+    }
+
+    private static Instant parseInstantOrNull(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Instant.parse(value);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static String extractXmlText(String xml, String localName) throws IOException {
+        if (xml == null || xml.isBlank()) return null;
+        return firstElementText(parseXmlDocument(xml), localName);
     }
 
     private static String escapeXml(String value) {

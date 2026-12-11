@@ -4,14 +4,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -113,6 +118,64 @@ public class LocalDocumentObjectStorage implements DocumentObjectStorage {
         } catch (Exception e) {
             LOG.warn("Could not delete stored object {}: {}", key, e.getMessage());
         }
+    }
+
+    @Override
+    public List<ListedObject> list(String keyPrefix) {
+        if (!Files.isDirectory(rootDir)) {
+            return List.of();
+        }
+        String normalizedPrefix = normalizePrefix(keyPrefix);
+        Path scanRoot = rootDir;
+        if (!normalizedPrefix.isEmpty()) {
+            if (normalizedPrefix.contains("..") || !SAFE_KEY.matcher(normalizedPrefix).matches()) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Invalid document storage key prefix.", "storageKey");
+            }
+            scanRoot = rootDir.resolve(normalizedPrefix).normalize();
+            if (!scanRoot.startsWith(rootDir)) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Invalid document storage key prefix.", "storageKey");
+            }
+            if (!Files.exists(scanRoot)) {
+                return List.of();
+            }
+        }
+        List<ListedObject> results = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(scanRoot)) {
+            walk.filter(Files::isRegularFile).forEach(file -> {
+                String relative = rootDir.relativize(file).toString().replace('\\', '/');
+                if (!SAFE_KEY.matcher(relative).matches()) {
+                    return;
+                }
+                if (!normalizedPrefix.isEmpty()
+                        && !relative.equals(normalizedPrefix)
+                        && !relative.startsWith(normalizedPrefix + "/")) {
+                    return;
+                }
+                try {
+                    long size = Files.size(file);
+                    Instant modified = Files.getLastModifiedTime(file).toInstant();
+                    results.add(new ListedObject(relative, size, modified));
+                } catch (NoSuchFileException disappeared) {
+                    // Concurrent delete during scan; ignore.
+                } catch (IOException e) {
+                    LOG.debug("Skipping unreadable stored object {}: {}", relative, e.getMessage());
+                }
+            });
+        } catch (NoSuchFileException disappeared) {
+            return List.of();
+        } catch (IOException e) {
+            LOG.error("Failed to list stored objects under {}", scanRoot, e);
+            throw new ApiException(ErrorCode.UNEXPECTED, "Stored documents could not be listed. Try again.");
+        }
+        return results;
+    }
+
+    private static String normalizePrefix(String prefix) {
+        if (prefix == null) return "";
+        String p = prefix.trim();
+        while (p.startsWith("/")) p = p.substring(1);
+        while (p.endsWith("/")) p = p.substring(0, p.length() - 1);
+        return p;
     }
 
     private Path resolveKey(String key) {

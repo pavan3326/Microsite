@@ -3,6 +3,8 @@ package com.intellect.dealstudio.storage;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -13,6 +15,10 @@ public interface DocumentObjectStorage {
 
     /** Result of storing a binary payload. */
     record StoredObject(String key, long sizeBytes, String sha256) {
+    }
+
+    /** Metadata for an object currently stored in the backend, used by orphan reconciliation. */
+    record ListedObject(String key, long sizeBytes, Instant lastModified) {
     }
 
     /** Stream handle for reading a stored payload back to a caller. */
@@ -34,4 +40,10 @@ public interface DocumentObjectStorage {
 
     /** Deletes a stored object if present; no-op when already absent. */
     void delete(String key);
+
+    /**
+     * Lists objects currently present in storage whose logical key starts with {@code keyPrefix}
+     * (or all objects when {@code keyPrefix} is null or blank).
+     */
+    List<ListedObject> list(String keyPrefix);
 }
