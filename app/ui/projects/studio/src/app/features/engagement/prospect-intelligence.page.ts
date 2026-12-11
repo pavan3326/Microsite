@@ -7,11 +7,12 @@ import type { ProspectIntelligence } from '@wc/api/lib/domains/engagement/engage
 import { WcSkeleton, WcState } from '@wc/ui/lib/feedback';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { pursuitContext } from '../pursuit/pursuit-context';
 
 @Component({
   selector: 'ds-prospect-intelligence',
-  imports: [CurrencyPipe, DatePipe, RouterLink, TranslocoPipe, WcPageHeader, WcSkeleton, WcState],
+  imports: [CurrencyPipe, DatePipe, RouterLink, TranslocoPipe, WcPageHeader, WcSkeleton, WcState, OpportunityContextBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './engagement.scss',
   templateUrl: './prospect-intelligence.page.html',

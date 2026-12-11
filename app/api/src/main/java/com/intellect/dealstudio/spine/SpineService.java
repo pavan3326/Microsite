@@ -357,16 +357,25 @@ public class SpineService {
 
     // ------------------------------------------------------------------ Helpers & Authz (F38)
 
+    private static final String[] SPINE_READ_SCREENS = {
+            "DS-STU-01", "DS-SEL-02", "DS-SEL-04", "DS-SEL-09",
+            "DS-BID-01", "DS-BID-04", "DS-BID-08",
+            "DS-DSK-02", "DS-DSK-03", "DS-DSK-04", "DS-ADM-01"
+    };
+    private static final Set<String> SPINE_WRITE_ROLES = Set.of(
+            "SEL", "SOP", "FNL", "TEC", "TCH", "SIZ", "PRV", "BID", "BMG", "FAP", "COM", "BUH", "LEG", "ADM"
+    );
+
     private void requireSpineRead(Caller c) {
         if (c == null || c.roles().isEmpty()) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Sign in with an authorised Deal Studio role.");
         }
-        gate.require(c, "DS-STU-01");
+        gate.requireAny(c, SPINE_READ_SCREENS);
     }
 
     private void requireSpineWrite(Caller c) {
         requireSpineRead(c);
-        boolean allowed = c.roles().stream().anyMatch(r -> Set.of("SEL", "FNL", "TCH", "BMG", "FAP", "ADM", "SOP").contains(r));
+        boolean allowed = c.roles().stream().anyMatch(SPINE_WRITE_ROLES::contains);
         if (!allowed) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role has read-only access to pursuit spine records.");
         }

@@ -52,6 +52,9 @@
 
 @if (state() === 'ready') {
   <ds-bid-lifecycle-bar active="workbench" [bidRef]="bidRef()" [statusText]="lifecycleStatus()" />
+  @if (bid()?.oppRef; as oppRef) {
+    <ds-opportunity-context-bar [oppRef]="oppRef" />
+  }
 }
 
 @if (state() === 'error') {

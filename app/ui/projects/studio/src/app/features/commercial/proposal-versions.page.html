@@ -6,6 +6,9 @@
     @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
     @case ('error') { <wc-state variant="error" [heading]="'commercial.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
     @case ('ready') {
+      @if (currentOpportunityRef; as oppRef) {
+        <ds-opportunity-context-bar [oppRef]="oppRef" />
+      }
       @if (proposals().length) {
         <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.choose' | transloco }}</span><select class="cm-control" [ngModel]="selectedId()" (ngModelChange)="select($event)">@for (p of proposals(); track p.id) { <option [value]="p.id">{{ p.roomName }} · {{ p.id }}</option> }</select></label>
       }

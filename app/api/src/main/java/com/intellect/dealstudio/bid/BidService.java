@@ -57,7 +57,7 @@ public class BidService {
     static final List<String> BID_SCREENS = List.of(SCREEN_SETUP, SCREEN_WORKBENCH, SCREEN_READINESS);
 
     static final Set<String> BID_STRUCTURAL = Set.of("ref", "title", "status", "productLine", "release", "totalLines",
-            "progress", "version", "sections", "signOff");
+            "progress", "version", "sections", "signOff", "oppRef");
     static final BigDecimal MAX_DAYS = new BigDecimal("100000");
     static final BigDecimal MAX_MONEY = new BigDecimal("999999999999.9999");
     static final Set<String> WRITABLE = Set.of("answer", "fit", "downgradeReason", "costDays", "costNote", "promise",
@@ -797,7 +797,7 @@ public class BidService {
         return LineView.map("ref", b.bidRef(), "title", b.title(), "account", b.accountName(), "stage", b.stageCode(),
                 "productLine", b.productLine(), "release", b.release(), "status", b.status().toLowerCase(),
                 "dueAt", b.dueAt() == null ? null : b.dueAt().toString(), "scale", b.scaleName(),
-                "totalLines", b.totalLines(), "version", b.version());
+                "totalLines", b.totalLines(), "version", b.version(), "oppRef", b.oppRef());
     }
 
     /** The pending change to one line: columns, flags, events and the audit detail. */

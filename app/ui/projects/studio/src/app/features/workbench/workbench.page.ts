@@ -48,6 +48,7 @@ import { BID_DEMO } from '@wc/api/lib/domains/bid/bid.seed';
 import { LibraryApi } from '@wc/api/lib/domains/library/library.api';
 import type { AnswerMatch } from '@wc/api/lib/domains/library/library.models';
 import { BidLifecycleBar } from '../bid-setup/bid-lifecycle-bar.component';
+import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcIcon } from '@wc/ui/lib/core/icon.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
@@ -110,7 +111,7 @@ const LANE_ICONS = { needs: LucideInbox, held: LucideHourglass, costs: LucideCoi
  */
 @Component({
   selector: 'ds-workbench',
-  imports: [FormsModule, NgTemplateOutlet, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcSegmented, WcFieldPolicyDirective, WorkbenchGrid, BidLifecycleBar],
+  imports: [FormsModule, NgTemplateOutlet, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcSegmented, WcFieldPolicyDirective, WorkbenchGrid, BidLifecycleBar, OpportunityContextBar],
   providers: [provideWcFieldPolicy(DS_BID_04_POLICY)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './workbench.page.html',

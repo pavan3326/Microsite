@@ -10,6 +10,9 @@
       </wc-state>
     }
     @case ('ready') {
+      @if (selectedRoomSummary?.opportunityRef; as oppRef) {
+        <ds-opportunity-context-bar [oppRef]="oppRef" />
+      }
       <div class="cm-grid">
         <div class="cm-card">
           <div class="cm-head">

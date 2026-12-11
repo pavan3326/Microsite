@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { injectApiUrl } from '../../common/api-base';
+import { ifMatch, injectApiUrl } from '../../common/api-base';
 import type { SpineKnowledgeFact, SpineOpportunityContext, SpineProductMapping } from './spine.models';
 
 @Injectable({ providedIn: 'root' })
@@ -39,9 +39,25 @@ export class SpineApi {
     return this.http.post<SpineKnowledgeFact>(this.url(`opportunities/${encodeURIComponent(oppRef)}/facts`), body);
   }
 
-  resolveImpact(oppRef: string, impactId: number): Observable<unknown> {
+  reviewFact(
+    oppRef: string,
+    factId: number,
+    version: number,
+    body: {
+      status?: SpineKnowledgeFact['status'];
+      visibility?: string;
+    },
+  ): Observable<SpineKnowledgeFact> {
+    return this.http.patch<SpineKnowledgeFact>(
+      this.url(`opportunities/${encodeURIComponent(oppRef)}/facts/${factId}`),
+      body,
+      { headers: ifMatch(version) },
+    );
+  }
+
+  resolveImpact(oppRef: string, impactId: number, status: 'REVIEWED' | 'RESOLVED' = 'RESOLVED'): Observable<unknown> {
     return this.http.post(this.url(`opportunities/${encodeURIComponent(oppRef)}/impacts/${impactId}/actions/resolve`), {
-      status: 'RESOLVED',
+      status,
     });
   }
 }

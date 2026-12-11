@@ -42,6 +42,7 @@ export interface BidSummary {
   readonly scale?: string;
   readonly totalLines: number;
   readonly version: number;
+  readonly oppRef?: string | null;
 }
 
 export interface BidSection {

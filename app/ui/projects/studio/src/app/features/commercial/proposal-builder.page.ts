@@ -10,11 +10,12 @@ import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
 import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { commercialContext, commercialProblemText } from './commercial-context';
 
 @Component({
   selector: 'ds-proposal-builder',
-  imports: [FormsModule, RouterLink, TranslocoPipe, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [FormsModule, RouterLink, TranslocoPipe, WcButton, WcSkeleton, WcState, WcPageHeader, OpportunityContextBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./commercial.scss'],
   templateUrl: './proposal-builder.page.html',
