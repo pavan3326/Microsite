@@ -18,6 +18,7 @@ import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcDatePipe } from '@wc/ui/lib/format/pipes';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { DsThemeService } from '../../core/theme/theme';
 import { ROOM, isOverdue, roomContext } from '../room/room-context';
 
 const ICONS: Record<string, WcIconRef> = {
@@ -54,6 +55,7 @@ export class HomePage {
   private readonly api = inject(RoomApi);
   private readonly session = inject(WcSessionService);
   private readonly i18n = inject(TranslocoService);
+  private readonly theme = inject(DsThemeService);
   protected readonly ctx = roomContext();
   protected readonly ROOM = ROOM;
   protected readonly arrow = LucideArrowRight;
@@ -79,7 +81,9 @@ export class HomePage {
   protected async load(): Promise<void> {
     this.state.set('loading');
     try {
-      this.room.set(await firstValueFrom(this.api.getRoom(this.ctx.roomId())));
+      const loaded = await firstValueFrom(this.api.getRoom(this.ctx.roomId()));
+      this.room.set(loaded);
+      this.theme.applyRoomBrand(loaded.brand);
       this.state.set('ready');
     } catch {
       this.state.set('error');

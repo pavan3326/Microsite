@@ -67,6 +67,11 @@ class EngagementServiceTest {
 
     @Test
     void leadershipAggregatesComeFromCurrentPursuitRecords() {
+        when(pursuit.roomEvents("RM-AH-2027")).thenReturn(List.of(
+                Map.of("id", "EV-1", "kind", "section_visit", "label", "Executive overview", "occurredAt", "2027-01-11T09:15:00Z", "person", "Harriet Cole"),
+                Map.of("id", "EV-2", "kind", "section_visit", "label", "Requirements fit", "occurredAt", "2027-01-11T09:14:00Z", "person", "Harriet Cole"),
+                Map.of("id", "EV-3", "kind", "download", "label", "Downloaded Brief", "occurredAt", "2027-01-11T09:12:00Z", "person", "Priyanka Shah"),
+                Map.of("id", "EV-4", "kind", "download", "label", "Downloaded Security Pack", "occurredAt", "2027-01-11T09:10:00Z", "person", "Priyanka Shah")));
         Map<String, Object> result = service.pipeline(caller);
 
         assertEquals(918600d, result.get("totalOpenValue"));
@@ -83,6 +88,23 @@ class EngagementServiceTest {
                 Map.of("label", "warming", "count", 0),
                 Map.of("label", "quiet", "count", 2)), result.get("engagement"));
         assertEquals(2, ((List<?>) result.get("alerts")).size());
+    }
+
+    @Test
+    void prospectIntelligenceUsesOnlyLiveTelemetryWithNoSeededDemoEvents() {
+        when(pursuit.roomEvents("RM-AH-2027")).thenReturn(List.of());
+        Map<String, Object> quiet = service.prospect(caller, "OPP-2027-014");
+        assertEquals(List.of(), quiet.get("events"));
+
+        when(pursuit.roomEvents("RM-AH-2027")).thenReturn(List.of(
+                Map.of("id", "EV-LIVE-1", "kind", "section_visit", "label", "Executive overview", "occurredAt", "2027-01-11T09:30:00Z", "person", "Harriet Cole"),
+                Map.of("id", "EV-LIVE-2", "kind", "download", "label", "Downloaded Brief", "occurredAt", "2027-01-11T09:31:00Z", "person", "Harriet Cole")));
+        Map<String, Object> active = service.prospect(caller, "OPP-2027-014");
+        assertEquals(2, ((List<?>) active.get("events")).size());
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> sections = (List<Map<String, Object>>) active.get("sections");
+        Map<String, Object> overview = sections.stream().filter(s -> "Executive overview".equals(s.get("name"))).findFirst().orElseThrow();
+        assertEquals(1, overview.get("visits"));
     }
 
     @Test

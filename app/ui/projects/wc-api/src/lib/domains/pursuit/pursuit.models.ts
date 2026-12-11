@@ -54,6 +54,35 @@ export interface MicrositeGuest {
   readonly lastVisitAt?: string;
 }
 
+export type MicrositeSectionKind = 'overview' | 'journeys' | 'capabilities' | 'requirements' | 'security' | 'proposal' | 'custom';
+
+export interface MicrositeSection {
+  readonly id: string;
+  readonly kind: MicrositeSectionKind;
+  readonly title: string;
+  readonly heading: string;
+  readonly body: string;
+  readonly audience: string;
+  readonly visible: boolean;
+  readonly order?: number;
+}
+
+export interface MicrositeDocument {
+  readonly id: string;
+  readonly title: string;
+  readonly category: 'submission' | 'technical' | 'security';
+  readonly summary?: string;
+  readonly fileName: string;
+  readonly mimeType?: string;
+  readonly sizeBytes: number;
+  readonly sizeLabel: string;
+  readonly requiresNda: boolean;
+  readonly downloads: number;
+  readonly lastDownloadedAt?: string;
+  readonly updatedAt?: string;
+  readonly hasFileContent?: boolean;
+}
+
 export interface MicrositeRecord {
   readonly id: string;
   readonly version: number;
@@ -70,14 +99,19 @@ export interface MicrositeRecord {
   readonly expiryDays: number;
   readonly expiresAt?: string;
   readonly shareUrl?: string;
+  readonly guestRoomRef?: string;
   readonly rfpFileName?: string;
   readonly notes: string;
+  readonly ndaRequired?: boolean;
+  readonly ndaSummary?: string;
   readonly ownerName: string;
   readonly updatedAt: string;
   readonly reviewNote?: string;
   readonly approvedBy?: string;
   readonly approvedAt?: string;
   readonly guards: readonly RoomGuardCheck[];
+  readonly sections?: readonly MicrositeSection[];
+  readonly documents?: readonly MicrositeDocument[];
   readonly versions: readonly RoomVersionRecord[];
   readonly guests: readonly MicrositeGuest[];
   readonly access: {
@@ -86,6 +120,26 @@ export interface MicrositeRecord {
     readonly manageGuests: boolean;
     readonly fields?: Readonly<Record<string, PursuitFieldMode>>;
   };
+}
+
+export interface UpdateMicrositeRequest {
+  readonly notes?: string;
+  readonly primaryColor?: string;
+  readonly accentColor?: string;
+  readonly monogram?: string;
+  readonly ndaRequired?: boolean;
+  readonly ndaSummary?: string;
+  readonly sections?: readonly MicrositeSection[];
+}
+
+export interface AddMicrositeDocumentRequest {
+  readonly title: string;
+  readonly category: 'submission' | 'technical' | 'security';
+  readonly summary?: string;
+  readonly fileName: string;
+  readonly mimeType?: string;
+  readonly requiresNda: boolean;
+  readonly contentBase64?: string;
 }
 
 export interface NewMicrositeRequest {

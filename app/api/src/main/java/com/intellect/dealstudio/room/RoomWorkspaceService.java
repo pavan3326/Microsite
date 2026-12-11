@@ -73,7 +73,9 @@ public class RoomWorkspaceService {
 
     @Transactional
     public Map<String, Object> getCapabilities(String roomId, String authorization) {
-        Map<String, Object> d = openDb(authorization, roomId, "DR-ROOM-03", false);
+        Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-03", false);
+        seen(guest, "section_visit", "Capability map");
+        Map<String, Object> d = db(roomId);
         Set<String> refs = sharedRefs(d);
         List<Map<String, Object>> domains = records(d.get("capabilityDomains")).stream().map(domain -> {
             Map<String, Object> out = copy(domain);
@@ -154,7 +156,7 @@ public class RoomWorkspaceService {
     public Map<String, Object> getDocuments(String roomId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
         seen(guest, "section_visit", "Documents");
-        return documentsView(db(roomId), guest);
+        return documentsView(roomId, db(roomId), guest);
     }
 
     @Transactional
@@ -173,17 +175,38 @@ public class RoomWorkspaceService {
         d.put("nda", nda);
         save(roomId, d, guest, "room.nda.accepted", Map.of("signerName", signer));
         seen(guest, "click", "Signed mutual confidentiality agreement");
-        return documentsView(d, guest);
+        return documentsView(roomId, d, guest);
     }
 
     @Transactional
     public Map<String, Object> downloadDocument(String roomId, String docId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
         Map<String, Object> d = db(roomId);
+        String pursuitRoomId = telemetry.pursuitRoomFor(roomId);
+        boolean roomRequiresNda = pursuit.roomNdaPolicy(pursuitRoomId).map(PursuitDao.RoomNdaPolicy::required).orElse(true);
+        Map<String, Object> stored = pursuit.roomDocumentContent(pursuitRoomId, docId).orElse(null);
+        if (stored != null) {
+            if (roomRequiresNda && bool(stored.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
+                throw fault("ROOM-NDA-REQUIRED", "Accept the confidentiality agreement before downloading this document.");
+            }
+            java.time.Instant now = clock.instant();
+            String at = now.toString();
+            pursuit.recordDocumentDownload(pursuitRoomId, docId, now);
+            seen(guest, "download", "Downloaded " + text(stored.get("title")));
+            Map<String, Object> out = map("id", docId, "title", stored.get("title"), "fileName", stored.get("fileName"),
+                    "mimeType", stored.get("mimeType"),
+                    "contentSummary", text(stored.get("title")) + "\nPrepared for " + text(map(d.get("home")).get("bank")) + "\n\n"
+                            + text(stored.get("summary")) + "\nDownloaded: " + at + "\n",
+                    "downloadedAt", at);
+            if (stored.get("contentBase64") != null) {
+                out.put("contentBase64", stored.get("contentBase64"));
+            }
+            return out;
+        }
         List<Map<String, Object>> documents = records(d.get("documents"));
         Map<String, Object> doc = documents.stream().filter(x -> docId.equals(x.get("id"))).findFirst()
                 .orElseThrow(() -> fault("NOT-FOUND", "That document is not in this room."));
-        if (bool(doc.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
+        if (roomRequiresNda && bool(doc.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
             throw fault("ROOM-NDA-REQUIRED", "Accept the confidentiality agreement before downloading the security pack.");
         }
         String at = clock.instant().toString();
@@ -310,10 +333,31 @@ public class RoomWorkspaceService {
                 "access", map("infrastructure", "PIT".equals(guest.get("persona")) ? "edit" : "read"));
     }
 
-    private Map<String, Object> documentsView(Map<String, Object> d, Map<String, Object> guest) {
+    private Map<String, Object> documentsView(String roomId, Map<String, Object> d, Map<String, Object> guest) {
+        String pursuitRoomId = telemetry.pursuitRoomFor(roomId);
+        PursuitDao.RoomNdaPolicy ndaPolicy = pursuit.roomNdaPolicy(pursuitRoomId).orElse(null);
+        boolean roomRequiresNda = ndaPolicy == null || ndaPolicy.required();
         Map<String, Object> nda = copy(map(d.get("nda")));
-        nda.put("canAccept", "PIT".equals(guest.get("persona")) && !bool(nda.get("accepted")));
-        return map("snapshot", d.get("snapshot"), "nda", nda, "items", d.get("documents"));
+        nda.put("required", roomRequiresNda);
+        if (ndaPolicy != null && ndaPolicy.summary() != null && !ndaPolicy.summary().isBlank()) {
+            nda.put("summary", ndaPolicy.summary());
+        }
+        if (!roomRequiresNda) {
+            nda.put("accepted", true);
+            nda.put("canAccept", false);
+        } else {
+            nda.put("canAccept", "PIT".equals(guest.get("persona")) && !bool(nda.get("accepted")));
+        }
+        List<Map<String, Object>> realDocs = pursuit.roomDocuments(pursuitRoomId);
+        List<Map<String, Object>> items;
+        if (!realDocs.isEmpty()) {
+            items = realDocs;
+        } else if (telemetry.isDemoRoom(roomId)) {
+            items = records(d.get("documents"));
+        } else {
+            items = List.of();
+        }
+        return map("snapshot", d.get("snapshot"), "nda", nda, "items", items);
     }
 
     private Map<String, Object> proposalView(Map<String, Object> d, Map<String, Object> guest) {
@@ -556,6 +600,7 @@ public class RoomWorkspaceService {
         if (match.accentColor() != null) brand.put("accentColor", match.accentColor());
         base.put("brand", brand);
         base.put("questions", new ArrayList<>());
+        base.put("documents", new ArrayList<>());
         return base;
     }
 

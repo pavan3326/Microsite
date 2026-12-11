@@ -12,7 +12,12 @@ export interface GuestSession {
   readonly role: string;
   /** Written for the guest, e.g. "Business evaluator". */
   readonly roleTitle: string;
-  readonly room: { readonly id: string; readonly title: string; readonly bank: string };
+  readonly room: {
+    readonly id: string;
+    readonly title: string;
+    readonly bank: string;
+    readonly brand?: { readonly primaryColor: string; readonly accentColor: string; readonly monogram: string };
+  };
   readonly businessDate: string;
   readonly screens?: readonly { readonly screenId: string; readonly mode: string }[];
 }

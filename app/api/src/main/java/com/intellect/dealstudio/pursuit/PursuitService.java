@@ -186,15 +186,21 @@ public class PursuitService {
             String chosenPrimary = primary == null ? String.valueOf(brand.get("primaryColor")) : primary;
             String chosenAccent = accent == null ? String.valueOf(brand.get("accentColor")) : accent;
             String noteText = textOr(b.get("notes"), "Tailored " + tpl.get("name") + " microsite prepared for " + account + ".");
+            String productLine = textOr(b.get("productLine"), tpl.get("productLine"));
+            List<Map<String, Object>> sections = defaultSections(account, productLine, tpl.get("name"));
             Map<String, Object> room = map("id", id, "version", 1, "accountName", account, "websiteUrl", website,
-                    "productLine", textOr(b.get("productLine"), tpl.get("productLine")), "engagementType", engagement,
+                    "productLine", productLine, "engagementType", engagement,
                     "templateId", template, "templateName", tpl.get("name"), "status", "draft",
                     "primaryColor", chosenPrimary,
                     "accentColor", chosenAccent, "monogram", brand.get("monogram"),
                     "expiryDays", days, "rfpFileName", blankNull(b.get("rfpFileName")),
                     "notes", noteText,
+                    "ndaRequired", true,
+                    "ndaSummary", "Mutual confidentiality agreement covering evaluation architecture and security materials shared with " + account + ".",
                     "ownerName", c.displayName(), "updatedAt", now,
-                    "guards", initialGuards(account, chosenPrimary, chosenAccent, noteText, days),
+                    "guards", initialGuards(account, chosenPrimary, chosenAccent, combinedCopyText(noteText, sections), days),
+                    "sections", sections,
+                    "documents", new ArrayList<>(),
                     "versions", List.of(map("versionNumber", 1, "status", "draft", "summary", "Generated from " + tpl.get("name") + " template.",
                             "createdBy", c.displayName(), "createdAt", now)), "guests", new ArrayList<>());
             dao.insertRoom(room, c.login());
@@ -205,18 +211,165 @@ public class PursuitService {
     }
 
     @Transactional
+    public Map<String, Object> updateRoom(Caller c, String id, String match, Map<String, Object> b) {
+        Set<String> roles = gate.require(c, "DS-STU-02");
+        gate.role(c, "SEL");
+        Map<String, Object> r = lockRoom(id);
+        gate.resource(c, r);
+        gate.version(match, r);
+        long was = version(r);
+        if (!Set.of("draft", "returned").contains(r.get("status"))) {
+            conflict("Only a draft or returned microsite can be edited.");
+        }
+        if (b.containsKey("notes")) {
+            r.put("notes", text(b.get("notes")).trim());
+        }
+        if (b.containsKey("primaryColor")) {
+            String primary = color(b.get("primaryColor"), "primaryColor");
+            if (primary != null) r.put("primaryColor", primary);
+        }
+        if (b.containsKey("accentColor")) {
+            String accent = color(b.get("accentColor"), "accentColor");
+            if (accent != null) r.put("accentColor", accent);
+        }
+        if (b.containsKey("monogram")) {
+            String mono = text(b.get("monogram")).trim().toUpperCase(java.util.Locale.ROOT);
+            if (mono.isEmpty() || mono.length() > 4) invalid("Use a monogram between 1 and 4 characters.", "monogram");
+            r.put("monogram", mono);
+        }
+        if (b.containsKey("ndaRequired")) {
+            r.put("ndaRequired", Boolean.TRUE.equals(b.get("ndaRequired")));
+        }
+        if (b.containsKey("ndaSummary")) {
+            r.put("ndaSummary", text(b.get("ndaSummary")).trim());
+        }
+        if (b.containsKey("sections")) {
+            if (!(b.get("sections") instanceof List<?> rawSections) || rawSections.isEmpty()) {
+                invalid("Keep at least one section in the microsite.", "sections");
+            }
+            List<?> rawList = (List<?>) b.get("sections");
+            if (rawList.size() > 20) {
+                invalid("Keep microsites to at most 20 sections.", "sections");
+            }
+            List<Map<String, Object>> nextSections = new ArrayList<>();
+            int pos = 0;
+            for (Object item : rawList) {
+                Map<String, Object> s = object(item);
+                String title = text(s.get("title")).trim();
+                if (title.isEmpty() || title.length() > 200) {
+                    invalid("Give every section a title under 200 characters.", "sections");
+                }
+                String secId = text(s.get("id")).trim();
+                if (secId.isEmpty()) secId = "SEC-" + (++pos);
+                else ++pos;
+                String kind = textOr(s.get("kind"), "custom");
+                if (!Set.of("overview", "journeys", "capabilities", "requirements", "security", "proposal", "custom").contains(kind)) {
+                    kind = "custom";
+                }
+                String audience = textOr(s.get("audience"), "ALL");
+                boolean visible = !Boolean.FALSE.equals(s.get("visible"));
+                nextSections.add(map(
+                        "id", secId,
+                        "kind", kind,
+                        "title", title,
+                        "heading", text(s.get("heading")).trim(),
+                        "body", text(s.get("body")).trim(),
+                        "audience", audience,
+                        "visible", visible,
+                        "order", pos));
+            }
+            r.put("sections", nextSections);
+        }
+        refreshGuards(r);
+        bump(r);
+        saveRoom(c, r, was, "room.updated", map("sections", records(r.get("sections")).size()));
+        return roomView(c, roles, r);
+    }
+
+    @Transactional
+    public Map<String, Object> addDocument(Caller c, String id, String match, Map<String, Object> b) {
+        Set<String> roles = gate.require(c, "DS-STU-02");
+        gate.role(c, "SEL");
+        Map<String, Object> r = lockRoom(id);
+        gate.resource(c, r);
+        gate.version(match, r);
+        long was = version(r);
+        if (!Set.of("draft", "returned").contains(r.get("status"))) {
+            conflict("Only a draft or returned microsite can have documents attached.");
+        }
+        String title = required(b, "title", "Enter a document title.");
+        if (title.length() > 300) invalid("Keep the document title under 300 characters.", "title");
+        String category = textOr(b.get("category"), "submission");
+        if (!Set.of("submission", "technical", "security").contains(category)) {
+            invalid("Choose submission, technical, or security as the document category.", "category");
+        }
+        String rawFileName = required(b, "fileName", "Choose a file to attach.");
+        String fileName = rawFileName.replaceAll("[\\\\/]+", "_").trim();
+        if (fileName.isEmpty() || fileName.length() > 300) invalid("Enter a valid file name.", "fileName");
+        String mimeType = textOr(b.get("mimeType"), "application/octet-stream");
+        String summary = textOr(b.get("summary"), "Prepared for " + text(r.get("accountName")) + ".");
+        boolean requiresNda = Boolean.TRUE.equals(b.get("requiresNda"));
+        String contentB64 = b.get("contentBase64") instanceof String s ? s.trim() : null;
+        long sizeBytes = 0;
+        if (contentB64 != null && !contentB64.isEmpty()) {
+            if (contentB64.length() > 2_800_000) {
+                invalid("Keep uploaded documents under 2 MB.", "contentBase64");
+            }
+            try {
+                byte[] decoded = Base64.getDecoder().decode(contentB64);
+                sizeBytes = decoded.length;
+            } catch (IllegalArgumentException e) {
+                invalid("Document payload must be valid base64.", "contentBase64");
+            }
+        } else {
+            byte[] fallback = (title + "\n\n" + summary).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            contentB64 = Base64.getEncoder().encodeToString(fallback);
+            sizeBytes = fallback.length;
+        }
+        int seq = dao.nextSeq(c.login());
+        String docId = "DOC-" + seq;
+        Instant now = clock.instant();
+        Map<String, Object> doc = map("id", docId, "title", title, "category", category, "summary", summary,
+                "fileName", fileName, "mimeType", mimeType, "sizeBytes", sizeBytes, "requiresNda", requiresNda);
+        dao.insertRoomDocument(id, doc, contentB64, now, c.login());
+        bump(r);
+        saveRoom(c, r, was, "room.document.added", map("docId", docId, "fileName", fileName, "requiresNda", requiresNda));
+        return roomView(c, roles, dao.room(id, false).orElse(r));
+    }
+
+    @Transactional
+    public Map<String, Object> deleteDocument(Caller c, String id, String docId, String match) {
+        Set<String> roles = gate.require(c, "DS-STU-02");
+        gate.role(c, "SEL");
+        Map<String, Object> r = lockRoom(id);
+        gate.resource(c, r);
+        gate.version(match, r);
+        long was = version(r);
+        if (!Set.of("draft", "returned").contains(r.get("status"))) {
+            conflict("Only a draft or returned microsite can have documents removed.");
+        }
+        if (!dao.deleteRoomDocument(id, docId)) {
+            throw notFound("Document not found in this microsite.");
+        }
+        bump(r);
+        saveRoom(c, r, was, "room.document.removed", map("docId", docId));
+        return roomView(c, roles, dao.room(id, false).orElse(r));
+    }
+
+    @Transactional
     public Map<String, Object> resolveGuard(Caller c, String id, String guardId, String match) {
         Set<String> roles = gate.require(c, "DS-STU-02"); gate.role(c, "SEL");
         Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if ("published".equals(r.get("status"))) conflict("A published room cannot have draft guard checks changed.");
         Map<String, Object> guard = records(r.get("guards")).stream().filter(g -> guardId.equals(g.get("id"))).findFirst().orElseThrow(() -> notFound("Guard check not found."));
         if ("G-COPY".equals(guardId)) {
-            List<String> foreign = foreignClientNames(text(r.get("accountName")), text(r.get("notes")));
+            String copyText = combinedCopyText(text(r.get("notes")), records(r.get("sections")));
+            List<String> foreign = foreignClientNames(text(r.get("accountName")), copyText);
             if (!foreign.isEmpty()) {
                 throw new ApiException(ErrorCode.GUARD_OPEN,
                         "Remove other client names from the room copy before resolving: " + String.join(", ", foreign));
             }
-            List<String> internal = internalTerms(text(r.get("notes")));
+            List<String> internal = internalTerms(copyText);
             if (!internal.isEmpty()) {
                 throw new ApiException(ErrorCode.GUARD_OPEN,
                         "Remove internal draft terms before resolving: " + String.join(", ", internal));
@@ -643,15 +796,23 @@ public class PursuitService {
     private Map<String, Object> roomView(Caller c, Set<String> roles, Map<String, Object> room) {
         gate.resource(c, room);
         Map<String, Object> out = new LinkedHashMap<>(room);
+        if (records(out.get("sections")).isEmpty()) {
+            out.put("sections", defaultSections(text(out.get("accountName")), textOr(out.get("productLine"), "eMACH.ai"),
+                    textOr(out.get("templateName"), "Evaluation Microsite")));
+        }
+        if (!(out.get("documents") instanceof List<?>)) {
+            out.put("documents", new ArrayList<>());
+        }
         boolean edit = roles.contains("SEL");
         boolean canEditFields = edit && Set.of("draft", "returned").contains(room.get("status"));
         boolean fapReview = roles.contains("FAP") && "in_review".equals(room.get("status"));
         Map<String, String> fields = new LinkedHashMap<>();
         for (String f : List.of("accountName", "websiteUrl", "productLine", "engagementType", "templateId", "expiryDays", "rfpFileName", "notes",
                 "primaryColor", "accentColor", "monogram", "status", "expiresAt", "shareUrl", "ownerName", "updatedAt", "reviewNote", "approvedBy",
-                "approvedAt", "guards", "versions", "guests")) {
+                "approvedAt", "guards", "sections", "documents", "ndaRequired", "ndaSummary", "versions", "guests")) {
             boolean editable = (canEditFields && Set.of("accountName", "websiteUrl", "productLine", "engagementType",
-                    "templateId", "expiryDays", "rfpFileName", "notes", "primaryColor", "accentColor").contains(f))
+                    "templateId", "expiryDays", "rfpFileName", "notes", "primaryColor", "accentColor", "monogram",
+                    "sections", "documents", "ndaRequired", "ndaSummary").contains(f))
                     || (fapReview && "reviewNote".equals(f));
             fields.put(f, editable ? "edit" : "read");
         }
@@ -858,13 +1019,13 @@ public class PursuitService {
 
     private void enforceRealPrePublishChecks(Map<String, Object> r) {
         String account = text(r.get("accountName"));
-        String notes = text(r.get("notes"));
-        List<String> foreign = foreignClientNames(account, notes);
+        String copyText = combinedCopyText(text(r.get("notes")), records(r.get("sections")));
+        List<String> foreign = foreignClientNames(account, copyText);
         if (!foreign.isEmpty()) {
             throw new ApiException(ErrorCode.GUARD_OPEN,
                     "Room copy references another client (" + String.join(", ", foreign) + ") and cannot be submitted or published.");
         }
-        List<String> internal = internalTerms(notes);
+        List<String> internal = internalTerms(copyText);
         if (!internal.isEmpty()) {
             throw new ApiException(ErrorCode.GUARD_OPEN,
                     "Room copy contains internal draft wording (" + String.join(", ", internal) + ") and cannot be submitted or published.");
@@ -875,6 +1036,71 @@ public class PursuitService {
                     String.format(java.util.Locale.ROOT,
                             "Primary brand colour fails WCAG AA contrast (%.2f:1 on white; requires 4.5:1).", ratio));
         }
+    }
+
+    private void refreshGuards(Map<String, Object> r) {
+        String account = text(r.get("accountName"));
+        String primaryHex = text(r.get("primaryColor"));
+        String accentHex = text(r.get("accentColor"));
+        String copyText = combinedCopyText(text(r.get("notes")), records(r.get("sections")));
+        double ratio = contrastOnWhite(primaryHex);
+        List<String> foreign = foreignClientNames(account, copyText);
+        List<String> internal = internalTerms(copyText);
+        for (Map<String, Object> g : records(r.get("guards"))) {
+            String gid = text(g.get("id"));
+            if ("G-BRAND".equals(gid)) {
+                g.put("status", ratio >= 4.5 ? "pass" : "attention");
+                g.put("detail", String.format(java.util.Locale.ROOT, "%s / %s contrast on white is %.2f:1 (minimum 4.5:1).", primaryHex, accentHex, ratio));
+            } else if ("G-COPY".equals(gid)) {
+                if (!foreign.isEmpty()) {
+                    g.put("status", "attention");
+                    g.put("detail", "Blocked: found other client name(s) in copy: " + String.join(", ", foreign) + ".");
+                } else if (!internal.isEmpty()) {
+                    g.put("status", "attention");
+                    g.put("detail", "Blocked: found internal draft term(s) in copy: " + String.join(", ", internal) + ".");
+                } else if (!"pass".equals(g.get("status"))) {
+                    g.put("detail", "Client-name and internal-term scan passed; review welcome note and sections before submitting.");
+                }
+            }
+        }
+    }
+
+    private static String combinedCopyText(String notes, List<Map<String, Object>> sections) {
+        StringBuilder sb = new StringBuilder();
+        if (notes != null) sb.append(notes).append('\n');
+        for (Map<String, Object> s : sections) {
+            if (Boolean.FALSE.equals(s.get("visible"))) continue;
+            sb.append(text(s.get("title"))).append(' ')
+              .append(text(s.get("heading"))).append(' ')
+              .append(text(s.get("body"))).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static List<Map<String, Object>> defaultSections(String account, String productLine, String templateName) {
+        String acct = account == null || account.isBlank() ? "your organisation" : account.trim();
+        String prod = productLine == null || productLine.isBlank() ? "eMACH.ai" : productLine.trim();
+        return new ArrayList<>(List.of(
+                map("id", "SEC-OVERVIEW", "kind", "overview", "title", "Executive overview",
+                        "heading", "Prepared for " + acct,
+                        "body", "A private evaluation workspace bringing together " + prod + " capabilities, journeys, and delivery milestones for " + acct + ".",
+                        "audience", "ALL", "visible", true, "order", 1),
+                map("id", "SEC-JOURNEYS", "kind", "journeys", "title", "How it works",
+                        "heading", "Client & relationship manager journeys",
+                        "body", "Step-by-step walkthroughs showing how " + prod + " supports day-one operations for " + acct + ".",
+                        "audience", "PBE,PSP", "visible", true, "order", 2),
+                map("id", "SEC-CAPABILITIES", "kind", "capabilities", "title", "Capability scope",
+                        "heading", templateName + " modular blueprint",
+                        "body", "Explore platform and optional capabilities tailored to your target operating model.",
+                        "audience", "PBE,PIT", "visible", true, "order", 3),
+                map("id", "SEC-SECURITY", "kind", "security", "title", "Security & hosting",
+                        "heading", "Residency, compliance, and mutual NDA pack",
+                        "body", "Review hosting regions, resilience options, and confidential architecture documentation.",
+                        "audience", "PIT,PPR", "visible", true, "order", 4),
+                map("id", "SEC-PROPOSAL", "kind", "proposal", "title", "Commercial & delivery plan",
+                        "heading", "Joint timeline and investment summary",
+                        "body", "Track shared milestones, review commercial assumptions, and align on next steps.",
+                        "audience", "PSP,PPR", "visible", true, "order", 5)));
     }
 
     private List<String> foreignClientNames(String ownAccount, String textToCheck) {
@@ -946,6 +1172,21 @@ public class PursuitService {
                 "UK",
                 approver.login()));
 
+        List<Map<String, Object>> authoredSections = records(r.get("sections"));
+        if (authoredSections.isEmpty()) {
+            authoredSections = defaultSections(account, productLine, textOr(r.get("templateName"), productLine));
+        }
+        List<Map<String, Object>> publishedSections = authoredSections.stream()
+                .filter(s -> !Boolean.FALSE.equals(s.get("visible")))
+                .map(s -> map(
+                        "id", text(s.get("id")),
+                        "kind", textOr(s.get("kind"), "custom"),
+                        "title", text(s.get("title")),
+                        "heading", text(s.get("heading")),
+                        "body", text(s.get("body")),
+                        "audience", textOr(s.get("audience"), "ALL")))
+                .toList();
+
         Map<String, Object> home = map(
                 "lead", map("name", ownerName, "role", "Your deal lead", "region", "Regional team", "note", note),
                 "understanding", map(
@@ -958,7 +1199,8 @@ public class PursuitService {
                 "brand", map(
                         "primaryColor", textOr(r.get("primaryColor"), "#1D4A33"),
                         "accentColor", textOr(r.get("accentColor"), "#BF9659"),
-                        "monogram", textOr(r.get("monogram"), String.valueOf(brand(account, textOr(r.get("websiteUrl"), "https://example.com")).get("monogram")))));
+                        "monogram", textOr(r.get("monogram"), String.valueOf(brand(account, textOr(r.get("websiteUrl"), "https://example.com")).get("monogram")))),
+                "sections", publishedSections);
 
         Map<String, Object> settings = map(
                 "opportunity", textOr(r.get("templateName"), productLine),

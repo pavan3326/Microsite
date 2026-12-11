@@ -18,6 +18,21 @@ export interface RoomPerson {
 
 export type PlanSide = 'bank' | 'intellect';
 
+export interface RoomBrandTheme {
+  readonly primaryColor: string;
+  readonly accentColor: string;
+  readonly monogram: string;
+}
+
+export interface RoomAuthoredSection {
+  readonly id: string;
+  readonly kind: string;
+  readonly title: string;
+  readonly heading?: string;
+  readonly body?: string;
+  readonly audience?: string;
+}
+
 export interface Room {
   readonly id: string;
   readonly title: string;
@@ -27,6 +42,8 @@ export interface Room {
   readonly understanding: { readonly summary: string; readonly priorities: readonly { readonly title: string; readonly line: string }[] };
   readonly nextStep?: { readonly id: string; readonly title: string; readonly due: string; readonly side: PlanSide; readonly owner?: string };
   readonly team: readonly RoomPerson[];
+  readonly brand?: RoomBrandTheme;
+  readonly sections?: readonly RoomAuthoredSection[];
 }
 
 export interface BankCode {
@@ -153,7 +170,7 @@ export interface GuestSession {
   /** The buying-team role: PBE, PSP, PIT or PPR. */
   readonly role: string;
   readonly roleTitle: string;
-  readonly room: { readonly id: string; readonly title: string; readonly bank: string };
+  readonly room: { readonly id: string; readonly title: string; readonly bank: string; readonly brand?: RoomBrandTheme };
   readonly businessDate: string;
   /** The room pages this role reaches and how, from the screen policy. */
   readonly screens: readonly { readonly screenId: string; readonly mode: 'work' | 'review' | 'read' }[];
@@ -364,7 +381,9 @@ export interface DocumentDownload {
   readonly id: string;
   readonly title: string;
   readonly fileName: string;
+  readonly mimeType?: string;
   readonly contentSummary: string;
+  readonly contentBase64?: string;
   readonly downloadedAt: string;
 }
 

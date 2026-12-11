@@ -182,6 +182,8 @@ public class PursuitDao {
         put(m, "updatedAt", iso(rs, "UPDATED_AT"));
         put(m, "approvedBy", rs.getString("APPROVED_BY"));
         put(m, "approvedAt", iso(rs, "APPROVED_AT"));
+        m.put("ndaRequired", !"N".equals(rs.getString("NDA_REQUIRED")));
+        put(m, "ndaSummary", rs.getString("NDA_SUMMARY"));
         return m;
     }
 
@@ -211,6 +213,8 @@ public class PursuitDao {
         m.put("guards", new ArrayList<Map<String, Object>>());
         m.put("versions", new ArrayList<Map<String, Object>>());
         m.put("guests", new ArrayList<Map<String, Object>>());
+        m.put("sections", new ArrayList<Map<String, Object>>());
+        m.put("documents", new ArrayList<Map<String, Object>>());
         put(m, "reviewNote", rs.getString("REVIEW_NOTE"));
         return m;
     }
@@ -221,10 +225,14 @@ public class PursuitDao {
         var guards = jdbc.sql("SELECT * FROM DS_PUR_ROOM_GUARD" + where + " ORDER BY ROOM_ID, LIST_POS");
         var versions = jdbc.sql("SELECT * FROM DS_PUR_ROOM_VERSION" + where + " ORDER BY ROOM_ID, LIST_POS");
         var guests = jdbc.sql("SELECT * FROM DS_PUR_ROOM_GUEST" + where + " ORDER BY ROOM_ID, LIST_POS");
+        var sections = jdbc.sql("SELECT * FROM DS_PUR_ROOM_SECTION" + where + " ORDER BY ROOM_ID, LIST_POS");
+        var docs = jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC" + where + " ORDER BY ROOM_ID, LIST_POS");
         if (onlyRoom != null) {
             guards = guards.param("id", onlyRoom);
             versions = versions.param("id", onlyRoom);
             guests = guests.param("id", onlyRoom);
+            sections = sections.param("id", onlyRoom);
+            docs = docs.param("id", onlyRoom);
         }
         guards.query((ResultSet rs) -> {
             Map<String, Object> g = new LinkedHashMap<>();
@@ -258,6 +266,48 @@ public class PursuitDao {
             put(g, "lastVisitAt", iso(rs, "LAST_VISIT_AT"));
             add(byId, rs.getString("ROOM_ID"), "guests", g);
         });
+        sections.query((ResultSet rs) -> {
+            Map<String, Object> s = new LinkedHashMap<>();
+            s.put("id", rs.getString("SECTION_ID"));
+            s.put("kind", rs.getString("SECTION_KIND"));
+            s.put("title", rs.getString("TITLE"));
+            put(s, "heading", rs.getString("HEADING"));
+            put(s, "body", rs.getString("BODY"));
+            s.put("audience", always(rs, "AUDIENCE").isEmpty() ? "ALL" : rs.getString("AUDIENCE"));
+            s.put("visible", !"N".equals(rs.getString("VISIBLE")));
+            s.put("order", rs.getInt("LIST_POS"));
+            add(byId, rs.getString("ROOM_ID"), "sections", s);
+        });
+        docs.query((ResultSet rs) -> {
+            add(byId, rs.getString("ROOM_ID"), "documents", docMetaRow(rs));
+        });
+    }
+
+    private static Map<String, Object> docMetaRow(ResultSet rs) throws SQLException {
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("id", rs.getString("DOC_ID"));
+        d.put("title", rs.getString("TITLE"));
+        d.put("category", rs.getString("CATEGORY"));
+        put(d, "summary", rs.getString("SUMMARY"));
+        d.put("fileName", rs.getString("FILE_NAME"));
+        put(d, "mimeType", rs.getString("MIME_TYPE"));
+        long sizeBytes = rs.getLong("SIZE_BYTES");
+        d.put("sizeBytes", sizeBytes);
+        d.put("sizeLabel", formatSize(sizeBytes));
+        d.put("requiresNda", "Y".equals(rs.getString("REQUIRES_NDA")));
+        d.put("downloads", rs.getInt("DOWNLOADS"));
+        put(d, "lastDownloadedAt", iso(rs, "LAST_DOWNLOADED_AT"));
+        String updated = iso(rs, "UPDATED_AT");
+        d.put("updatedAt", updated != null ? updated : iso(rs, "CREATED_AT"));
+        d.put("hasFileContent", "Y".equals(rs.getString("HAS_CONTENT")));
+        return d;
+    }
+
+    private static String formatSize(long bytes) {
+        if (bytes <= 0) return "1 KB";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024.0)) + " KB";
+        return String.format(java.util.Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0));
     }
 
     @SuppressWarnings("unchecked")
@@ -270,11 +320,11 @@ public class PursuitDao {
         jdbc.sql("""
                 INSERT INTO DS_PUR_ROOM (ROOM_ID, ACCOUNT_NAME, WEBSITE_URL, PRODUCT_LINE, ENGAGEMENT_TYPE, TEMPLATE_ID,
                     TEMPLATE_NAME, STATUS, PRIMARY_COLOR, ACCENT_COLOR, MONOGRAM, EXPIRY_DAYS, EXPIRES_AT, SHARE_URL,
-                    RFP_FILE_NAME, NOTES, OWNER_NAME, REVIEW_NOTE, APPROVED_BY, APPROVED_AT, VERSION_NO, CREATED_BY,
-                    UPDATED_BY, UPDATED_AT)
+                    RFP_FILE_NAME, NOTES, OWNER_NAME, REVIEW_NOTE, APPROVED_BY, APPROVED_AT, NDA_REQUIRED, NDA_SUMMARY,
+                    VERSION_NO, CREATED_BY, UPDATED_BY, UPDATED_AT)
                 VALUES (:id, :account, :website, :line, :engagement, :template, :templateName, :status, :primary, :accent,
                     :monogram, :expiryDays, :expiresAt, :shareUrl, :rfp, :notes, :owner, :reviewNote, :approvedBy,
-                    :approvedAt, :version, :by, :by, :updatedAt)""")
+                    :approvedAt, :ndaRequired, :ndaSummary, :version, :by, :by, :updatedAt)""")
                 .params(roomParams(r, by)).update();
         replaceRoomChildren(r, by);
     }
@@ -289,6 +339,7 @@ public class PursuitDao {
                     PRIMARY_COLOR = :primary, ACCENT_COLOR = :accent, MONOGRAM = :monogram, EXPIRY_DAYS = :expiryDays,
                     EXPIRES_AT = :expiresAt, SHARE_URL = :shareUrl, RFP_FILE_NAME = :rfp, NOTES = :notes,
                     OWNER_NAME = :owner, REVIEW_NOTE = :reviewNote, APPROVED_BY = :approvedBy, APPROVED_AT = :approvedAt,
+                    NDA_REQUIRED = :ndaRequired, NDA_SUMMARY = :ndaSummary,
                     VERSION_NO = :version, UPDATED_BY = :by, UPDATED_AT = :updatedAt
                  WHERE ROOM_ID = :id AND VERSION_NO = :expected""")
                 .params(p).update();
@@ -319,6 +370,8 @@ public class PursuitDao {
         p.put("reviewNote", text(r.get("reviewNote")));
         p.put("approvedBy", text(r.get("approvedBy")));
         p.put("approvedAt", utc(r.get("approvedAt")));
+        p.put("ndaRequired", Boolean.FALSE.equals(r.get("ndaRequired")) ? "N" : "Y");
+        p.put("ndaSummary", text(r.get("ndaSummary")));
         p.put("version", toNumber(r.get("version")));
         p.put("by", actor(by));
         p.put("updatedAt", utc(r.get("updatedAt")));
@@ -327,7 +380,7 @@ public class PursuitDao {
 
     private void replaceRoomChildren(Map<String, Object> r, String by) {
         String id = (String) r.get("id");
-        for (String table : List.of("DS_PUR_ROOM_GUARD", "DS_PUR_ROOM_VERSION", "DS_PUR_ROOM_GUEST")) {
+        for (String table : List.of("DS_PUR_ROOM_GUARD", "DS_PUR_ROOM_VERSION", "DS_PUR_ROOM_GUEST", "DS_PUR_ROOM_SECTION")) {
             jdbc.sql("DELETE FROM " + table + " WHERE ROOM_ID = :id").param("id", id).update();
         }
         int pos = 0;
@@ -362,6 +415,60 @@ public class PursuitDao {
                     .param("expiresAt", utc(g.get("expiresAt"))).param("lastVisitAt", utc(g.get("lastVisitAt")))
                     .param("by", actor(by)).update();
         }
+        pos = 0;
+        for (Map<String, Object> s : records(r.get("sections"))) {
+            jdbc.sql("""
+                    INSERT INTO DS_PUR_ROOM_SECTION (ROOM_ID, SECTION_ID, LIST_POS, SECTION_KIND, TITLE, HEADING, BODY, AUDIENCE, VISIBLE, CREATED_BY)
+                    VALUES (:room, :id, :pos, :kind, :title, :heading, :body, :audience, :visible, :by)""")
+                    .param("room", id).param("id", text(s.get("id"))).param("pos", ++pos)
+                    .param("kind", text(s.get("kind")) == null ? "custom" : text(s.get("kind")))
+                    .param("title", text(s.get("title"))).param("heading", text(s.get("heading")))
+                    .param("body", text(s.get("body")))
+                    .param("audience", text(s.get("audience")) == null ? "ALL" : text(s.get("audience")))
+                    .param("visible", Boolean.FALSE.equals(s.get("visible")) ? "N" : "Y")
+                    .param("by", actor(by)).update();
+        }
+    }
+
+    public List<Map<String, Object>> roomDocuments(String roomId) {
+        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :id ORDER BY LIST_POS")
+                .param("id", roomId).query((rs, n) -> docMetaRow(rs)).list();
+    }
+
+    public Optional<Map<String, Object>> roomDocumentContent(String roomId, String docId) {
+        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, CONTENT_B64, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
+                .param("room", roomId).param("doc", docId).query((rs, n) -> {
+                    Map<String, Object> m = docMetaRow(rs);
+                    put(m, "contentBase64", rs.getString("CONTENT_B64"));
+                    return m;
+                }).optional();
+    }
+
+    public void insertRoomDocument(String roomId, Map<String, Object> doc, String contentBase64, Instant at, String by) {
+        int nextPos = jdbc.sql("SELECT COALESCE(MAX(LIST_POS), 0) + 1 FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :id")
+                .param("id", roomId).query(Integer.class).single();
+        jdbc.sql("""
+                INSERT INTO DS_PUR_ROOM_DOC (ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE,
+                    SIZE_BYTES, REQUIRES_NDA, CONTENT_B64, DOWNLOADS, CREATED_BY, UPDATED_AT)
+                VALUES (:room, :id, :pos, :title, :category, :summary, :fileName, :mimeType,
+                    :sizeBytes, :requiresNda, :content, 0, :by, :at)""")
+                .param("room", roomId).param("id", text(doc.get("id"))).param("pos", nextPos)
+                .param("title", text(doc.get("title"))).param("category", text(doc.get("category")))
+                .param("summary", text(doc.get("summary"))).param("fileName", text(doc.get("fileName")))
+                .param("mimeType", text(doc.get("mimeType"))).param("sizeBytes", toNumber(doc.get("sizeBytes")))
+                .param("requiresNda", Boolean.TRUE.equals(doc.get("requiresNda")) ? "Y" : "N")
+                .param("content", contentBase64).param("by", actor(by))
+                .param("at", LocalDateTime.ofInstant(at, ZoneOffset.UTC)).update();
+    }
+
+    public boolean deleteRoomDocument(String roomId, String docId) {
+        return jdbc.sql("DELETE FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
+                .param("room", roomId).param("doc", docId).update() == 1;
+    }
+
+    public void recordDocumentDownload(String roomId, String docId, Instant at) {
+        jdbc.sql("UPDATE DS_PUR_ROOM_DOC SET DOWNLOADS = DOWNLOADS + 1, LAST_DOWNLOADED_AT = :at WHERE ROOM_ID = :room AND DOC_ID = :doc")
+                .param("at", LocalDateTime.ofInstant(at, ZoneOffset.UTC)).param("room", roomId).param("doc", docId).update();
     }
 
     /**
@@ -376,14 +483,22 @@ public class PursuitDao {
                 .param("at", LocalDateTime.ofInstant(at, ZoneOffset.UTC)).param("id", roomId).param("email", email).update();
     }
 
-    /** The account name, product line and brand colours of one room, for the deal room built from it. */
-    public record RoomBrand(String id, String accountName, String productLine, String primaryColor, String accentColor) {
+    /** The account name, product line, brand colours and monogram of one room, for the deal room built from it. */
+    public record RoomBrand(String id, String accountName, String productLine, String primaryColor, String accentColor, String monogram) {
+    }
+
+    public record RoomNdaPolicy(boolean required, String summary) {
     }
 
     public Optional<RoomBrand> roomBrand(String id) {
-        return jdbc.sql("SELECT ROOM_ID, ACCOUNT_NAME, PRODUCT_LINE, PRIMARY_COLOR, ACCENT_COLOR FROM DS_PUR_ROOM WHERE ROOM_ID = :id")
+        return jdbc.sql("SELECT ROOM_ID, ACCOUNT_NAME, PRODUCT_LINE, PRIMARY_COLOR, ACCENT_COLOR, MONOGRAM FROM DS_PUR_ROOM WHERE ROOM_ID = :id")
                 .param("id", id).query((rs, n) -> new RoomBrand(rs.getString(1), rs.getString(2), rs.getString(3),
-                        rs.getString(4), rs.getString(5))).optional();
+                        rs.getString(4), rs.getString(5), rs.getString(6))).optional();
+    }
+
+    public Optional<RoomNdaPolicy> roomNdaPolicy(String id) {
+        return jdbc.sql("SELECT NDA_REQUIRED, NDA_SUMMARY FROM DS_PUR_ROOM WHERE ROOM_ID = :id")
+                .param("id", id).query((rs, n) -> new RoomNdaPolicy(!"N".equalsIgnoreCase(rs.getString(1)), rs.getString(2))).optional();
     }
 
     // ------------------------------------------------------------------ opportunities

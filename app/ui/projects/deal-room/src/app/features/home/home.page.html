@@ -15,6 +15,18 @@
     @if (room(); as r) {
       <wc-page-header [title]="'room.home.title' | transloco: { name: ctx.firstName() }" [description]="'room.home.subtitle' | transloco: { bank: r.bank, title: r.title }" />
       <div class="dr-page" data-testid="DR-ROOM-01">
+        @if (r.brand; as brand) {
+          <section class="dr-card" data-testid="DR-ROOM-01__brand-banner" [style.border-left]="'4px solid ' + brand.accentColor" [style.background]="brand.primaryColor" style="color: #fff; display: flex; align-items: center; gap: 14px;">
+            <span [style.background]="brand.accentColor" style="width: 44px; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; color: #fff; flex-shrink: 0;">
+              {{ brand.monogram }}
+            </span>
+            <div>
+              <strong style="font-size: 1rem;">{{ r.bank }}</strong>
+              <div style="font-size: 0.8125rem; opacity: 0.9;">{{ r.title }}</div>
+            </div>
+          </section>
+        }
+
         <section class="dr-card dr-home__note" aria-labelledby="dr-note-h" data-testid="DR-ROOM-01__note">
           <wc-avatar [name]="r.lead.name" [size]="40" [decorative]="true" />
           <div class="dr-home__note-text">
@@ -22,6 +34,23 @@
             <p class="dr-home__quote">{{ r.lead.note }}</p>
           </div>
         </section>
+
+        @if (r.sections?.length) {
+          <section class="dr-card" data-testid="DR-ROOM-01__authored-sections" style="display: grid; gap: 14px;">
+            <h2 class="dr-h2">Tailored briefing for {{ r.bank }}</h2>
+            @for (sec of r.sections; track sec.id) {
+              <article style="border: 1px solid var(--color-divider); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px;">
+                <p class="dr-eyebrow">{{ sec.title }}</p>
+                @if (sec.heading) {
+                  <h3 class="dr-h3" style="margin: 0;">{{ sec.heading }}</h3>
+                }
+                @if (sec.body) {
+                  <p class="dr-body" style="margin: 0;">{{ sec.body }}</p>
+                }
+              </article>
+            }
+          </section>
+        }
 
         <div class="dr-home__grid">
           <section class="dr-card dr-home__heard" aria-labelledby="dr-heard-h" data-testid="DR-ROOM-01__understanding">

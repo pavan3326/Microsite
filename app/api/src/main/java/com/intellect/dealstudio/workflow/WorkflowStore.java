@@ -58,7 +58,7 @@ public class WorkflowStore {
                 .param("type", type).param("id", id).param("body", encode(detail)).update();
         long exists = jdbc.sql("SELECT COUNT(*) FROM DS_WF_RESOURCE WHERE RESOURCE_ID=:id")
                 .param("id", id).query(Long.class).single();
-        if (exists > 0) addTeam(id, caller.userId());
+        if (exists > 0 && caller.userId() > 0) addTeam(id, caller.userId());
     }
 
     @Transactional

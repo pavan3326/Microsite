@@ -84,7 +84,7 @@ export class DocumentsPage {
     this.busy.set(true);
     try {
       const file = await firstValueFrom(this.api.downloadDocument(this.ctx.roomId(), doc.id));
-      this.triggerBrowserDownload(file.fileName, file.contentSummary);
+      this.triggerBrowserDownload(file.fileName, file.contentSummary, file.contentBase64, file.mimeType);
       const current = this.room();
       if (current) {
         this.room.set({
@@ -100,9 +100,17 @@ export class DocumentsPage {
     }
   }
 
-  private triggerBrowserDownload(fileName: string, content: string): void {
+  private triggerBrowserDownload(fileName: string, summary: string, contentBase64?: string, mimeType?: string): void {
     try {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      let blob: Blob;
+      if (contentBase64) {
+        const binary = atob(contentBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        blob = new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+      } else {
+        blob = new Blob([summary], { type: 'text/plain;charset=utf-8' });
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

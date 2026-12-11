@@ -62,7 +62,15 @@ class PursuitDaoTest {
         Map<String, Object> seed = fixture("/engagement/pursuit-demo.json");
         PursuitDao dao = freshDao();
 
-        assertSameRecords(dao.rooms(), records(seed.get("rooms")));
+        List<Map<String, Object>> actualRooms = dao.rooms().stream().map(r -> {
+            Map<String, Object> copy = new java.util.LinkedHashMap<>(r);
+            assertThat(copy).containsKeys("sections", "documents", "ndaRequired");
+            copy.remove("sections");
+            copy.remove("documents");
+            copy.remove("ndaRequired");
+            return copy;
+        }).toList();
+        assertSameRecords(actualRooms, records(seed.get("rooms")));
         assertSameRecords(dao.opportunities(), records(seed.get("opportunities")));
         assertThat(dao.handovers()).isEmpty();
         List<Map<String, Object>> campaigns = dao.campaigns();

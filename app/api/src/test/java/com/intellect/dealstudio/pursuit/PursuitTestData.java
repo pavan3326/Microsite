@@ -18,7 +18,8 @@ public final class PursuitTestData {
 
     private static final List<String> TABLES = List.of("DS_PUR_ROOM_EVENT", "DS_PUR_CAMPAIGN_LEAD", "DS_PUR_CAMPAIGN_INVITE",
             "DS_PUR_CAMPAIGN", "DS_PUR_HANDOVER_CHECK", "DS_PUR_HANDOVER", "DS_PUR_OPPORTUNITY", "DS_PUR_ROOM_GUEST",
-            "DS_PUR_ROOM_VERSION", "DS_PUR_ROOM_GUARD", "DS_PUR_ROOM", "DS_ENG_LESSON", "DS_ENG_PILOT_MEASURE");
+            "DS_PUR_ROOM_DOC", "DS_PUR_ROOM_SECTION", "DS_PUR_ROOM_VERSION", "DS_PUR_ROOM_GUARD", "DS_PUR_ROOM",
+            "DS_ENG_LESSON", "DS_ENG_PILOT_MEASURE");
 
     private PursuitTestData() {
     }

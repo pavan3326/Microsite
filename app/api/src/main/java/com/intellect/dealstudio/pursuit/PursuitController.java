@@ -3,6 +3,7 @@ package com.intellect.dealstudio.pursuit;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,6 +40,28 @@ public class PursuitController {
                                                            @RequestBody Map<String, Object> body) {
         Map<String, Object> room = service.createRoom(c, key, body);
         return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @PutMapping("/rooms/{roomId}")
+    public ResponseEntity<Map<String, Object>> updateRoom(Caller c, @PathVariable String roomId,
+                                                          @RequestHeader(value = "If-Match", required = false) String match,
+                                                          @RequestBody Map<String, Object> body) {
+        return PursuitService.etag(service.updateRoom(c, roomId, match, body));
+    }
+
+    @PostMapping("/rooms/{roomId}/documents")
+    public ResponseEntity<Map<String, Object>> addDocument(Caller c, @PathVariable String roomId,
+                                                           @RequestHeader(value = "If-Match", required = false) String match,
+                                                           @RequestBody Map<String, Object> body) {
+        Map<String, Object> room = service.addDocument(c, roomId, match, body);
+        return ResponseEntity.status(201).eTag(String.valueOf(room.get("version"))).body(room);
+    }
+
+    @DeleteMapping("/rooms/{roomId}/documents/{docId}")
+    public ResponseEntity<Map<String, Object>> deleteDocument(Caller c, @PathVariable String roomId,
+                                                              @PathVariable String docId,
+                                                              @RequestHeader(value = "If-Match", required = false) String match) {
+        return PursuitService.etag(service.deleteDocument(c, roomId, docId, match));
     }
 
     @PostMapping("/rooms/{roomId}/guards/{guardId}/actions/resolve")

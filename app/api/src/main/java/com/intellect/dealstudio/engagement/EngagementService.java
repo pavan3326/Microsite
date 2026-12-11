@@ -31,13 +31,7 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 public class EngagementService {
     private static final List<String> STAGES = List.of("P0", "P1", "P2", "P3", "P4", "P5");
     private static final List<String> SECTION_NAMES = List.of(
-            "Executive overview", "How it works", "Requirements fit", "Security & hosting", "Commercial proposal");
-    private static final List<Map<String, Object>> DEMO_EVENTS = List.of(
-            event("EV-AH-01", "section_visit", "Requirements fit", "2027-01-11T09:15:00Z", "Harriet Cole"),
-            event("EV-AH-02", "click", "Opened the UK hosting comparison", "2027-01-11T09:13:00Z", "Harriet Cole"),
-            event("EV-AH-03", "download", "Downloaded the evaluation brief", "2027-01-10T16:42:00Z", "Priyanka Shah"),
-            event("EV-AH-04", "section_visit", "Security & hosting", "2027-01-10T16:38:00Z", "Priyanka Shah"),
-            event("EV-AH-05", "click", "Opened the delivery plan", "2027-01-09T11:10:00Z", "Jonathan Reeve"));
+            "Executive overview", "How it works", "Requirements fit", "Security & hosting", "Documents", "Commercial proposal");
     private static final List<Map<String, Object>> QUESTION_SEEDS = List.of(
             map("id", "Q-AH-01", "question", "Can the family office team see the same suitability trail as the relationship manager?",
                     "askedBy", "Harriet Cole", "askedAt", "2027-01-11T09:18:00Z", "status", "open", "roomId", "RM-AH-2027"),
@@ -219,14 +213,11 @@ public class EngagementService {
         List<Map<String, Object>> committee = maps(room == null ? null : room.get("guests")).stream().map(guest ->
                 map("name", guest.get("name"), "role", guest.get("roleTitle"), "status", guest.get("status"),
                         "lastVisitAt", guest.get("lastVisitAt"))).toList();
-        List<Map<String, Object>> sections = java.util.stream.IntStream.range(0, SECTION_NAMES.size()).mapToObj(index -> {
-            String name = SECTION_NAMES.get(index);
+        List<Map<String, Object>> sections = SECTION_NAMES.stream().map(name -> {
             List<Map<String, Object>> relevant = events.stream().filter(event ->
                     "section_visit".equals(event.get("kind")) && name.equals(event.get("label"))).toList();
-            String latest = !relevant.isEmpty() ? text(relevant.getFirst().get("occurredAt"))
-                    : !events.isEmpty() ? text(events.get(index % events.size()).get("occurredAt")) : "2027-01-08T10:00:00Z";
-            int visits = relevant.isEmpty() ? 0 : relevant.size() + (index == 2 ? 2 : 0);
-            return map("name", name, "visits", visits, "lastVisitedAt", latest);
+            String latest = !relevant.isEmpty() ? text(relevant.getFirst().get("occurredAt")) : "";
+            return map("name", name, "visits", relevant.size(), "lastVisitedAt", latest);
         }).toList();
         Map<String, Object> result = map("opportunityRef", opportunity.get("ref"), "accountName", opportunity.get("accountName"),
                 "topic", opportunity.get("topic"), "stage", opportunity.get("stage"), "ownerName", opportunity.get("ownerName"),
@@ -245,13 +236,7 @@ public class EngagementService {
 
     private List<Map<String, Object>> eventsFor(Map<String, Object> room) {
         if (room == null) return List.of();
-        String roomId = text(room.get("id"));
-        List<Map<String, Object>> live = liveTelemetry(roomId);
-        List<Map<String, Object>> seeded = "RM-AH-2027".equals(roomId) ? DEMO_EVENTS : List.of();
-        if (live.isEmpty()) return seeded;
-        List<Map<String, Object>> merged = new ArrayList<>(live);
-        merged.addAll(seeded);
-        return merged;
+        return liveTelemetry(text(room.get("id")));
     }
 
     private List<Map<String, Object>> liveTelemetry(String roomId) {
@@ -260,13 +245,18 @@ public class EngagementService {
     }
 
     private int scoreFor(Map<String, Object> room) {
-        if (room == null) return 14;
+        if (room == null) return 0;
         String roomId = text(room.get("id"));
-        int liveBoost = Math.min(16, liveTelemetry(roomId).size() * 4);
-        if ("RM-AH-2027".equals(roomId)) return Math.min(98, 82 + liveBoost);
-        if ("RM-MW-2027".equals(roomId)) return Math.min(98, 34 + liveBoost);
-        long visits = maps(room.get("guests")).stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
-        return Math.max(12, Math.min(96, 22 + (int) visits * 8 + liveBoost));
+        List<Map<String, Object>> events = liveTelemetry(roomId);
+        int eventPoints = 0;
+        for (Map<String, Object> ev : events) {
+            String kind = text(ev.get("kind"));
+            if ("download".equals(kind)) eventPoints += 15;
+            else if ("section_visit".equals(kind)) eventPoints += 8;
+            else eventPoints += 5;
+        }
+        long activeGuests = maps(room.get("guests")).stream().filter(guest -> !blank(guest.get("lastVisitAt"))).count();
+        return Math.min(100, eventPoints + (int) activeGuests * 10);
     }
 
     private static String level(int score) {

@@ -56,10 +56,12 @@ public class RoomService {
     private final ObjectMapper json;
     private final Duration sessionLength;
     private final RoomTelemetry telemetry;
+    private final com.intellect.dealstudio.pursuit.PursuitDao pursuitDao;
 
     public RoomService(RoomDao dao, RoomPublisher publisher, RoomClock clock, GuestTokens tokens, AuditService audit,
                        OutboxService outbox, AuthProvider auth, ObjectMapper json,
-                       @Value("${dealstudio.room.session-hours:12}") long sessionHours, RoomTelemetry telemetry) {
+                       @Value("${dealstudio.room.session-hours:12}") long sessionHours, RoomTelemetry telemetry,
+                       com.intellect.dealstudio.pursuit.PursuitDao pursuitDao) {
         this.dao = dao;
         this.publisher = publisher;
         this.clock = clock;
@@ -70,6 +72,7 @@ public class RoomService {
         this.json = json;
         this.sessionLength = Duration.ofHours(sessionHours);
         this.telemetry = telemetry;
+        this.pursuitDao = pursuitDao;
     }
 
     /** The guest behind a request, in their room, with their mode on the page. */
@@ -166,7 +169,65 @@ public class RoomService {
             m.put("nextStep", n);
         });
         m.put("team", home.path("team"));
+        m.put("brand", resolveBrand(o.room(), home));
+        if (home.has("sections") && home.path("sections").isArray()) {
+            String guestRole = o.guest().role();
+            List<JsonNode> visibleSections = new ArrayList<>();
+            for (JsonNode sec : home.path("sections")) {
+                if (sectionVisibleToRole(sec.path("audience").asText("ALL"), guestRole)) {
+                    visibleSections.add(sec);
+                }
+            }
+            m.put("sections", visibleSections);
+        }
         return m;
+    }
+
+    private static boolean sectionVisibleToRole(String audience, String guestRole) {
+        if (audience == null || audience.isBlank()) return true;
+        String upper = audience.trim().toUpperCase(Locale.ROOT);
+        if ("ALL".equals(upper)) return true;
+        if (guestRole == null || guestRole.isBlank()) return false;
+        String role = guestRole.trim().toUpperCase(Locale.ROOT);
+        for (String token : upper.split(",")) {
+            if (role.equals(token.trim())) return true;
+        }
+        return false;
+    }
+
+    private Map<String, Object> resolveBrand(RoomDao.RoomRow room, JsonNode home) {
+        JsonNode b = home == null ? null : home.path("brand");
+        if (b != null && b.isObject() && b.hasNonNull("primaryColor")) {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("primaryColor", b.path("primaryColor").asText("#1D4A33"));
+            out.put("accentColor", b.path("accentColor").asText("#BF9659"));
+            out.put("monogram", b.path("monogram").asText(deriveMonogram(room.bank())));
+            return out;
+        }
+        String pursuitId = telemetry.pursuitRoomFor(room.ref());
+        return pursuitDao.roomBrand(pursuitId).map(rb -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("primaryColor", rb.primaryColor() != null ? rb.primaryColor() : "#1D4A33");
+            out.put("accentColor", rb.accentColor() != null ? rb.accentColor() : "#BF9659");
+            out.put("monogram", rb.monogram() != null && !rb.monogram().isBlank() ? rb.monogram() : deriveMonogram(room.bank()));
+            return out;
+        }).orElseGet(() -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("primaryColor", "#1D4A33");
+            out.put("accentColor", "#BF9659");
+            out.put("monogram", deriveMonogram(room.bank()));
+            return out;
+        });
+    }
+
+    private static String deriveMonogram(String bank) {
+        String clean = bank == null ? "" : bank.trim();
+        if (clean.isEmpty()) return "DR";
+        String[] words = clean.split("\\s+");
+        if (words.length >= 2) {
+            return ("" + words[0].charAt(0) + words[1].charAt(0)).toUpperCase(Locale.ROOT);
+        }
+        return clean.substring(0, Math.min(2, clean.length())).toUpperCase(Locale.ROOT);
     }
 
     // ------------------------------------------------------------------ DR-ROOM-04 requirements
@@ -235,7 +296,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> features(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, FEATURES, false);
-        seen(o, "click", "Reviewed feature selection");
+        seen(o, "section_visit", "Choose features");
         return board(o, dao.room(o.room().roomId()).orElseThrow());
     }
 
@@ -399,6 +460,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> questions(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, QUESTIONS, false);
+        seen(o, "section_visit", "Questions");
         List<Map<String, Object>> items = dao.questions(o.room().roomId()).stream()
                 .sorted(Comparator.comparing(RoomDao.Question::askedAt).thenComparing(RoomDao.Question::no).reversed())
                 .map(RoomViews::question).toList();
@@ -448,7 +510,7 @@ public class RoomService {
     @Transactional(readOnly = true)
     public Map<String, Object> plan(String authorization, String roomRef) {
         Open o = open(authorization, roomRef, PLAN, false);
-        seen(o, "click", "Opened the delivery plan");
+        seen(o, "section_visit", "Delivery plan");
         return RoomViews.plan(o.room().planVersion(), clock.today(), dao.steps(o.room().roomId()), o.works(), "bank");
     }
 
@@ -564,11 +626,14 @@ public class RoomService {
             s.put("mode", e.getValue());
             screens.add(s);
         }
+        Map<String, Object> roomSummary = new LinkedHashMap<>(RoomViews.roomRef(room));
+        RoomPublisher.Published live = publisher.live(room);
+        roomSummary.put("brand", resolveBrand(room, live == null ? null : live.content().path("home")));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("user", user);
         m.put("role", seat.role());
         m.put("roleTitle", RoomViews.ROLE_TITLES.get(seat.role()));
-        m.put("room", RoomViews.roomRef(room));
+        m.put("room", roomSummary);
         m.put("businessDate", clock.today().toString());
         m.put("screens", screens);
         return m;
