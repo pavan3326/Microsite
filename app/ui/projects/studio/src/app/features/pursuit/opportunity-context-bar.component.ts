@@ -1,9 +1,38 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ApiError } from '@wc/core';
 import { SpineApi } from '@wc/api/lib/domains/spine/spine.api';
-import type { SpineKnowledgeFact, SpineOpportunityContext } from '@wc/api/lib/domains/spine/spine.models';
+import type {
+  SpineKnowledgeFact,
+  SpineOpportunityContext,
+  SpineProductMapping,
+  SpineStakeholder,
+} from '@wc/api/lib/domains/spine/spine.models';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { firstValueFrom } from 'rxjs';
+
+function isVersionStale(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    return err.status === 412 || err.fieldErrors.some((f) => f.code === 'VERSION-STALE');
+  }
+  if (err && typeof err === 'object') {
+    const status = (err as { status?: unknown }).status;
+    if (status === 412) return true;
+  }
+  return false;
+}
+
+function errorDetail(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    return err.detail || err.fieldErrors[0]?.message || err.title || fallback;
+  }
+  if (err && typeof err === 'object') {
+    const detail = (err as { detail?: unknown; error?: { detail?: unknown } }).detail
+      ?? (err as { error?: { detail?: unknown } }).error?.detail;
+    if (typeof detail === 'string' && detail.trim()) return detail;
+  }
+  return fallback;
+}
 
 /**
  * Wave 2.5 (F37): Unified Workspace Context Header for an Opportunity.
@@ -89,6 +118,11 @@ import { firstValueFrom } from 'rxjs';
       color: #8a5300;
       background: #fff9eb;
     }
+    .spine-bar__toggle--danger {
+      border-color: #d8a1a1;
+      color: #8f2424;
+      background: #fff7f7;
+    }
     .spine-alert-strip {
       display: flex;
       flex-wrap: wrap;
@@ -101,6 +135,26 @@ import { firstValueFrom } from 'rxjs';
       border: 1px solid #f0c987;
       color: #6b4000;
       font-size: 0.82rem;
+    }
+    .spine-alert-strip--conflict {
+      background: #fff2f2;
+      border-color: #e4a3a3;
+      color: #7c1f1f;
+    }
+    .spine-list__subrow {
+      flex-basis: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      padding-top: 0.4rem;
+      margin-top: 0.15rem;
+      border-top: 1px dashed #e1e7e1;
+    }
+    .spine-pill--invite-active {
+      background: #e9f6ee;
+      color: #1d5b36;
+      border-color: #b7dfc6;
     }
     .spine-drawer {
       display: grid;
@@ -202,6 +256,22 @@ import { firstValueFrom } from 'rxjs';
           </button>
         </div>
 
+        @if (conflictMessage(); as msg) {
+          <div class="spine-alert-strip spine-alert-strip--conflict" role="alert" data-testid="DS-SPINE-CONFLICT-BANNER">
+            <span>
+              <strong>Version conflict:</strong> {{ msg }}
+            </span>
+            <button
+              type="button"
+              class="spine-bar__toggle"
+              data-testid="DS-SPINE-CONFLICT-DISMISS"
+              (click)="conflictMessage.set(null)"
+            >
+              Dismiss
+            </button>
+          </div>
+        }
+
         @if (!expanded() && latestOpenImpact(); as openImp) {
           <div class="spine-alert-strip" role="status" data-testid="DS-SPINE-IMPACT-BANNER">
             <span>
@@ -277,8 +347,99 @@ import { firstValueFrom } from 'rxjs';
               </div>
             }
 
-            <div class="spine-section">
-              <strong>Add product to pursuit:</strong>
+            <div class="spine-section" data-testid="DS-SPINE-PRODUCTS">
+              <strong>Mapped products ({{ activeProducts().length }}):</strong>
+              @if (activeProducts().length > 0) {
+                <ul class="spine-list">
+                  @for (p of activeProducts(); track p.id) {
+                    <li class="spine-list__item" [attr.data-testid]="'DS-SPINE-PRODUCT-ITEM-' + p.id">
+                      <div class="spine-row">
+                        <span
+                          class="spine-pill"
+                          [class.spine-pill--primary]="p.assocRole === 'PRIMARY'"
+                          [class.spine-pill--warn]="p.assocRole === 'DISCOVERY'"
+                        >
+                          {{ p.assocRole }}
+                        </span>
+                        <strong>{{ p.productName }}</strong>
+                        <span class="spine-pill spine-pill--muted">{{ p.scopeStatus }}</span>
+                        @if (p.candidateVersion) {
+                          <span class="spine-meta">{{ p.candidateVersion }}</span>
+                        }
+                        @if (p.justification) {
+                          <span class="spine-meta">· {{ p.justification }}</span>
+                        }
+                      </div>
+                      <span class="spine-row">
+                        @if (p.assocRole !== 'PRIMARY') {
+                          <button
+                            type="button"
+                            class="spine-bar__toggle"
+                            [disabled]="saving()"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-PROMOTE-' + p.id"
+                            (click)="promoteProduct(p)"
+                          >
+                            Promote to Primary
+                          </button>
+                        }
+                        @if (p.assocRole !== 'DISCOVERY' && p.scopeStatus !== 'CONFIRMED') {
+                          <button
+                            type="button"
+                            class="spine-bar__toggle"
+                            [disabled]="saving()"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-CONFIRM-' + p.id"
+                            (click)="confirmProductScope(p)"
+                          >
+                            Confirm scope
+                          </button>
+                        }
+                        @if (removingProductId() !== p.id) {
+                          <button
+                            type="button"
+                            class="spine-bar__toggle spine-bar__toggle--danger"
+                            [disabled]="saving()"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-REMOVE-START-' + p.id"
+                            (click)="startRemoveProduct(p.id)"
+                          >
+                            Remove
+                          </button>
+                        }
+                      </span>
+                      @if (removingProductId() === p.id) {
+                        <div class="spine-list__subrow">
+                          <input
+                            type="text"
+                            class="spine-input"
+                            style="flex: 1 1 14rem;"
+                            placeholder="Reason for removing product (required)"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-REMOVE-REASON-' + p.id"
+                            [ngModel]="removeReason()"
+                            (ngModelChange)="removeReason.set($event)"
+                          />
+                          <button
+                            type="button"
+                            class="spine-bar__toggle spine-bar__toggle--danger"
+                            [disabled]="saving() || !removeReason().trim()"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-REMOVE-CONFIRM-' + p.id"
+                            (click)="confirmRemoveProduct(p)"
+                          >
+                            Confirm removal
+                          </button>
+                          <button
+                            type="button"
+                            class="spine-bar__toggle"
+                            [disabled]="saving()"
+                            [attr.data-testid]="'DS-SPINE-PRODUCT-REMOVE-CANCEL-' + p.id"
+                            (click)="cancelRemoveProduct()"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
               <div class="spine-row">
                 <input
                   type="text"
@@ -303,6 +464,7 @@ import { firstValueFrom } from 'rxjs';
                     type="text"
                     class="spine-input"
                     placeholder="Discovery reason (required)"
+                    data-testid="DS-SPINE-PRODUCT-JUSTIFICATION"
                     [ngModel]="newJustification()"
                     (ngModelChange)="newJustification.set($event)"
                   />
@@ -317,6 +479,54 @@ import { firstValueFrom } from 'rxjs';
                   Add product
                 </button>
               </div>
+            </div>
+
+            <div class="spine-section" data-testid="DS-SPINE-STAKEHOLDERS">
+              <div>
+                <strong>Stakeholders &amp; decision authority ({{ c.stakeholders.length }}):</strong>
+                <span class="spine-meta"> · Deal Room invitations are managed separately from decision authority.</span>
+              </div>
+              @if (c.stakeholders.length > 0) {
+                <ul class="spine-list">
+                  @for (s of c.stakeholders; track s.id) {
+                    <li class="spine-list__item" [attr.data-testid]="'DS-SPINE-STAKEHOLDER-' + s.id">
+                      <div class="spine-row">
+                        <strong>{{ s.fullName }}</strong>
+                        @if (s.jobTitle) {
+                          <span class="spine-meta">{{ s.jobTitle }}</span>
+                        }
+                        <span class="spine-pill spine-pill--muted">{{ formatLabel(s.pursuitRole) }}</span>
+                        <span
+                          class="spine-pill"
+                          [class.spine-pill--invite-active]="s.invitationState === 'ACTIVE'"
+                          [class.spine-pill--muted]="s.invitationState !== 'ACTIVE'"
+                          [attr.data-testid]="'DS-SPINE-STAKEHOLDER-INVITE-' + s.id"
+                        >
+                          Deal Room: {{ formatInvitationState(s.invitationState) }}
+                        </span>
+                      </div>
+                      <label class="spine-row">
+                        <span class="spine-meta">Authority:</span>
+                        <select
+                          class="spine-input"
+                          [disabled]="saving()"
+                          [value]="s.authorityStatus"
+                          [attr.aria-label]="'Decision authority for ' + s.fullName"
+                          [attr.data-testid]="'DS-SPINE-STAKEHOLDER-AUTHORITY-' + s.id"
+                          (change)="onAuthorityChange(s, $event)"
+                        >
+                          <option value="UNKNOWN">Unknown</option>
+                          <option value="PROPOSED">Proposed</option>
+                          <option value="CONFIRMED">Confirmed</option>
+                          <option value="NOT_DECISION_MAKER">Not decision maker</option>
+                        </select>
+                      </label>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <span class="spine-meta">No stakeholders linked to this opportunity yet.</span>
+              }
             </div>
 
             <div class="spine-section" data-testid="DS-SPINE-FACTS">
@@ -405,6 +615,9 @@ export class OpportunityContextBar {
   protected readonly context = signal<SpineOpportunityContext | null>(null);
   protected readonly expanded = signal(false);
   protected readonly saving = signal(false);
+  protected readonly conflictMessage = signal<string | null>(null);
+  protected readonly removingProductId = signal<number | null>(null);
+  protected readonly removeReason = signal('');
   protected readonly newProductName = signal('');
   protected readonly newProductRole = signal<'PRIMARY' | 'SECONDARY' | 'DISCOVERY'>('SECONDARY');
   protected readonly newJustification = signal('');
@@ -446,6 +659,7 @@ export class OpportunityContextBar {
   protected async addProduct(): Promise<void> {
     const name = this.newProductName().trim();
     if (!name || this.saving()) return;
+    this.conflictMessage.set(null);
     this.saving.set(true);
     try {
       const code = name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 40);
@@ -461,11 +675,164 @@ export class OpportunityContextBar {
       this.newJustification.set('');
       this.toast.show({ tone: 'success', message: `${name} added to opportunity scope.` });
       await this.load(this.oppRef());
-    } catch {
-      this.toast.show({ tone: 'error', message: 'Could not add product mapping. Check required fields.' });
+    } catch (err) {
+      this.toast.show({
+        tone: 'error',
+        message: errorDetail(err, 'Could not add product mapping. Check required fields.'),
+      });
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected async promoteProduct(product: SpineProductMapping): Promise<void> {
+    if (this.saving()) return;
+    this.conflictMessage.set(null);
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.api.updateOpportunityProduct(this.oppRef(), product.id, product.version, {
+          assocRole: 'PRIMARY',
+          scopeStatus: 'CONFIRMED',
+        }),
+      );
+      this.toast.show({
+        tone: 'success',
+        message: `${product.productName} promoted to Primary and confirmed in scope.`,
+      });
+      await this.load(this.oppRef());
+    } catch (err) {
+      await this.handleMutationError(err, `Could not promote ${product.productName}.`);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async confirmProductScope(product: SpineProductMapping): Promise<void> {
+    if (this.saving()) return;
+    this.conflictMessage.set(null);
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.api.updateOpportunityProduct(this.oppRef(), product.id, product.version, {
+          scopeStatus: 'CONFIRMED',
+        }),
+      );
+      this.toast.show({
+        tone: 'success',
+        message: `${product.productName} confirmed in opportunity scope.`,
+      });
+      await this.load(this.oppRef());
+    } catch (err) {
+      await this.handleMutationError(err, `Could not confirm ${product.productName}.`);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected startRemoveProduct(productId: number): void {
+    this.removingProductId.set(productId);
+    this.removeReason.set('');
+  }
+
+  protected cancelRemoveProduct(): void {
+    this.removingProductId.set(null);
+    this.removeReason.set('');
+  }
+
+  protected async confirmRemoveProduct(product: SpineProductMapping): Promise<void> {
+    const justification = this.removeReason().trim();
+    if (!justification || this.saving()) return;
+    this.conflictMessage.set(null);
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.api.updateOpportunityProduct(this.oppRef(), product.id, product.version, {
+          assocRole: 'REMOVED',
+          scopeStatus: 'EXCLUDED',
+          justification,
+        }),
+      );
+      this.removingProductId.set(null);
+      this.removeReason.set('');
+      this.toast.show({
+        tone: 'info',
+        message: `${product.productName} removed from scope; change impact raised.`,
+      });
+      await this.load(this.oppRef());
+    } catch (err) {
+      await this.handleMutationError(err, `Could not remove ${product.productName}.`);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async onAuthorityChange(stakeholder: SpineStakeholder, event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    const nextStatus = select.value as SpineStakeholder['authorityStatus'];
+    if (nextStatus === stakeholder.authorityStatus || this.saving()) {
+      select.value = stakeholder.authorityStatus;
+      return;
+    }
+    this.conflictMessage.set(null);
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.api.updateStakeholder(this.oppRef(), stakeholder.id, stakeholder.version, {
+          authorityStatus: nextStatus,
+        }),
+      );
+      this.toast.show({
+        tone: 'info',
+        message: `${stakeholder.fullName} decision authority set to ${this.formatLabel(nextStatus)}; review Deal Room access separately.`,
+      });
+      await this.load(this.oppRef());
+    } catch (err) {
+      await this.handleMutationError(err, `Could not update decision authority for ${stakeholder.fullName}.`);
+      const refreshed = this.context()?.stakeholders.find((s) => s.id === stakeholder.id);
+      select.value = refreshed?.authorityStatus ?? stakeholder.authorityStatus;
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected formatLabel(raw: string): string {
+    return raw
+      .toLowerCase()
+      .split('_')
+      .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ''))
+      .join(' ');
+  }
+
+  protected formatInvitationState(state: string): string {
+    switch (state.toUpperCase()) {
+      case 'NOT_INVITED':
+        return 'Not invited';
+      case 'INVITED':
+        return 'Invited';
+      case 'ACTIVE':
+        return 'Active';
+      case 'EXPIRED':
+        return 'Expired';
+      case 'REVOKED':
+        return 'Revoked';
+      default:
+        return this.formatLabel(state);
+    }
+  }
+
+  private async handleMutationError(err: unknown, fallback: string): Promise<void> {
+    if (isVersionStale(err)) {
+      const msg = errorDetail(
+        err,
+        'This record was updated by someone else. Context has been refreshed — review and retry.',
+      );
+      this.conflictMessage.set(msg);
+      this.toast.show({ tone: 'error', message: msg });
+      await this.load(this.oppRef());
+      return;
+    }
+    this.toast.show({ tone: 'error', message: errorDetail(err, fallback) });
   }
 
   protected async addFact(): Promise<void> {
@@ -495,6 +862,7 @@ export class OpportunityContextBar {
 
   protected async reviewFact(fact: SpineKnowledgeFact, status: 'VERIFIED' | 'DISPUTED'): Promise<void> {
     if (this.saving()) return;
+    this.conflictMessage.set(null);
     this.saving.set(true);
     try {
       await firstValueFrom(this.api.reviewFact(this.oppRef(), fact.id, fact.version, { status }));
@@ -505,8 +873,8 @@ export class OpportunityContextBar {
           : `Fact ${fact.ref} verified.`,
       });
       await this.load(this.oppRef());
-    } catch {
-      this.toast.show({ tone: 'error', message: 'Could not update Knowledge Book fact status.' });
+    } catch (err) {
+      await this.handleMutationError(err, 'Could not update Knowledge Book fact status.');
     } finally {
       this.saving.set(false);
     }
