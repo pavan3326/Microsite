@@ -14,13 +14,14 @@ import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
+import { OpportunityContextBar } from './opportunity-context-bar.component';
 import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
 
 const STAGES: readonly SalesStage[] = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5'];
 
 @Component({
   selector: 'ds-opportunity',
-  imports: [CurrencyPipe, FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState],
+  imports: [CurrencyPipe, FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, OpportunityContextBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./pursuit.scss'],
   templateUrl: './opportunity.page.html',
