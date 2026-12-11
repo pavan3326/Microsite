@@ -11,23 +11,23 @@ CREATE TABLE DS_ENG_TYPE_CONFIG (
     SORT_ORDER    NUMBER(6)     DEFAULT 100 NOT NULL
 );
 
-INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES
-    ('REL_INTRO',       'Relationship',         'Introduction / Account Visit',       'SALES',      10),
-    ('EXEC_BRIEFING',   'Executive',            'CXO Briefing / Executive Sponsor',   'SALES',      20),
-    ('DISC_WORKSHOP',   'Discovery',            'Business Discovery & Needs',         'PRESALES',   30),
-    ('DEMO_OVERVIEW',   'Demonstration',        'Product Overview Demonstration',     'PRESALES',   40),
-    ('DEMO_CUSTOM',     'Demonstration',        'Customised / Module Demonstration',  'PRESALES',   45),
-    ('WKSP_FUNCTIONAL', 'Workshop',             'Functional / Operations Workshop',   'PRESALES',   50),
-    ('WKSP_TECHNICAL',  'Workshop',             'Technical / Security / Architecture','TECHNOLOGY', 55),
-    ('RFP_EVENT',       'RFP',                  'RFP Receipt / Clarification / Sub',  'PRESALES',   60),
-    ('EVAL_SANDBOX',    'Evaluation',           'Product Evaluation / Sandbox / PoC', 'PRODUCT',    70),
-    ('COMM_PRICING',    'Commercial',           'Pricing & Commercial Negotiation',   'COMMERCIAL', 80),
-    ('DD_REFERENCE',    'Due diligence',        'Reference Call / Legal / Security',  'COMMERCIAL', 90),
-    ('CUST_QA',         'Customer interaction', 'Meaningful Customer Q&A / Feedback', 'CUSTOMER',   100),
-    ('INT_REVIEW',      'Internal',             'Bid/No-Bid / Solution / Gap Review', 'SALES',      110),
-    ('MILE_KEY',        'Milestone',            'Shortlist / Preferred Vendor / Sign','SALES',      120),
-    ('CUST_GROWTH',     'Customer development', 'Cross-sell / Upsell / Renewal',      'SALES',      130),
-    ('OTHER_ENG',       'Other',                'Other Configurable Engagement',      'SALES',      140);
+-- One INSERT per row (11-Dec-2026): Oracle before 23ai rejects multi-row VALUES lists with ORA-00933.
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('REL_INTRO',       'Relationship',         'Introduction / Account Visit',       'SALES',      10);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('EXEC_BRIEFING',   'Executive',            'CXO Briefing / Executive Sponsor',   'SALES',      20);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('DISC_WORKSHOP',   'Discovery',            'Business Discovery & Needs',         'PRESALES',   30);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('DEMO_OVERVIEW',   'Demonstration',        'Product Overview Demonstration',     'PRESALES',   40);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('DEMO_CUSTOM',     'Demonstration',        'Customised / Module Demonstration',  'PRESALES',   45);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('WKSP_FUNCTIONAL', 'Workshop',             'Functional / Operations Workshop',   'PRESALES',   50);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('WKSP_TECHNICAL',  'Workshop',             'Technical / Security / Architecture','TECHNOLOGY', 55);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('RFP_EVENT',       'RFP',                  'RFP Receipt / Clarification / Sub',  'PRESALES',   60);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('EVAL_SANDBOX',    'Evaluation',           'Product Evaluation / Sandbox / PoC', 'PRODUCT',    70);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('COMM_PRICING',    'Commercial',           'Pricing & Commercial Negotiation',   'COMMERCIAL', 80);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('DD_REFERENCE',    'Due diligence',        'Reference Call / Legal / Security',  'COMMERCIAL', 90);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('CUST_QA',         'Customer interaction', 'Meaningful Customer Q&A / Feedback', 'CUSTOMER',   100);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('INT_REVIEW',      'Internal',             'Bid/No-Bid / Solution / Gap Review', 'SALES',      110);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('MILE_KEY',        'Milestone',            'Shortlist / Preferred Vendor / Sign','SALES',      120);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('CUST_GROWTH',     'Customer development', 'Cross-sell / Upsell / Renewal',      'SALES',      130);
+INSERT INTO DS_ENG_TYPE_CONFIG (TYPE_CODE, CATEGORY, DISPLAY_NAME, DEFAULT_TEAM, SORT_ORDER) VALUES ('OTHER_ENG',       'Other',                'Other Configurable Engagement',      'SALES',      140);
 
 CREATE TABLE DS_ENG_RECORD (
     ENG_ID               NUMBER(19)     GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
