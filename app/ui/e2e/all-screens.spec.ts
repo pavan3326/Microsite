@@ -76,7 +76,8 @@ test.describe('All 69 Deal Studio screens and 13 Deal Room screens — Desktop &
       const page = await context.newPage();
       const errors = attachErrorTracker(page);
       try {
-        await page.goto(`${ROOM_URL}/?invite=${group.inviteToken}`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${ROOM_URL}/invite?token=${group.inviteToken}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForURL((u) => !u.pathname.startsWith('/invite'), { timeout: 15_000 });
         await waitForScreenReady(page, `${group.persona}:/home`);
         for (const screen of group.screens) {
           errors.reset();

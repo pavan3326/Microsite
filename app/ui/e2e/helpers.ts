@@ -103,13 +103,13 @@ export function buildRoomCoveragePlan(): Array<{ persona: string; inviteToken: s
   return [
     {
       persona: 'PBE',
-      inviteToken: 'hc-812',
-      screens: pbeScreens.map((screenId) => ({ screenId, route: DR_AREA_ROUTES[screenId], inviteToken: 'hc-812', persona: 'PBE' })),
+      inviteToken: 'demo-invite-harriet',
+      screens: pbeScreens.map((screenId) => ({ screenId, route: DR_AREA_ROUTES[screenId], inviteToken: 'demo-invite-harriet', persona: 'PBE' })),
     },
     {
       persona: 'PIT',
-      inviteToken: 'ps-409',
-      screens: pitScreens.map((screenId) => ({ screenId, route: DR_AREA_ROUTES[screenId], inviteToken: 'ps-409', persona: 'PIT' })),
+      inviteToken: 'demo-invite-priyanka',
+      screens: pitScreens.map((screenId) => ({ screenId, route: DR_AREA_ROUTES[screenId], inviteToken: 'demo-invite-priyanka', persona: 'PIT' })),
     },
   ];
 }

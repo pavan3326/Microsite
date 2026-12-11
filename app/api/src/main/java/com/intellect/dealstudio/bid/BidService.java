@@ -51,10 +51,16 @@ import com.intellect.dealstudio.jobs.OutboxService;
 public class BidService {
 
     static final String SCREEN_SETUP = "DS-BID-01";
+    static final String SCREEN_IMPORT = "DS-BID-02";
     static final String SCREEN_SCALE = "DS-BID-03";
     static final String SCREEN_WORKBENCH = "DS-BID-04";
+    static final String SCREEN_EXPERT_QUERIES = "DS-BID-06";
     static final String SCREEN_READINESS = "DS-BID-08";
     static final List<String> BID_SCREENS = List.of(SCREEN_SETUP, SCREEN_WORKBENCH, SCREEN_READINESS);
+    /** Any formal-bid screen that renders the bid picker (GET /bids), including Ask an expert (CED). */
+    static final List<String> BID_LIST_SCREENS = List.of(
+            SCREEN_SETUP, SCREEN_IMPORT, SCREEN_SCALE, SCREEN_WORKBENCH, SCREEN_EXPERT_QUERIES,
+            SCREEN_READINESS, "DS-BID-09", "DS-BID-10", "DS-BID-12", "DS-BID-13");
 
     static final Set<String> BID_STRUCTURAL = Set.of("ref", "title", "status", "productLine", "release", "totalLines",
             "progress", "version", "sections", "signOff", "oppRef");
@@ -92,7 +98,7 @@ public class BidService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listBids(Caller c) {
-        policy.requireAnyScreen(BID_SCREENS, c.roles());
+        policy.requireAnyScreen(BID_LIST_SCREENS, c.roles());
         List<FieldRule> rules = policy.rules(SCREEN_SETUP, "bid");
         List<Map<String, Object>> out = new ArrayList<>();
         for (BidRow b : dao.bids()) {
