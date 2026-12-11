@@ -26,6 +26,8 @@ import { AppSessionApi } from '../core/session/app-session';
 import { SessionBootstrap } from '../core/session/session.bootstrap';
 import { DS_DOCUMENT_NAVIGATION } from '../core/auth/navigation';
 import { DS_THEMES, DsThemeService } from '../core/theme/theme';
+import { AiActivityStore } from '../core/ai/ai-activity.store';
+import { AiActivityPanel } from './ai-activity-panel.component';
 import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
 
 /**
@@ -36,7 +38,7 @@ import { NAV_AREAS, buildNav, buildPhoneNav } from './nav.config';
  */
 @Component({
   selector: 'ds-shell',
-  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner],
+  imports: [TranslocoPipe, RouterOutlet, WcAppShell, WcAppHeader, WcSideNav, WcNavDrawer, WcBottomNav, WcRightPanel, WcHelpPanel, WcBanner, AiActivityPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell-layout.component.html',
   styles: `
@@ -77,6 +79,7 @@ export class ShellLayout {
   private readonly text = inject(WcText);
   private readonly env = inject(WC_ENVIRONMENT);
   protected readonly auth = inject(WcAuthProvider);
+  protected readonly aiActivity = inject(AiActivityStore);
   private readonly openDocument = inject(DS_DOCUMENT_NAVIGATION);
   protected readonly breakpoints = inject(WcBreakpoints);
 
@@ -177,7 +180,13 @@ export class ShellLayout {
   }
 
   protected toggleHelp(): void {
+    this.aiActivity.close();
     void this.router.navigate([], { queryParams: { panel: this.helpOpen() ? null : 'help' }, queryParamsHandling: 'merge' });
+  }
+
+  protected toggleAiActivity(): void {
+    if (this.helpOpen()) this.closeHelp();
+    this.aiActivity.toggle();
   }
 
   protected openHelp(): void {

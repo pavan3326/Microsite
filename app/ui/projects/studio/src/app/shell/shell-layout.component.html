@@ -1,4 +1,4 @@
-<wc-app-shell [band]="band()" [railMode]="railMode()" [density]="density()" [asideDocked]="helpOpen() && panelMode() === 'docked'" [announcement]="announcement()">
+<wc-app-shell [band]="band()" [railMode]="railMode()" [density]="density()" [asideDocked]="(helpOpen() || aiActivity.open()) && panelMode() === 'docked'" [announcement]="announcement()">
   <wc-app-header
     wcShellHeader
     [productName]="productName()"
@@ -7,7 +7,8 @@
     [band]="band()"
     [isMac]="isMac"
     [showNotifications]="false"
-    [showAssistant]="false"
+    [showAssistant]="true"
+    [assistantOpen]="aiActivity.open()"
     [showSearch]="false"
     [showMyPractice]="false"
     [helpOpen]="helpOpen()"
@@ -23,6 +24,7 @@
     (themeChange)="themeSvc.setTheme($any($event))"
     (home)="goHome()"
     (menuToggle)="toggleMenu()"
+    (assistantToggle)="toggleAiActivity()"
     (helpToggle)="toggleHelp()"
     (densityChange)="onDensity($event)"
     (singleKeyShortcutsChange)="onSingleKey($event)"
@@ -40,6 +42,10 @@
   @if (helpOpen()) {
     <wc-right-panel wcShellAside [mode]="panelMode()" [title]="'nav.shell.panel.help' | transloco" headingId="wc-panel-help" testId="DS-GLB-06" (closed)="closeHelp()">
       <wc-help-panel [pageTitle]="titles.pageTitle()" [screenId]="helpScreenId()" [shortcuts]="shortcutRows()" [singleKeyEnabled]="prefs.preferences().singleKeyShortcuts" />
+    </wc-right-panel>
+  } @else if (aiActivity.open()) {
+    <wc-right-panel wcShellAside [mode]="panelMode()" title="AI Activity Centre" headingId="wc-panel-ai" testId="DS-AI-ACTIVITY-PANEL" (closed)="aiActivity.close()">
+      <ds-ai-activity-panel />
     </wc-right-panel>
   }
 
