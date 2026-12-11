@@ -1,5 +1,6 @@
 .eng-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wc-space-5);
   padding: var(--wc-space-4) 0 var(--wc-space-8);
   min-width: 0;
@@ -25,8 +26,8 @@
 .eng-metric strong { font-variant-numeric: tabular-nums; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1; color: var(--color-slate-0); }
 .eng-metric--alert strong { color: var(--color-aurum-300); }
 
-.eng-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .75fr); gap: var(--wc-space-5); align-items: start; }
-.eng-main-column, .eng-side-column { display: grid; gap: var(--wc-space-5); min-width: 0; }
+.eng-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .75fr); gap: var(--wc-space-5); align-items: start; min-width: 0; }
+.eng-main-column, .eng-side-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wc-space-5); min-width: 0; }
 .eng-surface { min-width: 0; padding: var(--wc-space-5); border: 1px solid var(--color-divider); border-radius: var(--wc-radius-card); background: var(--color-container); }
 .eng-deals { padding-inline: 0; padding-bottom: 0; overflow: hidden; }
 .eng-deals > .eng-section-head, .eng-deals > .eng-stage-filter, .eng-deals > .eng-empty-filter { margin-inline: var(--wc-space-5); }
@@ -43,7 +44,7 @@
 .eng-stage-filter button span { color: var(--color-body-l); font-size: .7rem; }
 .eng-stage-filter button.is-selected { border-color: var(--color-forest-900); background: var(--color-forest-900); color: var(--color-slate-0); }
 .eng-stage-filter button.is-selected span { color: var(--color-aurum-300); }
-.eng-table-wrap { overflow-x: auto; border-top: 1px solid var(--color-divider); }
+.eng-table-wrap { position: relative; overflow-x: auto; max-width: 100%; border-top: 1px solid var(--color-divider); }
 .eng-table { width: 100%; border-collapse: collapse; text-align: left; }
 .eng-table th, .eng-table td { padding: 14px 12px; vertical-align: top; border-bottom: 1px solid var(--color-divider); font-size: .8rem; }
 .eng-table thead th { color: var(--color-body-l); font-size: .69rem; text-transform: uppercase; letter-spacing: .055em; font-weight: 700; white-space: nowrap; }
