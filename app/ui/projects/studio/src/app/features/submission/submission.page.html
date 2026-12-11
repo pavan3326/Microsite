@@ -11,6 +11,11 @@
       </label>
     }
     @if (submission(); as s) {
+      @if (submitted() && roomReviewRoute(); as roomRoute) {
+        <a wcButton variant="ghost" [routerLink]="roomRoute" data-testid="DS-BID-11__to-room">
+          Publish to Deal Room
+        </a>
+      }
       @if (submitted()) {
         <button wcButton variant="primary" type="button" [icon]="I.download" [loading]="exporting()" [disabledReason]="s.actions.export.ok ? '' : (s.actions.export.reason ?? '')" (click)="export()" data-testid="DS-BID-11__export">
           {{ 'submission.export' | transloco }}
@@ -19,6 +24,8 @@
     }
   </div>
 </wc-page-header>
+
+<ds-bid-lifecycle-bar active="submission" [bidRef]="bidRef()" [statusText]="submission() ? (submitted() ? 'Submitted & locked' : submission()!.ready ? 'Ready for sign-off' : (blocking() + ' blocking')) : ''" />
 
 @if (state() === 'error') {
   <wc-banner tone="error" scope="section" [title]="'submission.loadError' | transloco" [body]="error()" data-testid="DS-BID-11__error">

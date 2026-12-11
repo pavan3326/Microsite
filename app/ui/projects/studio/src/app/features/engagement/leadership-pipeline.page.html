@@ -29,10 +29,61 @@
 
         <section class="eng-leader-kpis" aria-label="Pipeline summary">
           <article><span>{{ 'engagement.leadership.openPipeline' | transloco }}</span><strong>{{ openCount() }}</strong><small>{{ 'engagement.leadership.openPipelineNote' | transloco }}</small></article>
-          <article><span>{{ 'engagement.leadership.activeBuyerRooms' | transloco }}</span><strong>{{ pipeline.activeRooms }}</strong><small>{{ 'engagement.leadership.activeBuyerRoomsNote' | transloco }}</small></article>
+          <article><span>{{ 'engagement.leadership.activeBuyerRooms' | transloco }}</span><strong>{{ pipeline.activeRooms }}</strong><small>{{ pipeline.roomsInReview ? (pipeline.roomsInReview + ' awaiting approval') : ('engagement.leadership.activeBuyerRoomsNote' | transloco) }}</small></article>
+          <article><span>Live Commercial Value</span><strong>{{ (pipeline.commercialPipelineValue ?? 0) | currency:'GBP':'symbol':'1.0-0' }}</strong><small>{{ pipeline.proposalCount ?? 0 }} active proposal(s){{ pipeline.proposalsAwaitingDiscount ? (' · ' + pipeline.proposalsAwaitingDiscount + ' discount pending') : '' }}</small></article>
           <article><span>{{ 'engagement.leadership.attention' | transloco }}</span><strong>{{ pipeline.alerts.length }}</strong><small>{{ 'engagement.leadership.attentionNote' | transloco }}</small></article>
-          <article><span>{{ 'engagement.leadership.engagementCoverage' | transloco }}</span><strong>{{ totalEngaged() }}</strong><small>{{ 'engagement.leadership.engagementCoverageNote' | transloco }}</small></article>
         </section>
+
+        @if (pipeline.reconciliation?.length) {
+          <section class="eng-surface" aria-labelledby="eng-reconcile-title" data-testid="DS-LDR-01__reconciliation">
+            <header class="eng-section-head">
+              <div><p class="eng-kicker">Live record reconciliation</p><h2 id="eng-reconcile-title">Opportunities, Deal Rooms &amp; Commercial Proposals</h2></div>
+              <span class="eng-count">{{ pipeline.reconciliation!.length }}</span>
+            </header>
+            <div class="eng-table-wrap">
+              <table class="eng-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Account &amp; Opportunity</th>
+                    <th scope="col">Stage &amp; Est. Value</th>
+                    <th scope="col">Live Deal Room</th>
+                    <th scope="col">Commercial Proposal</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of pipeline.reconciliation!; track row.opportunityRef) {
+                    <tr>
+                      <th scope="row">
+                        <span class="eng-account">{{ row.accountName }}</span>
+                        <span class="eng-subline">{{ row.opportunityRef }} · {{ row.ownerName }}</span>
+                      </th>
+                      <td>
+                        <span class="eng-stage">{{ row.stage }}</span>
+                        <span class="eng-subline">{{ row.estRevenue ? (row.estRevenue | currency:row.currency:'symbol':'1.0-0') : 'Unqualified' }}</span>
+                      </td>
+                      <td>
+                        <span>{{ row.roomId ? (row.roomId + ' · ' + row.roomStatus) : 'No room yet' }}</span>
+                        <span class="eng-subline">{{ row.guests }} guest(s) · Score {{ row.engagementScore }}</span>
+                      </td>
+                      <td>
+                        @if (row.proposalId) {
+                          <strong>{{ row.proposalValue | currency:row.currency:'symbol':'1.0-0' }}</strong>
+                          <span class="eng-subline">{{ row.proposalId }} · {{ row.pendingDiscount ? 'Discount pending' : row.proposalStatus }}</span>
+                        } @else {
+                          <span class="eng-subline">No proposal linked</span>
+                        }
+                      </td>
+                      <td class="eng-table-action">
+                        <a class="eng-inline-link" [routerLink]="ctx.routeOf('DS-SEL-09')" [queryParams]="{ opportunityRef: row.opportunityRef }">Inspect</a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
 
         <section class="eng-leader-grid">
           <section class="eng-surface" aria-labelledby="eng-pipeline-title">

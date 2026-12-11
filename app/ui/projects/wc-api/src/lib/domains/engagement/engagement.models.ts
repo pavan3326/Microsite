@@ -24,6 +24,9 @@ export interface WorkspacePursuit {
   readonly openQuestionCount: number;
   readonly nextAction: string;
   readonly attention?: string;
+  readonly proposalId?: string;
+  readonly proposalStatus?: string;
+  readonly proposalValue?: number;
 }
 
 export interface WorkspaceQuestion {
@@ -114,12 +117,35 @@ export interface AttentionAlert {
   readonly stage: SalesStage;
 }
 
+export interface ReconciledDeal {
+  readonly opportunityRef: string;
+  readonly accountName: string;
+  readonly stage: SalesStage;
+  readonly ownerName: string;
+  readonly estRevenue?: number;
+  readonly currency: string;
+  readonly roomId?: string;
+  readonly roomStatus: 'none' | 'draft' | 'in_review' | 'returned' | 'published';
+  readonly guests: number;
+  readonly engagementScore: number;
+  readonly proposalId?: string;
+  readonly proposalStatus?: string;
+  readonly proposalValue?: number;
+  readonly pendingDiscount?: boolean;
+}
+
 export interface LeadershipPipeline {
   readonly stages: readonly StagePipeline[];
   readonly engagement: readonly EngagementDistribution[];
   readonly alerts: readonly AttentionAlert[];
   readonly totalOpenValue: number;
   readonly activeRooms: number;
+  readonly roomsInReview?: number;
+  readonly draftRooms?: number;
+  readonly proposalCount?: number;
+  readonly proposalsAwaitingDiscount?: number;
+  readonly commercialPipelineValue?: number;
+  readonly reconciliation?: readonly ReconciledDeal[];
 }
 
 export interface LearningLesson {

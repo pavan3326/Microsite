@@ -8,6 +8,10 @@
   }
 </wc-page-header>
 
+@if (ctx.bid()) {
+  <ds-bid-lifecycle-bar active="import" [bidRef]="ctx.bid()" [statusText]="imp()?.status === 'committed' ? ((imp()?.linesCreated ?? 0) + ' lines ready in workbench') : (imp()?.status ?? 'Ready for upload')" />
+}
+
 @switch (state()) {
   @case ('loading') {
     <div class="ds-bs__card"><wc-skeleton preset="table" [rows]="6" /></div>
@@ -278,6 +282,9 @@
                 }
                 @if (opens('DS-BID-04')) {
                   <a wcButton variant="primary" [icon]="icons.workbench" [routerLink]="linkTo('DS-BID-04')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-02__to-workbench">{{ 'bidSetup.links.workbench' | transloco }}</a>
+                }
+                @if (opens('DS-BID-08')) {
+                  <a wcButton variant="ghost" [routerLink]="linkTo('DS-BID-08')" [queryParams]="{ bid: ctx.bid() }" data-testid="DS-BID-02__to-cockpit">Open Bid Cockpit</a>
                 }
               </wc-state>
             </section>

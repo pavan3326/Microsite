@@ -8,10 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.intellect.dealstudio.commercial.CommercialService;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
@@ -48,13 +50,21 @@ public class EngagementService {
     private final WorkflowStore store;
     private final WorkflowGate gate;
     private final Clock clock;
+    private final CommercialService commercial;
 
-    public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+    @Autowired
+    public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock,
+                             CommercialService commercial) {
         this.pursuit = pursuit;
         this.dao = dao;
         this.store = store;
         this.gate = gate;
         this.clock = clock;
+        this.commercial = commercial;
+    }
+
+    public EngagementService(PursuitDao pursuit, EngagementDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+        this(pursuit, dao, store, gate, clock, null);
     }
 
     public Map<String, Object> workspace(Caller caller) {
@@ -93,9 +103,51 @@ public class EngagementService {
                     Instant expiresAt = parseInstant(room.get("expiresAt"));
                     return expiresAt != null && expiresAt.isAfter(clock.instant());
                 }).count();
+        int roomsInReview = (int) visibleRooms.stream().filter(room -> "in_review".equals(room.get("status"))).count();
+        int draftRooms = (int) visibleRooms.stream()
+                .filter(room -> "draft".equals(room.get("status")) || "returned".equals(room.get("status"))).count();
+
+        Map<String, Map<String, Object>> latestProposalByRoom = latestProposalsByRoom(visibleRooms);
+        int proposalCount = (int) liveProposalsFor(visibleRooms).size();
+        int proposalsAwaitingDiscount = (int) liveProposalsFor(visibleRooms).stream()
+                .filter(EngagementService::hasPendingDiscount).count();
+        double commercialPipelineValue = open.stream()
+                .map(row -> text(row.get("roomId")))
+                .filter(id -> !id.isEmpty() && latestProposalByRoom.containsKey(id))
+                .mapToDouble(id -> number(latestProposalByRoom.get(id).get("yearOneTotal"))).sum();
+
+        List<Map<String, Object>> reconciliation = open.stream().map(row -> {
+            String roomId = text(row.get("roomId"));
+            Map<String, Object> proposal = roomId.isEmpty() ? null : latestProposalByRoom.get(roomId);
+            Map<String, Object> rec = map(
+                    "opportunityRef", row.get("opportunityRef"),
+                    "accountName", row.get("accountName"),
+                    "stage", row.get("stage"),
+                    "ownerName", row.get("ownerName"),
+                    "estRevenue", row.get("estRevenue"),
+                    "currency", row.get("currency"),
+                    "roomId", roomId.isEmpty() ? null : roomId,
+                    "roomStatus", row.get("roomStatus"),
+                    "guests", row.get("guests"),
+                    "engagementScore", row.get("engagementScore"));
+            if (proposal != null) {
+                rec.put("proposalId", proposal.get("id"));
+                rec.put("proposalStatus", proposal.get("status"));
+                rec.put("proposalValue", proposal.get("yearOneTotal"));
+                rec.put("pendingDiscount", hasPendingDiscount(proposal));
+            }
+            return rec;
+        }).toList();
+
         return map("stages", stages, "engagement", distribution, "alerts", buildAlerts(workspace),
                 "totalOpenValue", open.stream().mapToDouble(row -> number(row.get("estRevenue"))).sum(),
-                "activeRooms", activeRooms);
+                "activeRooms", activeRooms,
+                "roomsInReview", roomsInReview,
+                "draftRooms", draftRooms,
+                "proposalCount", proposalCount,
+                "proposalsAwaitingDiscount", proposalsAwaitingDiscount,
+                "commercialPipelineValue", commercialPipelineValue,
+                "reconciliation", reconciliation);
     }
 
     public Map<String, Object> learning(Caller caller) {
@@ -175,10 +227,13 @@ public class EngagementService {
                     "accountName", opportunity.get("accountName"), "text", seed.get("text"),
                     "dueDate", seed.get("dueDate"), "status", seed.get("status")));
         }).toList();
+        List<Map<String, Object>> visibleRooms = rooms.stream().filter(room -> readable(caller, room)).toList();
+        Map<String, Map<String, Object>> latestProposalByRoom = latestProposalsByRoom(visibleRooms);
         List<Map<String, Object>> items = open.stream().map(opportunity -> {
             Map<String, Object> room = readableRoomFor(caller, opportunity);
             int score = scoreFor(room);
             String roomId = room == null ? null : text(room.get("id"));
+            Map<String, Object> proposal = roomId == null ? null : latestProposalByRoom.get(roomId);
             Instant expires = room == null ? null : parseInstant(room.get("expiresAt"));
             long daysToExpiry = expires == null ? Long.MAX_VALUE
                     : (long) Math.ceil((expires.toEpochMilli() - clock.millis()) / 86_400_000d);
@@ -186,6 +241,7 @@ public class EngagementService {
                     && "open".equals(q.get("status"))).count();
             String attention = questionCount > 0 ? "A prospect question needs a reply"
                     : room != null && "in_review".equals(room.get("status")) ? "Room approval is holding the next step"
+                    : proposal != null && hasPendingDiscount(proposal) ? "Commercial discount approval is pending"
                     : expires != null && daysToExpiry <= 14 ? "Room access expires soon"
                     : score < 35 && !"P0".equals(opportunity.get("stage")) ? "Engagement has gone quiet" : null;
             Map<String, Object> nextAction = actions.stream().filter(a -> opportunity.get("ref").equals(a.get("opportunityRef"))
@@ -199,6 +255,11 @@ public class EngagementService {
                     "guests", room == null ? 0 : maps(room.get("guests")).size(),
                     "lastEngagedAt", lastEngaged(room), "openQuestionCount", questionCount,
                     "nextAction", nextAction == null ? "Confirm the next client milestone" : nextAction.get("text"));
+            if (proposal != null) {
+                result.put("proposalId", proposal.get("id"));
+                result.put("proposalStatus", proposal.get("status"));
+                result.put("proposalValue", proposal.get("yearOneTotal"));
+            }
             if (attention != null) result.put("attention", attention);
             return result;
         }).toList();
@@ -292,6 +353,27 @@ public class EngagementService {
 
     private List<Map<String, Object>> rooms() {
         return pursuit.rooms();
+    }
+
+    private List<Map<String, Object>> liveProposalsFor(List<Map<String, Object>> visibleRooms) {
+        if (commercial == null) return List.of();
+        Set<String> roomIds = visibleRooms.stream().map(r -> text(r.get("id"))).filter(s -> !s.isEmpty())
+                .collect(java.util.stream.Collectors.toSet());
+        return commercial.liveProposals().stream()
+                .filter(p -> roomIds.contains(text(p.get("roomId")))).toList();
+    }
+
+    private Map<String, Map<String, Object>> latestProposalsByRoom(List<Map<String, Object>> visibleRooms) {
+        Map<String, Map<String, Object>> byRoom = new LinkedHashMap<>();
+        for (Map<String, Object> proposal : liveProposalsFor(visibleRooms)) {
+            String roomId = text(proposal.get("roomId"));
+            if (!roomId.isEmpty()) byRoom.putIfAbsent(roomId, proposal);
+        }
+        return byRoom;
+    }
+
+    private static boolean hasPendingDiscount(Map<String, Object> proposal) {
+        return maps(proposal.get("discounts")).stream().anyMatch(d -> "pending".equals(d.get("status")));
     }
 
     private Map<String, Object> readableRoomFor(Caller caller, Map<String, Object> opportunity) {

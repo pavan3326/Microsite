@@ -16,6 +16,24 @@
             <div><p class="cm-eyebrow">{{ 'commercial.proposal.sourceEyebrow' | transloco }}</p><h2 class="cm-title">{{ room()?.bank ?? ('commercial.proposal.sourceFallback' | transloco) }}</h2></div>
             <span class="cm-pill">{{ board()?.selection?.featureIds?.length ?? 0 }} {{ 'commercial.proposal.optionalFeatures' | transloco }}</span>
           </div>
+          @if (availableRooms().length > 1) {
+            <label class="cm-field">
+              <span class="cm-eyebrow">Live Deal Room scope</span>
+              <select class="cm-control" [ngModel]="selectedRoomId()" (ngModelChange)="selectRoom($event)" data-testid="DS-DSK-02__room-select">
+                @for (r of availableRooms(); track r.roomId) {
+                  <option [value]="r.roomId">{{ r.accountName }} · {{ r.roomId }} ({{ r.status }})</option>
+                }
+              </select>
+            </label>
+          }
+          @if (selectedRoomSummary; as rs) {
+            @if (rs.opportunityRef) {
+              <p class="cm-muted" data-testid="DS-DSK-02__opp-reconcile">
+                Reconciled opportunity: <strong>{{ rs.opportunityRef }}</strong> · Stage {{ rs.stage ?? 'P0' }}
+                @if (rs.estRevenue) { · Est. pipeline {{ money(rs.estRevenue, rs.currency ?? 'GBP') }} }
+              </p>
+            }
+          }
           <p class="cm-copy">{{ 'commercial.proposal.sourceBody' | transloco }}</p>
           @if (canEdit) {
             <div class="cm-row">
@@ -55,7 +73,10 @@
             <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.yearOne' | transloco }}</span><strong>{{ money(proposal.yearOneTotal, proposal.currency) }}</strong></div>
             @if (activePriceBook(); as pb) { <div class="cm-stat"><span class="cm-muted">Active price book</span><strong>{{ pb.productLine }} ({{ money(pb.optionalFeatureAnnual, pb.currency) }}/opt)</strong></div> }
             @if (proposal.access.viewMargin) { <div class="cm-stat"><span class="cm-muted">{{ 'commercial.proposal.margin' | transloco }}</span><strong>{{ proposal.marginPct }}%</strong></div> }
-            <div class="cm-row"><button type="button" wcButton variant="ghost" (click)="exportPrintable()">Export printable proposal</button></div>
+            <div class="cm-row">
+              <button type="button" wcButton variant="ghost" (click)="exportPrintable()">Export printable proposal</button>
+              <a wcButton variant="tertiary" routerLink="../ds-dsk-03" data-testid="DS-DSK-02__to-discounts">Discount approvals</a>
+            </div>
             @if (canEdit) {
               <div class="cm-form">
                 <label class="cm-field"><span class="cm-eyebrow">{{ 'commercial.proposal.validUntil' | transloco }}</span><input class="cm-control" type="date" [ngModel]="validUntil()" (ngModelChange)="validUntil.set($event)" /></label>

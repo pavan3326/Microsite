@@ -69,10 +69,29 @@ export interface PriceBookUpdate {
   readonly marginFloorPct: number;
 }
 
+export interface CommercialRoomSummary {
+  readonly roomId: string;
+  readonly accountName: string;
+  readonly status: string;
+  readonly guestRoomRef?: string;
+  readonly opportunityRef?: string;
+  readonly stage?: string;
+  readonly estRevenue?: number;
+  readonly currency?: string;
+}
+
+export interface CommercialRoomList {
+  readonly items: readonly CommercialRoomSummary[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class CommercialApi {
   private readonly http = inject(HttpClient);
   private readonly url = injectApiUrl('commercial');
+
+  listRooms(): Observable<CommercialRoomList> {
+    return this.http.get<CommercialRoomList>(this.url('rooms'));
+  }
 
   listPriceBooks(): Observable<PriceBookList> {
     return this.http.get<PriceBookList>(this.url('price-books'));

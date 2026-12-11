@@ -261,5 +261,21 @@ export function commercialMockHandlersFor(apiBasePath: string, access: Commercia
       ctx.store.setDoc(DOC, records(ctx.store).map((r) => r.id === row.id ? updated : r));
       return new MockResponse(201, withAccess(updated, me), { ETag: `"${updated.version}"` });
     }) },
+    { method: 'GET', path: `${base}/rooms`, operationId: 'listCommercialRooms', handle: wrap((req) => {
+      getCaller(req, access, 'DS-DSK-02', []);
+      return {
+        items: [
+          {
+            roomId: ROOM_HOME.id,
+            accountName: ROOM_HOME.bank,
+            status: 'published',
+            opportunityRef: 'OPP-2027-014',
+            stage: 'P3',
+            estRevenue: 578600,
+            currency: 'GBP',
+          },
+        ],
+      };
+    }) },
   ];
 }

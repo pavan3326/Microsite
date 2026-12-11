@@ -88,7 +88,36 @@ test.describe('End-to-end Deal Studio & Deal Room business flows', () => {
     expect(guestErrors.pageErrors).toEqual([]);
     expect(guestErrors.serverErrors).toEqual([]);
 
+    // 4. Verify Leadership Pipeline (DS-LDR-01) reconciles live rooms and opportunities after publication
+    await signInStudio(page, 'BUH', '/leadership/ds-ldr-01');
+    await expect(page.locator('[data-testid="DS-LDR-01__reconciliation"]')).toBeVisible();
+
     await guestContext.close();
+    await context.close();
+  });
+
+  test('navigates unified RFP lifecycle from Workbench to Bid Cockpit and Submission with ?bid= preserved', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const errors = attachErrorTracker(page);
+
+    // 1. Functional Lead signs in on Home and sees role-first quick actions
+    await signInStudio(page, 'FNL', '/home');
+    await expect(page.locator('[data-testid="DS-HOM-01__quick-actions"]')).toBeVisible();
+
+    // 2. Open Requirements Workbench (DS-BID-04) and verify unified lifecycle bar & library reuse toggle
+    await page.goto(`${STUDIO_URL}/presales/ds-bid-04?bid=BID-2027-001`, { waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(page, 'DS-BID-04');
+    await expect(page.locator('[data-testid="ds-bid-lifecycle-bar"]')).toBeVisible();
+
+    // 3. Jump directly to Submission Check via the lifecycle bar with ?bid= preserved
+    await page.locator('[data-testid="blb-step-submission"]').click();
+    await page.waitForURL(/\/presales\/ds-bid-11\?bid=BID-2027-001/, { timeout: 15_000 });
+    await waitForScreenReady(page, 'DS-BID-11');
+    await expect(page.locator('[data-testid="ds-bid-lifecycle-bar"]')).toBeVisible();
+
+    expect(errors.pageErrors).toEqual([]);
+    expect(errors.serverErrors).toEqual([]);
     await context.close();
   });
 

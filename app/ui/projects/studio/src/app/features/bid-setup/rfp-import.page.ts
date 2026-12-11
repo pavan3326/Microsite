@@ -17,6 +17,7 @@ import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption, WcTone } from '@wc/ui/lib/core/types';
 import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
 import { screenById, taskOn } from '../../core/consoles';
+import { BidLifecycleBar } from './bid-lifecycle-bar.component';
 import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
@@ -50,7 +51,7 @@ interface SplitDraft {
   selector: 'ds-rfp-import',
   imports: [
     FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
-    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker,
+    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker, BidLifecycleBar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rfp-import.page.html',

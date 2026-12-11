@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -39,12 +41,49 @@ public class CommercialService {
     private final WorkflowGate gate;
     private final ObjectMapper json;
     private final Clock clock;
+    private final PursuitDao pursuit;
 
-    public CommercialService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, Clock clock) {
+    @Autowired
+    public CommercialService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, Clock clock, PursuitDao pursuit) {
         this.store = store;
         this.gate = gate;
         this.json = json;
         this.clock = clock;
+        this.pursuit = pursuit;
+    }
+
+    public CommercialService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, Clock clock) {
+        this(store, gate, json, clock, null);
+    }
+
+    /** Live rooms reconciled against opportunity records for the Commercial Proposal Builder (DS-DSK-02). */
+    public Map<String, Object> listRooms(Caller caller) {
+        requireAny(caller, "DS-DSK-02", "DS-DSK-03", "DS-DSK-04");
+        if (pursuit == null) return Map.of("items", List.of());
+        Map<String, Map<String, Object>> oppByRoom = new LinkedHashMap<>();
+        for (Map<String, Object> opp : pursuit.opportunities()) {
+            String rid = text(opp.get("roomId"));
+            if (!rid.isEmpty()) oppByRoom.putIfAbsent(rid, opp);
+        }
+        List<Map<String, Object>> out = pursuit.rooms().stream()
+                .filter(r -> visible(caller, r))
+                .map(r -> {
+                    String roomId = text(r.get("id"));
+                    Map<String, Object> opp = oppByRoom.get(roomId);
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("roomId", roomId);
+                    item.put("accountName", r.get("accountName"));
+                    item.put("status", r.get("status"));
+                    item.put("guestRoomRef", r.get("guestRoomRef"));
+                    if (opp != null) {
+                        item.put("opportunityRef", opp.get("ref"));
+                        item.put("stage", opp.get("stage"));
+                        item.put("estRevenue", opp.get("estRevenue"));
+                        item.put("currency", opp.get("currency"));
+                    }
+                    return item;
+                }).toList();
+        return Map.of("items", out);
     }
 
     public void authorizeRoomScope(Caller caller, String roomId) {
@@ -247,6 +286,11 @@ public class CommercialService {
     public boolean hasApprovedPriceBook(String productLine) {
         return priceBooks().stream().anyMatch(b -> String.valueOf(b.get("productLine")).equals(productLine)
                 && "approved".equals(b.get("limitsStatus")));
+    }
+
+    /** Live commercial proposals for cross-console reconciliation (leadership pipeline & workspace). */
+    public List<Map<String, Object>> liveProposals() {
+        return items();
     }
 
     // --------------------------------------------------------------------- DS-DSK-01 Price Book

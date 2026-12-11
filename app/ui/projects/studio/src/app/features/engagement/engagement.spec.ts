@@ -88,6 +88,8 @@ describe('engagement intelligence stand-in', () => {
     expect(pipeline.stages.map((item) => item.stage)).toEqual(['P0', 'P1', 'P2', 'P3', 'P4', 'P5']);
     expect(pipeline.stages.find((item) => item.stage === 'P3')?.value).toBeGreaterThan(0);
     expect(pipeline.alerts.length).toBeGreaterThan(0);
+    expect(pipeline.reconciliation?.length).toBeGreaterThan(0);
+    expect(pipeline.reconciliation?.some((row) => row.opportunityRef === 'OPP-2027-014' && row.roomStatus === 'published')).toBe(true);
     expect(call(['FNL'], 'GET', '/engagement/leadership/pipeline').status).toBe(403);
   });
 

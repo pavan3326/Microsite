@@ -50,6 +50,10 @@
   }
 </wc-page-header>
 
+@if (state() === 'ready') {
+  <ds-bid-lifecycle-bar active="workbench" [bidRef]="bidRef()" [statusText]="lifecycleStatus()" />
+}
+
 @if (state() === 'error') {
   @if (refused()) {
     <wc-banner tone="info" scope="section" [title]="'workbench.refusedTitle' | transloco" [body]="error()" data-testid="DS-BID-04__refused" />
@@ -96,6 +100,26 @@
           }
         </select>
       </div>
+
+      @if (signoffQueue().total > 0) {
+        <div class="wb-signoff-queue" data-testid="DS-BID-04__signoff-queue">
+          <div class="wb-signoff-queue__head">
+            <wc-icon [icon]="I.hand" size="sm" />
+            <strong>Four-eyes sign-off queue ({{ signoffQueue().total }})</strong>
+          </div>
+          <p class="wb-signoff-queue__meta">
+            @if (signoffQueue().mine.length > 0) {
+              {{ signoffQueue().mine.length }} awaiting your sign-off
+              @if (signoffQueue().others.length > 0) { · {{ signoffQueue().others.length }} with other signers }
+            } @else {
+              {{ signoffQueue().others.length }} awaiting second signer
+            }
+          </p>
+          <button wcButton variant="ghost" size="small" [fullWidth]="true" type="button" (click)="jumpToSignoff()" data-testid="DS-BID-04__signoff-next">
+            {{ signoffQueue().mine.length > 0 ? 'Review next sign-off' : 'Inspect sign-off queue' }}
+          </button>
+        </div>
+      }
 
       @if (canBulk() && lane() === 'confident' && eligible().length) {
         <div class="wb-bulkbox" data-testid="DS-BID-05__box">
@@ -265,7 +289,48 @@
                   @if (sees(l, 'band') && l.band) {
                     <wc-status-chip [label]="'workbench.focus.band.' + l.band | transloco" [tone]="l.band === 'strong' ? 'success' : 'warning'" [plain]="true" [attr.title]="'workbench.focus.bandWhy.' + l.band | transloco" />
                   }
+                  @if (edits(l, 'answer')) {
+                    <button wcButton variant="tertiary" size="small" type="button" [icon]="I.book" (click)="openLibraryReuse()" data-testid="DS-BID-04__library-toggle">
+                      {{ libraryOpen() ? 'Close library' : 'Reuse from library' }}
+                    </button>
+                  }
                 </div>
+                @if (libraryOpen() && edits(l, 'answer')) {
+                  <div class="wb-lib" data-testid="DS-BID-04__library-panel">
+                    <div class="wb-lib__search">
+                      <input class="wb-input" type="search" placeholder="Search approved answers for this requirement..." [ngModel]="libraryQuery()" (ngModelChange)="libraryQuery.set($event)" (keydown.enter)="searchLibrary()" data-testid="DS-BID-04__library-query" />
+                      <button wcButton variant="ghost" size="small" type="button" [loading]="libraryLoading()" (click)="searchLibrary()" data-testid="DS-BID-04__library-search">Search</button>
+                    </div>
+                    @if (libraryError()) {
+                      <p class="wb-hint">{{ libraryError() }}</p>
+                    } @else if (libraryLoading()) {
+                      <p class="wb-hint">Searching approved library answers…</p>
+                    } @else if (!libraryMatches().length) {
+                      <p class="wb-hint">No matching approved library answers found. Try broader keywords.</p>
+                    } @else {
+                      <ul class="wb-lib__list">
+                        @for (m of libraryMatches(); track m.ref) {
+                          <li class="wb-lib__item" [attr.data-testid]="'DS-BID-04__library-match-' + m.ref">
+                            <div class="wb-lib__top">
+                              <span class="wb-ref">{{ m.ref }}</span>
+                              <strong>{{ m.topic }}</strong>
+                              @if (m.stale) {
+                                <wc-status-chip label="Review overdue" tone="warning" [plain]="true" />
+                              }
+                            </div>
+                            <p class="wb-lib__text">{{ m.answerText }}</p>
+                            <div class="wb-lib__foot">
+                              <span class="wb-hint">{{ m.source?.text ?? m.owner.name }}</span>
+                              <button wcButton variant="primary" size="small" type="button" [disabled]="busy() || !m.usable.ok" [disabledReason]="m.usable.ok ? '' : (m.usable.reason ?? 'Not usable')" (click)="applyLibraryAnswer(m)" [attr.data-testid]="'DS-BID-04__library-apply-' + m.ref">
+                                Apply answer
+                              </button>
+                            </div>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                }
                 <div wcFieldPolicy="answer">
                   @if (editing()) {
                     <div class="wb-answer">

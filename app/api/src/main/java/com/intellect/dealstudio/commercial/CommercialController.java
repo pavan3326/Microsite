@@ -25,6 +25,11 @@ public class CommercialController {
         this.rooms = rooms;
     }
 
+    @GetMapping("/rooms")
+    public Map<String, Object> listRooms(Caller caller) {
+        return service.listRooms(caller);
+    }
+
     @GetMapping("/room-scope/{roomId}")
     public Map<String, Object> roomScope(Caller caller, @PathVariable String roomId) {
         service.authorizeRoomScope(caller, roomId);
