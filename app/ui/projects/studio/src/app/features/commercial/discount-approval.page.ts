@@ -35,7 +35,8 @@ export class DiscountApprovalPage {
   constructor() { void this.load(); }
   protected get current(): CommercialProposal | null { return this.items().find((p) => p.id === this.selectedId()) ?? this.items()[0] ?? null; }
   protected get canRequest(): boolean { return this.ctx.hasRole('COM'); }
-  protected get canDecide(): boolean { return this.ctx.hasRole('BUH'); }
+  protected get canDecide(): boolean { return this.ctx.hasRole('BUH') || this.ctx.hasRole('FAP'); }
+  protected get canApproveExecutive(): boolean { return this.ctx.hasRole('FAP'); }
   protected hasPending(p: CommercialProposal): boolean { return p.discounts.some((d) => d.status === 'pending'); }
   protected async load(): Promise<void> {
     this.state.set('loading'); this.error.set('');

@@ -208,6 +208,161 @@ class CommercialDaoTest {
                 .query(Long.class).single()).isZero();
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void executiveDiscountRefusesBuhAndAllowsFapApprovalAndRejectionWithOptimisticLocking() throws Exception {
+        String com = bearer("sofia.costa");
+        String buh = bearer("elena.duarte");
+        String fap = bearer("jordan.lee");
+
+        Map<String, Object> createBody = Map.of(
+                "roomId", "RM-AH-2027",
+                "roomName", "Ashcombe & Hale Private Bank",
+                "currency", "GBP",
+                "features", List.of(
+                        Map.of("id", "F-CORE", "name", "Core Wealth Platform", "kind", "platform", "weeks", 8, "price", 0),
+                        Map.of("id", "O-SUIT", "name", "Suitability Engine", "kind", "optional", "weeks", 4, "price", 18000)),
+                "infrastructure", Map.of(
+                        "monthlyHosting", 5000,
+                        "annualPlatform", 180000,
+                        "implementationOnce", 60000,
+                        "region", "UK South"));
+
+        Map<String, Object> created = read(mvc.perform(post("/api/ds/v1/commercial/proposals")
+                .header("Authorization", com)
+                .header("Idempotency-Key", "exec-disc-prop-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(createBody)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String propId = String.valueOf(created.get("id"));
+        double subtotal = ((Number) created.get("subtotal")).doubleValue();
+
+        // Request 15% executive-tier discount -> version 2
+        Map<String, Object> requested = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests")
+                .header("Authorization", com)
+                .header("If-Match", "\"1\"")
+                .header("Idempotency-Key", "exec-disc-req-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("discountPct", 15, "reason", "Strategic flagship UK wealth mandate"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        Map<String, Object> disc1 = ((List<Map<String, Object>>) requested.get("discounts")).get(0);
+        String requestId = String.valueOf(disc1.get("id"));
+        assertThat(disc1.get("approvalLevel")).isEqualTo("executive");
+
+        // BUH cannot approve executive-level discount -> 403 Forbidden, state remains pending at version 2
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests/" + requestId + "/actions/approve")
+                .header("Authorization", buh)
+                .header("If-Match", "\"2\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "BUH attempting executive approval"))))
+                .andExpect(status().isForbidden());
+
+        assertThat(client.sql("SELECT STATUS FROM DS_COM_DISCOUNT_REQUEST WHERE PROPOSAL_ID = :id AND REQUEST_ID = :req")
+                .param("id", propId).param("req", requestId).query(String.class).single()).isEqualTo("pending");
+        assertThat(client.sql("SELECT VERSION_NO FROM DS_COM_PROPOSAL WHERE PROPOSAL_ID = :id")
+                .param("id", propId).query(Integer.class).single()).isEqualTo(2);
+
+        // FAP can list proposals and sees approveDiscount + marginPct
+        Map<String, Object> fapList = read(mvc.perform(get("/api/ds/v1/commercial/proposals")
+                .header("Authorization", fap))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        List<Map<String, Object>> fapItems = (List<Map<String, Object>>) fapList.get("items");
+        assertThat(fapItems).anySatisfy(p -> {
+            assertThat(p.get("id")).isEqualTo(propId);
+            assertThat(((Map<String, Object>) p.get("access")).get("approveDiscount")).isEqualTo(true);
+            assertThat(p.get("marginPct")).isNotNull();
+        });
+
+        // Stale If-Match from FAP is rejected with 412 Precondition Failed
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests/" + requestId + "/actions/approve")
+                .header("Authorization", fap)
+                .header("If-Match", "\"1\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Stale version check"))))
+                .andExpect(status().isPreconditionFailed());
+
+        // FAP approves executive discount at version 2 -> version 3
+        Map<String, Object> approved = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests/" + requestId + "/actions/approve")
+                .header("Authorization", fap)
+                .header("If-Match", "\"2\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Approved under strategic UK wealth mandate."))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(approved.get("version")).isEqualTo(3);
+        assertThat(approved.get("status")).isEqualTo("draft");
+        assertThat(((Number) approved.get("discountPct")).doubleValue()).isEqualTo(15.0);
+
+        // Direct SQL verification of DS_COM_DISCOUNT_REQUEST, DS_COM_PROPOSAL, and DS_COM_PROPOSAL_VERSION
+        Map<String, Object> discRow = client.sql("""
+                SELECT STATUS, APPROVAL_LEVEL, DECISION_BY, DECISION_NOTE, VERSION_NO
+                  FROM DS_COM_DISCOUNT_REQUEST WHERE PROPOSAL_ID = :id AND REQUEST_ID = :req""")
+                .param("id", propId).param("req", requestId).query().singleRow();
+        assertThat(discRow.get("STATUS")).isEqualTo("approved");
+        assertThat(discRow.get("APPROVAL_LEVEL")).isEqualTo("executive");
+        assertThat(discRow.get("DECISION_BY")).isEqualTo("Jordan Lee");
+        assertThat(discRow.get("DECISION_NOTE")).isEqualTo("Approved under strategic UK wealth mandate.");
+        assertThat(((Number) discRow.get("VERSION_NO")).intValue()).isEqualTo(2);
+
+        Map<String, Object> propRow = client.sql("""
+                SELECT VERSION_NO, STATUS, DISCOUNT_PCT, YEAR_ONE_TOTAL
+                  FROM DS_COM_PROPOSAL WHERE PROPOSAL_ID = :id""")
+                .param("id", propId).query().singleRow();
+        assertThat(((Number) propRow.get("VERSION_NO")).intValue()).isEqualTo(3);
+        assertThat(propRow.get("STATUS")).isEqualTo("draft");
+        assertThat(((Number) propRow.get("DISCOUNT_PCT")).doubleValue()).isEqualTo(15.0);
+        assertThat(((Number) propRow.get("YEAR_ONE_TOTAL")).doubleValue()).isEqualTo(subtotal * 0.85);
+
+        Map<String, Object> verRow = client.sql("""
+                SELECT VERSION_NUMBER, CREATED_BY_NAME, REASON, DISCOUNT_PCT
+                  FROM DS_COM_PROPOSAL_VERSION WHERE PROPOSAL_ID = :id AND VERSION_NUMBER = 3""")
+                .param("id", propId).query().singleRow();
+        assertThat(verRow.get("CREATED_BY_NAME")).isEqualTo("Jordan Lee");
+        assertThat(verRow.get("REASON")).isEqualTo("Discount approve · 15%");
+        assertThat(((Number) verRow.get("DISCOUNT_PCT")).doubleValue()).isEqualTo(15.0);
+
+        // Request a second executive discount (16%) -> version 4, then FAP rejects -> version 5
+        Map<String, Object> requested2 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests")
+                .header("Authorization", com)
+                .header("If-Match", "\"3\"")
+                .header("Idempotency-Key", "exec-disc-req-2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("discountPct", 16, "reason", "Additional procurement concession"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String requestId2 = String.valueOf(((List<Map<String, Object>>) requested2.get("discounts")).get(1).get("id"));
+
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests/" + requestId2 + "/actions/reject")
+                .header("Authorization", fap)
+                .header("If-Match", "\"4\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Hold at 15% strategic floor."))))
+                .andExpect(status().isOk());
+
+        assertThat(client.sql("SELECT STATUS FROM DS_COM_DISCOUNT_REQUEST WHERE PROPOSAL_ID = :id AND REQUEST_ID = :req")
+                .param("id", propId).param("req", requestId2).query(String.class).single()).isEqualTo("rejected");
+        assertThat(client.sql("SELECT DISCOUNT_PCT FROM DS_COM_PROPOSAL WHERE PROPOSAL_ID = :id")
+                .param("id", propId).query(Double.class).single()).isEqualTo(15.0);
+        assertThat(client.sql("SELECT REASON FROM DS_COM_PROPOSAL_VERSION WHERE PROPOSAL_ID = :id AND VERSION_NUMBER = 5")
+                .param("id", propId).query(String.class).single()).isEqualTo("Discount reject · 16%");
+
+        // Enforce 28% margin floor even when FAP attempts to approve a pending executive discount
+        Map<String, Object> requested3 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests")
+                .header("Authorization", com)
+                .header("If-Match", "\"5\"")
+                .header("Idempotency-Key", "exec-disc-req-3")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("discountPct", 17, "reason", "Deep discount for multi-year term"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String requestId3 = String.valueOf(((List<Map<String, Object>>) requested3.get("discounts")).get(2).get("id"));
+        jdbc.update("UPDATE DS_COM_PROPOSAL SET MARGIN_PCT = 32.0 WHERE PROPOSAL_ID = ?", propId);
+
+        mvc.perform(post("/api/ds/v1/commercial/proposals/" + propId + "/discount-requests/" + requestId3 + "/actions/approve")
+                .header("Authorization", fap)
+                .header("If-Match", "\"6\"")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("note", "Should fail margin floor check"))))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
     private String bearer(String login) throws Exception {
         String body = mvc.perform(post("/api/ds/v1/session/actions/demo-sign-in")
                 .contentType(MediaType.APPLICATION_JSON)

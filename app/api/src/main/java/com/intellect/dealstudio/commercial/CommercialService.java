@@ -33,6 +33,7 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
 public class CommercialService {
     private static final Map<String, Object> GUIDANCE = Map.of("standardLimitPct", 5, "businessUnitLimitPct", 12,
             "executiveLimitPct", 18, "marginFloorPct", 28, "currency", "GBP");
+    private static final String EXECUTIVE_APPROVER_ROLE = "FAP";
 
     private final CommercialDao dao;
     private final WorkflowStore store;
@@ -96,7 +97,7 @@ public class CommercialService {
 
     public Map<String, Object> list(Caller caller) {
         Set<String> roles = requireAny(caller, "DS-DSK-02", "DS-DSK-03", "DS-DSK-04");
-        if (roles.stream().noneMatch(Set.of("COM", "SEL", "BUH", "LEG")::contains)) {
+        if (roles.stream().noneMatch(Set.of("COM", "SEL", "BUH", "LEG", EXECUTIVE_APPROVER_ROLE)::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot view these proposals.");
         }
         return Map.of("items", dao.proposals().stream().filter(p -> visible(caller, p)).map(p -> withAccess(p, caller)).toList(),
@@ -231,7 +232,7 @@ public class CommercialService {
     @Transactional
     public Map<String, Object> decideDiscount(Caller caller, String id, String requestId, String decision,
                                                String ifMatch, Map<String, Object> body) {
-        gate.require(caller, "DS-DSK-03"); gate.role(caller, "BUH");
+        gate.require(caller, "DS-DSK-03"); gate.role(caller, "BUH", EXECUTIVE_APPROVER_ROLE);
         Map<String, Object> row = lockProposal(id); gate.resource(caller, row); gate.version(ifMatch, row);
         String note = text(body.get("note")).trim();
         if (!"approve".equals(decision) && !"reject".equals(decision)) fail(ErrorCode.VAL_RANGE, "Choose approve or reject.");
@@ -239,8 +240,11 @@ public class CommercialService {
         List<Map<String, Object>> discounts = new ArrayList<>(mapList(row.get("discounts")));
         Map<String, Object> target = discounts.stream().filter(d -> requestId.equals(d.get("id"))).findFirst().orElse(null);
         if (target == null || !"pending".equals(target.get("status"))) fail(ErrorCode.LINE_STATE, "Only a pending discount request can be decided.");
-        if ("approve".equals(decision) && "executive".equals(target.get("approvalLevel"))) {
-            throw new ApiException(ErrorCode.NO_PERMISSION, "This request exceeds business-unit authority. It remains pending until an executive approval chain is configured.");
+        if ("approve".equals(decision) && "executive".equals(target.get("approvalLevel")) && !caller.roles().contains(EXECUTIVE_APPROVER_ROLE)) {
+            throw new ApiException(ErrorCode.NO_PERMISSION, "This request exceeds business-unit authority and requires executive approval.");
+        }
+        if ("approve".equals(decision) && !preservesMargin(number(target.get("discountPct")), number(row.get("marginPct")))) {
+            fail(ErrorCode.DISCOUNT_UNSAFE, "This discount would breach the 28% margin floor and cannot be approved.", "discountPct");
         }
         Map<String, Object> decided = copy(target); decided.put("status", "approve".equals(decision) ? "approved" : "rejected");
         decided.put("decisionBy", caller.displayName()); decided.put("decisionAt", clock.instant().toString()); decided.put("decisionNote", note);
@@ -405,8 +409,8 @@ public class CommercialService {
 
     private static Map<String, Object> access(Caller c) {
         Set<String> r = c.roles();
-        return Map.of("edit", r.contains("COM"), "approveDiscount", r.contains("BUH"), "redline", r.contains("LEG"),
-                "viewMargin", r.contains("COM") || r.contains("BUH"));
+        return Map.of("edit", r.contains("COM"), "approveDiscount", r.contains("BUH") || r.contains(EXECUTIVE_APPROVER_ROLE),
+                "redline", r.contains("LEG"), "viewMargin", r.contains("COM") || r.contains("BUH") || r.contains(EXECUTIVE_APPROVER_ROLE));
     }
 
     private Set<String> requireAny(Caller caller, String... screens) {

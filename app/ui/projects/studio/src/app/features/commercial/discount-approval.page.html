@@ -42,8 +42,8 @@
                   <p class="cm-muted">{{ request.submittedBy }} · {{ request.submittedAt | date:'mediumDate' }}</p>
                   @if (request.status === 'pending' && canDecide) {
                     <textarea class="cm-control" aria-label="Decision note" [placeholder]="'commercial.discount.notePlaceholder' | transloco" [ngModel]="decisionNote()" (ngModelChange)="decisionNote.set($event)"></textarea>
-                    @if (request.approvalLevel === 'executive') { <p class="cm-note">{{ 'commercial.discount.executiveWait' | transloco }}</p> }
-                    <div class="cm-actions"><button type="button" class="cm-button cm-button--primary" [disabled]="busy() || decisionNote().trim().length < 4 || request.approvalLevel === 'executive'" (click)="decide(request.id,'approve')">{{ 'commercial.discount.approve' | transloco }}</button><button type="button" class="cm-button cm-button--danger" [disabled]="busy() || decisionNote().trim().length < 4" (click)="decide(request.id,'reject')">{{ 'commercial.discount.reject' | transloco }}</button></div>
+                    @if (request.approvalLevel === 'executive' && !canApproveExecutive) { <p class="cm-note">{{ 'commercial.discount.executiveWait' | transloco }}</p> }
+                    <div class="cm-actions"><button type="button" class="cm-button cm-button--primary" [disabled]="busy() || decisionNote().trim().length < 4 || (request.approvalLevel === 'executive' && !canApproveExecutive)" (click)="decide(request.id,'approve')">{{ 'commercial.discount.approve' | transloco }}</button><button type="button" class="cm-button cm-button--danger" [disabled]="busy() || decisionNote().trim().length < 4" (click)="decide(request.id,'reject')">{{ 'commercial.discount.reject' | transloco }}</button></div>
                   } @else if (request.decisionNote) { <p class="cm-note">{{ request.decisionNote }} — {{ request.decisionBy }}</p> }
                 </article>
               }

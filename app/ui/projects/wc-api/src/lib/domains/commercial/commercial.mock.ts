@@ -48,12 +48,12 @@ function getCaller(req: MockRequest, access: CommercialMockAccess, screen: strin
   return me;
 }
 function withAccess(row: CommercialProposal, me: CommercialCaller): CommercialProposal {
-  const viewMargin = me.roles.includes('COM') || me.roles.includes('BUH');
+  const viewMargin = me.roles.includes('COM') || me.roles.includes('BUH') || me.roles.includes('FAP');
   const { marginPct, ...rest } = row;
   return {
     ...rest,
     ...(viewMargin && marginPct !== undefined ? { marginPct } : {}),
-    access: { edit: me.roles.includes('COM'), approveDiscount: me.roles.includes('BUH'), redline: me.roles.includes('LEG'), viewMargin },
+    access: { edit: me.roles.includes('COM'), approveDiscount: me.roles.includes('BUH') || me.roles.includes('FAP'), redline: me.roles.includes('LEG'), viewMargin },
   };
 }
 export function proposalYearOneTotal(features: ProposalBuild['features'], infra: ProposalBuild['infrastructure'], discountPct = 0): number {
@@ -167,7 +167,7 @@ export function commercialMockHandlersFor(apiBasePath: string, access: Commercia
       const me = access.caller(req);
       if (!me) throw new Refusal(401, 'AUTH-INVALID', 'Sign in first.');
       if (!access.screenAllowed(['DS-DSK-02', 'DS-DSK-03', 'DS-DSK-04'], me.roles)) throw new Refusal(403, 'ACCESS-SCREEN', 'Your role cannot access commercial proposals.');
-      if (!['COM', 'SEL', 'BUH', 'LEG'].some((role) => me.roles.includes(role))) throw new Refusal(403, 'ACCESS-ROLE', 'Your role cannot view these proposals.');
+      if (!['COM', 'SEL', 'BUH', 'LEG', 'FAP'].some((role) => me.roles.includes(role))) throw new Refusal(403, 'ACCESS-ROLE', 'Your role cannot view these proposals.');
       return { items: records(ctx.store).map((r) => withAccess(r, me)), discountGuidance: GUIDANCE };
     }) },
     { method: 'POST', path: `${base}/proposals`, operationId: 'createCommercialProposal', handle: wrap((req, ctx) => {
@@ -229,7 +229,7 @@ export function commercialMockHandlersFor(apiBasePath: string, access: Commercia
       return new MockResponse(201, withAccess(updated, me), { ETag: `"${updated.version}"` });
     }) },
     { method: 'POST', path: `${base}/proposals/:proposalId/discount-requests/:requestId/actions/:decision`, operationId: 'decideDiscountRequest', handle: wrap((req, ctx) => {
-      const me = getCaller(req, access, 'DS-DSK-03', ['BUH']);
+      const me = getCaller(req, access, 'DS-DSK-03', ['BUH', 'FAP']);
       const row = records(ctx.store).find((p) => p.id === req.params['proposalId']);
       if (!row) throw new Refusal(404, 'NOT-FOUND', 'Proposal not found.');
       expectedVersion(req, row.version);
@@ -239,7 +239,8 @@ export function commercialMockHandlersFor(apiBasePath: string, access: Commercia
       if (note.length < 4) throw new Refusal(422, 'VAL-REQUIRED', 'Add a decision note.', 'note');
       const target = row.discounts.find((d) => d.id === req.params['requestId']);
       if (!target || target.status !== 'pending') throw new Refusal(409, 'DISCOUNT-STATE', 'Only a pending discount request can be decided.');
-      if (decision === 'approve' && target.approvalLevel === 'executive') throw new Refusal(403, 'DISCOUNT-EXECUTIVE', 'This request exceeds business-unit authority. It remains pending until an executive approval chain is configured.');
+      if (decision === 'approve' && target.approvalLevel === 'executive' && !me.roles.includes('FAP')) throw new Refusal(403, 'DISCOUNT-EXECUTIVE', 'This request exceeds business-unit authority and requires executive approval.');
+      if (decision === 'approve' && !discountPreservesMargin(target.discountPct, row.marginPct ?? 46.8)) throw new Refusal(422, 'DISCOUNT-UNSAFE', 'This discount would breach the 28% margin floor and cannot be approved.', 'discountPct');
       const discounts = row.discounts.map((d) => d.id === target.id ? { ...d, status: decision === 'approve' ? 'approved' as const : 'rejected' as const, decisionBy: me.name, decisionAt: now().toISOString(), decisionNote: note } : d);
       const approvedPct = decision === 'approve' ? target.discountPct : row.discountPct;
       const sums = total(row.features, row.infrastructure, approvedPct);
