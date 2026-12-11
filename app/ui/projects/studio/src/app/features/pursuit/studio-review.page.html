@@ -65,6 +65,9 @@
                 </div>
                 @if (canEditDraft()) {
                   <div class="ps-actions">
+                    <button type="button" wcButton variant="ghost" [disabled]="composing()" (click)="composeEditorial()" data-testid="DS-STU-02__ai-compose">
+                      {{ composing() ? 'Composing…' : 'AI Editorial Compose' }}
+                    </button>
                     <button type="button" wcButton variant="ghost" [disabled]="busy()" (click)="addCustomSection()">
                       + Add section
                     </button>
@@ -74,6 +77,30 @@
                   </div>
                 }
               </div>
+
+              <!-- Symphony v8 Slide 15: Device-Frame Preview & Draft vs Published Diff Bar -->
+              <div class="ps-row" data-testid="DS-STU-02__device-bar" style="align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: 8px; background: #f6f9f7; border: 1px solid #dce5df; flex-wrap: wrap; gap: 0.5rem;">
+                <div class="ps-chips">
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'desktop'" (click)="previewDevice.set('desktop')">Desktop</button>
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'tablet'" (click)="previewDevice.set('tablet')">Tablet (768px)</button>
+                  <button type="button" class="ps-chip" [class.ps-chip--active]="previewDevice() === 'mobile'" (click)="previewDevice.set('mobile')">Mobile (390px)</button>
+                </div>
+                <button type="button" class="ps-chip" [class.ps-chip--active]="showDiff()" (click)="showDiff.set(!showDiff())">
+                  {{ showDiff() ? 'Hide Draft vs Published diff' : 'Compare Draft vs Published' }}
+                </button>
+              </div>
+              @if (showDiff()) {
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem; border-radius: 8px; background: #fbfcf9; border: 1px solid #dce5df; font-size: 0.82rem;">
+                  <div>
+                    <strong>Draft ({{ draftSections().length }} sections)</strong>
+                    <div class="ps-small">Brand: {{ draftPrimaryColor() }} / {{ draftAccentColor() }} · {{ dirty() ? 'Unsaved edits' : 'Saved' }}</div>
+                  </div>
+                  <div>
+                    <strong>Published ({{ r.sections?.length ?? 0 }} sections)</strong>
+                    <div class="ps-small">Status: {{ r.status }} · Share URL: {{ r.shareUrl ?? 'Not yet published' }}</div>
+                  </div>
+                </div>
+              }
 
               <div class="ps-form-grid">
                 <label class="ps-field">

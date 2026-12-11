@@ -33,11 +33,11 @@ import { WcQuickCreateItem, WcQuickCreateKind, WcShellUser } from './shell.model
     }
     @if (showMenu()) {
       <a class="wc-shell-brand" [attr.href]="homeHref()" (click)="$event.preventDefault(); home.emit()" data-testid="PP-GLB-01__home">
-        <span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">{{ productName() }}</span>
+        <span class="wc-shell-brand__emach">Intellect Engage360</span><span class="wc-shell-brand__prod">· {{ productName() }}</span>
       </a>
     } @else {
       <span class="wc-shell-brand" data-testid="PP-GLB-01__brand">
-        <span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">{{ productName() }}</span>
+        <span class="wc-shell-brand__emach">Intellect Engage360</span><span class="wc-shell-brand__prod">· {{ productName() }}</span>
       </span>
     }
 

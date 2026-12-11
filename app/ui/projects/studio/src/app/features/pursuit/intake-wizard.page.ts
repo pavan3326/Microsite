@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -21,12 +22,17 @@ import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
 })
 export class IntakeWizardPage {
   private readonly api = inject(PursuitApi);
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
   private readonly createAction = new IdempotentAction();
   protected readonly ctx = pursuitContext();
   protected readonly templates = PURSUIT_TEMPLATES;
+
+  protected readonly quickMode = signal(true);
+  protected readonly quickRegion = signal('APAC');
+  protected readonly quickResult = signal<{ opportunityRef?: string; roomId?: string; aiJobIds?: readonly string[] } | null>(null);
 
   protected readonly step = signal<1 | 2 | 3>(1);
   protected readonly accountName = signal('');
@@ -73,6 +79,28 @@ export class IntakeWizardPage {
     this.templateId.set(id);
     const tpl = this.templates.find((t) => t.id === id);
     if (tpl) this.productLine.set(tpl.productLine);
+  }
+
+  protected async launchQuickPursuit(): Promise<void> {
+    if (this.busy() || this.accountName().trim().length < 2) return;
+    this.busy.set(true);
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ opportunityRef?: string; roomId?: string; aiJobIds?: readonly string[] }>('/api/deal-studio/v1/pursuit/quick-pursuit', {
+          prospectName: this.accountName().trim(),
+          websiteUrl: this.websiteUrl().trim() || undefined,
+          productLine: this.productLine(),
+          region: this.quickRegion(),
+          triggerAiResearch: true,
+        }),
+      );
+      this.quickResult.set(res);
+      this.toast.show({ tone: 'success', message: `Quick Pursuit created for ${this.accountName().trim()} with AI research queued.` });
+    } catch (e) {
+      this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('pursuit.intake.failed')) });
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async generate(): Promise<void> {

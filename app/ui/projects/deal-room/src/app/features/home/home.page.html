@@ -16,16 +16,111 @@
       <wc-page-header [title]="'room.home.title' | transloco: { name: ctx.firstName() }" [description]="'room.home.subtitle' | transloco: { bank: r.bank, title: r.title }" />
       <div class="dr-page" data-testid="DR-ROOM-01">
         @if (r.brand; as brand) {
-          <section class="dr-card" data-testid="DR-ROOM-01__brand-banner" [style.border-left]="'4px solid ' + brand.accentColor" [style.background]="brand.primaryColor" style="color: #fff; display: flex; align-items: center; gap: 14px;">
-            <span [style.background]="brand.accentColor" style="width: 44px; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; color: #fff; flex-shrink: 0;">
-              {{ brand.monogram }}
-            </span>
-            <div>
-              <strong style="font-size: 1rem;">{{ r.bank }}</strong>
-              <div style="font-size: 0.8125rem; opacity: 0.9;">{{ r.title }}</div>
+          <section class="dr-card" data-testid="DR-ROOM-01__brand-banner" [style.border-left]="'4px solid ' + brand.accentColor" [style.background]="brand.primaryColor" style="color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span [style.background]="brand.accentColor" style="width: 44px; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; color: #fff; flex-shrink: 0;">
+                {{ brand.monogram }}
+              </span>
+              <div>
+                <div style="font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85;">Intellect × {{ r.bank }} · Private Deal Room</div>
+                <strong style="font-size: 1.08rem;">{{ r.title }}</strong>
+              </div>
             </div>
+            <span style="font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14);">Intellect Engage360</span>
           </section>
         }
+
+        <!-- Symphony v8 Slide 17: Persona-Aware Evaluation Buyer Lens -->
+        <section class="dr-card" data-testid="DR-ROOM-01__buyer-lens" style="display: grid; gap: 12px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div>
+              <p class="dr-eyebrow" style="margin: 0;">Your personalised experience</p>
+              <h2 class="dr-h2" style="margin: 2px 0 0;">{{ activeLens().headline }}</h2>
+            </div>
+            <div role="tablist" aria-label="Buyer evaluation lens" style="display: flex; flex-wrap: wrap; gap: 6px;">
+              @for (lens of buyerLenses; track lens.id) {
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="activeLensId() === lens.id"
+                  (click)="activeLensId.set(lens.id)"
+                  [style.background]="activeLensId() === lens.id ? 'var(--color-forest-800, #163a28)' : 'transparent'"
+                  [style.color]="activeLensId() === lens.id ? '#fff' : 'inherit'"
+                  style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-divider); font-size: 0.8rem; font-weight: 600; cursor: pointer;"
+                >
+                  {{ lens.label }}
+                </button>
+              }
+            </div>
+          </div>
+          <p class="dr-body" style="margin: 0;">{{ activeLens().summary }}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            @for (hl of activeLens().highlights; track hl) {
+              <span style="font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: var(--color-surface-subtle, #f2f5f2); border: 1px solid var(--color-divider);">{{ hl }}</span>
+            }
+          </div>
+          <p class="dr-small" style="margin: 0; opacity: 0.8;">Role-based prioritisation tailors your reading order; room access permissions are enforced separately.</p>
+        </section>
+
+        <!-- Symphony v8 Slide 18: 6-Part Deal Room Experience Map -->
+        <section class="dr-card" data-testid="DR-ROOM-01__experience-map" style="display: grid; gap: 10px;">
+          <p class="dr-eyebrow" style="margin: 0;">Deal Room experience map</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;">
+            @for (item of experienceMap; track item.step) {
+              <a
+                [routerLink]="ctx.canOpen(item.screenId) ? ctx.route(item.screenId) : null"
+                class="dr-focus"
+                style="text-decoration: none; color: inherit; border: 1px solid var(--color-divider); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; background: var(--color-surface-subtle, #fafbfa);"
+              >
+                <span style="font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-aurum-700, #8a6420);">{{ item.step }}</span>
+                <strong style="font-size: 0.88rem;">{{ item.title }}</strong>
+                <span class="dr-small">{{ item.desc }}</span>
+              </a>
+            }
+          </div>
+        </section>
+
+        <!-- Symphony v8 Slide 19: Interactive "Explore the Product" Journey Explorer -->
+        <section class="dr-card" data-testid="DR-ROOM-01__product-explorer" style="display: grid; gap: 12px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div>
+              <p class="dr-eyebrow" style="margin: 0;">Explore the solution</p>
+              <h2 class="dr-h2" style="margin: 2px 0 0;">Experience {{ r.bank }} customer journeys</h2>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              @for (j of productJourneys; track j.id) {
+                <button
+                  type="button"
+                  (click)="activeJourneyId.set(j.id)"
+                  [style.background]="activeJourneyId() === j.id ? 'var(--color-aurum-700, #8a6420)' : 'transparent'"
+                  [style.color]="activeJourneyId() === j.id ? '#fff' : 'inherit'"
+                  style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--color-divider); font-size: 0.8rem; font-weight: 600; cursor: pointer;"
+                >
+                  {{ j.label }}
+                </button>
+              }
+            </div>
+          </div>
+          <p class="dr-body" style="margin: 0;">{{ activeJourney().tagline }}</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+            @for (st of activeJourney().steps; track st.step) {
+              <div style="border: 1px solid var(--color-divider); border-radius: 10px; padding: 12px; display: grid; gap: 4px;">
+                <strong style="font-size: 0.84rem; color: var(--color-forest-800, #163a28);">{{ st.step }}</strong>
+                <span class="dr-small">{{ st.detail }}</span>
+              </div>
+            }
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              @for (pt of activeJourney().proofPoints; track pt) {
+                <span style="font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: #edf5ef; color: #163a28; font-weight: 600;">✓ {{ pt }}</span>
+              }
+            </div>
+            @if (ctx.canOpen(ROOM.journeys)) {
+              <a class="dr-home__link dr-focus" [routerLink]="ctx.route(ROOM.journeys)">Open full journey walkthrough<wc-icon [icon]="arrow" size="xs" /></a>
+            }
+          </div>
+        </section>
 
         <section class="dr-card dr-home__note" aria-labelledby="dr-note-h" data-testid="DR-ROOM-01__note">
           <wc-avatar [name]="r.lead.name" [size]="40" [decorative]="true" />

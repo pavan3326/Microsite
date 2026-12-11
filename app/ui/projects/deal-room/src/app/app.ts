@@ -16,7 +16,7 @@ import { NavigationCancel, NavigationCancellationCode, NavigationEnd, Navigation
     @if (!started()) {
       <div class="dr-boot" aria-busy="true" data-testid="DR-GLB-00__boot">
         <div class="dr-boot__header">
-          <span class="wc-shell-brand"><span class="wc-shell-brand__emach">eMACH.ai</span><span class="wc-shell-brand__prod">Deal Room</span></span> <!-- i18n-ok: product name, shown before the text bundles load -->
+          <span class="wc-shell-brand"><span class="wc-shell-brand__emach">Intellect Engage360</span><span class="wc-shell-brand__prod">· Deal Room</span></span> <!-- i18n-ok: product name, shown before the text bundles load -->
         </div>
         <div class="dr-boot__body">
           <div class="dr-boot__rail"></div>

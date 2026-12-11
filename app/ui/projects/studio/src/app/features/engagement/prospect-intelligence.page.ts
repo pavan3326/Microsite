@@ -10,10 +10,11 @@ import { firstValueFrom } from 'rxjs';
 import { OpportunityContextBar } from '../pursuit/opportunity-context-bar.component';
 import { pursuitContext } from '../pursuit/pursuit-context';
 import { EngagementTimelinePanel } from './engagement-timeline-panel.component';
+import { OpportunitySignalRadarComponent } from './opportunity-signal-radar.component';
 
 @Component({
   selector: 'ds-prospect-intelligence',
-  imports: [CurrencyPipe, DatePipe, RouterLink, TranslocoPipe, WcPageHeader, WcSkeleton, WcState, OpportunityContextBar, EngagementTimelinePanel],
+  imports: [CurrencyPipe, DatePipe, RouterLink, TranslocoPipe, WcPageHeader, WcSkeleton, WcState, OpportunityContextBar, EngagementTimelinePanel, OpportunitySignalRadarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './engagement.scss',
   templateUrl: './prospect-intelligence.page.html',

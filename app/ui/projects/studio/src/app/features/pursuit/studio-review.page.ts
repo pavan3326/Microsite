@@ -1,4 +1,4 @@
-import { HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -43,6 +43,7 @@ interface EditableSection {
 })
 export class StudioReviewPage {
   private readonly api = inject(PursuitApi);
+  private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
@@ -56,6 +57,9 @@ export class StudioReviewPage {
   protected readonly rooms = signal<readonly MicrositeRecord[]>([]);
   protected readonly selectedId = signal<string>('');
   protected readonly previewRole = signal<ClientRoleCode>('PBE');
+  protected readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
+  protected readonly showDiff = signal(false);
+  protected readonly composing = signal(false);
   protected readonly returnNote = signal('');
   protected readonly busy = signal(false);
 
@@ -118,6 +122,22 @@ export class StudioReviewPage {
     });
   });
   protected readonly currentDocs = computed<readonly MicrositeDocument[]>(() => this.current()?.documents ?? []);
+
+  protected async composeEditorial(): Promise<void> {
+    const r = this.current();
+    if (!r || this.composing()) return;
+    this.composing.set(true);
+    try {
+      await firstValueFrom(this.http.post(`/api/deal-studio/v1/rooms/${encodeURIComponent(r.id)}/compose-editorial`, {
+        templateId: 'TPL-TRANSFORMATION-8',
+      }));
+      this.toast.show({ tone: 'success', message: 'AI editorial blueprint composed for this Deal Room.' });
+    } catch {
+      this.toast.show({ tone: 'error', message: 'Could not run AI editorial compose.' });
+    } finally {
+      this.composing.set(false);
+    }
+  }
   protected readonly uploadPercent = computed(() => {
     const total = this.uploadTotalBytes();
     if (total <= 0) return 0;
