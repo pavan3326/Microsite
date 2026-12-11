@@ -2,7 +2,14 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
-import type { AiJobListResponse, AiJobRecord, AiJobType } from './ai-job.models';
+import type {
+  AiConnectorReadinessResponse,
+  AiJobListResponse,
+  AiJobRecord,
+  AiJobType,
+  AiReviewQueueResponse,
+  AiReviewTask,
+} from './ai-job.models';
 
 @Injectable({ providedIn: 'root' })
 export class AiJobApi {
@@ -46,5 +53,29 @@ export class AiJobApi {
 
   retry(jobId: number): Observable<AiJobRecord> {
     return this.http.post<AiJobRecord>(this.url(`jobs/${jobId}/retry`), {});
+  }
+
+  connectors(): Observable<AiConnectorReadinessResponse> {
+    return this.http.get<AiConnectorReadinessResponse>(this.url('connectors'));
+  }
+
+  reviewQueue(filter?: { oppRef?: string; status?: string }): Observable<AiReviewQueueResponse> {
+    let params = new HttpParams();
+    if (filter?.oppRef) params = params.set('oppRef', filter.oppRef);
+    if (filter?.status) params = params.set('status', filter.status);
+    return this.http.get<AiReviewQueueResponse>(this.url('review-queue'), { params });
+  }
+
+  decideReview(
+    taskId: number,
+    decision: 'APPROVE' | 'REJECT' | 'SUPERSEDE',
+    expectedVersion: number,
+    notes?: string,
+  ): Observable<AiReviewTask> {
+    return this.http.post<AiReviewTask>(this.url(`review-queue/${taskId}/decide`), {
+      decision,
+      expectedVersion,
+      notes,
+    });
   }
 }

@@ -31,7 +31,8 @@ import com.intellect.dealstudio.jobs.OutboxService;
 public class AiJobService {
 
     private static final Set<String> VALID_TYPES = Set.of(
-            "PROSPECT_RESEARCH", "RFP_EXTRACTION", "PRODUCT_FITMENT",
+            "PROSPECT_RESEARCH", "STRATEGIC_PRIORITIES", "STAKEHOLDER_MAP",
+            "RFP_EXTRACTION", "PRODUCT_FITMENT",
             "RESPONSE_SYNTHESIS", "STRATEGY_BRIEF", "ENGAGEMENT_SUMMARY");
     private static final Set<String> VALID_SCOPES = Set.of("ORGANISATION", "OPPORTUNITY", "BID", "ROOM");
     private static final Set<String> WRITE_ROLES = Set.of("SEL", "FNL", "TCH", "BMG", "FAP", "ADM", "SOP", "PLA", "CED");
@@ -243,9 +244,19 @@ public class AiJobService {
     private void seedSteps(long jobId, String jobType) {
         switch (jobType) {
             case "PROSPECT_RESEARCH" -> {
-                dao.insertStep(jobId, 1, "plan_scope", "Inspecting canonical pursuit context & existing Knowledge Book", "PENDING", null);
-                dao.insertStep(jobId, 2, "gather_context", "Checking configured connectors & synthesising evidence-backed findings", "PENDING", null);
-                dao.insertStep(jobId, 3, "record_candidates", "Publishing candidate facts to Knowledge Book for human review", "PENDING", null);
+                dao.insertStep(jobId, 1, "plan_scope", "A01: Inspecting canonical pursuit context & existing Knowledge Book", "PENDING", null);
+                dao.insertStep(jobId, 2, "gather_context", "A01: Checking configured connectors & sanitising source evidence", "PENDING", null);
+                dao.insertStep(jobId, 3, "record_candidates", "A01: Recording evidence-backed candidate facts for human review", "PENDING", null);
+            }
+            case "STRATEGIC_PRIORITIES" -> {
+                dao.insertStep(jobId, 1, "plan_scope", "A02: Resolving product scope & account transformation context", "PENDING", null);
+                dao.insertStep(jobId, 2, "gather_context", "A02: Evaluating strategic priority signals & connector readiness", "PENDING", null);
+                dao.insertStep(jobId, 3, "record_candidates", "A02: Queueing strategic priority insights with citations for review", "PENDING", null);
+            }
+            case "STAKEHOLDER_MAP" -> {
+                dao.insertStep(jobId, 1, "plan_scope", "A04: Inspecting buying committee & authority coverage", "PENDING", null);
+                dao.insertStep(jobId, 2, "gather_context", "A04: Auditing stakeholder evidence without auto-confirming authority", "PENDING", null);
+                dao.insertStep(jobId, 3, "record_candidates", "A04: Queueing stakeholder coverage findings for human review", "PENDING", null);
             }
             default -> {
                 dao.insertStep(jobId, 1, "plan_scope", "Resolving pursuit context & input snapshot", "PENDING", null);
@@ -287,12 +298,14 @@ public class AiJobService {
 
     private static String defaultTitle(String jobType, String scopeRef) {
         return switch (jobType) {
-            case "PROSPECT_RESEARCH" -> "Prospect & product intelligence — " + scopeRef;
-            case "RFP_EXTRACTION" -> "RFP requirement extraction — " + scopeRef;
-            case "PRODUCT_FITMENT" -> "Product capability fitment — " + scopeRef;
-            case "RESPONSE_SYNTHESIS" -> "Draft response synthesis — " + scopeRef;
-            case "STRATEGY_BRIEF" -> "Win strategy & battlecard brief — " + scopeRef;
-            default -> "Engagement intelligence — " + scopeRef;
+            case "PROSPECT_RESEARCH" -> "A01 Prospect & product intelligence — " + scopeRef;
+            case "STRATEGIC_PRIORITIES" -> "A02 Strategic priorities & initiatives — " + scopeRef;
+            case "STAKEHOLDER_MAP" -> "A04 Stakeholder & buying committee — " + scopeRef;
+            case "RFP_EXTRACTION" -> "A07 RFP requirement extraction — " + scopeRef;
+            case "PRODUCT_FITMENT" -> "A08 Product capability fitment — " + scopeRef;
+            case "RESPONSE_SYNTHESIS" -> "A09 Draft response synthesis — " + scopeRef;
+            case "STRATEGY_BRIEF" -> "A10 Win strategy & battlecard brief — " + scopeRef;
+            default -> "A12 Engagement intelligence — " + scopeRef;
         };
     }
 

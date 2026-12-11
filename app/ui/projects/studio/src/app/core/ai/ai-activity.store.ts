@@ -1,14 +1,19 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { AiJobApi } from '@wc/api/lib/domains/ai/ai-job.api';
-import type { AiJobRecord, AiJobType } from '@wc/api/lib/domains/ai/ai-job.models';
+import type {
+  AiConnectorReadinessResponse,
+  AiJobRecord,
+  AiJobType,
+  AiReviewTask,
+} from '@wc/api/lib/domains/ai/ai-job.models';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { firstValueFrom } from 'rxjs';
 
 /**
- * Global non-blocking AI Activity Centre store (Companion 03 UX-01..UX-06).
+ * Global non-blocking AI Activity Centre store (Companion 03 Waves 1 & 2).
  *
- * Tracks persisted server-side AI jobs across route navigations, refreshes, and sessions.
- * Never blocks navigation or form editing; polls gently while jobs are active or drawer is open.
+ * Tracks persisted server-side AI jobs, evidence-backed Knowledge Book review tasks,
+ * and honest connector readiness across route navigations and refreshes.
  */
 @Injectable({ providedIn: 'root' })
 export class AiActivityStore {
@@ -22,8 +27,11 @@ export class AiActivityStore {
   readonly activeCount = signal(0);
   readonly reviewCount = signal(0);
   readonly selectedDetail = signal<AiJobRecord | null>(null);
+  readonly reviewQueue = signal<readonly AiReviewTask[]>([]);
+  readonly pendingReviewCount = signal(0);
+  readonly readiness = signal<AiConnectorReadinessResponse | null>(null);
 
-  readonly badgeCount = computed(() => this.activeCount() + this.reviewCount());
+  readonly badgeCount = computed(() => this.activeCount() + this.pendingReviewCount());
 
   private pollHandle: ReturnType<typeof setInterval> | null = null;
 
@@ -47,11 +55,19 @@ export class AiActivityStore {
   async refresh(): Promise<void> {
     this.loading.set(true);
     try {
-      const res = await firstValueFrom(this.api.list());
-      this.items.set(res.items);
-      this.activeCount.set(res.activeCount);
-      this.reviewCount.set(res.reviewCount);
-      if (res.activeCount > 0 || this.open()) {
+      const [jobsRes, queueRes, connRes] = await Promise.all([
+        firstValueFrom(this.api.list()),
+        firstValueFrom(this.api.reviewQueue()),
+        firstValueFrom(this.api.connectors()),
+      ]);
+      this.items.set(jobsRes.items);
+      this.activeCount.set(jobsRes.activeCount);
+      this.reviewCount.set(jobsRes.reviewCount);
+      this.reviewQueue.set(queueRes.items);
+      this.pendingReviewCount.set(queueRes.pendingCount);
+      this.readiness.set(connRes);
+
+      if (jobsRes.activeCount > 0 || this.open()) {
         this.ensurePolling();
       } else {
         this.stopPolling();
@@ -65,7 +81,6 @@ export class AiActivityStore {
         }
       }
     } catch {
-      // Unauthenticated or role without AI access: fail quietly without disrupting workspace
       this.stopPolling();
     } finally {
       this.loading.set(false);
@@ -93,6 +108,26 @@ export class AiActivityStore {
     } catch {
       this.toast.show({ tone: 'error', message: 'Could not start AI task. Check permissions and try again.' });
       return null;
+    }
+  }
+
+  async decideReview(task: AiReviewTask, decision: 'APPROVE' | 'REJECT'): Promise<void> {
+    try {
+      await firstValueFrom(this.api.decideReview(task.id, decision, task.version));
+      this.toast.show({
+        tone: 'success',
+        message:
+          decision === 'APPROVE'
+            ? `${task.factRef} approved and verified in Knowledge Book.`
+            : `${task.factRef} marked disputed in Knowledge Book.`,
+      });
+      await this.refresh();
+    } catch {
+      this.toast.show({
+        tone: 'error',
+        message: 'Could not apply review decision (someone else may have updated it). Refreshing queue.',
+      });
+      await this.refresh();
     }
   }
 

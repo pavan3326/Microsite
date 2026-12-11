@@ -27,11 +27,13 @@ public class AiJobWorker {
 
     private final AiJobDao dao;
     private final SpineDao spineDao;
+    private final AiResearchAgentEngine agentEngine;
     private final String workerId = "worker-" + UUID.randomUUID().toString().substring(0, 8);
 
-    public AiJobWorker(AiJobDao dao, SpineDao spineDao) {
+    public AiJobWorker(AiJobDao dao, SpineDao spineDao, AiResearchAgentEngine agentEngine) {
         this.dao = dao;
         this.spineDao = spineDao;
+        this.agentEngine = agentEngine;
     }
 
     /** Periodic lease recovery + queue drain. */
@@ -173,41 +175,12 @@ public class AiJobWorker {
                     "Evaluated canonical pursuit context; external live search connectors marked NOT_CONFIGURED (no fabricated claims).");
         }
         if ("record_candidates".equals(stepKey) && oppRef != null) {
-            Optional<Map<String, Object>> oppOpt = spineDao.opportunitySummary(oppRef);
-            if (oppOpt.isPresent()) {
-                Map<String, Object> opp = oppOpt.get();
-                Long orgId = opp.get("orgId") instanceof Number n ? n.longValue() : null;
-                if (orgId == null) {
-                    String acct = String.valueOf(opp.getOrDefault("accountName", oppRef));
-                    List<Map<String, Object>> dup = spineDao.duplicateOrganisations(acct, null, null);
-                    if (!dup.isEmpty()) {
-                        orgId = ((Number) dup.get(0).get("id")).longValue();
-                    } else {
-                        Map<String, Object> createdOrg = spineDao.insertOrganisation(
-                                "ORG-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
-                                acct, acct, null, null, null, null, null, null, actor);
-                        orgId = ((Number) createdOrg.get("id")).longValue();
-                    }
-                    spineDao.linkOpportunityOrg(oppRef, orgId);
-                }
-                List<Map<String, Object>> existingFacts = spineDao.factsForOpportunity(orgId, oppRef);
-                String sourceTag = "AI-JOB:" + job.get("jobType") + ":" + oppRef;
-                boolean alreadyRecorded = existingFacts.stream()
-                        .anyMatch(f -> sourceTag.equals(f.get("sourceRef")));
-                if (!alreadyRecorded) {
-                    int prodCount = spineDao.opportunityProducts(oppRef).size();
-                    String stmt = prodCount == 0
-                            ? "Readiness gap: no primary product mapped yet on " + oppRef + ". Map primary product scope before RFP fitment."
-                            : "Pursuit baseline checked for " + oppRef + " (" + prodCount + " mapped product(s)); external web/MSOCK connectors not yet configured.";
-                    spineDao.insertFact(
-                            "KNW-AI-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase(),
-                            orgId, oppRef, "READINESS", stmt,
-                            "INFERENCE", sourceTag, "AiJobWorker:" + job.get("ref"),
-                            "INTERNAL", null, actor);
-                    return new StepOutcome(1, 1,
-                            "{\"candidateFactsCreated\":1}",
-                            "Recorded 1 candidate readiness finding in Knowledge Book for human review.");
-                }
+            long jobId = ((Number) job.get("id")).longValue();
+            int created = agentEngine.executeCandidates(jobId, job, oppRef, actor);
+            if (created > 0) {
+                return new StepOutcome(1, created,
+                        "{\"candidateFactsCreated\":" + created + "}",
+                        "Recorded " + created + " evidence-backed candidate finding(s) in Knowledge Book & Review Queue.");
             }
         }
         return new StepOutcome(1, 0, "{\"candidateFactsCreated\":0}", "No duplicate findings needed.");

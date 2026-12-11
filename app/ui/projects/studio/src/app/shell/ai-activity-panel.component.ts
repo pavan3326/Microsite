@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import type { AiJobRecord } from '@wc/api/lib/domains/ai/ai-job.models';
+import type { AiJobRecord, AiJobType } from '@wc/api/lib/domains/ai/ai-job.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { formatDateTime } from '@wc/ui/lib/format/format';
 import { AiActivityStore } from '../core/ai/ai-activity.store';
 
-type FilterTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'ISSUES';
+type PanelTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'CONNECTORS';
 
 /**
- * Global AI Activity Centre drawer body (Companion 03 Section 12 & 13).
- * Non-blocking, dismissible, keyboard-accessible, truthful phase labels (no fake percentages).
+ * Global AI Activity Centre drawer body (Companion 03 Waves 1 & 2).
+ * Non-blocking, dismissible, keyboard-accessible, with truthful progress,
+ * evidence-backed Knowledge Book review queue, and honest connector readiness.
  */
 @Component({
   selector: 'ds-ai-activity-panel',
@@ -30,7 +31,7 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'ISSUES';
       background: #f5f8f5; border: 1px solid #dce3dc;
     }
     .ai-input {
-      padding: 0.38rem 0.55rem; border: 1px solid #c5d1c5; border-radius: 6px; font-size: 0.82rem; background: #fff;
+      padding: 0.38rem 0.55rem; border: 1px solid #c5d1c5; border-radius: 6px; font-size: 0.8rem; background: #fff;
     }
     .ai-list { display: grid; gap: 0.6rem; }
     .ai-card {
@@ -38,20 +39,25 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'ISSUES';
       background: #fff; border: 1px solid #dce3dc;
     }
     .ai-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-    .ai-card__title { font-weight: 700; font-size: 0.86rem; color: #163022; }
+    .ai-card__title { font-weight: 700; font-size: 0.84rem; color: #163022; }
     .ai-pill {
       padding: 0.12rem 0.48rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
       background: #e9f1ec; color: #1d4a33; white-space: nowrap;
     }
     .ai-pill--warn { background: #fff4df; color: #8a5300; }
     .ai-pill--err { background: #fdeaea; color: #8c1d18; }
-    .ai-meta { font-size: 0.76rem; color: #526458; }
+    .ai-meta { font-size: 0.75rem; color: #526458; }
     .ai-phase { font-size: 0.8rem; color: #1f3326; font-weight: 500; }
     .ai-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
     .ai-steps {
       margin: 0.35rem 0 0; padding: 0.45rem 0 0 1rem; border-top: 1px solid #e6ece6;
-      font-size: 0.76rem; color: #36493d; display: grid; gap: 0.2rem;
+      font-size: 0.75rem; color: #36493d; display: grid; gap: 0.2rem;
     }
+    .ai-ev {
+      margin-top: 0.25rem; padding: 0.5rem; border-radius: 6px;
+      background: #f7faf8; border-left: 3px solid #2b6a48; font-size: 0.75rem; display: grid; gap: 0.2rem;
+    }
+    .ai-ev--quar { border-left-color: #8c1d18; background: #fdf4f4; }
   `,
   template: `
     <div class="ai-ctr" data-testid="DS-AI-ACTIVITY-CENTRE">
@@ -60,7 +66,12 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'ISSUES';
       </p>
 
       <div class="ai-quick">
-        <strong style="font-size: 0.82rem;">Start background prospect intelligence</strong>
+        <strong style="font-size: 0.82rem;">Start background intelligence agent</strong>
+        <select class="ai-input" [ngModel]="selectedAgent()" (ngModelChange)="selectedAgent.set($event)" aria-label="Choose AI agent">
+          <option value="PROSPECT_RESEARCH">A01 · Prospect &amp; product intelligence</option>
+          <option value="STRATEGIC_PRIORITIES">A02 · Strategic priorities &amp; initiatives</option>
+          <option value="STAKEHOLDER_MAP">A04 · Stakeholder &amp; buying committee</option>
+        </select>
         <div style="display: flex; gap: 0.4rem;">
           <input class="ai-input" style="flex: 1;" type="text" [ngModel]="quickOppRef()" (ngModelChange)="quickOppRef.set($event)" placeholder="Opportunity ref (e.g. OPP-2027-014)" />
           <button type="button" wcButton variant="primary" size="small" [disabled]="!quickOppRef().trim()" (click)="runQuickResearch()">
@@ -69,83 +80,163 @@ type FilterTab = 'ALL' | 'ACTIVE' | 'REVIEW' | 'ISSUES';
         </div>
       </div>
 
-      <div class="ai-ctr__bar" role="tablist" aria-label="Filter AI tasks">
-        <button type="button" class="ai-chip" [class.ai-chip--on]="filter() === 'ALL'" (click)="filter.set('ALL')">
-          All ({{ store.items().length }})
+      <div class="ai-ctr__bar" role="tablist" aria-label="AI Activity Centre views">
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'ALL'" (click)="tab.set('ALL')">
+          Jobs ({{ store.items().length }})
         </button>
-        <button type="button" class="ai-chip" [class.ai-chip--on]="filter() === 'ACTIVE'" (click)="filter.set('ACTIVE')">
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'ACTIVE'" (click)="tab.set('ACTIVE')">
           Active ({{ store.activeCount() }})
         </button>
-        <button type="button" class="ai-chip" [class.ai-chip--on]="filter() === 'REVIEW'" (click)="filter.set('REVIEW')">
-          Needs review ({{ store.reviewCount() }})
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'REVIEW'" (click)="tab.set('REVIEW')">
+          Review Queue ({{ store.pendingReviewCount() }})
         </button>
-        <button type="button" class="ai-chip" [class.ai-chip--on]="filter() === 'ISSUES'" (click)="filter.set('ISSUES')">
-          Partial / Issues
+        <button type="button" class="ai-chip" [class.ai-chip--on]="tab() === 'CONNECTORS'" (click)="tab.set('CONNECTORS')">
+          Connectors
         </button>
         <button type="button" class="ai-chip" (click)="store.refresh()">Refresh</button>
       </div>
 
-      @if (filtered().length === 0) {
-        <p class="ai-meta">No AI tasks match this filter yet.</p>
-      } @else {
-        <div class="ai-list">
-          @for (job of filtered(); track job.id) {
-            <article class="ai-card" [attr.data-testid]="'DS-AI-JOB-' + job.ref">
-              <div class="ai-card__top">
-                <div>
-                  <div class="ai-card__title">{{ job.title }}</div>
-                  <div class="ai-meta">{{ job.ref }} · {{ job.scopeType }} {{ job.scopeRef }}</div>
+      @if (tab() === 'REVIEW') {
+        @if (store.reviewQueue().length === 0) {
+          <p class="ai-meta">No candidate Knowledge Book findings waiting for review yet. Run A01, A02, or A04 above.</p>
+        } @else {
+          <div class="ai-list">
+            @for (task of store.reviewQueue(); track task.id) {
+              <article class="ai-card" [attr.data-testid]="'DS-AI-REVIEW-' + task.ref">
+                <div class="ai-card__top">
+                  <div>
+                    <div class="ai-card__title">{{ task.agentCode }} · {{ task.category }} ({{ task.factRef }})</div>
+                    <div class="ai-meta">{{ task.oppRef || 'Organisation' }} · Job {{ task.jobRef }}</div>
+                  </div>
+                  <span class="ai-pill" [class.ai-pill--warn]="task.status === 'PENDING'" [class.ai-pill--err]="task.status === 'REJECTED'">
+                    {{ task.status }}
+                  </span>
                 </div>
-                <span class="ai-pill" [class.ai-pill--warn]="job.status === 'PARTIAL' || job.status === 'WAITING_INPUT'" [class.ai-pill--err]="job.status === 'FAILED' || job.status === 'CANCELLED'">
-                  {{ job.status }}
+
+                <div class="ai-phase">{{ task.statement }}</div>
+
+                @for (ev of task.evidence; track ev.linkId) {
+                  <div class="ai-ev" [class.ai-ev--quar]="ev.sanitisedStatus !== 'CLEAN'">
+                    <div>
+                      <strong>Evidence ({{ ev.evidenceGrade }}):</strong> {{ ev.sourceTitle }}
+                      · <span>{{ ev.connectorCode }}</span>
+                      · <span>{{ ev.sanitisedStatus }}</span>
+                    </div>
+                    <div class="ai-meta">"{{ ev.quotedExcerpt }}"</div>
+                    <div class="ai-meta">Locator: {{ ev.locator }}</div>
+                  </div>
+                }
+
+                @if (task.status === 'PENDING') {
+                  <div class="ai-actions">
+                    <button type="button" wcButton variant="primary" size="small" (click)="store.decideReview(task, 'APPROVE')">
+                      Approve to Knowledge Book
+                    </button>
+                    <button type="button" wcButton variant="ghost" size="small" (click)="store.decideReview(task, 'REJECT')">
+                      Reject
+                    </button>
+                  </div>
+                } @else {
+                  <div class="ai-meta">Reviewed by {{ task.reviewedBy }} · Fact status: {{ task.factStatus }}</div>
+                }
+              </article>
+            }
+          </div>
+        }
+      } @else if (tab() === 'CONNECTORS') {
+        @if (store.readiness(); as r) {
+          <div class="ai-list">
+            <article class="ai-card">
+              <div class="ai-card__top">
+                <div class="ai-card__title">Model Provider · {{ r.modelProvider.code }}</div>
+                <span class="ai-pill" [class.ai-pill--warn]="!r.modelProvider.liveModelConfigured">
+                  {{ r.modelProvider.status }}
                 </span>
               </div>
-
-              <div class="ai-phase">
-                {{ job.currentPhase }}
-                @if (job.totalUnits) {
-                  <span> ({{ job.completedUnits }}/{{ job.totalUnits }} steps)</span>
-                }
-              </div>
-
-              @if (job.resultSummary) {
-                <div class="ai-meta">{{ job.resultSummary }}</div>
-              }
-              @if (job.errorMessage) {
-                <div class="ai-meta" style="color: #8c1d18;">{{ job.errorMessage }}</div>
-              }
-              @if (job.nextAction) {
-                <div class="ai-meta"><strong>Next:</strong> {{ job.nextAction }}</div>
-              }
-              <div class="ai-meta">Updated {{ when(job.updatedAt) }} · Started by {{ job.createdByName }}</div>
-
-              <div class="ai-actions">
-                @if (job.resultRoute) {
-                  <button type="button" wcButton variant="ghost" size="small" (click)="openWorkspace(job)">Open workspace</button>
-                }
-                <button type="button" wcButton variant="ghost" size="small" (click)="toggleSteps(job.id)">
-                  {{ expandedId() === job.id ? 'Hide steps' : 'Steps' }}
-                </button>
-                @if (job.canCancel) {
-                  <button type="button" wcButton variant="ghost" size="small" (click)="store.cancel(job.id)">Cancel</button>
-                }
-                @if (job.canRetry) {
-                  <button type="button" wcButton variant="ghost" size="small" (click)="store.retry(job.id)">Retry</button>
-                }
-              </div>
-
-              @if (expandedId() === job.id && store.selectedDetail(); as det) {
-                @if (det.id === job.id && det.steps?.length) {
-                  <ol class="ai-steps">
-                    @for (st of det.steps; track st.id) {
-                      <li><strong>[{{ st.status }}]</strong> {{ st.stepLabel }}</li>
-                    }
-                  </ol>
-                }
-              }
+              <div class="ai-meta">{{ r.modelProvider.detail }}</div>
             </article>
-          }
-        </div>
+            @for (c of r.connectors; track c.code) {
+              <article class="ai-card">
+                <div class="ai-card__top">
+                  <div>
+                    <div class="ai-card__title">{{ c.displayName }}</div>
+                    <div class="ai-meta">{{ c.code }} · {{ c.trustTier }}</div>
+                  </div>
+                  <span class="ai-pill" [class.ai-pill--warn]="c.status === 'NOT_CONFIGURED'" [class.ai-pill--err]="c.status === 'DEGRADED' || c.status === 'DISABLED'">
+                    {{ c.status }}
+                  </span>
+                </div>
+                <div class="ai-meta">{{ c.statusDetail }}</div>
+              </article>
+            }
+          </div>
+        }
+      } @else {
+        @if (filteredJobs().length === 0) {
+          <p class="ai-meta">No AI tasks match this filter yet.</p>
+        } @else {
+          <div class="ai-list">
+            @for (job of filteredJobs(); track job.id) {
+              <article class="ai-card" [attr.data-testid]="'DS-AI-JOB-' + job.ref">
+                <div class="ai-card__top">
+                  <div>
+                    <div class="ai-card__title">{{ job.title }}</div>
+                    <div class="ai-meta">{{ job.ref }} · {{ job.scopeType }} {{ job.scopeRef }}</div>
+                  </div>
+                  <span class="ai-pill" [class.ai-pill--warn]="job.status === 'PARTIAL' || job.status === 'WAITING_INPUT'" [class.ai-pill--err]="job.status === 'FAILED' || job.status === 'CANCELLED'">
+                    {{ job.status }}
+                  </span>
+                </div>
+
+                <div class="ai-phase">
+                  {{ job.currentPhase }}
+                  @if (job.totalUnits) {
+                    <span> ({{ job.completedUnits }}/{{ job.totalUnits }} steps)</span>
+                  }
+                </div>
+
+                @if (job.resultSummary) {
+                  <div class="ai-meta">{{ job.resultSummary }}</div>
+                }
+                @if (job.errorMessage) {
+                  <div class="ai-meta" style="color: #8c1d18;">{{ job.errorMessage }}</div>
+                }
+                @if (job.nextAction) {
+                  <div class="ai-meta"><strong>Next:</strong> {{ job.nextAction }}</div>
+                }
+                <div class="ai-meta">Updated {{ when(job.updatedAt) }} · Started by {{ job.createdByName }}</div>
+
+                <div class="ai-actions">
+                  @if (job.reviewCount > 0) {
+                    <button type="button" wcButton variant="primary" size="small" (click)="tab.set('REVIEW')">Review findings</button>
+                  }
+                  @if (job.resultRoute) {
+                    <button type="button" wcButton variant="ghost" size="small" (click)="openWorkspace(job)">Open workspace</button>
+                  }
+                  <button type="button" wcButton variant="ghost" size="small" (click)="toggleSteps(job.id)">
+                    {{ expandedId() === job.id ? 'Hide steps' : 'Steps' }}
+                  </button>
+                  @if (job.canCancel) {
+                    <button type="button" wcButton variant="ghost" size="small" (click)="store.cancel(job.id)">Cancel</button>
+                  }
+                  @if (job.canRetry) {
+                    <button type="button" wcButton variant="ghost" size="small" (click)="store.retry(job.id)">Retry</button>
+                  }
+                </div>
+
+                @if (expandedId() === job.id && store.selectedDetail(); as det) {
+                  @if (det.id === job.id && det.steps?.length) {
+                    <ol class="ai-steps">
+                      @for (st of det.steps; track st.id) {
+                        <li><strong>[{{ st.status }}]</strong> {{ st.stepLabel }}</li>
+                      }
+                    </ol>
+                  }
+                }
+              </article>
+            }
+          </div>
+        }
       }
     </div>
   `,
@@ -154,17 +245,16 @@ export class AiActivityPanel {
   protected readonly store = inject(AiActivityStore);
   private readonly router = inject(Router);
 
-  protected readonly filter = signal<FilterTab>('ALL');
+  protected readonly tab = signal<PanelTab>('ALL');
   protected readonly expandedId = signal<number | null>(null);
+  protected readonly selectedAgent = signal<AiJobType>('PROSPECT_RESEARCH');
   protected readonly quickOppRef = signal('OPP-2027-014');
   protected readonly when = (v: string | null | undefined) => (v ? formatDateTime(v) : '');
 
-  protected readonly filtered = computed(() => {
-    const f = this.filter();
+  protected readonly filteredJobs = computed(() => {
+    const f = this.tab();
     const list = this.store.items();
     if (f === 'ACTIVE') return list.filter((j) => j.status === 'QUEUED' || j.status === 'RUNNING' || j.status === 'WAITING_INPUT');
-    if (f === 'REVIEW') return list.filter((j) => j.reviewCount > 0);
-    if (f === 'ISSUES') return list.filter((j) => j.status === 'PARTIAL' || j.status === 'FAILED' || j.status === 'CANCELLED');
     return list;
   });
 
@@ -172,7 +262,7 @@ export class AiActivityPanel {
     const ref = this.quickOppRef().trim();
     if (!ref) return;
     await this.store.startJob({
-      jobType: 'PROSPECT_RESEARCH',
+      jobType: this.selectedAgent(),
       scopeType: 'OPPORTUNITY',
       scopeRef: ref,
       oppRef: ref,

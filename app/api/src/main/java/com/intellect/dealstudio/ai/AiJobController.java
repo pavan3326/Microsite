@@ -25,9 +25,11 @@ import com.intellect.dealstudio.iam.Caller;
 public class AiJobController {
 
     private final AiJobService jobs;
+    private final AiProvenanceService provenance;
 
-    public AiJobController(AiJobService jobs) {
+    public AiJobController(AiJobService jobs, AiProvenanceService provenance) {
         this.jobs = jobs;
+        this.provenance = provenance;
     }
 
     @PostMapping("/jobs")
@@ -69,5 +71,31 @@ public class AiJobController {
             Caller c,
             @RequestParam(value = "afterSeq", defaultValue = "0") long afterSeq) {
         return jobs.eventsSince(c, afterSeq);
+    }
+
+    @GetMapping("/connectors")
+    public Map<String, Object> connectors(Caller c) {
+        return provenance.connectorReadiness(c);
+    }
+
+    @GetMapping("/review-queue")
+    public Map<String, Object> reviewQueue(
+            Caller c,
+            @RequestParam(value = "oppRef", required = false) String oppRef,
+            @RequestParam(value = "status", required = false) String status) {
+        return provenance.listReviewQueue(c, oppRef, status);
+    }
+
+    @PostMapping("/review-queue/{taskId}/decide")
+    public Map<String, Object> decideReview(
+            Caller c,
+            @PathVariable long taskId,
+            @RequestBody Map<String, Object> body) {
+        return provenance.decideReviewTask(c, taskId, body);
+    }
+
+    @GetMapping("/facts/{factId}/evidence")
+    public Map<String, Object> factEvidence(Caller c, @PathVariable long factId) {
+        return provenance.evidenceForFact(c, factId);
     }
 }
