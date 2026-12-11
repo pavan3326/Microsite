@@ -21,6 +21,8 @@ export interface BrandExtraction {
   readonly monogram: string;
   readonly tagline: string;
   readonly regionHint: string;
+  readonly liveFetchPerformed?: boolean;
+  readonly fetchNotice?: string;
 }
 
 export interface RoomGuardCheck {

@@ -82,7 +82,12 @@ export class ShellLayout {
 
   protected readonly band = this.breakpoints.band;
   protected readonly isMac = this.shortcuts.isMac;
-  protected readonly showDevTools = this.demoReset !== null;
+  /** Wave 1 (UXR-006): Guest-only Deal Room shell never exposes staff/demo reset controls or internal screen codes. */
+  protected readonly showDevTools = false;
+  protected readonly showSwitchUser = computed(() => {
+    const hasToken = (this.auth as { hasRoomToken?: () => boolean }).hasRoomToken?.() === true;
+    return this.env.useMockApi === true && !hasToken && !!this.auth.loginRoute;
+  });
   protected readonly productName = computed(() => this.text.get('nav.shell.productName'));
 
   private readonly url = toSignal(
@@ -110,7 +115,7 @@ export class ShellLayout {
 
   protected readonly user = computed(() => {
     const u = this.session.user();
-    return { name: u?.name ?? '', initials: u?.initials ?? '', role: this.session.activeRole() ?? '', businessDate: formatDate(this.session.businessDate()) };
+    return { name: u?.name ?? '', initials: u?.initials ?? '', role: this.session.activeRole() ?? '', businessDate: '' };
   });
   protected readonly contextLabel = computed(() => this.text.get('nav.shell.context', { office: this.session.user()?.officeName ?? '' }));
 
@@ -126,10 +131,8 @@ export class ShellLayout {
   protected readonly phone = computed(() => buildPhoneNav(this.nav()));
 
   protected readonly shortcutRows = computed(() => this.shortcuts.registry().map((s) => ({ group: s.group, display: s.display, description: s.description })));
-  protected readonly helpScreenId = computed(() => {
-    this.url();
-    return deepestData(this.router.routerState.snapshot.root, 'screenId') ?? '';
-  });
+  /** Wave 1 (UXR-006): Never expose internal DR-/DS- screen IDs to prospects in the Help panel. */
+  protected readonly helpScreenId = computed(() => '');
 
   protected readonly announcement = this.titles.announcement;
   /** A 401 from any call: the banner stays until the user signs in again. */

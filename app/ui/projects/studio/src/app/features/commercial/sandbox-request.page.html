@@ -1,5 +1,9 @@
 <wc-page-header [title]="'sandbox.request.title' | transloco" [description]="'sandbox.request.intro' | transloco" />
 <section class="cm-page" data-testid="DS-SEL-07">
+  <div class="cm-note" role="status" data-testid="DS-SEL-07__planned-notice">
+    <strong>Planned integration — sandbox provisioning not connected:</strong>
+    Automated environment provisioning is out of scope for this release. Requests submitted here are recorded as planning notes only and do not provision a live sandbox.
+  </div>
   @if (error()) { <p class="cm-note" role="alert">{{ error() }} <button type="button" class="cm-button" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></p> }
   @if (notice()) { <p class="cm-note" role="status">{{ notice() }}</p> }
   @switch (state()) {

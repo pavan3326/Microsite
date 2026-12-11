@@ -46,6 +46,9 @@
             </div>
             @if (extracted(); as ext) {
               <p class="ps-small">{{ 'pursuit.intake.extractedHint' | transloco : { domain: ext.domain, region: ext.regionHint } }}</p>
+              @if (ext.fetchNotice) {
+                <p class="ps-small" role="status" data-testid="DS-STU-01__fetch-notice">{{ ext.fetchNotice }}</p>
+              }
             }
           </div>
           <label class="ps-field">

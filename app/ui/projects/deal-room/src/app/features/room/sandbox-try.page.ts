@@ -1,21 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RoomApi } from '@wc/api/lib/domains/room/room.api';
-import type { RoomSandbox, SandboxRole } from '@wc/api/lib/domains/room/room.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcBanner } from '@wc/ui/lib/feedback';
-import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
-import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
-import { WcDateTimePipe } from '@wc/ui/lib/format/pipes';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
 import { ROOM, problemText, roomContext } from './room-context';
 import { SectionTabs } from './section-tabs.component';
 
+/**
+ * Wave 1 (UXR-003): Sandbox provisioning is an explicit out-of-scope planned integration.
+ * Keep the navigation seam honest with zero fake readiness badges, URLs, or dummy credentials,
+ * and let prospects request a guided demo persisted as a real room question.
+ */
 @Component({
   selector: 'dr-sandbox-try',
-  imports: [WcPageHeader, WcSkeleton, WcState, WcBanner, WcButton, TranslocoPipe, WcDateTimePipe, SectionTabs],
+  imports: [WcPageHeader, WcBanner, WcButton, TranslocoPipe, RouterLink, SectionTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./room.scss', './sandbox-try.page.scss'],
   templateUrl: './sandbox-try.page.html',
@@ -23,39 +25,28 @@ import { SectionTabs } from './section-tabs.component';
 export class SandboxTryPage {
   private readonly api = inject(RoomApi);
   private readonly toast = inject(WcToastService);
-  private readonly i18n = inject(TranslocoService);
   protected readonly ctx = roomContext();
   protected readonly ROOM = ROOM;
 
-  protected readonly sandbox = signal<RoomSandbox | null>(null);
-  protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
-  protected readonly launching = signal<string | null>(null);
+  protected readonly requesting = signal(false);
+  protected readonly requested = signal(false);
 
-  constructor() {
-    void this.load();
-  }
-
-  protected async load(): Promise<void> {
-    this.state.set('loading');
+  protected async requestGuidedDemo(): Promise<void> {
+    if (this.requesting() || this.requested()) return;
+    this.requesting.set(true);
     try {
-      this.sandbox.set(await firstValueFrom(this.api.getSandbox(this.ctx.roomId())));
-      this.state.set('ready');
-    } catch {
-      this.state.set('error');
-    }
-  }
-
-  protected async launch(role: SandboxRole): Promise<void> {
-    if (this.launching()) return;
-    this.launching.set(role.id);
-    try {
-      const updated = await firstValueFrom(this.api.launchSandbox(this.ctx.roomId(), role.id));
-      this.sandbox.set(updated);
-      this.toast.show({ tone: 'success', message: this.i18n.translate('room.sandboxTry.launched', { role: role.title }) });
+      await firstValueFrom(
+        this.api.askQuestion(this.ctx.roomId(), {
+          topic: 'product',
+          text: 'Guided demo request: please schedule a live walkthrough of the platform capabilities for our team.',
+        }),
+      );
+      this.requested.set(true);
+      this.toast.show({ tone: 'success', message: 'Your guided demo request has been sent to your deal team.' });
     } catch (e) {
-      this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('room.sandboxTry.failed')) });
+      this.toast.show({ tone: 'error', message: problemText(e, 'Could not send your guided demo request right now.') });
     } finally {
-      this.launching.set(null);
+      this.requesting.set(false);
     }
   }
 }

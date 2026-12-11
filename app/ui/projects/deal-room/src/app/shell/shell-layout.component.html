@@ -17,7 +17,7 @@
     [density]="prefs.preferences().density"
     [singleKeyShortcuts]="prefs.preferences().singleKeyShortcuts"
     [showDevTools]="showDevTools"
-    [showSwitchUser]="!!auth.loginRoute"
+    [showSwitchUser]="showSwitchUser()"
     [themes]="themes"
     [theme]="themeSvc.theme()"
     (themeChange)="themeSvc.setTheme($any($event))"

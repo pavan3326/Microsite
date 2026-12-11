@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { WcAuthProvider, WcText } from '@wc/core';
+import { WcAuthIdentity, WcAuthProvider, WcText } from '@wc/core';
 import { WcBanner } from '@wc/ui/lib/feedback/banner.component';
-import { DemoAuthProvider } from '../../core/auth/demo-auth.provider';
+import type { LinkRefusal } from '../../core/auth/demo-auth.provider';
 import { DS_DOCUMENT_NAVIGATION } from '../../core/auth/navigation';
+
+type LinkAuthProvider = WcAuthProvider & {
+  signInWithLink?: (linkToken: string) => Promise<{ ok: true; identity: WcAuthIdentity } | LinkRefusal>;
+};
 
 type State = 'opening' | 'expired' | 'revoked' | 'unknown' | 'missing' | 'unavailable';
 
@@ -27,8 +31,7 @@ type State = 'opening' | 'expired' | 'revoked' | 'unknown' | 'missing' | 'unavai
 export class InvitePage {
   private readonly route = inject(ActivatedRoute);
   private readonly text = inject(WcText);
-  private readonly auth = inject(WcAuthProvider);
-  private readonly demo = inject(DemoAuthProvider, { optional: true });
+  private readonly auth = inject(WcAuthProvider) as LinkAuthProvider;
   private readonly openDocument = inject(DS_DOCUMENT_NAVIGATION);
   private readonly token = this.route.snapshot.queryParamMap.get('token');
 
@@ -56,13 +59,12 @@ export class InvitePage {
       this.state.set('missing');
       return;
     }
-    if (!this.demo) {
-      // An identity provider without links (ARX): sign-in happens there.
-      void this.auth.signIn({});
+    if (!this.auth.signInWithLink) {
+      this.state.set('unavailable');
       return;
     }
     this.state.set('opening');
-    const r = await this.demo.signInWithLink(this.token);
+    const r = await this.auth.signInWithLink(this.token);
     if (r.ok) {
       this.openDocument('/');
       return;

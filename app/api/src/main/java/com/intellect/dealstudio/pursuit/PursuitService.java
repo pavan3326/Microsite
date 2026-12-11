@@ -838,11 +838,11 @@ public class PursuitService {
         String copyStatus;
         String copyDetail;
         if (!foreign.isEmpty()) {
-            copyStatus = "fail";
-            copyDetail = "Found other client name(s) in copy: " + String.join(", ", foreign) + ".";
+            copyStatus = "attention";
+            copyDetail = "Blocked: found other client name(s) in copy: " + String.join(", ", foreign) + ".";
         } else if (!internal.isEmpty()) {
-            copyStatus = "fail";
-            copyDetail = "Found internal draft term(s) in copy: " + String.join(", ", internal) + ".";
+            copyStatus = "attention";
+            copyDetail = "Blocked: found internal draft term(s) in copy: " + String.join(", ", internal) + ".";
         } else {
             copyStatus = "attention";
             copyDetail = "Client-name and internal-term scan passed; review welcome note before submitting.";
@@ -850,7 +850,7 @@ public class PursuitService {
         return List.of(
                 map("id", "G-BRAND", "label", "Brand colours & AA contrast",
                         "detail", String.format(java.util.Locale.ROOT, "%s / %s contrast on white is %.2f:1 (minimum 4.5:1).", primaryHex, accentHex, ratio),
-                        "status", brandOk ? "pass" : "fail"),
+                        "status", brandOk ? "pass" : "attention"),
                 map("id", "G-COPY", "label", "Client-facing wording & name check", "detail", copyDetail, "status", copyStatus),
                 map("id", "G-NDA", "label", "Confidentiality gate configured", "detail", "Security pack locked behind mutual NDA.", "status", "pass"),
                 map("id", "G-EXPIRY", "label", "Link expiry set", "detail", "Private access expires automatically after " + days + " days.", "status", "pass"));
@@ -958,7 +958,7 @@ public class PursuitService {
                 "brand", map(
                         "primaryColor", textOr(r.get("primaryColor"), "#1D4A33"),
                         "accentColor", textOr(r.get("accentColor"), "#BF9659"),
-                        "monogram", textOr(r.get("monogram"), monogram(account))));
+                        "monogram", textOr(r.get("monogram"), String.valueOf(brand(account, textOr(r.get("websiteUrl"), "https://example.com")).get("monogram")))));
 
         Map<String, Object> settings = map(
                 "opportunity", textOr(r.get("templateName"), productLine),
