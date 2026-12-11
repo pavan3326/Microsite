@@ -98,3 +98,17 @@ mtime_ms = 1796949709825
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/39bd6acb-56dd-4505-a59c-1f494a32dcba/334fa917-0a5a-46c9-b84d-ef03c212bd94"
 storage_version_token = "1796949891978800"
 content_type = "text/html"
+
+[[outputs]]
+id = "QyUb_dzDCiIIiGwDYFVRj"
+uri = "file://generated-artifacts/deal-studio-knowledge-base.html"
+type = "html"
+title = "eMACH.ai Deal Studio & Deal Room — Product Knowledge Base"
+description = "Complete searchable 7-chapter Product Knowledge Base (Executive Overview, User Playbooks, Unified Spine & Handover, AI Engine A01-A13, Tech & Integrations, Security & Governance, Demo Scripts & Runbook)."
+logical_id = "a9c7ebc9-3ed3-444d-83b3-38809dba215e"
+content_hash = "sha256:c28ec5856b89cbc92f7a6b04c8f9b7c123b80d33894688d9f3bb959bd7e7a9df"
+size = 92841
+mtime_ms = 1796978511858
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:b81bf6ce-c3a1-4d57-88df-5b975434ba10/a9c7ebc9-3ed3-444d-83b3-38809dba215e/5abe3b5a-fd3d-4b23-b36b-b6a36c2ba708"
+storage_version_token = "1796978524943248"
+content_type = "text/html"

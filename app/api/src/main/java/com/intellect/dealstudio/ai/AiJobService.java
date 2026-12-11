@@ -35,7 +35,7 @@ public class AiJobService {
             "REGULATORY_BRIEF", "COMPETITIVE_INTEL",
             "RFP_EXTRACTION", "PRODUCT_FITMENT", "RESPONSE_SYNTHESIS",
             "STRATEGY_BRIEF", "COLLATERAL_DRAFT",
-            "ENGAGEMENT_SUMMARY", "OUTCOME_LEARNING");
+            "ENGAGEMENT_SUMMARY", "ENGAGEMENT_ANALYSIS", "OUTCOME_LEARNING");
     private static final Set<String> VALID_SCOPES = Set.of("ORGANISATION", "OPPORTUNITY", "BID", "ROOM");
     private static final Set<String> WRITE_ROLES = Set.of("SEL", "FNL", "TCH", "BMG", "FAP", "ADM", "SOP", "PLA", "CED");
     private static final List<String> ALLOWED_SCREENS = List.of(

@@ -8,9 +8,12 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.engagement.EngagementIntelService;
 import com.intellect.dealstudio.spine.SpineDao;
 
 /**
@@ -29,14 +32,20 @@ public class AiJobWorker {
     private final SpineDao spineDao;
     private final AiResearchAgentEngine agentEngine;
     private final AiWorkflowArtifactsService workflowArtifacts;
+    private final EngagementIntelService engagementIntel;
+    private final ObjectMapper json;
     private final String workerId = "worker-" + UUID.randomUUID().toString().substring(0, 8);
 
     public AiJobWorker(AiJobDao dao, SpineDao spineDao, AiResearchAgentEngine agentEngine,
-                       AiWorkflowArtifactsService workflowArtifacts) {
+                       AiWorkflowArtifactsService workflowArtifacts,
+                       @Lazy EngagementIntelService engagementIntel,
+                       ObjectMapper json) {
         this.dao = dao;
         this.spineDao = spineDao;
         this.agentEngine = agentEngine;
         this.workflowArtifacts = workflowArtifacts;
+        this.engagementIntel = engagementIntel;
+        this.json = json;
     }
 
     /** Periodic lease recovery + queue drain. */
@@ -191,6 +200,17 @@ public class AiJobWorker {
                             "{\"candidateFactsCreated\":" + created + "}",
                             "Recorded " + created + " evidence-backed candidate finding(s) in Knowledge Book & Review Queue.");
                 }
+            } else if ("ENGAGEMENT_ANALYSIS".equals(jobType)) {
+                Long engId = extractEngagementId((String) job.get("inputJson"));
+                if (engId != null) {
+                    int created = engagementIntel.runAsyncTranscriptAnalysis(jobId, String.valueOf(job.get("ref")), engId, actor);
+                    workflowArtifacts.recordUsage(jobId, "A12", oppRef, 1);
+                    return new StepOutcome(1, created,
+                            "{\"engagementFindingsCreated\":" + created + "}",
+                            created > 0
+                                    ? "Extracted evidence-backed findings from engagement notes into Knowledge Book Review Queue."
+                                    : "Engagement already analysed; no duplicate findings created.");
+                }
             } else if (!isResearchAgent) {
                 int created = workflowArtifacts.executeWorkflowAgent(jobId, job, oppRef, actor);
                 if (created > 0) {
@@ -201,6 +221,17 @@ public class AiJobWorker {
             }
         }
         return new StepOutcome(1, 0, "{\"candidateFactsCreated\":0}", "No duplicate findings needed.");
+    }
+
+    private Long extractEngagementId(String inputJson) {
+        if (inputJson == null || inputJson.isBlank()) return null;
+        try {
+            Map<?, ?> m = json.readValue(inputJson, Map.class);
+            Object v = m.get("engagementId");
+            return v instanceof Number n ? n.longValue() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private record StepOutcome(int budgetCost, int reviewDelta, String checkpointJson, String summary) {}
