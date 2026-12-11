@@ -1,0 +1,206 @@
+package com.intellect.dealstudio.storage;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.Map;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.iam.Caller;
+import com.intellect.dealstudio.iam.CallerService;
+import com.intellect.dealstudio.pursuit.PursuitDao;
+import com.intellect.dealstudio.pursuit.PursuitService;
+import com.intellect.dealstudio.room.RoomSellerService;
+import com.intellect.dealstudio.room.RoomService;
+
+/**
+ * End-to-end Spring integration test verifying {@code dealstudio.storage.mode=s3} wires
+ * {@link S3DocumentObjectStorage} and streams microsite document uploads, downloads, and deletes
+ * through an S3-compatible / OCI Object Storage HTTP endpoint.
+ */
+@SpringBootTest
+@ActiveProfiles("local")
+@AutoConfigureMockMvc
+class S3StorageSpringIntegrationTest {
+
+    private static final String API = "/api/ds/v1";
+
+    private static S3DocumentObjectStorageTest.MockS3Server s3Server;
+
+    @BeforeAll
+    static void startMockS3() throws IOException {
+        s3Server = new S3DocumentObjectStorageTest.MockS3Server();
+    }
+
+    @AfterAll
+    static void stopMockS3() {
+        if (s3Server != null) {
+            s3Server.close();
+        }
+    }
+
+    @DynamicPropertySource
+    static void configureS3Storage(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url",
+                () -> "jdbc:h2:mem:s3storageint;MODE=Oracle;DB_CLOSE_DELAY=-1;DEFAULT_NULL_ORDERING=HIGH");
+        registry.add("dealstudio.storage.mode", () -> "s3");
+        registry.add("dealstudio.storage.s3.endpoint", () -> s3Server.endpointUrl());
+        registry.add("dealstudio.storage.s3.region", () -> "us-ashburn-1");
+        registry.add("dealstudio.storage.s3.bucket", () -> "intellect-dealstudio-prod");
+        registry.add("dealstudio.storage.s3.key-prefix", () -> "dealstudio");
+        registry.add("dealstudio.storage.s3.path-style-access", () -> "true");
+        registry.add("dealstudio.storage.s3.access-key", () -> "test-oci-access");
+        registry.add("dealstudio.storage.s3.secret-key", () -> "test-oci-secret");
+        // Small part size in test so a 48 KB PDF exercises streaming multipart upload across 6 parts.
+        registry.add("dealstudio.storage.s3.part-size-bytes", () -> "8192");
+    }
+
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired PursuitService pursuit;
+    @Autowired PursuitDao pursuitDao;
+    @Autowired RoomSellerService sellerRoom;
+    @Autowired RoomService roomService;
+    @Autowired CallerService callers;
+    @Autowired DocumentObjectStorage objectStorage;
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void endToEndMultipartUploadStreamDownloadAndDeleteOverS3() throws Exception {
+        assertThat(objectStorage).isInstanceOf(S3DocumentObjectStorage.class);
+
+        String selToken = staffToken("sam.okafor");
+        Caller sel = callers.load("sam.okafor");
+        Caller fap = callers.load("jordan.lee");
+
+        Map<String, Object> created = pursuit.createRoom(sel, "s3-int-room-0001", Map.of(
+                "accountName", "Helvetia Commercial Bank",
+                "websiteUrl", "https://helvetia.example",
+                "templateId", "tpl-uk-private-wealth",
+                "engagementType", "new-logo",
+                "expiryDays", 30,
+                "primaryColor", "#1B365D",
+                "accentColor", "#C49A6C"));
+        String roomId = String.valueOf(created.get("id"));
+        String version = String.valueOf(created.get("version"));
+
+        // 48 KB deterministic payload -> 6 multipart parts of 8 KB each.
+        byte[] payload = new byte[48 * 1024];
+        byte[] header = "%PDF-1.7\n%Helvetia Proposal Pack\n".getBytes(StandardCharsets.UTF_8);
+        System.arraycopy(header, 0, payload, 0, header.length);
+        for (int i = header.length; i < payload.length; i++) {
+            payload[i] = (byte) ((i * 17 + 5) & 0xFF);
+        }
+        String expectedSha = sha256Hex(payload);
+
+        MockMultipartFile part = new MockMultipartFile(
+                "file", "Helvetia_Proposal.pdf", "application/pdf", new ByteArrayInputStream(payload));
+        MvcResult uploadRes = mvc.perform(multipart(API + "/pursuit/rooms/" + roomId + "/documents")
+                        .file(part)
+                        .param("title", "Helvetia Commercial Proposal")
+                        .param("category", "submission")
+                        .param("requiresNda", "false")
+                        .header("Authorization", "Bearer " + selToken)
+                        .header("If-Match", "\"" + version + "\""))
+                .andReturn();
+        assertThat(uploadRes.getResponse().getStatus())
+                .as(uploadRes.getResponse().getContentAsString())
+                .isEqualTo(201);
+        JsonNode afterUpload = json.readTree(uploadRes.getResponse().getContentAsString());
+        String docId = afterUpload.get("documents").get(0).get("id").asText();
+        version = afterUpload.get("version").asText();
+
+        String storageKey = String.valueOf(pursuitDao.roomDocument(roomId, docId).orElseThrow().get("storageKey"));
+        assertThat(s3Server.objects).containsKey("/intellect-dealstudio-prod/dealstudio/" + storageKey);
+        assertThat(s3Server.completedUploads).isNotEmpty();
+
+        // Also upload and delete a draft doc to confirm DELETE propagates to S3.
+        MockMultipartFile draftPart = new MockMultipartFile(
+                "file", "Scratch.txt", "text/plain", "scratch-note".getBytes(StandardCharsets.UTF_8));
+        MvcResult draftUpload = mvc.perform(multipart(API + "/pursuit/rooms/" + roomId + "/documents")
+                        .file(draftPart)
+                        .param("title", "Scratch Note")
+                        .param("category", "technical")
+                        .param("requiresNda", "false")
+                        .header("Authorization", "Bearer " + selToken)
+                        .header("If-Match", "\"" + version + "\""))
+                .andReturn();
+        assertThat(draftUpload.getResponse().getStatus()).isEqualTo(201);
+        JsonNode afterDraft = json.readTree(draftUpload.getResponse().getContentAsString());
+        String draftDocId = afterDraft.get("documents").get(1).get("id").asText();
+        String draftKey = String.valueOf(pursuitDao.roomDocument(roomId, draftDocId).orElseThrow().get("storageKey"));
+        version = afterDraft.get("version").asText();
+        assertThat(s3Server.objects).containsKey("/intellect-dealstudio-prod/dealstudio/" + draftKey);
+
+        MvcResult delRes = mvc.perform(delete(API + "/pursuit/rooms/" + roomId + "/documents/" + draftDocId)
+                        .header("Authorization", "Bearer " + selToken)
+                        .header("If-Match", "\"" + version + "\""))
+                .andReturn();
+        assertThat(delRes.getResponse().getStatus()).isEqualTo(200);
+        assertThat(s3Server.objects).doesNotContainKey("/intellect-dealstudio-prod/dealstudio/" + draftKey);
+        version = json.readTree(delRes.getResponse().getContentAsString()).get("version").asText();
+
+        // Publish room, invite guest, and stream the proposal back from S3.
+        Map<String, Object> resolved = pursuit.resolveGuard(sel, roomId, "G-COPY", version);
+        Map<String, Object> submitted = pursuit.submitRoom(sel, roomId, String.valueOf(resolved.get("version")));
+        Map<String, Object> approved = pursuit.approveRoom(fap, roomId, String.valueOf(submitted.get("version")));
+        String guestRoomRef = String.valueOf(approved.get("guestRoomRef"));
+
+        Map<String, Object> invited = sellerRoom.invite(sel, guestRoomRef, "s3-inv-0001",
+                Map.of("email", "claire.dubois@helvetia.example", "name", "Claire Dubois", "role", "PIT"));
+        String link = String.valueOf(((Map<String, Object>) invited.get("invite")).get("link"));
+        String tokenParam = link.substring(link.indexOf("token=") + "token=".length());
+        String guestAuth = "Bearer " + roomService.acceptInvite(Map.of("token", tokenParam)).get("token");
+
+        MvcResult asyncStart = mvc.perform(get(API + "/rooms/" + guestRoomRef + "/documents/" + docId + "/content")
+                        .header("Authorization", guestAuth))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        MvcResult streamed = mvc.perform(asyncDispatch(asyncStart)).andReturn();
+        assertThat(streamed.getResponse().getStatus()).isEqualTo(200);
+        assertThat(streamed.getResponse().getContentType()).isEqualTo("application/pdf");
+        assertThat(streamed.getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION))
+                .contains("Helvetia_Proposal.pdf");
+        assertThat(streamed.getResponse().getContentLengthLong()).isEqualTo(payload.length);
+        assertThat(sha256Hex(streamed.getResponse().getContentAsByteArray())).isEqualTo(expectedSha);
+    }
+
+    private String staffToken(String login) throws Exception {
+        MvcResult res = mvc.perform(post(API + "/session/actions/demo-sign-in")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"login\":\"" + login + "\"}"))
+                .andReturn();
+        assertThat(res.getResponse().getStatus()).isEqualTo(200);
+        return json.readTree(res.getResponse().getContentAsString()).get("token").asText();
+    }
+
+    private static String sha256Hex(byte[] data) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
+    }
+}

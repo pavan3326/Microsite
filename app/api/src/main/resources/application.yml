@@ -60,9 +60,28 @@ dealstudio:
     overdue-scan-ms: 900000
     overdue-first-run-ms: 120000
   storage:
-    # Object storage directory for microsite documents (25 MB+ proposals, architecture PDFs, security bundles).
+    # Storage backend: local (node-local filesystem, default for dev/test) or s3 / oci (S3-compatible / OCI Object Storage).
+    mode: ${DEALSTUDIO_STORAGE_MODE:local}
+    # Object storage directory when mode=local (25 MB+ proposals, architecture PDFs, security bundles).
     local-dir: ${DEALSTUDIO_STORAGE_DIR:${java.io.tmpdir}/dealstudio-objects}
     max-document-bytes: 26214400
+    s3:
+      # S3-compatible endpoint URL. For OCI Object Storage:
+      # https://<namespace>.compat.objectstorage.<region>.oraclecloud.com
+      endpoint: ${DEALSTUDIO_STORAGE_S3_ENDPOINT:}
+      region: ${DEALSTUDIO_STORAGE_S3_REGION:us-east-1}
+      bucket: ${DEALSTUDIO_STORAGE_S3_BUCKET:}
+      # Optional key prefix (e.g. "dealstudio/prod") prepended to remote object keys.
+      key-prefix: ${DEALSTUDIO_STORAGE_S3_KEY_PREFIX:}
+      # Path-style addressing (/{bucket}/{key}); required by OCI Object Storage S3-compat and MinIO.
+      path-style-access: ${DEALSTUDIO_STORAGE_S3_PATH_STYLE:true}
+      access-key: ${DEALSTUDIO_STORAGE_S3_ACCESS_KEY:}
+      secret-key: ${DEALSTUDIO_STORAGE_S3_SECRET_KEY:}
+      session-token: ${DEALSTUDIO_STORAGE_S3_SESSION_TOKEN:}
+      # Multipart upload part size in bytes (S3/OCI minimum is 5 MiB = 5242880).
+      part-size-bytes: ${DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES:5242880}
+      connect-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_CONNECT_TIMEOUT_SECONDS:15}
+      request-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_REQUEST_TIMEOUT_SECONDS:120}
 
 logging:
   level:

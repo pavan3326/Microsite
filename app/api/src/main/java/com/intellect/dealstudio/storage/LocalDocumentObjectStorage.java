@@ -15,8 +15,6 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
@@ -26,7 +24,6 @@ import com.intellect.dealstudio.common.ErrorCode;
  * enforces the configured byte ceiling while streaming, computes SHA-256 on the fly, and atomically moves the file
  * into place.
  */
-@Component
 public class LocalDocumentObjectStorage implements DocumentObjectStorage {
 
     private static final Logger LOG = LoggerFactory.getLogger(LocalDocumentObjectStorage.class);
@@ -35,8 +32,7 @@ public class LocalDocumentObjectStorage implements DocumentObjectStorage {
 
     private final Path rootDir;
 
-    public LocalDocumentObjectStorage(
-            @Value("${dealstudio.storage.local-dir:${java.io.tmpdir}/dealstudio-objects}") String localDir) {
+    public LocalDocumentObjectStorage(String localDir) {
         this.rootDir = Path.of(localDir).toAbsolutePath().normalize();
     }
 
