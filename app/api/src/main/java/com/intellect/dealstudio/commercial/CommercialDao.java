@@ -379,15 +379,22 @@ public class CommercialDao {
                 .update();
     }
 
-    public boolean resolveRedline(String proposalId, String redlineId, String status) {
+    public boolean resolveRedline(String proposalId, String redlineId, String status,
+                                  String resolvedBy, Instant resolvedAt, String decisionNote) {
         return jdbc.sql("""
                 UPDATE DS_COM_REDLINE
                    SET STATUS = :status,
+                       RESOLVED_BY = :resolvedBy,
+                       RESOLVED_AT = :resolvedAt,
+                       DECISION_NOTE = :decisionNote,
                        VERSION_NO = VERSION_NO + 1
                  WHERE PROPOSAL_ID = :proposalId
                    AND REDLINE_ID = :redlineId
                    AND STATUS = 'open'""")
                 .param("status", status)
+                .param("resolvedBy", resolvedBy)
+                .param("resolvedAt", resolvedAt == null ? null : java.sql.Timestamp.from(resolvedAt))
+                .param("decisionNote", decisionNote == null || decisionNote.isBlank() ? null : decisionNote)
                 .param("proposalId", proposalId)
                 .param("redlineId", redlineId)
                 .update() == 1;
@@ -523,6 +530,9 @@ public class CommercialDao {
         m.put("status", rs.getString("STATUS"));
         m.put("author", rs.getString("AUTHOR_NAME"));
         m.put("createdAt", iso(rs, "CREATED_AT"));
+        put(m, "resolvedBy", rs.getString("RESOLVED_BY"));
+        put(m, "resolvedAt", iso(rs, "RESOLVED_AT"));
+        put(m, "decisionNote", rs.getString("DECISION_NOTE"));
         return m;
     }
 

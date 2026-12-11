@@ -26,10 +26,27 @@
                   @if (v.redlines.length) {
                     <div class="cm-list">
                       @for (line of v.redlines; track line.id) {
-                        <article class="cm-item">
-                          <div class="cm-row"><strong>{{ line.clause }}</strong><span class="cm-pill cm-pill--warn">{{ line.status }}</span></div>
+                        <article class="cm-item" [attr.data-testid]="'redline-' + line.id">
+                          <div class="cm-row">
+                            <strong>{{ line.clause }}</strong>
+                            <span class="cm-pill" [class.cm-pill--warn]="line.status === 'open'" [class.cm-pill--good]="line.status === 'accepted'" [class.cm-pill--bad]="line.status === 'rejected'">{{ line.status }}</span>
+                          </div>
                           <p class="cm-muted"><s>{{ line.original }}</s></p><p class="cm-copy">{{ line.proposed }}</p>
                           <p class="cm-muted">{{ line.rationale }} · {{ line.author }}</p>
+                          @if (line.resolvedBy) {
+                            <p class="cm-muted">
+                              Resolved by <strong>{{ line.resolvedBy }}</strong>
+                              @if (line.resolvedAt) { · {{ line.resolvedAt | date:'mediumDate' }} }
+                              @if (line.decisionNote) { · “{{ line.decisionNote }}” }
+                            </p>
+                          }
+                          @if (line.status === 'open' && canResolveRedline && p.status !== 'shared' && v.number === p.version) {
+                            <div class="cm-actions" style="margin-top: 0.45rem; flex-wrap: wrap; gap: 0.4rem;">
+                              <input class="cm-control" style="flex: 1 1 200px;" type="text" [ngModel]="noteFor(line.id)" (ngModelChange)="setNoteFor(line.id, $event)" placeholder="Optional decision note..." />
+                              <button type="button" class="cm-button cm-button--primary" [disabled]="busy()" (click)="resolveRedline(line.id, 'accept')">Accept</button>
+                              <button type="button" class="cm-button cm-button--danger" [disabled]="busy()" (click)="resolveRedline(line.id, 'reject')">Reject</button>
+                            </div>
+                          }
                         </article>
                       }
                     </div>

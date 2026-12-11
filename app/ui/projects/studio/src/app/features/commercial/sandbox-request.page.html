@@ -10,6 +10,16 @@
     @case ('loading') { <div class="cm-card"><wc-skeleton preset="list" [rows]="5" /></div> }
     @case ('error') { <wc-state variant="error" [heading]="'sandbox.common.loadError' | transloco" [body]="error()"><button type="button" wcButton variant="primary" (click)="load()">{{ 'commercial.common.retry' | transloco }}</button></wc-state> }
     @case ('ready') {
+      @if (rooms().length > 1) {
+        <label class="cm-field" style="max-width: 420px;">
+          <span class="cm-eyebrow">Deal Room</span>
+          <select class="cm-control" [ngModel]="selectedRoomId()" (ngModelChange)="onRoomChange($event)" data-testid="DS-SEL-07__room-select">
+            @for (r of rooms(); track r.roomId) {
+              <option [value]="r.roomId">{{ r.accountName }} · {{ r.roomId }}</option>
+            }
+          </select>
+        </label>
+      }
       <div class="cm-grid">
         <div class="cm-card">
           <div><p class="cm-eyebrow">{{ room()?.id }} · {{ infra()?.choices?.region }}</p><h2 class="cm-title">{{ room()?.bank }}</h2><p class="cm-copy">{{ 'sandbox.request.scopeBody' | transloco }}</p></div>

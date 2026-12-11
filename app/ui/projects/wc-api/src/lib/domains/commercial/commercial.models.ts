@@ -48,6 +48,9 @@ export interface ProposalRedline {
   readonly status: 'open' | 'accepted' | 'rejected';
   readonly author: string;
   readonly createdAt: string;
+  readonly resolvedBy?: string;
+  readonly resolvedAt?: string;
+  readonly decisionNote?: string;
 }
 export interface RedlineInput {
   readonly clause: string;

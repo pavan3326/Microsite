@@ -382,23 +382,27 @@ public class CommercialService {
             fail(ErrorCode.LINE_STATE, "Only an open redline can be resolved.");
         }
         String nextStatus = "accept".equals(decision) ? "accepted" : "rejected";
+        Instant now = clock.instant();
+        String note = text(body == null ? null : body.get("note")).trim();
         Map<String, Object> resolved = copy(target);
         resolved.put("status", nextStatus);
+        resolved.put("resolvedBy", caller.displayName());
+        resolved.put("resolvedAt", now.toString());
+        if (!note.isEmpty()) resolved.put("decisionNote", note);
         redlines.replaceAll(r -> redlineId.equals(r.get("id")) ? resolved : r);
         int currentVersion = integer(row.get("version"));
         int nextVersion = currentVersion + 1;
-        String note = text(body == null ? null : body.get("note")).trim();
         String reason = "Redline " + nextStatus + ": " + text(target.get("clause"));
         if (!note.isEmpty()) {
             String withNote = reason + " · " + note;
             reason = withNote.length() > 500 ? withNote.substring(0, 500) : withNote;
         }
-        Map<String, Object> nextVersionRow = version(nextVersion, clock.instant(), caller.displayName(), reason,
+        Map<String, Object> nextVersionRow = version(nextVersion, now, caller.displayName(), reason,
                 totals(mapList(row.get("features")), map(row.get("infrastructure")), number(row.get("discountPct"))),
                 number(row.get("discountPct")), mapList(row.get("features")), stringList(row.get("assumptions")), redlines);
         List<Map<String, Object>> versions = new ArrayList<>(mapList(row.get("versions")));
         versions.add(nextVersionRow);
-        if (!dao.resolveRedline(id, redlineId, nextStatus)) {
+        if (!dao.resolveRedline(id, redlineId, nextStatus, caller.displayName(), now, note)) {
             fail(ErrorCode.LINE_STATE, "Only an open redline can be resolved.");
         }
         if (!dao.updateProposalStatusAndVersion(id, text(row.get("status")), nextVersion, currentVersion, caller.login())) stale();

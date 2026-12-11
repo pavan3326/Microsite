@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { injectApiUrl } from '../../common/api-base';
@@ -29,6 +29,24 @@ export class OfflineArtifactApi {
     return this.http.post<OfflineArtifact>(
       this.url(`${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeRef)}/upload`),
       form,
+    );
+  }
+
+  uploadWithProgress(
+    scopeType: OfflineScopeType,
+    scopeRef: string,
+    file: File,
+    meta: { category?: string; title?: string; offlineNotes?: string },
+  ): Observable<HttpEvent<OfflineArtifact>> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    if (meta.category) form.append('category', meta.category);
+    if (meta.title) form.append('title', meta.title);
+    if (meta.offlineNotes) form.append('offlineNotes', meta.offlineNotes);
+    return this.http.post<OfflineArtifact>(
+      this.url(`${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeRef)}/upload`),
+      form,
+      { reportProgress: true, observe: 'events' },
     );
   }
 

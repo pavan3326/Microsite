@@ -33,6 +33,7 @@ export class ProposalVersionsPage {
   protected readonly original = signal('');
   protected readonly proposed = signal('');
   protected readonly rationale = signal('');
+  protected readonly decisionNotes = signal<Record<string, string>>({});
   protected readonly busy = signal(false);
   constructor() { void this.load(); }
   protected get current(): CommercialProposal | null { return this.proposals().find((p) => p.id === this.selectedId()) ?? this.proposals()[0] ?? null; }
@@ -42,6 +43,11 @@ export class ProposalVersionsPage {
     return this.rooms().find((r) => r.roomId === roomId)?.opportunityRef ?? null;
   }
   protected get canRedline(): boolean { return this.ctx.hasRole('LEG'); }
+  protected get canResolveRedline(): boolean { return this.ctx.hasRole('LEG') || this.ctx.hasRole('COM'); }
+  protected noteFor(redlineId: string): string { return this.decisionNotes()[redlineId] ?? ''; }
+  protected setNoteFor(redlineId: string, value: string): void {
+    this.decisionNotes.update((m) => ({ ...m, [redlineId]: value }));
+  }
   protected async load(): Promise<void> {
     this.state.set('loading'); this.error.set('');
     try {
@@ -65,6 +71,19 @@ export class ProposalVersionsPage {
       this.proposals.update((rows) => rows.map((row) => row.id === updated.id ? updated : row));
       this.clause.set(''); this.original.set(''); this.proposed.set(''); this.rationale.set('');
       this.notice.set(this.i18n.translate('commercial.versions.redlineAdded'));
+    } catch (e) { this.error.set(commercialProblemText(e, this.i18n.translate('commercial.common.saveError'))); }
+    finally { this.busy.set(false); }
+  }
+  protected async resolveRedline(redlineId: string, decision: 'accept' | 'reject'): Promise<void> {
+    const p = this.current;
+    if (!p || this.busy() || !this.canResolveRedline) return;
+    this.busy.set(true); this.error.set('');
+    try {
+      const note = this.noteFor(redlineId).trim();
+      const updated = await firstValueFrom(this.api.resolveRedline(p.id, redlineId, p.version, decision, note || undefined));
+      this.proposals.update((rows) => rows.map((row) => row.id === updated.id ? updated : row));
+      this.setNoteFor(redlineId, '');
+      this.notice.set(`Redline ${redlineId} ${decision === 'accept' ? 'accepted' : 'rejected'}.`);
     } catch (e) { this.error.set(commercialProblemText(e, this.i18n.translate('commercial.common.saveError'))); }
     finally { this.busy.set(false); }
   }

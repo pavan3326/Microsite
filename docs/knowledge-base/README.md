@@ -1,7 +1,7 @@
 # Intellect Deal Acceleration Platform — Complete Product Knowledge Base
 
 **Platform:** eMACH.ai Deal Studio (Internal) + eMACH.ai Deal Room (Prospect / Customer Microsite)  
-**Version:** Release 2026.12 · Schema V246 · Companion 01–04 Aligned  
+**Version:** Release 2026.12 · Schema V248 · Companion 01–04 Aligned  
 **Last Updated:** 11 December 2026
 
 ---

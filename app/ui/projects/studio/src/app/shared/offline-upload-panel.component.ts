@@ -1,3 +1,4 @@
+import { HttpEventType } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { OfflineArtifactApi } from '@wc/api/lib/domains/artifacts/offline-artifact.api';
@@ -5,7 +6,7 @@ import type { OfflineArtifact, OfflineArtifactCategory, OfflineScopeType } from 
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { formatDateTime } from '@wc/ui/lib/format/format';
-import { firstValueFrom } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 
 const DEFAULT_CATEGORIES: readonly OfflineArtifactCategory[] = [
   { code: 'OFFLINE_PACK', label: 'Offline completed pack' },
@@ -150,9 +151,12 @@ const DEFAULT_CATEGORIES: readonly OfflineArtifactCategory[] = [
           </div>
           <div class="off-actions">
             <button type="button" wcButton variant="primary" [disabled]="uploading() || !selectedFile()" (click)="upload()">
-              {{ uploading() ? 'Uploading…' : 'Upload to workspace' }}
+              {{ uploading() ? ('Uploading… ' + uploadProgress() + '%') : 'Upload to workspace' }}
             </button>
-            @if (selectedFile(); as f) {
+            @if (uploading()) {
+              <progress [value]="uploadProgress()" max="100" style="width: 140px; height: 10px;" aria-label="Upload progress"></progress>
+              <button type="button" wcButton variant="ghost" (click)="cancelUpload()" data-testid="DS-OFFLINE-CANCEL-UPLOAD">Cancel</button>
+            } @else if (selectedFile(); as f) {
               <span class="off-meta">{{ f.name }} ({{ formatSize(f.size) }})</span>
             }
           </div>
@@ -202,6 +206,8 @@ export class OfflineUploadPanel {
   protected readonly items = signal<readonly OfflineArtifact[]>([]);
   protected readonly showForm = signal(false);
   protected readonly uploading = signal(false);
+  protected readonly uploadProgress = signal(0);
+  private activeUpload: Subscription | null = null;
   protected readonly category = signal('OFFLINE_PACK');
   protected readonly title = signal('');
   protected readonly notes = signal('');
@@ -244,29 +250,49 @@ export class OfflineUploadPanel {
     }
   }
 
-  protected async upload(): Promise<void> {
+  protected upload(): void {
     const file = this.selectedFile();
     if (!file || this.uploading()) return;
     this.uploading.set(true);
-    try {
-      const saved = await firstValueFrom(
-        this.api.upload(this.scopeType(), this.scopeRef(), file, {
-          category: this.category(),
-          title: this.title().trim() || undefined,
-          offlineNotes: this.notes().trim() || undefined,
-        }),
-      );
-      this.title.set('');
-      this.notes.set('');
-      this.selectedFile.set(null);
-      this.showForm.set(false);
-      this.toast.show({ tone: 'success', message: `${saved.fileName} uploaded.` });
-      await this.load(this.scopeType(), this.scopeRef());
-    } catch {
-      this.toast.show({ tone: 'error', message: 'Upload failed. Check file type and 25 MB size limit.' });
-    } finally {
-      this.uploading.set(false);
-    }
+    this.uploadProgress.set(0);
+    this.activeUpload = this.api
+      .uploadWithProgress(this.scopeType(), this.scopeRef(), file, {
+        category: this.category(),
+        title: this.title().trim() || undefined,
+        offlineNotes: this.notes().trim() || undefined,
+      })
+      .subscribe({
+        next: (event) => {
+          if (event.type === HttpEventType.UploadProgress) {
+            const pct = event.total ? Math.min(99, Math.round((100 * event.loaded) / event.total)) : 50;
+            this.uploadProgress.set(pct);
+          } else if (event.type === HttpEventType.Response && event.body) {
+            this.uploadProgress.set(100);
+            this.title.set('');
+            this.notes.set('');
+            this.selectedFile.set(null);
+            this.showForm.set(false);
+            this.uploading.set(false);
+            this.activeUpload = null;
+            this.toast.show({ tone: 'success', message: `${event.body.fileName} uploaded.` });
+            void this.load(this.scopeType(), this.scopeRef());
+          }
+        },
+        error: () => {
+          this.uploading.set(false);
+          this.uploadProgress.set(0);
+          this.activeUpload = null;
+          this.toast.show({ tone: 'error', message: 'Upload failed. Check file type and 25 MB size limit.' });
+        },
+      });
+  }
+
+  protected cancelUpload(): void {
+    this.activeUpload?.unsubscribe();
+    this.activeUpload = null;
+    this.uploading.set(false);
+    this.uploadProgress.set(0);
+    this.toast.show({ tone: 'info', message: 'Upload cancelled.' });
   }
 
   protected async download(item: OfflineArtifact): Promise<void> {

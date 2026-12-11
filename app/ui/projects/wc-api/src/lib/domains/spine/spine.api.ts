@@ -49,6 +49,19 @@ export class SpineApi {
     );
   }
 
+  listOrganisationContacts(orgId: number): Observable<readonly { id: number; fullName: string; jobTitle?: string | null; email?: string | null }[]> {
+    return this.http.get<readonly { id: number; fullName: string; jobTitle?: string | null; email?: string | null }[]>(
+      this.url(`organisations/${orgId}/contacts`),
+    );
+  }
+
+  addStakeholder(
+    oppRef: string,
+    body: { contactId: number; pursuitRole: string; authorityStatus?: SpineStakeholder['authorityStatus'] },
+  ): Observable<SpineStakeholder> {
+    return this.http.post<SpineStakeholder>(this.url(`opportunities/${encodeURIComponent(oppRef)}/stakeholders`), body);
+  }
+
   updateStakeholder(
     oppRef: string,
     stakeholderId: number,

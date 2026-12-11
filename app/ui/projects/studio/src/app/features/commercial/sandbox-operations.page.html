@@ -24,7 +24,7 @@
                 <button type="button" class="cm-item" [class.cm-item--selected]="selectedId() === item.id" [attr.aria-pressed]="selectedId() === item.id" (click)="select(item.id)">
                   <div class="cm-row"><strong>{{ item.roomName }}</strong><span class="cm-pill" [class.cm-pill--warn]="item.status === 'requested' || item.status === 'awaiting-readiness'" [class.cm-pill--good]="item.status === 'ready'" [class.cm-pill--bad]="item.status === 'failed'">{{ item.status }}</span></div>
                   <span class="cm-muted">{{ item.id }} · {{ item.region }} · {{ item.requestedAt | date:'mediumDate' }}</span>
-                  <span class="cm-muted">{{ item.entities.length }} {{ 'sandbox.request.entities' | transloco }} · {{ item.selectedFeatures.length }} {{ 'sandbox.request.scopeTitle' | transloco }}</span>
+                  <span class="cm-muted">{{ item.entities.length }} {{ item.entities.length === 1 ? 'entity' : 'entities' }} · {{ item.selectedFeatures.length }} {{ item.selectedFeatures.length === 1 ? 'feature' : 'features' }}</span>
                 </button>
               }
             </div>

@@ -36,6 +36,7 @@
 
 .wc-seg__option {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: calc(var(--wc-field-height) - 6px);
   padding: 0 var(--wc-space-4);
   border: 0;
@@ -44,6 +45,7 @@
   color: var(--color-slate-700);
   font: var(--wc-type-body-s-bold);
   white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color var(--wc-motion-control) var(--wc-ease-standard),

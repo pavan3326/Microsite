@@ -527,6 +527,26 @@ function errorDetail(err: unknown, fallback: string): string {
               } @else {
                 <span class="spine-meta">No stakeholders linked to this opportunity yet.</span>
               }
+              @if (unlinkedOrgContacts().length > 0) {
+                <div class="spine-form" data-testid="DS-SPINE-ADD-STAKEHOLDER">
+                  <select class="spine-input" [ngModel]="selectedContactId()" (ngModelChange)="selectedContactId.set($event)" aria-label="Choose organisation contact">
+                    <option [ngValue]="null">Add from organisation contact register…</option>
+                    @for (ct of unlinkedOrgContacts(); track ct.id) {
+                      <option [ngValue]="ct.id">{{ ct.fullName }}@if (ct.jobTitle) { · {{ ct.jobTitle }} }</option>
+                    }
+                  </select>
+                  <select class="spine-input" [ngModel]="newStakeholderRole()" (ngModelChange)="newStakeholderRole.set($event)" aria-label="Stakeholder pursuit role">
+                    <option value="SPONSOR">Executive sponsor</option>
+                    <option value="BUSINESS_EVALUATOR">Business evaluator</option>
+                    <option value="TECHNICAL_EVALUATOR">Technical evaluator</option>
+                    <option value="PROCUREMENT">Procurement</option>
+                    <option value="CHAMPION">Champion</option>
+                  </select>
+                  <button type="button" wcButton variant="ghost" size="small" [disabled]="saving() || !selectedContactId()" (click)="addStakeholderFromRegister()">
+                    Add stakeholder
+                  </button>
+                </div>
+              }
             </div>
 
             <div class="spine-section" data-testid="DS-SPINE-FACTS">
@@ -624,6 +644,14 @@ export class OpportunityContextBar {
   protected readonly newFactCategory = signal('REGULATORY');
   protected readonly newFactStatement = signal('');
   protected readonly newFactSource = signal('');
+  protected readonly orgContacts = signal<readonly { id: number; fullName: string; jobTitle?: string | null; email?: string | null }[]>([]);
+  protected readonly selectedContactId = signal<number | null>(null);
+  protected readonly newStakeholderRole = signal('BUSINESS_EVALUATOR');
+
+  protected readonly unlinkedOrgContacts = computed(() => {
+    const linkedIds = new Set((this.context()?.stakeholders ?? []).map((s) => s.contactId));
+    return this.orgContacts().filter((c) => !linkedIds.has(c.id));
+  });
 
   protected readonly activeProducts = computed(() =>
     (this.context()?.products ?? []).filter((p) => p.assocRole !== 'REMOVED'),
@@ -648,6 +676,13 @@ export class OpportunityContextBar {
       const result = await firstValueFrom(this.api.getOpportunityContext(ref));
       if (seq === this.loadSeq && ref === this.oppRef()) {
         this.context.set(result);
+        const orgId = result.organisation?.id;
+        if (orgId) {
+          this.api.listOrganisationContacts(orgId).subscribe({
+            next: (contacts) => this.orgContacts.set(contacts),
+            error: () => this.orgContacts.set([]),
+          });
+        }
       }
     } catch {
       if (seq === this.loadSeq && ref === this.oppRef()) {
@@ -762,6 +797,28 @@ export class OpportunityContextBar {
       await this.load(this.oppRef());
     } catch (err) {
       await this.handleMutationError(err, `Could not remove ${product.productName}.`);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected async addStakeholderFromRegister(): Promise<void> {
+    const contactId = this.selectedContactId();
+    if (!contactId || this.saving()) return;
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.api.addStakeholder(this.oppRef(), {
+          contactId,
+          pursuitRole: this.newStakeholderRole(),
+          authorityStatus: 'UNKNOWN',
+        }),
+      );
+      this.selectedContactId.set(null);
+      this.toast.show({ tone: 'success', message: 'Stakeholder linked from organisation register.' });
+      await this.load(this.oppRef());
+    } catch (err) {
+      await this.handleMutationError(err, 'Could not link stakeholder from organisation register.');
     } finally {
       this.saving.set(false);
     }

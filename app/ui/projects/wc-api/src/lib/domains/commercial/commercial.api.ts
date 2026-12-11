@@ -128,4 +128,11 @@ export class CommercialApi {
   addRedline(id: string, version: number, body: RedlineInput): Observable<CommercialProposal> {
     return this.http.post<CommercialProposal>(this.url(`proposals/${encodeURIComponent(id)}/redlines`), body, { headers: ifMatch(version) });
   }
+  resolveRedline(id: string, redlineId: string, version: number, decision: 'accept' | 'reject', note?: string): Observable<CommercialProposal> {
+    return this.http.post<CommercialProposal>(
+      this.url(`proposals/${encodeURIComponent(id)}/redlines/${encodeURIComponent(redlineId)}/actions/${decision}`),
+      note ? { note } : {},
+      { headers: ifMatch(version) },
+    );
+  }
 }
