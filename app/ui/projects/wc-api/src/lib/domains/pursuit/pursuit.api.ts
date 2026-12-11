@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey } from '../../common/api-base';
@@ -41,7 +41,7 @@ export class PursuitApi {
     version: number,
     file: File,
     meta: { title: string; category: 'submission' | 'technical' | 'security'; summary?: string; requiresNda: boolean },
-  ): Observable<MicrositeRecord> {
+  ): Observable<HttpEvent<MicrositeRecord>> {
     const form = new FormData();
     form.append('file', file, file.name);
     form.append('title', meta.title);
@@ -50,7 +50,11 @@ export class PursuitApi {
     form.append('requiresNda', String(meta.requiresNda));
     form.append('fileName', file.name);
     if (file.type) form.append('mimeType', file.type);
-    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), form, { headers: ifMatch(version) });
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), form, {
+      headers: ifMatch(version),
+      reportProgress: true,
+      observe: 'events',
+    });
   }
 
   deleteMicrositeDocument(roomId: string, docId: string, version: number): Observable<MicrositeRecord> {

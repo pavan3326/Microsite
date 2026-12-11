@@ -13,7 +13,7 @@
       <div class="ps-row">
         <label class="ps-field" style="min-width: 280px">
           <span class="ps-eyebrow">{{ 'pursuit.review.selectRoom' | transloco }}</span>
-          <select class="ps-select" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
+          <select class="ps-select" [disabled]="uploading()" [ngModel]="selectedId()" (ngModelChange)="selectedId.set($event)">
             @for (r of rooms(); track r.id) {
               <option [value]="r.id">{{ r.accountName }} ({{ r.status }})</option>
             }
@@ -208,18 +208,18 @@
                   <div class="ps-form-grid">
                     <label class="ps-field ps-field--full">
                       <span class="ps-eyebrow">Choose file</span>
-                      <input class="ps-input" type="file" (change)="onDocumentFilePicked($event)" />
+                      <input #docFileInput class="ps-input" type="file" [disabled]="uploading()" (change)="onDocumentFilePicked($event)" />
                       @if (docFileName()) {
                         <span class="ps-small">Selected: {{ docFileName() }} ({{ docFileSizeLabel() }})</span>
                       }
                     </label>
                     <label class="ps-field">
                       <span class="ps-eyebrow">Document title</span>
-                      <input class="ps-input" type="text" placeholder="e.g. Executive Proposal Pack" [ngModel]="docTitle()" (ngModelChange)="docTitle.set($event)" />
+                      <input class="ps-input" type="text" placeholder="e.g. Executive Proposal Pack" [disabled]="uploading()" [ngModel]="docTitle()" (ngModelChange)="docTitle.set($event)" />
                     </label>
                     <label class="ps-field">
                       <span class="ps-eyebrow">Category</span>
-                      <select class="ps-select" [ngModel]="docCategory()" (ngModelChange)="docCategory.set($event)">
+                      <select class="ps-select" [disabled]="uploading()" [ngModel]="docCategory()" (ngModelChange)="docCategory.set($event)">
                         <option value="submission">Proposal &amp; submission</option>
                         <option value="technical">Technical architecture</option>
                         <option value="security">Security &amp; compliance</option>
@@ -227,17 +227,32 @@
                     </label>
                     <label class="ps-field ps-field--full">
                       <span class="ps-eyebrow">Summary</span>
-                      <input class="ps-input" type="text" placeholder="Short description visible to guests" [ngModel]="docSummary()" (ngModelChange)="docSummary.set($event)" />
+                      <input class="ps-input" type="text" placeholder="Short description visible to guests" [disabled]="uploading()" [ngModel]="docSummary()" (ngModelChange)="docSummary.set($event)" />
                     </label>
                     <label class="ps-check-row ps-field--full" style="align-items: center;">
-                      <input type="checkbox" [ngModel]="docRequiresNda()" (ngModelChange)="docRequiresNda.set($event)" />
+                      <input type="checkbox" [disabled]="uploading()" [ngModel]="docRequiresNda()" (ngModelChange)="docRequiresNda.set($event)" />
                       <span class="ps-small">Require mutual NDA signature before guests can download this file</span>
                     </label>
                   </div>
+                  @if (uploading()) {
+                    <div data-testid="DS-STU-02__upload-progress">
+                      <wc-progress-bar
+                        [value]="uploadPercent()"
+                        [label]="uploadProgressLabel()"
+                        [valueText]="uploadProgressValueText()"
+                        state="running"
+                      />
+                    </div>
+                  }
                   <div class="ps-actions">
                     <button type="button" wcButton variant="primary" [disabled]="busy() || !docFile() || !docTitle().trim()" (click)="uploadDocument()">
-                      {{ busy() ? 'Uploading…' : 'Upload to microsite' }}
+                      {{ uploading() ? 'Uploading… ' + uploadPercent() + '%' : 'Upload to microsite' }}
                     </button>
+                    @if (uploading()) {
+                      <button type="button" wcButton variant="ghost" data-testid="DS-STU-02__cancel-upload" (click)="cancelUpload()">
+                        Cancel upload
+                      </button>
+                    }
                   </div>
                 </div>
               }

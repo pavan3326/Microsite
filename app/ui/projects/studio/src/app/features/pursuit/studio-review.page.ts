@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { HttpEventType } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
 import type { ClientRoleCode, MicrositeDocument, MicrositeRecord, MicrositeSection, MicrositeSectionKind } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
-import { WcBanner } from '@wc/ui/lib/feedback';
+import { WcBanner, WcProgressBar } from '@wc/ui/lib/feedback';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
 import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { WcDatePipe } from '@wc/ui/lib/format/pipes';
 import { WcPageHeader } from '@wc/ui/lib/shell';
-import { firstValueFrom } from 'rxjs';
+import { Subscription, firstValueFrom } from 'rxjs';
 import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
 
 const MAX_DOC_BYTES = 25 * 1024 * 1024;
@@ -35,7 +36,7 @@ interface EditableSection {
 
 @Component({
   selector: 'ds-studio-review',
-  imports: [FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, WcDatePipe],
+  imports: [FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcProgressBar, WcSkeleton, WcState, WcDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./pursuit.scss'],
   templateUrl: './studio-review.page.html',
@@ -45,6 +46,9 @@ export class StudioReviewPage {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly docFileInput = viewChild<ElementRef<HTMLInputElement>>('docFileInput');
+  private uploadSub: Subscription | null = null;
   protected readonly ctx = pursuitContext();
   protected readonly PURSUIT = PURSUIT;
 
@@ -74,6 +78,9 @@ export class StudioReviewPage {
   protected readonly docFileName = signal('');
   protected readonly docFileSizeLabel = signal('');
   protected readonly docError = signal('');
+  protected readonly uploading = signal(false);
+  protected readonly uploadLoadedBytes = signal(0);
+  protected readonly uploadTotalBytes = signal(0);
   private readonly syncedRoomId = signal<string>('');
 
   protected readonly roles: readonly { readonly code: ClientRoleCode; readonly key: string }[] = [
@@ -111,8 +118,21 @@ export class StudioReviewPage {
     });
   });
   protected readonly currentDocs = computed<readonly MicrositeDocument[]>(() => this.current()?.documents ?? []);
+  protected readonly uploadPercent = computed(() => {
+    const total = this.uploadTotalBytes();
+    if (total <= 0) return 0;
+    return Math.min(100, Math.round((this.uploadLoadedBytes() / total) * 100));
+  });
+  protected readonly uploadProgressLabel = computed(() => {
+    const name = this.docFileName() || 'document';
+    return this.uploadPercent() >= 100 ? `Finalising ${name}…` : `Uploading ${name}…`;
+  });
+  protected readonly uploadProgressValueText = computed(
+    () => `${this.uploadPercent()}% · ${this.formatFileSize(this.uploadLoadedBytes())} / ${this.formatFileSize(this.uploadTotalBytes())}`,
+  );
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.abortActiveUpload());
     effect(() => {
       const r = this.current();
       if (!r || r.id === this.syncedRoomId()) return;
@@ -266,7 +286,7 @@ export class StudioReviewPage {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  protected async uploadDocument(): Promise<void> {
+  protected uploadDocument(): void {
     const r = this.current();
     const file = this.docFile();
     if (!r || this.busy() || !this.canEditDraft()) return;
@@ -276,28 +296,71 @@ export class StudioReviewPage {
       return;
     }
     this.busy.set(true);
+    this.uploading.set(true);
+    this.uploadLoadedBytes.set(0);
+    this.uploadTotalBytes.set(file.size);
     this.docError.set('');
-    try {
-      const updated = await firstValueFrom(
-        this.api.uploadMicrositeDocument(r.id, r.version, file, {
-          title,
-          category: this.docCategory(),
-          summary: this.docSummary().trim() || undefined,
-          requiresNda: this.docRequiresNda(),
-        }),
-      );
-      this.replace(updated);
-      this.docTitle.set('');
-      this.docSummary.set('');
-      this.docFile.set(null);
-      this.docFileName.set('');
-      this.docFileSizeLabel.set('');
-      this.toast.show({ tone: 'success', message: 'Document uploaded to the microsite.' });
-    } catch (e) {
-      this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('pursuit.review.failed')) });
-    } finally {
-      this.busy.set(false);
+
+    this.uploadSub = this.api
+      .uploadMicrositeDocument(r.id, r.version, file, {
+        title,
+        category: this.docCategory(),
+        summary: this.docSummary().trim() || undefined,
+        requiresNda: this.docRequiresNda(),
+      })
+      .subscribe({
+        next: (event) => {
+          if (event.type === HttpEventType.UploadProgress) {
+            const total = event.total && event.total > 0 ? event.total : file.size;
+            this.uploadTotalBytes.set(total);
+            this.uploadLoadedBytes.set(Math.min(event.loaded, total));
+          } else if (event.type === HttpEventType.Response) {
+            const updated = event.body;
+            this.resetUploadState();
+            if (updated) {
+              this.replace(updated);
+            }
+            this.docTitle.set('');
+            this.docSummary.set('');
+            this.docFile.set(null);
+            this.docFileName.set('');
+            this.docFileSizeLabel.set('');
+            const fileInput = this.docFileInput()?.nativeElement;
+            if (fileInput) fileInput.value = '';
+            this.toast.show({ tone: 'success', message: 'Document uploaded to the microsite.' });
+          }
+        },
+        error: (e) => {
+          this.resetUploadState();
+          this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('pursuit.review.failed')) });
+        },
+        complete: () => {
+          if (this.uploading()) {
+            this.resetUploadState();
+          }
+        },
+      });
+  }
+
+  protected cancelUpload(): void {
+    if (!this.uploadSub && !this.uploading()) return;
+    this.abortActiveUpload();
+    this.toast.show({ tone: 'info', message: 'Document upload cancelled.' });
+  }
+
+  private abortActiveUpload(): void {
+    if (this.uploadSub) {
+      this.uploadSub.unsubscribe();
     }
+    this.resetUploadState();
+  }
+
+  private resetUploadState(): void {
+    this.uploadSub = null;
+    this.uploading.set(false);
+    this.busy.set(false);
+    this.uploadLoadedBytes.set(0);
+    this.uploadTotalBytes.set(0);
   }
 
   protected async removeDocument(docId: string): Promise<void> {
