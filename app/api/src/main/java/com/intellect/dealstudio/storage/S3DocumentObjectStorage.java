@@ -14,11 +14,17 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import javax.xml.XMLConstants;
@@ -52,12 +58,18 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
 
     private final HttpClient httpClient;
     private final AwsSigV4Signer signer;
+    private final Clock clock;
     private final URI endpoint;
     private final String bucket;
     private final String keyPrefix;
     private final boolean pathStyleAccess;
     private final int partSizeBytes;
     private final Duration requestTimeout;
+    private final int maxRetryAttempts;
+    private final long retryBaseDelayMs;
+    private final long retryMaxDelayMs;
+    private final Sleeper sleeper;
+    private final DoubleSupplier jitterSource;
 
     public S3DocumentObjectStorage(DocumentStorageProperties.S3 config, Clock clock) {
         this(config, clock, HttpClient.newBuilder()
@@ -67,6 +79,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
     }
 
     S3DocumentObjectStorage(DocumentStorageProperties.S3 config, Clock clock, HttpClient httpClient) {
+        this(config, clock, httpClient, Thread::sleep, () -> ThreadLocalRandom.current().nextDouble());
+    }
+
+    S3DocumentObjectStorage(DocumentStorageProperties.S3 config, Clock clock, HttpClient httpClient,
+                            Sleeper sleeper, DoubleSupplier jitterSource) {
         if (config == null) {
             throw new IllegalStateException("dealstudio.storage.s3 configuration is required when storage mode is s3/oci");
         }
@@ -96,14 +113,29 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         if (config.getPartSizeBytes() < 1024) {
             throw new IllegalStateException("dealstudio.storage.s3.part-size-bytes must be at least 1024 bytes");
         }
+        if (config.getMaxRetryAttempts() < 0) {
+            throw new IllegalStateException("dealstudio.storage.s3.max-retry-attempts must be 0 or greater");
+        }
+        if (config.getRetryBaseDelayMs() < 0) {
+            throw new IllegalStateException("dealstudio.storage.s3.retry-base-delay-ms must be 0 or greater");
+        }
+        if (config.getRetryMaxDelayMs() < config.getRetryBaseDelayMs()) {
+            throw new IllegalStateException("dealstudio.storage.s3.retry-max-delay-ms must be >= retry-base-delay-ms");
+        }
 
+        this.clock = clock == null ? Clock.systemUTC() : clock;
         this.endpoint = parsed;
         this.bucket = bucketName;
         this.keyPrefix = normalizePrefix(config.getKeyPrefix());
         this.pathStyleAccess = config.isPathStyleAccess();
         this.partSizeBytes = config.getPartSizeBytes();
         this.requestTimeout = Duration.ofSeconds(Math.max(5, config.getRequestTimeoutSeconds()));
-        this.signer = new AwsSigV4Signer(accessKey, secretKey, config.getSessionToken(), region, clock);
+        this.maxRetryAttempts = config.getMaxRetryAttempts();
+        this.retryBaseDelayMs = config.getRetryBaseDelayMs();
+        this.retryMaxDelayMs = config.getRetryMaxDelayMs();
+        this.sleeper = sleeper == null ? Thread::sleep : sleeper;
+        this.jitterSource = jitterSource == null ? () -> ThreadLocalRandom.current().nextDouble() : jitterSource;
+        this.signer = new AwsSigV4Signer(accessKey, secretKey, config.getSessionToken(), region, this.clock);
         this.httpClient = httpClient;
     }
 
@@ -191,10 +223,12 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
     public Optional<StoredStream> open(String key) {
         String remoteKey = resolveRemoteKey(key);
         URI uri = objectUri(remoteKey, null);
-        HttpRequest request = signedRequest("GET", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
-                AwsSigV4Signer.EMPTY_PAYLOAD_SHA256);
         try {
-            HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> response = sendWithRetry(
+                    "GET " + remoteKey,
+                    () -> signedRequest("GET", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
+                            AwsSigV4Signer.EMPTY_PAYLOAD_SHA256),
+                    HttpResponse.BodyHandlers.ofInputStream());
             int status = response.statusCode();
             if (status == 404) {
                 closeQuietly(response.body());
@@ -225,9 +259,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         try {
             String remoteKey = resolveRemoteKey(key);
             URI uri = objectUri(remoteKey, null);
-            HttpRequest request = signedRequest("DELETE", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
-                    AwsSigV4Signer.EMPTY_PAYLOAD_SHA256);
-            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            HttpResponse<Void> response = sendWithRetry(
+                    "DELETE " + remoteKey,
+                    () -> signedRequest("DELETE", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
+                            AwsSigV4Signer.EMPTY_PAYLOAD_SHA256),
+                    HttpResponse.BodyHandlers.discarding());
             int status = response.statusCode();
             if (status != 200 && status != 204 && status != 404) {
                 LOG.warn("Unexpected HTTP {} when deleting stored object {} from bucket {}", status, key, bucket);
@@ -271,9 +307,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
                     query.append("&prefix=").append(AwsSigV4Signer.uriEncode(remotePrefix, true));
                 }
                 URI uri = bucketUri(query.toString());
-                HttpRequest request = signedRequest("GET", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
-                        AwsSigV4Signer.EMPTY_PAYLOAD_SHA256);
-                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                HttpResponse<String> response = sendWithRetry(
+                        "LIST " + bucket,
+                        () -> signedRequest("GET", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
+                                AwsSigV4Signer.EMPTY_PAYLOAD_SHA256),
+                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
                 int status = response.statusCode();
                 if (status != 200) {
                     LOG.error("Failed to list objects in S3/OCI bucket {} (prefix={}): HTTP {} {}",
@@ -317,9 +355,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
 
     private void putSingleObject(String remoteKey, byte[] body, String sha256Hex) throws IOException, InterruptedException {
         URI uri = objectUri(remoteKey, null);
-        HttpRequest request = signedRequest("PUT", uri, Map.of("Content-Type", "application/octet-stream"),
-                HttpRequest.BodyPublishers.ofByteArray(body), sha256Hex);
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<String> response = sendWithRetry(
+                "PUT " + remoteKey,
+                () -> signedRequest("PUT", uri, Map.of("Content-Type", "application/octet-stream"),
+                        HttpRequest.BodyPublishers.ofByteArray(body), sha256Hex),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
             throw new IOException("S3 PUT failed with HTTP " + status + ": " + truncate(response.body()));
@@ -346,9 +386,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
             throws IOException, InterruptedException {
         String query = "partNumber=" + partNumber + "&uploadId=" + AwsSigV4Signer.uriEncode(uploadId, true);
         URI uri = objectUri(remoteKey, query);
-        HttpRequest request = signedRequest("PUT", uri, Map.of(),
-                HttpRequest.BodyPublishers.ofByteArray(body), sha256Hex);
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<String> response = sendWithRetry(
+                "UploadPart " + partNumber + " " + remoteKey,
+                () -> signedRequest("PUT", uri, Map.of(),
+                        HttpRequest.BodyPublishers.ofByteArray(body), sha256Hex),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
             throw new IOException("S3 UploadPart " + partNumber + " failed with HTTP " + status + ": " + truncate(response.body()));
@@ -391,9 +433,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         try {
             String query = "uploadId=" + AwsSigV4Signer.uriEncode(uploadId, true);
             URI uri = objectUri(remoteKey, query);
-            HttpRequest request = signedRequest("DELETE", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
-                    AwsSigV4Signer.EMPTY_PAYLOAD_SHA256);
-            HttpResponse<Void> response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
+            HttpResponse<Void> response = sendWithRetry(
+                    "AbortMultipartUpload " + remoteKey,
+                    () -> signedRequest("DELETE", uri, Map.of(), HttpRequest.BodyPublishers.noBody(),
+                            AwsSigV4Signer.EMPTY_PAYLOAD_SHA256),
+                    HttpResponse.BodyHandlers.discarding());
             if (response.statusCode() >= 400 && response.statusCode() != 404) {
                 LOG.warn("AbortMultipartUpload for {} (uploadId={}) returned HTTP {}", remoteKey, uploadId, response.statusCode());
             }
@@ -402,6 +446,94 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
             LOG.warn("Interrupted aborting multipart upload {} for {}", uploadId, remoteKey);
         } catch (Exception e) {
             LOG.warn("Could not abort multipart upload {} for {}: {}", uploadId, remoteKey, e.getMessage());
+        }
+    }
+
+    private <T> HttpResponse<T> sendWithRetry(String operation, Supplier<HttpRequest> requestSupplier,
+                                              HttpResponse.BodyHandler<T> bodyHandler)
+            throws IOException, InterruptedException {
+        for (int attempt = 0; ; attempt++) {
+            try {
+                HttpResponse<T> response = httpClient.send(requestSupplier.get(), bodyHandler);
+                int status = response.statusCode();
+                if (!isRetryableStatus(status) || attempt >= maxRetryAttempts) {
+                    return response;
+                }
+                String retryAfter = response.headers().firstValue("Retry-After").orElse(null);
+                if (response.body() instanceof InputStream in) {
+                    closeQuietly(in);
+                }
+                long delayMs = computeRetryDelayMs(attempt, retryAfter);
+                LOG.warn("S3/OCI {} returned HTTP {} (attempt {}/{}); retrying in {} ms",
+                        operation, status, attempt + 1, maxRetryAttempts + 1, delayMs);
+                if (delayMs > 0) {
+                    sleeper.sleep(delayMs);
+                }
+            } catch (IOException e) {
+                if (attempt >= maxRetryAttempts) {
+                    throw e;
+                }
+                long delayMs = computeRetryDelayMs(attempt, null);
+                LOG.warn("S3/OCI {} failed with {} (attempt {}/{}); retrying in {} ms: {}",
+                        operation, e.getClass().getSimpleName(), attempt + 1, maxRetryAttempts + 1, delayMs, e.getMessage());
+                if (delayMs > 0) {
+                    sleeper.sleep(delayMs);
+                }
+            }
+        }
+    }
+
+    static boolean isRetryableStatus(int status) {
+        return status == 429 || status == 500 || status == 502 || status == 503 || status == 504;
+    }
+
+    long computeRetryDelayMs(int retryIndex, String retryAfterHeader) {
+        Optional<Long> retryAfterMs = parseRetryAfterMs(retryAfterHeader, clock.instant(), retryMaxDelayMs);
+        if (retryAfterMs.isPresent()) {
+            return retryAfterMs.get();
+        }
+        if (retryBaseDelayMs <= 0 || retryMaxDelayMs <= 0) {
+            return 0L;
+        }
+        int shift = Math.min(Math.max(retryIndex, 0), 30);
+        long expDelay;
+        if (retryBaseDelayMs > retryMaxDelayMs >> shift) {
+            expDelay = retryMaxDelayMs;
+        } else {
+            expDelay = Math.min(retryMaxDelayMs, retryBaseDelayMs << shift);
+        }
+        long half = expDelay / 2;
+        double jitter = jitterSource.getAsDouble();
+        if (Double.isNaN(jitter) || jitter < 0.0) {
+            jitter = 0.0;
+        } else if (jitter >= 1.0) {
+            jitter = Math.nextDown(1.0);
+        }
+        long jittered = half + Math.round(jitter * (expDelay - half));
+        return Math.min(retryMaxDelayMs, Math.max(0L, jittered));
+    }
+
+    static Optional<Long> parseRetryAfterMs(String headerValue, Instant now, long maxDelayMs) {
+        if (headerValue == null || headerValue.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = headerValue.trim();
+        try {
+            long seconds = Long.parseLong(trimmed);
+            if (seconds <= 0) {
+                return Optional.of(0L);
+            }
+            long millis = seconds > maxDelayMs / 1000L ? maxDelayMs : seconds * 1000L;
+            return Optional.of(Math.min(maxDelayMs, millis));
+        } catch (NumberFormatException ignored) {
+            // Fall through to HTTP-date parsing.
+        }
+        try {
+            Instant retryAt = ZonedDateTime.parse(trimmed, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+            long millis = Duration.between(now, retryAt).toMillis();
+            return Optional.of(Math.min(maxDelayMs, Math.max(0L, millis)));
+        } catch (DateTimeParseException ignored) {
+            return Optional.empty();
         }
     }
 
@@ -628,6 +760,11 @@ public class S3DocumentObjectStorage implements DocumentObjectStorage {
         if (value == null) return "";
         String clean = value.replaceAll("\\s+", " ").trim();
         return clean.length() <= 300 ? clean : clean.substring(0, 300) + "...";
+    }
+
+    @FunctionalInterface
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
     }
 
     private record PartRead(byte[] bytes, String sha256Hex, long totalAfter, boolean eof) {

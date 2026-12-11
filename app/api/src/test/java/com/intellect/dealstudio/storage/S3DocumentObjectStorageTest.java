@@ -10,9 +10,13 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -21,10 +25,20 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.DoubleSupplier;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+import java.net.Authenticator;
+import java.net.CookieHandler;
+import java.net.ProxySelector;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -173,7 +187,8 @@ class S3DocumentObjectStorageTest {
     void partUploadHttpFailureAbortsMultipartUpload() {
         int partSize = 8 * 1024;
         s3Server.failOnPartNumber = 2;
-        S3DocumentObjectStorage storage = newStorage(partSize, "", null);
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = newStorageWithSleeper(partSize, "", null, sleeps, () -> 0.5);
         byte[] payload = deterministicBytes(24_000);
 
         assertThatThrownBy(() -> storage.put("rooms/RM-400/DOC-ERR", new ByteArrayInputStream(payload), 1024 * 1024))
@@ -183,6 +198,169 @@ class S3DocumentObjectStorageTest {
         assertThat(s3Server.initiatedUploads).hasSize(1);
         assertThat(s3Server.abortedUploads).containsExactlyElementsOf(s3Server.initiatedUploads);
         assertThat(s3Server.completedUploads).isEmpty();
+        assertThat(s3Server.partAttempts.getOrDefault(2, new AtomicInteger()).get()).isEqualTo(4);
+        assertThat(sleeps).containsExactly(150L, 300L, 600L);
+    }
+
+    @Test
+    void singlePutRetriesTransientErrorsAndRespectsRetryAfterSeconds() throws Exception {
+        s3Server.enqueueOverride("PUT", new ScriptedResponse(503, null, "<Error><Code>SlowDown</Code></Error>"));
+        s3Server.enqueueOverride("PUT", new ScriptedResponse(429, "2", "<Error><Code>TooManyRequests</Code></Error>"));
+
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = newStorageWithSleeper(16 * 1024, "dealstudio/prod", null, sleeps, () -> 0.5);
+        byte[] payload = "Retryable single-part upload".getBytes(StandardCharsets.UTF_8);
+
+        DocumentObjectStorage.StoredObject stored = storage.put(
+                "rooms/RM-501/DOC-RETRY", new ByteArrayInputStream(payload), 1024 * 1024);
+
+        assertThat(stored.sizeBytes()).isEqualTo(payload.length);
+        assertThat(stored.sha256()).isEqualTo(sha256Hex(payload));
+        assertThat(s3Server.requestCounts.getOrDefault("PUT", new AtomicInteger()).get()).isEqualTo(3);
+        assertThat(sleeps).containsExactly(150L, 2000L);
+
+        try (DocumentObjectStorage.StoredStream stream = storage.open("rooms/RM-501/DOC-RETRY").orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(payload);
+        }
+    }
+
+    @Test
+    void multipartPartUploadRecoversFromTransient503And502WithoutAborting() throws Exception {
+        s3Server.enqueuePartOverride(2, new ScriptedResponse(503, null, "<Error><Code>ServiceUnavailable</Code></Error>"));
+        s3Server.enqueuePartOverride(2, new ScriptedResponse(502, null, "<Error><Code>BadGateway</Code></Error>"));
+
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = newStorageWithSleeper(8 * 1024, "", null, sleeps, () -> 0.5);
+        byte[] payload = deterministicBytes(30_000);
+
+        DocumentObjectStorage.StoredObject stored = storage.put(
+                "rooms/RM-502/DOC-MULTI-RETRY", new ByteArrayInputStream(payload), 1024 * 1024);
+
+        assertThat(stored.sizeBytes()).isEqualTo(30_000);
+        assertThat(stored.sha256()).isEqualTo(sha256Hex(payload));
+        assertThat(s3Server.initiatedUploads).hasSize(1);
+        assertThat(s3Server.completedUploads).hasSize(1);
+        assertThat(s3Server.abortedUploads).isEmpty();
+        assertThat(s3Server.partAttempts.get(1).get()).isEqualTo(1);
+        assertThat(s3Server.partAttempts.get(2).get()).isEqualTo(3);
+        assertThat(s3Server.partAttempts.get(3).get()).isEqualTo(1);
+        assertThat(s3Server.partAttempts.get(4).get()).isEqualTo(1);
+        assertThat(sleeps).containsExactly(150L, 300L);
+
+        try (DocumentObjectStorage.StoredStream stream = storage.open("rooms/RM-502/DOC-MULTI-RETRY").orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(payload);
+        }
+    }
+
+    @Test
+    void openAndDeleteRetryTransientErrorsAndRecover() throws Exception {
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = newStorageWithSleeper(16 * 1024, "", null, sleeps, () -> 0.0);
+        byte[] payload = "Downloadable document payload".getBytes(StandardCharsets.UTF_8);
+        storage.put("rooms/RM-503/DOC-GET-DEL", new ByteArrayInputStream(payload), 1024 * 1024);
+
+        s3Server.enqueueOverride("GET", new ScriptedResponse(503, null, "<Error><Code>SlowDown</Code></Error>"));
+        s3Server.enqueueOverride("GET", new ScriptedResponse(504, "Fri, 11 Dec 2026 09:30:03 GMT", "<Error><Code>GatewayTimeout</Code></Error>"));
+
+        try (DocumentObjectStorage.StoredStream stream = storage.open("rooms/RM-503/DOC-GET-DEL").orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(payload);
+        }
+        assertThat(sleeps).containsExactly(100L, 3000L);
+
+        sleeps.clear();
+        s3Server.enqueueOverride("DELETE", new ScriptedResponse(503, "1", "<Error><Code>SlowDown</Code></Error>"));
+        storage.delete("rooms/RM-503/DOC-GET-DEL");
+        assertThat(sleeps).containsExactly(1000L);
+        assertThat(storage.open("rooms/RM-503/DOC-GET-DEL")).isEmpty();
+    }
+
+    @Test
+    void transientIoExceptionsRecoverOnPutAndOpenAndFailAfterExhaustion() throws Exception {
+        HttpClient realClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .version(HttpClient.Version.HTTP_1_1)
+                .build();
+        AtomicInteger remainingFailures = new AtomicInteger(2);
+        FlakyHttpClient flakyClient = new FlakyHttpClient(realClient, remainingFailures);
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = new S3DocumentObjectStorage(
+                baseS3Config(16 * 1024, "", null), FIXED_CLOCK, flakyClient, sleeps::add, () -> 0.5);
+
+        byte[] payload = "Recovered after socket reset".getBytes(StandardCharsets.UTF_8);
+        DocumentObjectStorage.StoredObject stored = storage.put(
+                "rooms/RM-504/DOC-IO", new ByteArrayInputStream(payload), 1024 * 1024);
+        assertThat(stored.sizeBytes()).isEqualTo(payload.length);
+        assertThat(flakyClient.attempts.get()).isEqualTo(3);
+        assertThat(sleeps).containsExactly(150L, 300L);
+
+        // Now exhaust all retry attempts on open() with continuous IOExceptions.
+        sleeps.clear();
+        flakyClient.attempts.set(0);
+        remainingFailures.set(10);
+        assertThatThrownBy(() -> storage.open("rooms/RM-504/DOC-IO"))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).code()).isEqualTo(ErrorCode.UNEXPECTED));
+        assertThat(flakyClient.attempts.get()).isEqualTo(4);
+        assertThat(sleeps).containsExactly(150L, 300L, 600L);
+    }
+
+    @Test
+    void nonRetryable4xxErrorsFailImmediatelyWithoutRetrying() {
+        s3Server.enqueueOverride("PUT", new ScriptedResponse(403, null, "<Error><Code>AccessDenied</Code></Error>"));
+        List<Long> sleeps = new ArrayList<>();
+        S3DocumentObjectStorage storage = newStorageWithSleeper(16 * 1024, "", null, sleeps, () -> 0.5);
+
+        assertThatThrownBy(() -> storage.put(
+                "rooms/RM-505/DOC-403", new ByteArrayInputStream("denied".getBytes(StandardCharsets.UTF_8)), 1024))
+                .isInstanceOf(ApiException.class)
+                .satisfies(ex -> assertThat(((ApiException) ex).code()).isEqualTo(ErrorCode.UNEXPECTED));
+
+        assertThat(s3Server.requestCounts.getOrDefault("PUT", new AtomicInteger()).get()).isEqualTo(1);
+        assertThat(sleeps).isEmpty();
+    }
+
+    @Test
+    void retryAfterHeaderIsCappedAndBackoffAppliesBoundedJitter() {
+        DocumentStorageProperties.S3 cfg = baseS3Config(8192, "", null);
+        cfg.setRetryBaseDelayMs(200L);
+        cfg.setRetryMaxDelayMs(5_000L);
+
+        S3DocumentObjectStorage minJitter = new S3DocumentObjectStorage(cfg, FIXED_CLOCK,
+                HttpClient.newHttpClient(), ms -> {}, () -> 0.0);
+        S3DocumentObjectStorage maxJitter = new S3DocumentObjectStorage(cfg, FIXED_CLOCK,
+                HttpClient.newHttpClient(), ms -> {}, () -> 0.9999);
+
+        // Exponential backoff bounds: [base*2^n / 2, base*2^n] capped at retryMaxDelayMs.
+        assertThat(minJitter.computeRetryDelayMs(0, null)).isEqualTo(100L);
+        assertThat(maxJitter.computeRetryDelayMs(0, null)).isEqualTo(200L);
+        assertThat(minJitter.computeRetryDelayMs(1, null)).isEqualTo(200L);
+        assertThat(maxJitter.computeRetryDelayMs(1, null)).isEqualTo(400L);
+        assertThat(minJitter.computeRetryDelayMs(10, null)).isEqualTo(2_500L);
+        assertThat(maxJitter.computeRetryDelayMs(10, null)).isEqualTo(5_000L);
+
+        // Retry-After delta-seconds, HTTP-date, capping, and invalid fallback.
+        assertThat(minJitter.computeRetryDelayMs(0, "3")).isEqualTo(3_000L);
+        assertThat(minJitter.computeRetryDelayMs(0, "120")).isEqualTo(5_000L);
+        assertThat(minJitter.computeRetryDelayMs(0, "0")).isEqualTo(0L);
+        assertThat(minJitter.computeRetryDelayMs(0, "Fri, 11 Dec 2026 09:30:04 GMT")).isEqualTo(4_000L);
+        assertThat(minJitter.computeRetryDelayMs(0, "Fri, 11 Dec 2026 09:29:55 GMT")).isEqualTo(0L);
+        assertThat(minJitter.computeRetryDelayMs(0, "not-a-valid-header")).isEqualTo(100L);
+    }
+
+    @Test
+    void validatesRetryConfigurationBounds() {
+        DocumentStorageProperties.S3 negativeRetries = baseS3Config(8192, "", null);
+        negativeRetries.setMaxRetryAttempts(-1);
+        assertThatThrownBy(() -> new S3DocumentObjectStorage(negativeRetries, FIXED_CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("max-retry-attempts");
+
+        DocumentStorageProperties.S3 invertedDelays = baseS3Config(8192, "", null);
+        invertedDelays.setRetryBaseDelayMs(500L);
+        invertedDelays.setRetryMaxDelayMs(200L);
+        assertThatThrownBy(() -> new S3DocumentObjectStorage(invertedDelays, FIXED_CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("retry-max-delay-ms");
     }
 
     @Test
@@ -263,6 +441,16 @@ class S3DocumentObjectStorageTest {
         return new S3DocumentObjectStorage(baseS3Config(partSizeBytes, prefix, sessionToken), FIXED_CLOCK);
     }
 
+    private S3DocumentObjectStorage newStorageWithSleeper(int partSizeBytes, String prefix, String sessionToken,
+                                                          List<Long> recordedSleeps, DoubleSupplier jitterSource) {
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .version(HttpClient.Version.HTTP_1_1)
+                .build();
+        return new S3DocumentObjectStorage(baseS3Config(partSizeBytes, prefix, sessionToken), FIXED_CLOCK,
+                client, recordedSleeps::add, jitterSource);
+    }
+
     private DocumentStorageProperties.S3 baseS3Config(int partSizeBytes, String prefix, String sessionToken) {
         DocumentStorageProperties.S3 cfg = new DocumentStorageProperties.S3();
         cfg.setEndpoint(s3Server.endpointUrl());
@@ -289,6 +477,59 @@ class S3DocumentObjectStorageTest {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
     }
 
+    record ScriptedResponse(int status, String retryAfter, String body) {
+    }
+
+    /** Delegating HttpClient that throws transient IOExceptions for a configured number of attempts. */
+    static final class FlakyHttpClient extends HttpClient {
+        private final HttpClient delegate;
+        private final AtomicInteger remainingIoFailures;
+        final AtomicInteger attempts = new AtomicInteger();
+
+        FlakyHttpClient(HttpClient delegate, AtomicInteger remainingIoFailures) {
+            this.delegate = delegate;
+            this.remainingIoFailures = remainingIoFailures;
+        }
+
+        @Override
+        public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler)
+                throws IOException, InterruptedException {
+            attempts.incrementAndGet();
+            if (remainingIoFailures.getAndDecrement() > 0) {
+                throw new IOException("Simulated socket reset");
+            }
+            return delegate.send(request, responseBodyHandler);
+        }
+
+        @Override
+        public Optional<CookieHandler> cookieHandler() { return delegate.cookieHandler(); }
+        @Override
+        public Optional<Duration> connectTimeout() { return delegate.connectTimeout(); }
+        @Override
+        public Redirect followRedirects() { return delegate.followRedirects(); }
+        @Override
+        public Optional<ProxySelector> proxy() { return delegate.proxy(); }
+        @Override
+        public SSLContext sslContext() { return delegate.sslContext(); }
+        @Override
+        public SSLParameters sslParameters() { return delegate.sslParameters(); }
+        @Override
+        public Optional<Authenticator> authenticator() { return delegate.authenticator(); }
+        @Override
+        public Version version() { return delegate.version(); }
+        @Override
+        public Optional<Executor> executor() { return delegate.executor(); }
+        @Override
+        public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
+            return delegate.sendAsync(request, handler);
+        }
+        @Override
+        public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler,
+                                                                HttpResponse.PushPromiseHandler<T> pushPromiseHandler) {
+            return delegate.sendAsync(request, handler, pushPromiseHandler);
+        }
+    }
+
     /** Lightweight in-memory S3-compatible HTTP server supporting single PUT, Multipart Upload, GET, and DELETE. */
     static final class MockS3Server implements AutoCloseable {
         final HttpServer server;
@@ -299,6 +540,10 @@ class S3DocumentObjectStorageTest {
         final List<String> completedUploads = Collections.synchronizedList(new ArrayList<>());
         final List<String> abortedUploads = Collections.synchronizedList(new ArrayList<>());
         final Map<String, Integer> uploadedPartCounts = new ConcurrentHashMap<>();
+        final Map<String, AtomicInteger> requestCounts = new ConcurrentHashMap<>();
+        final Map<Integer, AtomicInteger> partAttempts = new ConcurrentHashMap<>();
+        final Map<String, Queue<ScriptedResponse>> methodOverrides = new ConcurrentHashMap<>();
+        final Map<Integer, Queue<ScriptedResponse>> partOverrides = new ConcurrentHashMap<>();
         final AtomicInteger uploadSeq = new AtomicInteger(1);
 
         volatile String lastAuthHeader;
@@ -312,6 +557,14 @@ class S3DocumentObjectStorageTest {
             server.setExecutor(Executors.newCachedThreadPool());
             server.createContext("/", this::handle);
             server.start();
+        }
+
+        void enqueueOverride(String method, ScriptedResponse response) {
+            methodOverrides.computeIfAbsent(method, k -> new ConcurrentLinkedQueue<>()).add(response);
+        }
+
+        void enqueuePartOverride(int partNumber, ScriptedResponse response) {
+            partOverrides.computeIfAbsent(partNumber, k -> new ConcurrentLinkedQueue<>()).add(response);
         }
 
         String endpointUrl() {
@@ -358,6 +611,15 @@ class S3DocumentObjectStorageTest {
                 if ("PUT".equals(method) && query.contains("uploadId=") && query.contains("partNumber=")) {
                     String uploadId = queryParam(query, "uploadId");
                     int partNumber = Integer.parseInt(queryParam(query, "partNumber"));
+                    partAttempts.computeIfAbsent(partNumber, k -> new AtomicInteger()).incrementAndGet();
+                    Queue<ScriptedResponse> scriptedPart = partOverrides.get(partNumber);
+                    if (scriptedPart != null) {
+                        ScriptedResponse next = scriptedPart.poll();
+                        if (next != null) {
+                            sendScripted(ex, next);
+                            return;
+                        }
+                    }
                     if (failOnPartNumber == partNumber) {
                         send(ex, 500, "application/xml", "<Error><Code>InternalError</Code></Error>");
                         return;
@@ -413,6 +675,15 @@ class S3DocumentObjectStorageTest {
                 }
 
                 if ("PUT".equals(method)) {
+                    requestCounts.computeIfAbsent("PUT", k -> new AtomicInteger()).incrementAndGet();
+                    Queue<ScriptedResponse> scripted = methodOverrides.get("PUT");
+                    if (scripted != null) {
+                        ScriptedResponse next = scripted.poll();
+                        if (next != null) {
+                            sendScripted(ex, next);
+                            return;
+                        }
+                    }
                     objects.put(path, reqBody);
                     ex.getResponseHeaders().add("ETag", "\"single-" + actualSha.substring(0, 8) + "\"");
                     ex.sendResponseHeaders(200, -1);
@@ -453,6 +724,15 @@ class S3DocumentObjectStorageTest {
                 }
 
                 if ("GET".equals(method)) {
+                    requestCounts.computeIfAbsent("GET", k -> new AtomicInteger()).incrementAndGet();
+                    Queue<ScriptedResponse> scripted = methodOverrides.get("GET");
+                    if (scripted != null) {
+                        ScriptedResponse next = scripted.poll();
+                        if (next != null) {
+                            sendScripted(ex, next);
+                            return;
+                        }
+                    }
                     byte[] data = objects.get(path);
                     if (data == null) {
                         send(ex, 404, "application/xml", "<Error><Code>NoSuchKey</Code></Error>");
@@ -468,6 +748,15 @@ class S3DocumentObjectStorageTest {
                 }
 
                 if ("DELETE".equals(method)) {
+                    requestCounts.computeIfAbsent("DELETE", k -> new AtomicInteger()).incrementAndGet();
+                    Queue<ScriptedResponse> scripted = methodOverrides.get("DELETE");
+                    if (scripted != null) {
+                        ScriptedResponse next = scripted.poll();
+                        if (next != null) {
+                            sendScripted(ex, next);
+                            return;
+                        }
+                    }
                     objects.remove(path);
                     ex.sendResponseHeaders(204, -1);
                     ex.close();
@@ -488,6 +777,13 @@ class S3DocumentObjectStorageTest {
                 }
             }
             return "";
+        }
+
+        private static void sendScripted(HttpExchange ex, ScriptedResponse scripted) throws IOException {
+            if (scripted.retryAfter() != null) {
+                ex.getResponseHeaders().add("Retry-After", scripted.retryAfter());
+            }
+            send(ex, scripted.status(), "application/xml", scripted.body());
         }
 
         private static void send(HttpExchange ex, int status, String contentType, String body) throws IOException {

@@ -83,6 +83,12 @@ public class DocumentStorageProperties {
         private int partSizeBytes = 5 * 1024 * 1024;
         private int connectTimeoutSeconds = 15;
         private int requestTimeoutSeconds = 120;
+        /** Maximum retry attempts after an initial transient failure on idempotent requests (0 disables retries). */
+        private int maxRetryAttempts = 3;
+        /** Initial exponential backoff delay in milliseconds before the first retry. */
+        private long retryBaseDelayMs = 200L;
+        /** Upper bound in milliseconds for exponential backoff and Retry-After delays. */
+        private long retryMaxDelayMs = 5_000L;
 
         public String getEndpoint() {
             return endpoint;
@@ -170,6 +176,30 @@ public class DocumentStorageProperties {
 
         public void setRequestTimeoutSeconds(int requestTimeoutSeconds) {
             this.requestTimeoutSeconds = requestTimeoutSeconds;
+        }
+
+        public int getMaxRetryAttempts() {
+            return maxRetryAttempts;
+        }
+
+        public void setMaxRetryAttempts(int maxRetryAttempts) {
+            this.maxRetryAttempts = maxRetryAttempts;
+        }
+
+        public long getRetryBaseDelayMs() {
+            return retryBaseDelayMs;
+        }
+
+        public void setRetryBaseDelayMs(long retryBaseDelayMs) {
+            this.retryBaseDelayMs = retryBaseDelayMs;
+        }
+
+        public long getRetryMaxDelayMs() {
+            return retryMaxDelayMs;
+        }
+
+        public void setRetryMaxDelayMs(long retryMaxDelayMs) {
+            this.retryMaxDelayMs = retryMaxDelayMs;
         }
     }
 }

@@ -85,6 +85,9 @@ dealstudio:
       part-size-bytes: ${DEALSTUDIO_STORAGE_S3_PART_SIZE_BYTES:5242880}
       connect-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_CONNECT_TIMEOUT_SECONDS:15}
       request-timeout-seconds: ${DEALSTUDIO_STORAGE_S3_REQUEST_TIMEOUT_SECONDS:120}
+      max-retry-attempts: ${DEALSTUDIO_STORAGE_S3_MAX_RETRY_ATTEMPTS:3}
+      retry-base-delay-ms: ${DEALSTUDIO_STORAGE_S3_RETRY_BASE_DELAY_MS:200}
+      retry-max-delay-ms: ${DEALSTUDIO_STORAGE_S3_RETRY_MAX_DELAY_MS:5000}
 
 logging:
   level:
