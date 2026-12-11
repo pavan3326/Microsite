@@ -226,7 +226,7 @@ public class PursuitDao {
         var versions = jdbc.sql("SELECT * FROM DS_PUR_ROOM_VERSION" + where + " ORDER BY ROOM_ID, LIST_POS");
         var guests = jdbc.sql("SELECT * FROM DS_PUR_ROOM_GUEST" + where + " ORDER BY ROOM_ID, LIST_POS");
         var sections = jdbc.sql("SELECT * FROM DS_PUR_ROOM_SECTION" + where + " ORDER BY ROOM_ID, LIST_POS");
-        var docs = jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC" + where + " ORDER BY ROOM_ID, LIST_POS");
+        var docs = jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, STORAGE_KEY, SHA256, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN STORAGE_KEY IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC" + where + " ORDER BY ROOM_ID, LIST_POS");
         if (onlyRoom != null) {
             guards = guards.param("id", onlyRoom);
             versions = versions.param("id", onlyRoom);
@@ -431,39 +431,46 @@ public class PursuitDao {
     }
 
     public List<Map<String, Object>> roomDocuments(String roomId) {
-        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :id ORDER BY LIST_POS")
+        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, STORAGE_KEY, SHA256, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN STORAGE_KEY IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :id ORDER BY LIST_POS")
                 .param("id", roomId).query((rs, n) -> docMetaRow(rs)).list();
     }
 
-    public Optional<Map<String, Object>> roomDocumentContent(String roomId, String docId) {
-        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, CONTENT_B64, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN CONTENT_B64 IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
+    public Optional<Map<String, Object>> roomDocument(String roomId, String docId) {
+        return jdbc.sql("SELECT ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE, SIZE_BYTES, REQUIRES_NDA, STORAGE_KEY, SHA256, DOWNLOADS, LAST_DOWNLOADED_AT, UPDATED_AT, CREATED_AT, CASE WHEN STORAGE_KEY IS NOT NULL THEN 'Y' ELSE 'N' END AS HAS_CONTENT FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
                 .param("room", roomId).param("doc", docId).query((rs, n) -> {
                     Map<String, Object> m = docMetaRow(rs);
-                    put(m, "contentBase64", rs.getString("CONTENT_B64"));
+                    put(m, "storageKey", rs.getString("STORAGE_KEY"));
+                    put(m, "sha256", rs.getString("SHA256"));
                     return m;
                 }).optional();
     }
 
-    public void insertRoomDocument(String roomId, Map<String, Object> doc, String contentBase64, Instant at, String by) {
+    public void insertRoomDocument(String roomId, Map<String, Object> doc, String storageKey, String sha256, Instant at, String by) {
         int nextPos = jdbc.sql("SELECT COALESCE(MAX(LIST_POS), 0) + 1 FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :id")
                 .param("id", roomId).query(Integer.class).single();
         jdbc.sql("""
                 INSERT INTO DS_PUR_ROOM_DOC (ROOM_ID, DOC_ID, LIST_POS, TITLE, CATEGORY, SUMMARY, FILE_NAME, MIME_TYPE,
-                    SIZE_BYTES, REQUIRES_NDA, CONTENT_B64, DOWNLOADS, CREATED_BY, UPDATED_AT)
+                    SIZE_BYTES, REQUIRES_NDA, STORAGE_KEY, SHA256, DOWNLOADS, CREATED_BY, UPDATED_AT)
                 VALUES (:room, :id, :pos, :title, :category, :summary, :fileName, :mimeType,
-                    :sizeBytes, :requiresNda, :content, 0, :by, :at)""")
+                    :sizeBytes, :requiresNda, :storageKey, :sha256, 0, :by, :at)""")
                 .param("room", roomId).param("id", text(doc.get("id"))).param("pos", nextPos)
                 .param("title", text(doc.get("title"))).param("category", text(doc.get("category")))
                 .param("summary", text(doc.get("summary"))).param("fileName", text(doc.get("fileName")))
                 .param("mimeType", text(doc.get("mimeType"))).param("sizeBytes", toNumber(doc.get("sizeBytes")))
                 .param("requiresNda", Boolean.TRUE.equals(doc.get("requiresNda")) ? "Y" : "N")
-                .param("content", contentBase64).param("by", actor(by))
+                .param("storageKey", storageKey).param("sha256", sha256).param("by", actor(by))
                 .param("at", LocalDateTime.ofInstant(at, ZoneOffset.UTC)).update();
     }
 
-    public boolean deleteRoomDocument(String roomId, String docId) {
-        return jdbc.sql("DELETE FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
-                .param("room", roomId).param("doc", docId).update() == 1;
+    public Optional<String> deleteRoomDocument(String roomId, String docId) {
+        Optional<String> existingKey = jdbc.sql("SELECT STORAGE_KEY FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
+                .param("room", roomId).param("doc", docId).query((rs, n) -> rs.getString("STORAGE_KEY")).optional();
+        int deleted = jdbc.sql("DELETE FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = :room AND DOC_ID = :doc")
+                .param("room", roomId).param("doc", docId).update();
+        if (deleted != 1) {
+            return Optional.empty();
+        }
+        return Optional.of(existingKey.orElse(""));
     }
 
     public void recordDocumentDownload(String roomId, String docId, Instant at) {

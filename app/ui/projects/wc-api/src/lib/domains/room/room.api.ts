@@ -1,7 +1,8 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey, toHttpParams } from '../../common/api-base';
+import { fileNameOf } from '../submission/submission.api';
 import {
   BrandProfile, BrandUpdate, CapabilityMap, DocumentDownload, DocumentRoom, FeatureBoard, GuestList, InfrastructureChoices, InfrastructurePlan, InviteDraft, InviteIssued, InvitePreview, JourneyList, Plan, QuestionList, QuestionTopic, RequirementList, RequirementQuery, Room, RoomGuest, RoomProposal, RoomQuestion, RoomSandbox, RoomSnapshot, SellerQuestion, SellerQuestionList, SellerRoomList,
 } from './room.models';
@@ -102,6 +103,19 @@ export class RoomApi {
   /** operationId downloadRoomDocument - POST /rooms/{roomId}/documents/{docId}/actions/download */
   downloadDocument(roomId: string, docId: string): Observable<DocumentDownload> {
     return this.http.post<DocumentDownload>(this.room(roomId, `documents/${encodeURIComponent(docId)}/actions/download`), null);
+  }
+
+  /** Streams the stored document binary with its original MIME type after NDA checks. */
+  downloadDocumentStream(roomId: string, docId: string): Observable<{ readonly blob: Blob; readonly fileName: string | null; readonly mimeType: string | null }> {
+    return this.http
+      .get(this.room(roomId, `documents/${encodeURIComponent(docId)}/content`), { observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((r: HttpResponse<Blob>) => ({
+          blob: r.body ?? new Blob(),
+          fileName: fileNameOf(r.headers.get('Content-Disposition')),
+          mimeType: r.headers.get('Content-Type'),
+        })),
+      );
   }
 
   /** operationId getRoomProposal - GET /rooms/{roomId}/proposal */

@@ -14,7 +14,7 @@ import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
 import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
 
-const MAX_DOC_BYTES = 2 * 1024 * 1024;
+const MAX_DOC_BYTES = 25 * 1024 * 1024;
 
 const PERSONA_PREVIEW_PAGES: Record<ClientRoleCode, readonly string[]> = {
   PBE: ['Welcome & Overview', 'How It Works (Journeys)', 'Capability Map', 'Requirements & Fit', 'Choose Features', 'Your Brand', 'Try the Sandbox', 'Questions'],
@@ -65,16 +65,14 @@ export class StudioReviewPage {
   protected readonly draftNdaSummary = signal('');
   protected readonly dirty = signal(false);
 
-  // Real document upload state (Wave 2: UXR-010, UXR-015)
+  // Real document upload state (Wave 2: UXR-010, UXR-015; object storage streaming up to 25 MB)
   protected readonly docTitle = signal('');
   protected readonly docCategory = signal<'submission' | 'technical' | 'security'>('submission');
   protected readonly docSummary = signal('');
   protected readonly docRequiresNda = signal(true);
+  protected readonly docFile = signal<File | null>(null);
   protected readonly docFileName = signal('');
-  protected readonly docMimeType = signal('application/octet-stream');
-  protected readonly docBase64 = signal('');
   protected readonly docFileSizeLabel = signal('');
-  protected readonly docReading = signal(false);
   protected readonly docError = signal('');
   private readonly syncedRoomId = signal<string>('');
 
@@ -248,41 +246,32 @@ export class StudioReviewPage {
     const file = input?.files?.[0];
     if (!file) return;
     if (file.size > MAX_DOC_BYTES) {
-      this.docError.set('File is larger than 2 MB. Choose a smaller document.');
+      this.docError.set('File is larger than 25 MB. Choose a smaller document.');
+      this.docFile.set(null);
       this.docFileName.set('');
-      this.docBase64.set('');
       this.docFileSizeLabel.set('');
-      this.docReading.set(false);
       return;
     }
+    this.docFile.set(file);
     this.docFileName.set(file.name);
-    this.docMimeType.set(file.type || 'application/octet-stream');
-    this.docFileSizeLabel.set(file.size < 1024 ? `${file.size} B` : `${Math.max(1, Math.round(file.size / 1024))} KB`);
-    this.docBase64.set('');
-    this.docReading.set(true);
+    this.docFileSizeLabel.set(this.formatFileSize(file.size));
     if (!this.docTitle().trim()) {
       this.docTitle.set(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const comma = result.indexOf(',');
-      this.docBase64.set(comma >= 0 ? result.slice(comma + 1) : result);
-      this.docReading.set(false);
-    };
-    reader.onerror = () => {
-      this.docError.set('Could not read the selected file.');
-      this.docReading.set(false);
-    };
-    reader.readAsDataURL(file);
+  }
+
+  private formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
   protected async uploadDocument(): Promise<void> {
     const r = this.current();
-    if (!r || this.busy() || this.docReading() || !this.canEditDraft()) return;
+    const file = this.docFile();
+    if (!r || this.busy() || !this.canEditDraft()) return;
     const title = this.docTitle().trim();
-    const fileName = this.docFileName().trim();
-    if (!title || !fileName) {
+    if (!title || !file) {
       this.docError.set('Select a file and enter a document title first.');
       return;
     }
@@ -290,21 +279,18 @@ export class StudioReviewPage {
     this.docError.set('');
     try {
       const updated = await firstValueFrom(
-        this.api.addMicrositeDocument(r.id, r.version, {
+        this.api.uploadMicrositeDocument(r.id, r.version, file, {
           title,
           category: this.docCategory(),
           summary: this.docSummary().trim() || undefined,
-          fileName,
-          mimeType: this.docMimeType(),
           requiresNda: this.docRequiresNda(),
-          contentBase64: this.docBase64() || undefined,
         }),
       );
       this.replace(updated);
       this.docTitle.set('');
       this.docSummary.set('');
+      this.docFile.set(null);
       this.docFileName.set('');
-      this.docBase64.set('');
       this.docFileSizeLabel.set('');
       this.toast.show({ tone: 'success', message: 'Document uploaded to the microsite.' });
     } catch (e) {

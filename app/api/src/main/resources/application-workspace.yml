@@ -6,3 +6,7 @@ spring:
     password: ""
   flyway:
     out-of-order: true
+
+dealstudio:
+  storage:
+    local-dir: ${DEALSTUDIO_STORAGE_DIR:./data/objects}

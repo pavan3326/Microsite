@@ -201,7 +201,7 @@
 
               @if (canEditDraft()) {
                 <div class="ps-item">
-                  <strong class="ps-h3">Upload document (max 2 MB)</strong>
+                  <strong class="ps-h3">Upload document (max 25 MB)</strong>
                   @if (docError()) {
                     <p class="ps-error">{{ docError() }}</p>
                   }
@@ -235,8 +235,8 @@
                     </label>
                   </div>
                   <div class="ps-actions">
-                    <button type="button" wcButton variant="primary" [disabled]="busy() || docReading() || !docFileName() || !docTitle().trim()" (click)="uploadDocument()">
-                      {{ docReading() ? 'Reading file…' : 'Upload to microsite' }}
+                    <button type="button" wcButton variant="primary" [disabled]="busy() || !docFile() || !docTitle().trim()" (click)="uploadDocument()">
+                      {{ busy() ? 'Uploading…' : 'Upload to microsite' }}
                     </button>
                   </div>
                 </div>

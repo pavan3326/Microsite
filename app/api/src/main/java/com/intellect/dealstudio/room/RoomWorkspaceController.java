@@ -1,9 +1,15 @@
 package com.intellect.dealstudio.room;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.intellect.dealstudio.config.WebConfig;
 
@@ -81,6 +88,33 @@ public class RoomWorkspaceController {
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestHeader(value = "If-Match", required = false) String match, @RequestBody Map<String, Object> body) {
         return service.acceptNda(roomId, authorization, match, body);
+    }
+
+    @GetMapping("/{roomId}/documents/{docId}/content")
+    public ResponseEntity<StreamingResponseBody> streamDocument(@PathVariable String roomId, @PathVariable String docId,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        RoomWorkspaceService.DocumentStream stream = service.openDocumentDownload(roomId, docId, authorization);
+        MediaType mediaType;
+        try {
+            mediaType = MediaType.parseMediaType(stream.mimeType());
+        } catch (InvalidMediaTypeException e) {
+            mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        }
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename(stream.fileName(), StandardCharsets.UTF_8)
+                .build();
+        StreamingResponseBody body = out -> {
+            try (stream) {
+                stream.content().transferTo(out);
+            }
+        };
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(mediaType)
+                .contentLength(stream.sizeBytes())
+                .body(body);
     }
 
     @PostMapping("/{roomId}/documents/{docId}/actions/download")

@@ -13,9 +13,9 @@ spring:
     default-property-inclusion: non_absent
   servlet:
     multipart:
-      # Minutes uploads (decision D6) are capped at 10 MB; a little headroom for the form around the file.
-      max-file-size: 10MB
-      max-request-size: 11MB
+      # Minutes and RFP uploads enforce their own 10 MB limits; microsite documents support up to 25 MB+ with headroom.
+      max-file-size: 30MB
+      max-request-size: 32MB
   flyway:
     # Shared scripts, then the vendor's own (the audit trigger differs). Each profile adds the demo bid
     # (db/migration/demo) to its own list; drop it in any environment that holds real bids.
@@ -59,6 +59,10 @@ dealstudio:
     enabled: true
     overdue-scan-ms: 900000
     overdue-first-run-ms: 120000
+  storage:
+    # Object storage directory for microsite documents (25 MB+ proposals, architecture PDFs, security bundles).
+    local-dir: ${DEALSTUDIO_STORAGE_DIR:${java.io.tmpdir}/dealstudio-objects}
+    max-document-bytes: 26214400
 
 logging:
   level:

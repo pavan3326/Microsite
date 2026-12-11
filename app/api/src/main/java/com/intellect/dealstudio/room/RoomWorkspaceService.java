@@ -1,10 +1,15 @@
 package com.intellect.dealstudio.room;
 
+import java.io.ByteArrayInputStream;
+import java.io.Closeable;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -20,8 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
+import com.intellect.dealstudio.config.WebConfig;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.pursuit.PursuitDao;
+import com.intellect.dealstudio.storage.DocumentObjectStorage;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
 /**
@@ -57,17 +64,30 @@ public class RoomWorkspaceService {
     private static final Set<String> ENVIRONMENTS = Set.of("prod-uat", "prod-uat-sit", "prod-uat-sit-dr");
     private static final Set<String> TOPICS = Set.of("product", "technical", "commercial", "plan");
 
+    private static final long MAX_INLINE_JSON_BYTES = 2_000_000L;
+
+    public record DocumentStream(String id, String title, String fileName, String mimeType, long sizeBytes,
+                                 InputStream content) implements Closeable {
+        @Override
+        public void close() throws IOException {
+            content.close();
+        }
+    }
+
     private final WorkflowStore store;
     private final RoomService rooms;
     private final RoomTelemetry telemetry;
     private final PursuitDao pursuit;
+    private final DocumentObjectStorage objectStorage;
     private final Clock clock;
 
-    public RoomWorkspaceService(WorkflowStore store, RoomService rooms, RoomTelemetry telemetry, PursuitDao pursuit, Clock clock) {
+    public RoomWorkspaceService(WorkflowStore store, RoomService rooms, RoomTelemetry telemetry, PursuitDao pursuit,
+                                DocumentObjectStorage objectStorage, Clock clock) {
         this.store = store;
         this.rooms = rooms;
         this.telemetry = telemetry;
         this.pursuit = pursuit;
+        this.objectStorage = objectStorage;
         this.clock = clock;
     }
 
@@ -179,12 +199,55 @@ public class RoomWorkspaceService {
     }
 
     @Transactional
+    public DocumentStream openDocumentDownload(String roomId, String docId, String authorization) {
+        Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
+        Map<String, Object> d = db(roomId);
+        String pursuitRoomId = telemetry.pursuitRoomFor(roomId);
+        boolean roomRequiresNda = pursuit.roomNdaPolicy(pursuitRoomId).map(PursuitDao.RoomNdaPolicy::required).orElse(true);
+        Map<String, Object> stored = pursuit.roomDocument(pursuitRoomId, docId).orElse(null);
+        if (stored != null) {
+            if (roomRequiresNda && bool(stored.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
+                throw fault("ROOM-NDA-REQUIRED", "Accept the confidentiality agreement before downloading this document.");
+            }
+            String storageKey = text(stored.get("storageKey"));
+            if (storageKey.isBlank()) {
+                throw fault("NOT-FOUND", "The stored file for this document is unavailable.");
+            }
+            DocumentObjectStorage.StoredStream stream = objectStorage.open(storageKey)
+                    .orElseThrow(() -> fault("NOT-FOUND", "The stored file for this document could not be found."));
+            java.time.Instant now = clock.instant();
+            pursuit.recordDocumentDownload(pursuitRoomId, docId, now);
+            seen(guest, "download", "Downloaded " + text(stored.get("title")));
+            String mimeType = text(stored.get("mimeType"));
+            if (mimeType.isBlank()) mimeType = "application/octet-stream";
+            return new DocumentStream(docId, text(stored.get("title")), text(stored.get("fileName")),
+                    mimeType, stream.sizeBytes(), stream.content());
+        }
+        List<Map<String, Object>> documents = records(d.get("documents"));
+        Map<String, Object> doc = documents.stream().filter(x -> docId.equals(x.get("id"))).findFirst()
+                .orElseThrow(() -> fault("NOT-FOUND", "That document is not in this room."));
+        if (roomRequiresNda && bool(doc.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
+            throw fault("ROOM-NDA-REQUIRED", "Accept the confidentiality agreement before downloading the security pack.");
+        }
+        String at = clock.instant().toString();
+        doc.put("downloads", number(doc.get("downloads"), 0) + 1);
+        doc.put("lastDownloadedAt", at);
+        save(roomId, d, guest, "room.document.downloaded", Map.of("documentId", docId));
+        seen(guest, "download", "Downloaded " + text(doc.get("title")));
+        String summaryText = text(doc.get("title")) + "\nPrepared for " + text(map(d.get("home")).get("bank")) + "\n\n"
+                + text(doc.get("summary")) + "\nDownloaded: " + at + "\n";
+        byte[] bytes = summaryText.getBytes(StandardCharsets.UTF_8);
+        return new DocumentStream(docId, text(doc.get("title")), text(doc.get("fileName")),
+                "text/plain;charset=UTF-8", bytes.length, new ByteArrayInputStream(bytes));
+    }
+
+    @Transactional
     public Map<String, Object> downloadDocument(String roomId, String docId, String authorization) {
         Map<String, Object> guest = open(authorization, roomId, "DR-ROOM-08", false);
         Map<String, Object> d = db(roomId);
         String pursuitRoomId = telemetry.pursuitRoomFor(roomId);
         boolean roomRequiresNda = pursuit.roomNdaPolicy(pursuitRoomId).map(PursuitDao.RoomNdaPolicy::required).orElse(true);
-        Map<String, Object> stored = pursuit.roomDocumentContent(pursuitRoomId, docId).orElse(null);
+        Map<String, Object> stored = pursuit.roomDocument(pursuitRoomId, docId).orElse(null);
         if (stored != null) {
             if (roomRequiresNda && bool(stored.get("requiresNda")) && !bool(map(d.get("nda")).get("accepted"))) {
                 throw fault("ROOM-NDA-REQUIRED", "Accept the confidentiality agreement before downloading this document.");
@@ -195,11 +258,21 @@ public class RoomWorkspaceService {
             seen(guest, "download", "Downloaded " + text(stored.get("title")));
             Map<String, Object> out = map("id", docId, "title", stored.get("title"), "fileName", stored.get("fileName"),
                     "mimeType", stored.get("mimeType"),
+                    "sizeBytes", stored.get("sizeBytes"),
+                    "downloadUrl", WebConfig.API + "/rooms/" + roomId + "/documents/" + docId + "/content",
                     "contentSummary", text(stored.get("title")) + "\nPrepared for " + text(map(d.get("home")).get("bank")) + "\n\n"
                             + text(stored.get("summary")) + "\nDownloaded: " + at + "\n",
                     "downloadedAt", at);
-            if (stored.get("contentBase64") != null) {
-                out.put("contentBase64", stored.get("contentBase64"));
+            String storageKey = text(stored.get("storageKey"));
+            long sizeBytes = stored.get("sizeBytes") instanceof Number n ? n.longValue() : 0L;
+            if (!storageKey.isBlank() && sizeBytes <= MAX_INLINE_JSON_BYTES) {
+                objectStorage.open(storageKey).ifPresent(stream -> {
+                    try (stream) {
+                        out.put("contentBase64", Base64.getEncoder().encodeToString(stream.content().readAllBytes()));
+                    } catch (IOException e) {
+                        throw new ApiException(ErrorCode.UNEXPECTED, "The stored document could not be read. Try again.");
+                    }
+                });
             }
             return out;
         }
@@ -215,6 +288,7 @@ public class RoomWorkspaceService {
         save(roomId, d, guest, "room.document.downloaded", Map.of("documentId", docId));
         seen(guest, "download", "Downloaded " + text(doc.get("title")));
         return map("id", docId, "title", doc.get("title"), "fileName", doc.get("fileName"),
+                "downloadUrl", WebConfig.API + "/rooms/" + roomId + "/documents/" + docId + "/content",
                 "contentSummary", text(doc.get("title")) + "\nPrepared for " + text(map(d.get("home")).get("bank")) + "\n\n"
                         + text(doc.get("summary")) + "\nDownloaded: " + at + "\n", "downloadedAt", at);
     }

@@ -712,6 +712,15 @@ export function roomMockHandlersFor(apiBasePath: string, access: RoomMockAccess,
     };
   };
 
+  const streamDocument = (req: MockRequest, store: MockStore): MockResponse => {
+    const file = downloadDocument(req, store);
+    const blob = new Blob([file.contentSummary], { type: 'text/plain;charset=utf-8' });
+    return new MockResponse(200, blob, {
+      'Content-Type': 'text/plain;charset=utf-8',
+      'Content-Disposition': `attachment; filename="${file.fileName}"; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+    });
+  };
+
   const proposalView = (d: Db, me: RoomCaller): RoomProposal => {
     const scope = scopeOf(d.selection.featureIds);
     const est = estimateInfrastructure(d.infra.choices, d.selection.featureIds);
@@ -924,6 +933,7 @@ export function roomMockHandlersFor(apiBasePath: string, access: RoomMockAccess,
     { method: 'PUT', path: `${base}/infrastructure`, operationId: 'updateRoomInfrastructure', handle: guard(updateInfrastructure) },
     { method: 'GET', path: `${base}/documents`, operationId: 'getRoomDocuments', handle: guard(getDocuments) },
     { method: 'POST', path: `${base}/documents/nda/actions/accept`, operationId: 'acceptRoomNda', handle: guard(acceptNda) },
+    { method: 'GET', path: `${base}/documents/:docId/content`, operationId: 'streamRoomDocument', handle: guard(streamDocument) },
     { method: 'POST', path: `${base}/documents/:docId/actions/download`, operationId: 'downloadRoomDocument', handle: guard(downloadDocument) },
     { method: 'GET', path: `${base}/proposal`, operationId: 'getRoomProposal', handle: guard(getProposal) },
     { method: 'POST', path: `${base}/proposal/actions/request-change`, operationId: 'requestProposalChange', handle: guard(requestProposalChange) },

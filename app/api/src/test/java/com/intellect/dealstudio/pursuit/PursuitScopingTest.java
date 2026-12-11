@@ -62,7 +62,9 @@ class PursuitScopingTest {
                 mock(com.intellect.dealstudio.room.RoomDao.class),
                 mock(com.intellect.dealstudio.room.RoomPublisher.class),
                 mock(com.intellect.dealstudio.library.NameCheck.class),
-                new com.fasterxml.jackson.databind.ObjectMapper());
+                new com.fasterxml.jackson.databind.ObjectMapper(),
+                mock(com.intellect.dealstudio.storage.DocumentObjectStorage.class),
+                26_214_400L);
 
         List<Map<String, Object>> rooms = service.rooms(caller);
         assertEquals(1, rooms.size());

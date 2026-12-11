@@ -1,6 +1,9 @@
 package com.intellect.dealstudio.pursuit;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -10,12 +13,16 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.time.Clock;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,6 +32,7 @@ import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.library.NameCheck;
 import com.intellect.dealstudio.room.RoomDao;
 import com.intellect.dealstudio.room.RoomPublisher;
+import com.intellect.dealstudio.storage.DocumentObjectStorage;
 import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
@@ -62,9 +70,13 @@ public class PursuitService {
     private final RoomPublisher roomPublisher;
     private final NameCheck nameCheck;
     private final ObjectMapper json;
+    private final DocumentObjectStorage objectStorage;
+    private final long maxDocumentBytes;
 
     public PursuitService(PursuitDao dao, WorkflowStore store, WorkflowGate gate, Clock clock,
-                          RoomDao roomDao, RoomPublisher roomPublisher, NameCheck nameCheck, ObjectMapper json) {
+                          RoomDao roomDao, RoomPublisher roomPublisher, NameCheck nameCheck, ObjectMapper json,
+                          DocumentObjectStorage objectStorage,
+                          @Value("${dealstudio.storage.max-document-bytes:26214400}") long maxDocumentBytes) {
         this.dao = dao;
         this.store = store;
         this.gate = gate;
@@ -73,6 +85,8 @@ public class PursuitService {
         this.roomPublisher = roomPublisher;
         this.nameCheck = nameCheck;
         this.json = json;
+        this.objectStorage = objectStorage;
+        this.maxDocumentBytes = maxDocumentBytes;
     }
 
     static ResponseEntity<Map<String, Object>> etag(Map<String, Object> body) {
@@ -288,6 +302,33 @@ public class PursuitService {
 
     @Transactional
     public Map<String, Object> addDocument(Caller c, String id, String match, Map<String, Object> b) {
+        String title = required(b, "title", "Enter a document title.");
+        String category = textOr(b.get("category"), "submission");
+        String rawFileName = required(b, "fileName", "Choose a file to attach.");
+        String mimeType = textOr(b.get("mimeType"), "application/octet-stream");
+        String summary = b.get("summary") instanceof String s && !s.isBlank() ? s.trim() : null;
+        boolean requiresNda = Boolean.TRUE.equals(b.get("requiresNda"));
+        String contentB64 = b.get("contentBase64") instanceof String s ? s.trim() : null;
+        byte[] payload;
+        if (contentB64 != null && !contentB64.isEmpty()) {
+            try {
+                payload = Base64.getDecoder().decode(contentB64);
+            } catch (IllegalArgumentException e) {
+                throw new ApiException(ErrorCode.VAL_FMT, "Document payload must be valid base64.", "contentBase64");
+            }
+        } else {
+            String fallbackText = title + "\n\n" + (summary != null ? summary : "Prepared microsite document.");
+            payload = fallbackText.getBytes(StandardCharsets.UTF_8);
+        }
+        return addDocumentStream(c, id, match, title, category, summary, rawFileName, mimeType, requiresNda,
+                new ByteArrayInputStream(payload));
+    }
+
+    @Transactional
+    public Map<String, Object> addDocumentStream(Caller c, String id, String match,
+                                                 String rawTitle, String rawCategory, String rawSummary,
+                                                 String rawFileName, String rawMimeType, boolean requiresNda,
+                                                 InputStream contentStream) {
         Set<String> roles = gate.require(c, "DS-STU-02");
         gate.role(c, "SEL");
         Map<String, Object> r = lockRoom(id);
@@ -297,44 +338,42 @@ public class PursuitService {
         if (!Set.of("draft", "returned").contains(r.get("status"))) {
             conflict("Only a draft or returned microsite can have documents attached.");
         }
-        String title = required(b, "title", "Enter a document title.");
+        String title = rawTitle == null ? "" : rawTitle.trim();
+        if (title.isEmpty()) invalid("Enter a document title.", "title");
         if (title.length() > 300) invalid("Keep the document title under 300 characters.", "title");
-        String category = textOr(b.get("category"), "submission");
+        String category = rawCategory == null || rawCategory.isBlank() ? "submission" : rawCategory.trim();
         if (!Set.of("submission", "technical", "security").contains(category)) {
             invalid("Choose submission, technical, or security as the document category.", "category");
         }
-        String rawFileName = required(b, "fileName", "Choose a file to attach.");
-        String fileName = rawFileName.replaceAll("[\\\\/]+", "_").trim();
+        String fileName = rawFileName == null ? "" : rawFileName.replaceAll("[\\\\/]+", "_").trim();
         if (fileName.isEmpty() || fileName.length() > 300) invalid("Enter a valid file name.", "fileName");
-        String mimeType = textOr(b.get("mimeType"), "application/octet-stream");
-        String summary = textOr(b.get("summary"), "Prepared for " + text(r.get("accountName")) + ".");
-        boolean requiresNda = Boolean.TRUE.equals(b.get("requiresNda"));
-        String contentB64 = b.get("contentBase64") instanceof String s ? s.trim() : null;
-        long sizeBytes = 0;
-        if (contentB64 != null && !contentB64.isEmpty()) {
-            if (contentB64.length() > 2_800_000) {
-                invalid("Keep uploaded documents under 2 MB.", "contentBase64");
-            }
-            try {
-                byte[] decoded = Base64.getDecoder().decode(contentB64);
-                sizeBytes = decoded.length;
-            } catch (IllegalArgumentException e) {
-                invalid("Document payload must be valid base64.", "contentBase64");
-            }
-        } else {
-            byte[] fallback = (title + "\n\n" + summary).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            contentB64 = Base64.getEncoder().encodeToString(fallback);
-            sizeBytes = fallback.length;
+        String mimeType = rawMimeType == null || rawMimeType.isBlank() ? "application/octet-stream" : rawMimeType.trim();
+        if (mimeType.length() > 120) mimeType = mimeType.substring(0, 120);
+        String summary = rawSummary == null || rawSummary.isBlank()
+                ? "Prepared for " + text(r.get("accountName")) + "."
+                : rawSummary.trim();
+        if (summary.length() > 2000) invalid("Keep the document summary under 2000 characters.", "summary");
+        if (contentStream == null) {
+            invalid("Attach a file to upload.", "file");
         }
+
         int seq = dao.nextSeq(c.login());
         String docId = "DOC-" + seq;
-        Instant now = clock.instant();
-        Map<String, Object> doc = map("id", docId, "title", title, "category", category, "summary", summary,
-                "fileName", fileName, "mimeType", mimeType, "sizeBytes", sizeBytes, "requiresNda", requiresNda);
-        dao.insertRoomDocument(id, doc, contentB64, now, c.login());
-        bump(r);
-        saveRoom(c, r, was, "room.document.added", map("docId", docId, "fileName", fileName, "requiresNda", requiresNda));
-        return roomView(c, roles, dao.room(id, false).orElse(r));
+        String storageKey = "rooms/" + id + "/" + docId;
+        DocumentObjectStorage.StoredObject stored = objectStorage.put(storageKey, contentStream, maxDocumentBytes);
+        try {
+            Instant now = clock.instant();
+            Map<String, Object> doc = map("id", docId, "title", title, "category", category, "summary", summary,
+                    "fileName", fileName, "mimeType", mimeType, "sizeBytes", stored.sizeBytes(), "requiresNda", requiresNda);
+            dao.insertRoomDocument(id, doc, stored.key(), stored.sha256(), now, c.login());
+            bump(r);
+            saveRoom(c, r, was, "room.document.added",
+                    map("docId", docId, "fileName", fileName, "sizeBytes", stored.sizeBytes(), "requiresNda", requiresNda));
+            return roomView(c, roles, dao.room(id, false).orElse(r));
+        } catch (RuntimeException e) {
+            objectStorage.delete(stored.key());
+            throw e;
+        }
     }
 
     @Transactional
@@ -348,8 +387,22 @@ public class PursuitService {
         if (!Set.of("draft", "returned").contains(r.get("status"))) {
             conflict("Only a draft or returned microsite can have documents removed.");
         }
-        if (!dao.deleteRoomDocument(id, docId)) {
+        Optional<String> removedKey = dao.deleteRoomDocument(id, docId);
+        if (removedKey.isEmpty()) {
             throw notFound("Document not found in this microsite.");
+        }
+        String storageKey = removedKey.get();
+        if (!storageKey.isBlank()) {
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        objectStorage.delete(storageKey);
+                    }
+                });
+            } else {
+                objectStorage.delete(storageKey);
+            }
         }
         bump(r);
         saveRoom(c, r, was, "room.document.removed", map("docId", docId));

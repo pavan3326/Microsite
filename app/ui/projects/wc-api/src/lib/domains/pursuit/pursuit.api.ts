@@ -36,6 +36,23 @@ export class PursuitApi {
     return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), body, { headers: ifMatch(version) });
   }
 
+  uploadMicrositeDocument(
+    roomId: string,
+    version: number,
+    file: File,
+    meta: { title: string; category: 'submission' | 'technical' | 'security'; summary?: string; requiresNda: boolean },
+  ): Observable<MicrositeRecord> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    form.append('title', meta.title);
+    form.append('category', meta.category);
+    if (meta.summary) form.append('summary', meta.summary);
+    form.append('requiresNda', String(meta.requiresNda));
+    form.append('fileName', file.name);
+    if (file.type) form.append('mimeType', file.type);
+    return this.http.post<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents`), form, { headers: ifMatch(version) });
+  }
+
   deleteMicrositeDocument(roomId: string, docId: string, version: number): Observable<MicrositeRecord> {
     return this.http.delete<MicrositeRecord>(this.url(`rooms/${encodeURIComponent(roomId)}/documents/${encodeURIComponent(docId)}`), { headers: ifMatch(version) });
   }
