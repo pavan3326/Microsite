@@ -91,6 +91,13 @@
               </button>
             }
           </div>
+
+          <ds-offline-upload-panel
+            scopeType="OPPORTUNITY"
+            [scopeRef]="o.ref"
+            [readOnly]="!canRecommend() && !canAgree()"
+            heading="Offline Bid / No-Bid packs"
+            subtitle="Completed the strategy review or qualification scorecard offline? Upload the deck, workbook, or approval memo here." />
         </div>
       }
     }

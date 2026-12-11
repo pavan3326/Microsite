@@ -23,6 +23,7 @@ import { firstValueFrom } from 'rxjs';
 import { WcEntitlementService, personasFromCapabilities } from '@wc/core';
 import { screenById, screenRoute, taskOn } from '../../core/consoles';
 import { BidLifecycleBar } from '../bid-setup/bid-lifecycle-bar.component';
+import { OfflineUploadPanel } from '../../shared/offline-upload-panel.component';
 import { Segment, answerRuns, blockingCount, daysSince, saveBlob, segments } from './submission.model';
 
 type Tab = 'check' | 'bank';
@@ -41,7 +42,7 @@ type Tab = 'check' | 'bank';
  */
 @Component({
   selector: 'ds-submission',
-  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcTabs, WcDecisionPanel, BidLifecycleBar],
+  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIcon, WcStatusChip, WcBanner, WcSkeleton, WcTabs, WcDecisionPanel, BidLifecycleBar, OfflineUploadPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './submission.page.html',
   styleUrls: ['./submission.page.scss', './submission-detail.scss'],

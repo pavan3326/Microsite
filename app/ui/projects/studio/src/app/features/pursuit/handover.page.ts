@@ -10,12 +10,13 @@ import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { formatDateTime } from '@wc/ui/lib/format/format';
 import { firstValueFrom } from 'rxjs';
+import { OfflineUploadPanel } from '../../shared/offline-upload-panel.component';
 import { commercialProblemText } from '../commercial/commercial-context';
 
 /** DS-SEL-08 — Delivery handover: baseline the accepted scope, commercial terms, and security pack for implementation. */
 @Component({
   selector: 'ds-handover',
-  imports: [FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader, OfflineUploadPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./pursuit.scss'],
   template: `
@@ -170,6 +171,14 @@ import { commercialProblemText } from '../commercial/commercial-context';
                   }
                 </div>
               }
+
+              <ds-offline-upload-panel
+                scopeType="HANDOVER"
+                [scopeRef]="h.opportunityRef"
+                [readOnly]="!h.access.edit"
+                heading="Offline handover & signed documents"
+                subtitle="Upload signed SOWs, security sign-off packs, Day-0 kickoff decks, or handover notes completed offline."
+                [categories]="handoverCategories" />
             </section>
           }
         </div>
@@ -190,6 +199,12 @@ export class HandoverPage {
   protected readonly busy = signal(false);
   protected readonly items = signal<readonly HandoverRecord[]>([]);
   protected readonly baselines = signal<readonly SolutionBaseline[]>([]);
+  protected readonly handoverCategories = [
+    { code: 'SIGNED_SOW', label: 'Signed SOW / order form' },
+    { code: 'SECURITY_PACK', label: 'Security & compliance sign-off pack' },
+    { code: 'KICKOFF_DECK', label: 'Day-0 delivery kickoff deck' },
+    { code: 'OFFLINE_PACK', label: 'Offline handover notes / appendix' },
+  ] as const;
   protected readonly newCommitment = signal('');
   protected readonly overrideReason = signal('');
   protected readonly selectedRef = signal('');
