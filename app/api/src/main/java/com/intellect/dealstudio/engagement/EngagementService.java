@@ -379,8 +379,8 @@ public class EngagementService {
         if (commercial == null) return List.of();
         Set<String> roomIds = visibleRooms.stream().map(r -> text(r.get("id"))).filter(s -> !s.isEmpty())
                 .collect(java.util.stream.Collectors.toSet());
-        return commercial.liveProposals().stream()
-                .filter(p -> roomIds.contains(text(p.get("roomId")))).toList();
+        if (roomIds.isEmpty()) return List.of();
+        return commercial.liveProposalsForRooms(roomIds);
     }
 
     private Map<String, Map<String, Object>> latestProposalsByRoom(List<Map<String, Object>> visibleRooms) {
