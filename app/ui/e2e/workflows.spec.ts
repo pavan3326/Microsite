@@ -373,4 +373,250 @@ test.describe('End-to-end Deal Studio & Deal Room business flows', () => {
     expect(presalesErrors.serverErrors).toEqual([]);
     await presalesContext.close();
   });
+
+  test('manages guest link lifecycle in Room Access (DS-SEL-01): extend, reissue, expire, and remove block Deal Room entry', async ({ browser }) => {
+    const suffix = Date.now().toString().slice(-5);
+    const guestName = `Elena Vance ${suffix}`;
+    const guestEmail = `elena.vance.${suffix}@ashcombe.example`;
+
+    const toRoomUrl = (rawLink: string): string => {
+      const parsed = new URL(rawLink, ROOM_URL);
+      return `${ROOM_URL}${parsed.pathname}${parsed.search}`;
+    };
+
+    const verifyLinkEntersRoom = async (rawLink: string, label: string): Promise<void> => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const page = await ctx.newPage();
+      const errors = attachErrorTracker(page);
+      await page.goto(toRoomUrl(rawLink), { waitUntil: 'domcontentloaded' });
+      await page.waitForURL(/\/home/, { timeout: 15_000 });
+      await waitForScreenReady(page, label);
+      await expect(page.locator('body')).toContainText('Ashcombe & Hale Private Bank');
+      expect(errors.pageErrors).toEqual([]);
+      expect(errors.serverErrors).toEqual([]);
+      await ctx.close();
+    };
+
+    const verifyLinkBlocked = async (rawLink: string): Promise<void> => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const page = await ctx.newPage();
+      const errors = attachErrorTracker(page);
+      await page.goto(toRoomUrl(rawLink), { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-testid="DR-INVITE__page"]')).toBeVisible();
+      await expect(page.locator('[data-testid="DR-INVITE__heading"]')).toContainText('You need a new link');
+      expect(page.url()).not.toContain('/home');
+      expect(errors.pageErrors).toEqual([]);
+      expect(errors.serverErrors).toEqual([]);
+      await ctx.close();
+    };
+
+    // 1. Salesperson signs into Room Access (DS-SEL-01) for ROOM-1001 and invites a new guest
+    const accessContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const accessPage = await accessContext.newPage();
+    const accessErrors = attachErrorTracker(accessPage);
+
+    await signInStudio(accessPage, 'SEL', '/sales/ds-sel-01?room=ROOM-1001');
+    await expect(accessPage.locator('[data-testid="DS-SEL-01__guests"]')).toBeVisible();
+
+    await accessPage.locator('[data-testid="DS-SEL-01__invite"]').click();
+    await accessPage.locator('[data-testid="DS-SEL-01__inv-name"]').fill(guestName);
+    await accessPage.locator('[data-testid="DS-SEL-01__inv-email"]').fill(guestEmail);
+    await accessPage.locator('[data-testid="DS-SEL-01__inv-role"]').click();
+    await accessPage.getByRole('option', { name: /Business evaluator/i }).click();
+    await accessPage.locator('[data-testid="DS-SEL-01__inv-next"]').click();
+    await expect(accessPage.locator('[data-testid="DS-SEL-01__inv-preview"]')).toBeVisible();
+    await accessPage.locator('[data-testid="DS-SEL-01__inv-send"]').click();
+
+    const issuedLinkInput = accessPage.locator('[data-testid="DS-SEL-01__link"]');
+    await expect(issuedLinkInput).toBeVisible();
+    const initialLink = await issuedLinkInput.inputValue();
+    expect(initialLink).toContain('token=');
+    await accessPage.locator('[data-testid="DS-SEL-01__link-done"]').click();
+
+    const guestRow = accessPage.locator('[data-testid="DS-SEL-01__guests"] tr.wc-dt__row', { hasText: guestName });
+    await expect(guestRow).toBeVisible();
+
+    const openGuestAction = async (actionLabel: string): Promise<void> => {
+      await guestRow.locator('button[aria-haspopup="menu"]').click();
+      await accessPage.getByRole('menuitem', { name: actionLabel }).click();
+    };
+
+    // Verify initial link opens Deal Room
+    await verifyLinkEntersRoom(initialLink, 'DR-ROOM-01-initial-link');
+
+    // 2. Extend the guest's link and confirm the new expiry date is applied
+    const beforeExtendRowText = await guestRow.innerText();
+    await openGuestAction('Extend link');
+    await expect(accessPage.locator('[data-testid="DS-SEL-01__days-date"]')).toBeVisible();
+    await accessPage.getByRole('radio', { name: '30 days' }).click();
+    const extendResPromise = accessPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/guests/') && res.url().includes('/extend') && res.ok(),
+    );
+    await accessPage.locator('[data-testid="DS-SEL-01__days-save"]').click();
+    const extendRes = await extendResPromise;
+    const extendedGuest = (await extendRes.json()) as { linkExpiresOn: string };
+    expect(extendedGuest.linkExpiresOn).toBeTruthy();
+    await expect(accessPage.locator('[data-testid="DS-SEL-01__days-save"]')).toHaveCount(0);
+    await expect(guestRow).not.toHaveText(beforeExtendRowText);
+
+    // 3. Reissue the guest's link; confirm the old link is blocked and the new link opens Deal Room
+    await openGuestAction('Send a new link');
+    await expect(accessPage.locator('[data-testid="DS-SEL-01__days-date"]')).toBeVisible();
+    const reissueRes = accessPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/guests/') && res.url().includes('/reissue') && res.ok(),
+    );
+    await accessPage.locator('[data-testid="DS-SEL-01__days-save"]').click();
+    await reissueRes;
+
+    await expect(issuedLinkInput).toBeVisible();
+    const reissuedLink = await issuedLinkInput.inputValue();
+    expect(reissuedLink).toContain('token=');
+    expect(reissuedLink).not.toBe(initialLink);
+    await accessPage.locator('[data-testid="DS-SEL-01__link-done"]').click();
+
+    await verifyLinkBlocked(initialLink);
+    await verifyLinkEntersRoom(reissuedLink, 'DR-ROOM-01-reissued-link');
+
+    // 4. Expire (end) the guest's link now and confirm the reissued link can no longer enter Deal Room
+    await openGuestAction('End link now');
+    const expireRes = accessPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/guests/') && res.url().includes('/expire') && res.ok(),
+    );
+    await accessPage.getByRole('button', { name: 'End link' }).click();
+    await expireRes;
+    await expect(guestRow).toContainText('Ended');
+
+    await verifyLinkBlocked(reissuedLink);
+
+    // 5. Remove the guest from the room and confirm status updates to Removed and link stays blocked
+    await openGuestAction('Remove from room');
+    const removeRes = accessPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/guests/') && res.url().includes('/actions/remove') && res.ok(),
+    );
+    await accessPage.getByRole('button', { name: 'Remove' }).click();
+    await removeRes;
+    await expect(guestRow).toContainText('Removed');
+
+    await verifyLinkBlocked(reissuedLink);
+
+    expect(accessErrors.pageErrors).toEqual([]);
+    expect(accessErrors.serverErrors).toEqual([]);
+    await accessContext.close();
+  });
+
+  test('answers a live guest question and ticks an Intellect-owned Mutual Action Plan step in Room Access (DS-SEL-01)', async ({ browser }) => {
+    const suffix = Date.now().toString().slice(-5);
+    const questionText = `Does UK hosting support customer-managed encryption keys (${suffix})?`;
+    const answerText = `Yes, UK London hosting supports customer-managed HSM keys (${suffix}).`;
+
+    // 1. Guest enters Deal Room and submits a new question on DR-ROOM-09
+    const guestContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const guestPage = await guestContext.newPage();
+    const guestErrors = attachErrorTracker(guestPage);
+
+    await guestPage.goto(`${ROOM_URL}/invite?token=demo-invite-harriet`, { waitUntil: 'domcontentloaded' });
+    await guestPage.waitForURL(/\/home/, { timeout: 15_000 });
+    await waitForScreenReady(guestPage, 'DR-ROOM-01-harriet');
+
+    await guestPage.goto(`${ROOM_URL}/conversation/dr-room-09`, { waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(guestPage, 'DR-ROOM-09');
+    await expect(guestPage.locator('[data-testid="DR-ROOM-09__ask"]')).toBeVisible();
+
+    await guestPage.locator('[data-testid="DR-ROOM-09__topic"]').getByRole('radio', { name: /Technical/i }).click();
+    await guestPage.locator('[data-testid="DR-ROOM-09__text"]').fill(questionText);
+    const askRes = guestPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/questions') && res.ok(),
+    );
+    await guestPage.locator('[data-testid="DR-ROOM-09__send"]').click();
+    await askRes;
+
+    const guestQuestionItem = guestPage.locator('[data-testid="DR-ROOM-09__list"] li.dr-qa__item', { hasText: questionText });
+    await expect(guestQuestionItem).toBeVisible();
+    await expect(guestQuestionItem).toHaveAttribute('data-status', 'waiting');
+
+    // 2. Salesperson opens DS-SEL-01 Questions tab, answers the guest's question, and confirms it moves to Answered
+    const studioContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const studioPage = await studioContext.newPage();
+    const studioErrors = attachErrorTracker(studioPage);
+
+    await signInStudio(studioPage, 'SEL', '/sales/ds-sel-01?room=ROOM-1001');
+    await studioPage.getByRole('tab', { name: /Questions/i }).click();
+
+    const waitingCard = studioPage.locator('li.ds-ra__q:not(.ds-ra__q--done)', { hasText: questionText });
+    await expect(waitingCard).toBeVisible();
+    await waitingCard.locator('textarea').fill(answerText);
+
+    const answerRes = studioPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/questions/') && res.url().includes('/answer') && res.ok(),
+    );
+    await waitingCard.getByRole('button', { name: 'Send answer' }).click();
+    await answerRes;
+
+    const answeredCard = studioPage.locator('li.ds-ra__q--done', { hasText: questionText });
+    await expect(answeredCard).toBeVisible();
+    await expect(answeredCard).toContainText(answerText);
+
+    // 3. Guest reloads DR-ROOM-09 and sees the published answer
+    await guestPage.reload({ waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(guestPage, 'DR-ROOM-09-answered');
+    const answeredGuestItem = guestPage.locator('[data-testid="DR-ROOM-09__list"] li.dr-qa__item', { hasText: questionText });
+    await expect(answeredGuestItem).toHaveAttribute('data-status', 'answered');
+    await expect(answeredGuestItem).toContainText(answerText);
+
+    // 4. Salesperson switches to the Plan tab in DS-SEL-01 and ticks an Intellect-owned Mutual Action Plan step (S7)
+    await studioPage.getByRole('tab', { name: /^Plan/i }).click();
+    await expect(studioPage.locator('[data-testid="DS-SEL-01__plan"]')).toBeVisible();
+
+    // Bank-owned open step cannot be ticked by Intellect
+    const bankStep = studioPage.locator('[data-testid="DS-SEL-01__step-S4"]');
+    await expect(bankStep).toContainText('The bank ticks this one.');
+    await expect(studioPage.locator('[data-testid="DS-SEL-01__tick-S4"]')).toHaveCount(0);
+
+    const intellectStep = studioPage.locator('[data-testid="DS-SEL-01__step-S7"]');
+    const tickBtn = studioPage.locator('[data-testid="DS-SEL-01__tick-S7"]');
+    await expect(intellectStep).toBeVisible();
+    await expect(tickBtn).toBeVisible();
+
+    // Ensure clean starting state in case S7 was left done from an earlier run
+    if ((await tickBtn.innerText()).trim() === 'Reopen') {
+      const resetRes = studioPage.waitForResponse(
+        (res) => res.request().method() === 'POST' && res.url().includes('/plan/steps/S7/actions/reopen') && res.ok(),
+      );
+      await tickBtn.click();
+      await resetRes;
+      await expect(tickBtn).toContainText('Mark done');
+    }
+
+    // Tick S7 as done
+    const markDoneRes = studioPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/plan/steps/S7/actions/complete') && res.ok(),
+    );
+    await tickBtn.click();
+    await markDoneRes;
+    await expect(intellectStep).toHaveClass(/is-done/);
+    await expect(tickBtn).toContainText('Reopen');
+
+    // 5. Guest opens Mutual Action Plan (DR-ROOM-10) and sees S7 marked Done
+    await guestPage.goto(`${ROOM_URL}/conversation/dr-room-10`, { waitUntil: 'domcontentloaded' });
+    await waitForScreenReady(guestPage, 'DR-ROOM-10');
+    const guestStepS7 = guestPage.locator('[data-testid="DR-ROOM-10__step-S7"]');
+    await expect(guestStepS7).toHaveClass(/is-done/);
+    await expect(guestStepS7).toContainText('Done');
+
+    // 6. Reopen S7 in DS-SEL-01 so the seeded plan returns to its original state
+    const reopenRes = studioPage.waitForResponse(
+      (res) => res.request().method() === 'POST' && res.url().includes('/plan/steps/S7/actions/reopen') && res.ok(),
+    );
+    await tickBtn.click();
+    await reopenRes;
+    await expect(intellectStep).not.toHaveClass(/is-done/);
+    await expect(tickBtn).toContainText('Mark done');
+
+    expect(studioErrors.pageErrors).toEqual([]);
+    expect(studioErrors.serverErrors).toEqual([]);
+    expect(guestErrors.pageErrors).toEqual([]);
+    expect(guestErrors.serverErrors).toEqual([]);
+    await studioContext.close();
+    await guestContext.close();
+  });
 });
