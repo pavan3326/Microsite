@@ -628,6 +628,7 @@ class S3DocumentObjectStorageTest {
     static final class MockS3Server implements AutoCloseable {
         final HttpServer server;
         final Map<String, byte[]> objects = new ConcurrentHashMap<>();
+        final Map<String, Instant> objectLastModified = new ConcurrentHashMap<>();
         final Map<String, Map<Integer, byte[]>> multipartParts = new ConcurrentHashMap<>();
         final Map<String, String> multipartPaths = new ConcurrentHashMap<>();
         final List<String> initiatedUploads = Collections.synchronizedList(new ArrayList<>());
@@ -635,6 +636,7 @@ class S3DocumentObjectStorageTest {
         final List<String> abortedUploads = Collections.synchronizedList(new ArrayList<>());
         final Map<String, Integer> uploadedPartCounts = new ConcurrentHashMap<>();
         final Map<String, AtomicInteger> requestCounts = new ConcurrentHashMap<>();
+        final AtomicInteger listRequestCount = new AtomicInteger();
         final Map<Integer, AtomicInteger> partAttempts = new ConcurrentHashMap<>();
         final Map<String, Queue<ScriptedResponse>> methodOverrides = new ConcurrentHashMap<>();
         final Map<Integer, Queue<ScriptedResponse>> partOverrides = new ConcurrentHashMap<>();
@@ -653,6 +655,10 @@ class S3DocumentObjectStorageTest {
             server.setExecutor(Executors.newCachedThreadPool());
             server.createContext("/", this::handle);
             server.start();
+        }
+
+        void setLastModified(String path, Instant lastModified) {
+            objectLastModified.put(path, lastModified);
         }
 
         void enqueueOverride(String method, ScriptedResponse response) {
@@ -754,6 +760,7 @@ class S3DocumentObjectStorageTest {
                         }
                     }
                     objects.put(objPath, assembled.toByteArray());
+                    objectLastModified.put(objPath, Instant.now());
                     completedUploads.add(uploadId);
                     send(ex, 200, "application/xml",
                             "<CompleteMultipartUploadResult><ETag>\"complete-" + uploadId + "\"</ETag></CompleteMultipartUploadResult>");
@@ -781,6 +788,7 @@ class S3DocumentObjectStorageTest {
                         }
                     }
                     objects.put(path, reqBody);
+                    objectLastModified.put(path, Instant.now());
                     ex.getResponseHeaders().add("ETag", "\"single-" + actualSha.substring(0, 8) + "\"");
                     ex.sendResponseHeaders(200, -1);
                     ex.close();
@@ -788,6 +796,7 @@ class S3DocumentObjectStorageTest {
                 }
 
                 if ("GET".equals(method) && query.contains("list-type=2")) {
+                    listRequestCount.incrementAndGet();
                     String prefix = java.net.URLDecoder.decode(queryParam(query, "prefix"), StandardCharsets.UTF_8);
                     String token = java.net.URLDecoder.decode(queryParam(query, "continuation-token"), StandardCharsets.UTF_8);
                     String bucketPrefix = path.endsWith("/") ? path : path + "/";
@@ -810,9 +819,12 @@ class S3DocumentObjectStorageTest {
                     }
                     for (int i = start; i < end; i++) {
                         Map.Entry<String, byte[]> item = matching.get(i);
+                        Instant modified = objectLastModified.getOrDefault(bucketPrefix + item.getKey(),
+                                Instant.parse("2026-12-11T09:00:00Z"));
                         xml.append("<Contents><Key>").append(item.getKey())
                                 .append("</Key><Size>").append(item.getValue().length)
-                                .append("</Size><LastModified>2026-12-11T09:00:00Z</LastModified></Contents>");
+                                .append("</Size><LastModified>").append(modified.toString())
+                                .append("</LastModified></Contents>");
                     }
                     xml.append("</ListBucketResult>");
                     send(ex, 200, "application/xml", xml.toString());
@@ -870,6 +882,7 @@ class S3DocumentObjectStorageTest {
                         }
                     }
                     objects.remove(path);
+                    objectLastModified.remove(path);
                     ex.sendResponseHeaders(204, -1);
                     ex.close();
                     return;

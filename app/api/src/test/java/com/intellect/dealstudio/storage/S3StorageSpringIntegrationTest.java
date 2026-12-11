@@ -12,9 +12,15 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Map;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -23,6 +29,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -32,18 +40,16 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.artifacts.OfflineArtifactService;
 import com.intellect.dealstudio.health.HealthController;
 import com.intellect.dealstudio.iam.AuthProvider;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.iam.CallerService;
+import com.intellect.dealstudio.jobs.StorageOrphanReconciliationJob;
 import com.intellect.dealstudio.pursuit.PursuitDao;
 import com.intellect.dealstudio.pursuit.PursuitService;
 import com.intellect.dealstudio.room.RoomSellerService;
 import com.intellect.dealstudio.room.RoomService;
-import org.flywaydb.core.Flyway;
-import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import java.time.Clock;
 
 /**
  * End-to-end Spring integration test verifying {@code dealstudio.storage.mode=s3} wires
@@ -85,19 +91,24 @@ class S3StorageSpringIntegrationTest {
         registry.add("dealstudio.storage.s3.secret-key", () -> "test-oci-secret");
         // Small part size in test so a 48 KB PDF exercises streaming multipart upload across 6 parts.
         registry.add("dealstudio.storage.s3.part-size-bytes", () -> "8192");
+        registry.add("dealstudio.storage.orphan-grace-minutes", () -> "60");
+        registry.add("dealstudio.jobs.enabled", () -> "false");
     }
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired PursuitService pursuit;
     @Autowired PursuitDao pursuitDao;
+    @Autowired OfflineArtifactService offlineArtifacts;
     @Autowired RoomSellerService sellerRoom;
     @Autowired RoomService roomService;
     @Autowired CallerService callers;
     @Autowired DocumentObjectStorage objectStorage;
+    @Autowired StorageOrphanReconciliationJob reconciliationJob;
     @Autowired JdbcClient jdbc;
     @Autowired Flyway flyway;
     @Autowired AuthProvider authProvider;
+    @Autowired Clock clock;
 
     @Test
     void readinessEndpointChecksS3BucketAccessAndReports403AndUnreachable() throws Exception {
@@ -250,6 +261,144 @@ class S3StorageSpringIntegrationTest {
                 .contains("Helvetia_Proposal.pdf");
         assertThat(streamed.getResponse().getContentLengthLong()).isEqualTo(payload.length);
         assertThat(sha256Hex(streamed.getResponse().getContentAsByteArray())).isEqualTo(expectedSha);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void orphanReconciliationOverS3PreservesActiveAndRecentObjectsWhilePurgingStaleBlobs() throws Exception {
+        assertThat(objectStorage).isInstanceOf(S3DocumentObjectStorage.class);
+
+        final String bucketPrefix = "/intellect-dealstudio-prod/dealstudio/";
+        Caller sel = callers.load("sam.okafor");
+        Instant threeHoursAgo = clock.instant().minus(Duration.ofHours(3)).truncatedTo(ChronoUnit.MILLIS);
+        Instant tenMinutesAgo = clock.instant().minus(Duration.ofMinutes(10)).truncatedTo(ChronoUnit.MILLIS);
+
+        // 1. Upload an active Deal Room document referenced by DS_PUR_ROOM_DOC and age it beyond the 60-minute grace window.
+        Map<String, Object> room = pursuit.createRoom(sel, "s3-orphan-room-0001", Map.of(
+                "accountName", "Nordic Maritime Bank",
+                "websiteUrl", "https://nordicmaritime.example",
+                "templateId", "tpl-uk-private-wealth",
+                "engagementType", "new-logo",
+                "expiryDays", 30,
+                "primaryColor", "#1B365D",
+                "accentColor", "#C49A6C"));
+        String roomId = String.valueOf(room.get("id"));
+        String version = String.valueOf(room.get("version"));
+
+        byte[] activeRoomBytes = "Active S3 room proposal payload".getBytes(StandardCharsets.UTF_8);
+        Map<String, Object> updated = pursuit.addDocumentStream(
+                sel, roomId, version,
+                "Nordic Proposal", "submission", "Active S3 document",
+                "Nordic_Proposal.pdf", "application/pdf", false,
+                new ByteArrayInputStream(activeRoomBytes));
+        List<Map<String, Object>> docs = (List<Map<String, Object>>) updated.get("documents");
+        String activeDocId = String.valueOf(docs.get(0).get("id"));
+        String activeRoomKey = String.valueOf(pursuitDao.roomDocument(roomId, activeDocId).orElseThrow().get("storageKey"));
+        assertThat(s3Server.objects).containsKey(bucketPrefix + activeRoomKey);
+        s3Server.setLastModified(bucketPrefix + activeRoomKey, threeHoursAgo);
+
+        // 2. Plant two stale unreferenced room blobs and one recent unreferenced room blob (within grace window).
+        String staleRoomKey1 = "rooms/RM-S3-PURGED-1/DOC-901";
+        byte[] staleRoomBytes1 = "Stale S3 orphan blob 1".getBytes(StandardCharsets.UTF_8);
+        objectStorage.put(staleRoomKey1, new ByteArrayInputStream(staleRoomBytes1), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + staleRoomKey1, threeHoursAgo);
+
+        String staleRoomKey2 = "rooms/RM-S3-PURGED-2/DOC-902";
+        byte[] staleRoomBytes2 = "Stale S3 orphan blob 2".getBytes(StandardCharsets.UTF_8);
+        objectStorage.put(staleRoomKey2, new ByteArrayInputStream(staleRoomBytes2), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + staleRoomKey2, threeHoursAgo);
+
+        String recentRoomKey = "rooms/RM-S3-INFLIGHT/DOC-903";
+        byte[] recentRoomBytes = "Recent in-flight S3 upload".getBytes(StandardCharsets.UTF_8);
+        objectStorage.put(recentRoomKey, new ByteArrayInputStream(recentRoomBytes), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + recentRoomKey, tenMinutesAgo);
+
+        // 3. Exercise the offline/ prefix as well: one active (aged), one stale unreferenced, one recent unreferenced.
+        byte[] activeOfflineBytes = "Active S3 offline pricing model".getBytes(StandardCharsets.UTF_8);
+        Map<String, Object> activeArtifact = offlineArtifacts.upload(
+                sel, "BID", "BID-S3-ORPHAN-1", "PRICING", "Active S3 Pricing", null,
+                new MockMultipartFile("file", "Active_S3_Pricing.xlsx",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", activeOfflineBytes));
+        String activeOfflineKey = String.valueOf(activeArtifact.get("storageKey"));
+        s3Server.setLastModified(bucketPrefix + activeOfflineKey, threeHoursAgo);
+
+        String staleOfflineKey = "offline/handover/OPP-S3-999/ART-STALE-1.pdf";
+        byte[] staleOfflineBytes = "Stale S3 offline orphan".getBytes(StandardCharsets.UTF_8);
+        objectStorage.put(staleOfflineKey, new ByteArrayInputStream(staleOfflineBytes), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + staleOfflineKey, threeHoursAgo);
+
+        String recentOfflineKey = "offline/meeting/MTG-S3-999/ART-INFLIGHT-1.txt";
+        objectStorage.put(recentOfflineKey,
+                new ByteArrayInputStream("Recent S3 offline upload".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + recentOfflineKey, tenMinutesAgo);
+
+        // 4. Plant stale objects outside managed prefixes and outside the configured key-prefix to confirm isolation.
+        String unmanagedKey = "exports/reports/EXP-S3-1.pdf";
+        objectStorage.put(unmanagedKey,
+                new ByteArrayInputStream("Unmanaged export report".getBytes(StandardCharsets.UTF_8)), 1024 * 1024);
+        s3Server.setLastModified(bucketPrefix + unmanagedKey, threeHoursAgo);
+
+        String otherPrefixPath = "/intellect-dealstudio-prod/other-tenant/rooms/RM-OTHER/DOC-1";
+        s3Server.objects.put(otherPrefixPath, "Other tenant object".getBytes(StandardCharsets.UTF_8));
+        s3Server.setLastModified(otherPrefixPath, threeHoursAgo);
+
+        // 5. Force multi-page ListObjectsV2 pagination (page size 2) and run reconciliation.
+        int listCallsBefore = s3Server.listRequestCount.get();
+        StorageOrphanReconciliationJob.ReconciliationResult result;
+        s3Server.listPageSize = 2;
+        try {
+            result = reconciliationJob.reconcile();
+        } finally {
+            s3Server.listPageSize = 1000;
+        }
+
+        // Verify ListObjectsV2 paginated across multiple pages (rooms/ has >=4 keys -> >=2 pages, offline/ has >=3 keys -> >=2 pages).
+        assertThat(s3Server.listRequestCount.get() - listCallsBefore).isGreaterThanOrEqualTo(4);
+
+        // Verify only the 3 stale unreferenced blobs were purged, with key-prefix cleanly stripped.
+        long expectedReclaimed = staleRoomBytes1.length + staleRoomBytes2.length + staleOfflineBytes.length;
+        assertThat(result.purgedCount()).isEqualTo(3);
+        assertThat(result.reclaimedBytes()).isEqualTo(expectedReclaimed);
+        assertThat(result.activePreservedCount()).isGreaterThanOrEqualTo(2);
+        assertThat(result.recentPreservedCount()).isGreaterThanOrEqualTo(2);
+        assertThat(result.purgedKeys()).containsExactlyInAnyOrder(staleRoomKey1, staleRoomKey2, staleOfflineKey);
+
+        // Verify stale unreferenced blobs were deleted from the mock bucket.
+        assertThat(s3Server.objects)
+                .doesNotContainKey(bucketPrefix + staleRoomKey1)
+                .doesNotContainKey(bucketPrefix + staleRoomKey2)
+                .doesNotContainKey(bucketPrefix + staleOfflineKey);
+        assertThat(objectStorage.open(staleRoomKey1)).isEmpty();
+        assertThat(objectStorage.open(staleRoomKey2)).isEmpty();
+        assertThat(objectStorage.open(staleOfflineKey)).isEmpty();
+
+        // Verify active DS_PUR_ROOM_DOC and DS_OFFLINE_ARTIFACT blobs survived intact and stream exact bytes.
+        assertThat(s3Server.objects)
+                .containsKey(bucketPrefix + activeRoomKey)
+                .containsKey(bucketPrefix + activeOfflineKey);
+        try (DocumentObjectStorage.StoredStream stream = objectStorage.open(activeRoomKey).orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(activeRoomBytes);
+        }
+        try (DocumentObjectStorage.StoredStream stream = objectStorage.open(activeOfflineKey).orElseThrow()) {
+            assertThat(stream.content().readAllBytes()).isEqualTo(activeOfflineBytes);
+        }
+
+        // Verify recent in-flight objects, unmanaged prefix objects, and other-tenant objects were preserved.
+        assertThat(s3Server.objects)
+                .containsKey(bucketPrefix + recentRoomKey)
+                .containsKey(bucketPrefix + recentOfflineKey)
+                .containsKey(bucketPrefix + unmanagedKey)
+                .containsKey(otherPrefixPath);
+
+        // Verify audit trail recorded purge events for both prefixes.
+        Integer roomsAudit = jdbc.sql(
+                "SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'storage.orphans.purged' AND ENTITY_ID = 'rooms'")
+                .query(Integer.class).single();
+        Integer offlineAudit = jdbc.sql(
+                "SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'storage.orphans.purged' AND ENTITY_ID = 'offline'")
+                .query(Integer.class).single();
+        assertThat(roomsAudit).isGreaterThanOrEqualTo(1);
+        assertThat(offlineAudit).isGreaterThanOrEqualTo(1);
     }
 
     private String staffToken(String login) throws Exception {
