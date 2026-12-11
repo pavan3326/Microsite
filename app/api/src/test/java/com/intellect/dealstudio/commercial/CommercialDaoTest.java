@@ -524,6 +524,278 @@ class CommercialDaoTest {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void enforcesDistinctApprovedPriceBookLimitsAcrossProductLinesAndListGuidance() throws Exception {
+        String sel = bearer("sam.okafor");
+        String com = bearer("sofia.costa");
+        String buh = bearer("elena.duarte");
+        String fap = bearer("jordan.lee");
+        String cmo = bearer("nadia.rahman");
+
+        // Create a Corporate Liquidity room (iGTB / Corporate Liquidity -> PB-CORP-UK: 5% std, 10% BU, 15% exec, 30% margin floor)
+        Map<String, Object> corpRoom = read(mvc.perform(post("/api/ds/v1/pursuit/rooms")
+                .header("Authorization", sel)
+                .header("Idempotency-Key", "pb-limits-corp-room-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of(
+                        "accountName", "Caledonian Commercial Bank",
+                        "websiteUrl", "https://caledonian.example",
+                        "productLine", "iGTB / Corporate Liquidity",
+                        "templateId", "tpl-corporate-treasury",
+                        "engagementType", "new-logo",
+                        "expiryDays", 30,
+                        "primaryColor", "#14304B",
+                        "accentColor", "#B88A44"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+        String corpRoomId = String.valueOf(corpRoom.get("id"));
+
+        try {
+            // 1. Wealth proposal on RM-AH-2027 (PB-WEALTH-UK: 5 / 12 / 18 / 28, optional rate 18000)
+            Map<String, Object> wealthProp = read(mvc.perform(post("/api/ds/v1/commercial/proposals")
+                    .header("Authorization", com)
+                    .header("Idempotency-Key", "pb-limits-wealth-prop")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of(
+                            "roomId", "RM-AH-2027",
+                            "roomName", "Ashcombe & Hale Private Bank",
+                            "currency", "GBP",
+                            "features", List.of(
+                                    Map.of("id", "F-CORE", "name", "Core Wealth Platform", "kind", "platform", "weeks", 8, "price", 0),
+                                    Map.of("id", "O-SUIT", "name", "Suitability Engine", "kind", "optional", "weeks", 4, "price", 18000)),
+                            "infrastructure", Map.of(
+                                    "monthlyHosting", 5000,
+                                    "annualPlatform", 180000,
+                                    "implementationOnce", 60000,
+                                    "region", "UK South")))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+            String wealthPropId = String.valueOf(wealthProp.get("id"));
+
+            // 2. Corporate Liquidity proposal on corpRoomId (PB-CORP-UK: 5 / 10 / 15 / 30, optional rate 24000)
+            Map<String, Object> corpProp = read(mvc.perform(post("/api/ds/v1/commercial/proposals")
+                    .header("Authorization", com)
+                    .header("Idempotency-Key", "pb-limits-corp-prop")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of(
+                            "roomId", corpRoomId,
+                            "roomName", "Caledonian Commercial Bank",
+                            "currency", "GBP",
+                            "features", List.of(
+                                    Map.of("id", "F-LIQ", "name", "Liquidity Core", "kind", "platform", "weeks", 8, "price", 0),
+                                    Map.of("id", "O-SWEEP", "name", "Global Sweeping", "kind", "optional", "weeks", 4, "price", 24000)),
+                            "infrastructure", Map.of(
+                                    "monthlyHosting", 6000,
+                                    "annualPlatform", 240000,
+                                    "implementationOnce", 75000,
+                                    "region", "UK South")))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+            String corpPropId = String.valueOf(corpProp.get("id"));
+
+            // 3. List proposals returns applicable price-book discountGuidance at top-level (newest proposal = Corp) and per item
+            Map<String, Object> listed = read(mvc.perform(get("/api/ds/v1/commercial/proposals")
+                    .header("Authorization", com))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> topGuidance = (Map<String, Object>) listed.get("discountGuidance");
+            assertThat(((Number) topGuidance.get("standardLimitPct")).doubleValue()).isEqualTo(5.0);
+            assertThat(((Number) topGuidance.get("businessUnitLimitPct")).doubleValue()).isEqualTo(10.0);
+            assertThat(((Number) topGuidance.get("executiveLimitPct")).doubleValue()).isEqualTo(15.0);
+            assertThat(((Number) topGuidance.get("marginFloorPct")).doubleValue()).isEqualTo(30.0);
+
+            List<Map<String, Object>> listedItems = (List<Map<String, Object>>) listed.get("items");
+            Map<String, Object> listedWealth = listedItems.stream()
+                    .filter(p -> wealthPropId.equals(p.get("id"))).findFirst().orElseThrow();
+            Map<String, Object> wealthGuidance = (Map<String, Object>) listedWealth.get("discountGuidance");
+            assertThat(((Number) wealthGuidance.get("businessUnitLimitPct")).doubleValue()).isEqualTo(12.0);
+            assertThat(((Number) wealthGuidance.get("executiveLimitPct")).doubleValue()).isEqualTo(18.0);
+            assertThat(((Number) wealthGuidance.get("marginFloorPct")).doubleValue()).isEqualTo(28.0);
+
+            Map<String, Object> listedCorp = listedItems.stream()
+                    .filter(p -> corpPropId.equals(p.get("id"))).findFirst().orElseThrow();
+            Map<String, Object> corpGuidance = (Map<String, Object>) listedCorp.get("discountGuidance");
+            assertThat(((Number) corpGuidance.get("businessUnitLimitPct")).doubleValue()).isEqualTo(10.0);
+            assertThat(((Number) corpGuidance.get("executiveLimitPct")).doubleValue()).isEqualTo(15.0);
+            assertThat(((Number) corpGuidance.get("marginFloorPct")).doubleValue()).isEqualTo(30.0);
+
+            // 4. Executive ceiling: 16% is rejected for Corporate Liquidity (>15%) but accepted for Wealth (<=18%)
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"1\"")
+                    .header("Idempotency-Key", "pb-corp-16-fail")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 16, "reason", "Exceeds corp 15% executive ceiling"))))
+                    .andExpect(status().isUnprocessableEntity());
+
+            mvc.perform(put("/api/ds/v1/commercial/proposals/" + corpPropId)
+                    .header("Authorization", com)
+                    .header("If-Match", "\"1\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of(
+                            "validUntil", "2027-04-01",
+                            "discountPct", 16,
+                            "assumptions", List.of("Exceeds corp executive limit")))))
+                    .andExpect(status().isUnprocessableEntity());
+
+            Map<String, Object> wealth11 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + wealthPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"1\"")
+                    .header("Idempotency-Key", "pb-wealth-11-ok")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 11, "reason", "Within Wealth 12% BU authority"))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> wealthDisc = ((List<Map<String, Object>>) wealth11.get("discounts")).get(0);
+            assertThat(wealthDisc.get("approvalLevel")).isEqualTo("business-unit");
+
+            // BUH approves 11% on Wealth (<= 12% BU limit)
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + wealthPropId + "/discount-requests/" + wealthDisc.get("id") + "/actions/approve")
+                    .header("Authorization", buh)
+                    .header("If-Match", "\"2\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "Within Wealth BU limit."))))
+                    .andExpect(status().isOk());
+
+            // 5. BU limit: 11% on Corporate Liquidity (>10% BU limit) requires executive approval (BUH 403, FAP 200)
+            Map<String, Object> corp11 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"1\"")
+                    .header("Idempotency-Key", "pb-corp-11-exec")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 11, "reason", "Exceeds corp 10% BU threshold"))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> corpDisc1 = ((List<Map<String, Object>>) corp11.get("discounts")).get(0);
+            assertThat(corpDisc1.get("approvalLevel")).isEqualTo("executive");
+
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests/" + corpDisc1.get("id") + "/actions/approve")
+                    .header("Authorization", buh)
+                    .header("If-Match", "\"2\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "BUH cannot approve >10% for corp"))))
+                    .andExpect(status().isForbidden());
+
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests/" + corpDisc1.get("id") + "/actions/approve")
+                    .header("Authorization", fap)
+                    .header("If-Match", "\"2\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "Executive approval for corp liquidity."))))
+                    .andExpect(status().isOk());
+
+            // 6. Margin floor: 30% on Corporate Liquidity vs 28% on Wealth (at 32.5% margin & 10% discount -> 29.25%)
+            // Request 10% on Corporate Liquidity at 46.8% margin (BU level), then drop margin to 32.5% -> decideDiscount rejects 422
+            Map<String, Object> corp10 = read(mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"3\"")
+                    .header("Idempotency-Key", "pb-corp-10-bu")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 10, "reason", "Standard corp liquidity BU discount"))))
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> corpDisc2 = ((List<Map<String, Object>>) corp10.get("discounts")).get(1);
+            assertThat(corpDisc2.get("approvalLevel")).isEqualTo("business-unit");
+
+            jdbc.update("UPDATE DS_COM_PROPOSAL SET MARGIN_PCT = 32.5 WHERE PROPOSAL_ID = ?", corpPropId);
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests/" + corpDisc2.get("id") + "/actions/approve")
+                    .header("Authorization", buh)
+                    .header("If-Match", "\"4\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "Should breach 30% corp margin floor"))))
+                    .andExpect(status().isUnprocessableEntity());
+
+            // Reject the pending request so we can test update() and requestDiscount() margin floor enforcement
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests/" + corpDisc2.get("id") + "/actions/reject")
+                    .header("Authorization", buh)
+                    .header("If-Match", "\"4\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "Margin floor breached."))))
+                    .andExpect(status().isOk());
+
+            // requestDiscount at 10% on Corporate Liquidity with 32.5% margin fails 30% floor (29.25% < 30%)
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"5\"")
+                    .header("Idempotency-Key", "pb-corp-10-margin-fail")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 10, "reason", "Should breach 30% margin floor"))))
+                    .andExpect(status().isUnprocessableEntity());
+
+            // update() at 4% on Corporate Liquidity with 30.5% margin fails 30% floor (29.28% < 30%)
+            jdbc.update("UPDATE DS_COM_PROPOSAL SET MARGIN_PCT = 30.5 WHERE PROPOSAL_ID = ?", corpPropId);
+            mvc.perform(put("/api/ds/v1/commercial/proposals/" + corpPropId)
+                    .header("Authorization", com)
+                    .header("If-Match", "\"5\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of(
+                            "validUntil", "2027-04-01",
+                            "discountPct", 4,
+                            "assumptions", List.of("Should breach 30% corp floor")))))
+                    .andExpect(status().isUnprocessableEntity());
+
+            // Same 32.5% margin & 10% discount on Wealth succeeds (29.25% >= 28% Wealth margin floor)
+            jdbc.update("UPDATE DS_COM_PROPOSAL SET MARGIN_PCT = 32.5 WHERE PROPOSAL_ID = ?", wealthPropId);
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + wealthPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"3\"")
+                    .header("Idempotency-Key", "pb-wealth-10-margin-ok")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 10, "reason", "Within Wealth 28% margin floor"))))
+                    .andExpect(status().isCreated());
+
+            // 7. Unapproved price book edits (pending_buh_approval) do not take effect until BUH approves them
+            jdbc.update("UPDATE DS_COM_PROPOSAL SET MARGIN_PCT = 46.8 WHERE PROPOSAL_ID = ?", corpPropId);
+            mvc.perform(put("/api/ds/v1/commercial/price-books/PB-CORP-UK")
+                    .header("Authorization", cmo)
+                    .header("If-Match", "\"1\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of(
+                            "basePlatformAnnual", 240000,
+                            "optionalFeatureAnnual", 24000,
+                            "standardLimitPct", 4,
+                            "businessUnitLimitPct", 9,
+                            "executiveLimitPct", 14,
+                            "marginFloorPct", 31))))
+                    .andExpect(status().isOk());
+
+            // While PB-CORP-UK is pending_buh_approval, the unapproved 14% / 31% limits are not active
+            Map<String, Object> pendingList = read(mvc.perform(get("/api/ds/v1/commercial/proposals")
+                    .header("Authorization", com))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> pendingGuidance = (Map<String, Object>) pendingList.get("discountGuidance");
+            assertThat(((Number) pendingGuidance.get("executiveLimitPct")).doubleValue()).isNotEqualTo(14.0);
+
+            // Once BUH approves PB-CORP-UK (version 2 -> 3), the new 4 / 9 / 14 / 31 limits apply immediately
+            mvc.perform(post("/api/ds/v1/commercial/price-books/PB-CORP-UK/actions/approve-limits")
+                    .header("Authorization", buh)
+                    .header("If-Match", "\"2\"")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("note", "Approved tighter corp liquidity guardrails"))))
+                    .andExpect(status().isOk());
+
+            Map<String, Object> updatedList = read(mvc.perform(get("/api/ds/v1/commercial/proposals")
+                    .header("Authorization", com))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            Map<String, Object> updatedGuidance = (Map<String, Object>) updatedList.get("discountGuidance");
+            assertThat(((Number) updatedGuidance.get("standardLimitPct")).doubleValue()).isEqualTo(4.0);
+            assertThat(((Number) updatedGuidance.get("businessUnitLimitPct")).doubleValue()).isEqualTo(9.0);
+            assertThat(((Number) updatedGuidance.get("executiveLimitPct")).doubleValue()).isEqualTo(14.0);
+            assertThat(((Number) updatedGuidance.get("marginFloorPct")).doubleValue()).isEqualTo(31.0);
+
+            // 15% is now rejected for Corporate Liquidity (>14% approved ceiling)
+            mvc.perform(post("/api/ds/v1/commercial/proposals/" + corpPropId + "/discount-requests")
+                    .header("Authorization", com)
+                    .header("If-Match", "\"5\"")
+                    .header("Idempotency-Key", "pb-corp-15-after-tighten")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("discountPct", 15, "reason", "Exceeds new 14% corp ceiling"))))
+                    .andExpect(status().isUnprocessableEntity());
+        } finally {
+            jdbc.update("DELETE FROM DS_PUR_ROOM_GUARD WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_PUR_ROOM_VERSION WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_PUR_ROOM_GUEST WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_PUR_ROOM_SECTION WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_PUR_ROOM_DOC WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_PUR_ROOM WHERE ROOM_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_WF_TEAM WHERE RESOURCE_ID = ?", corpRoomId);
+            jdbc.update("DELETE FROM DS_WF_RESOURCE WHERE RESOURCE_ID = ?", corpRoomId);
+        }
+    }
+
     private String bearer(String login) throws Exception {
         String body = mvc.perform(post("/api/ds/v1/session/actions/demo-sign-in")
                 .contentType(MediaType.APPLICATION_JSON)

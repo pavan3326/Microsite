@@ -8,8 +8,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +34,22 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
  */
 @Service
 public class CommercialService {
-    private static final Map<String, Object> GUIDANCE = Map.of("standardLimitPct", 5, "businessUnitLimitPct", 12,
-            "executiveLimitPct", 18, "marginFloorPct", 28, "currency", "GBP");
+    static final DiscountLimits DEFAULT_LIMITS = new DiscountLimits(5, 12, 18, 28, "GBP");
+    private static final Set<String> PRODUCT_LINE_STOP_WORDS = Set.of("intellect", "emach", "ai", "and", "the", "of");
     private static final String EXECUTIVE_APPROVER_ROLE = "FAP";
+
+    record DiscountLimits(double standardLimitPct, double businessUnitLimitPct,
+                          double executiveLimitPct, double marginFloorPct, String currency) {
+        Map<String, Object> toGuidanceMap() {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("standardLimitPct", standardLimitPct);
+            out.put("businessUnitLimitPct", businessUnitLimitPct);
+            out.put("executiveLimitPct", executiveLimitPct);
+            out.put("marginFloorPct", marginFloorPct);
+            out.put("currency", currency);
+            return out;
+        }
+    }
 
     private final CommercialDao dao;
     private final WorkflowStore store;
@@ -100,8 +116,22 @@ public class CommercialService {
         if (roles.stream().noneMatch(Set.of("COM", "SEL", "BUH", "LEG", EXECUTIVE_APPROVER_ROLE)::contains)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "Your role cannot view these proposals.");
         }
-        return Map.of("items", dao.proposals().stream().filter(p -> visible(caller, p)).map(p -> withAccess(p, caller)).toList(),
-                "discountGuidance", GUIDANCE);
+        List<Map<String, Object>> approvedBooks = dao.approvedPriceBooks();
+        Map<String, String> productLineByRoom = roomProductLines();
+        List<Map<String, Object>> visibleProposals = dao.proposals().stream()
+                .filter(p -> visible(caller, p))
+                .toList();
+        List<Map<String, Object>> items = new ArrayList<>(visibleProposals.size());
+        DiscountLimits topGuidance = null;
+        for (Map<String, Object> proposal : visibleProposals) {
+            DiscountLimits limits = resolveLimits(proposal, productLineByRoom, approvedBooks);
+            if (topGuidance == null) topGuidance = limits;
+            items.add(withAccess(proposal, caller, limits));
+        }
+        if (topGuidance == null) {
+            topGuidance = approvedBooks.isEmpty() ? DEFAULT_LIMITS : toLimits(approvedBooks.getFirst());
+        }
+        return Map.of("items", items, "discountGuidance", topGuidance.toGuidanceMap());
     }
 
     @Transactional
@@ -127,7 +157,12 @@ public class CommercialService {
             }
             double featureTotal = features.stream().mapToDouble(f -> number(f.get("price"))).sum();
             List<Map<String, Object>> books = dao.priceBooks();
-            double expectedOptionalRate = books.isEmpty() ? 18000 : number(books.getFirst().get("optionalFeatureAnnual"));
+            String roomLine = roomProductLine(roomId);
+            Optional<Map<String, Object>> roomBook = matchPriceBook(roomLine, books);
+            double expectedOptionalRate = roomBook
+                    .map(b -> number(b.get("optionalFeatureAnnual")))
+                    .filter(v -> v > 0)
+                    .orElse(books.isEmpty() ? 18000 : number(books.getFirst().get("optionalFeatureAnnual")));
             boolean priceMismatch = features.stream().anyMatch(f ->
                     ("optional".equals(f.get("kind")) && number(f.get("price")) != expectedOptionalRate)
                     || ("platform".equals(f.get("kind")) && number(f.get("price")) != 0));
@@ -152,7 +187,9 @@ public class CommercialService {
             proposal.put("discounts", List.of()); proposal.put("redlines", List.of()); proposal.put("versions", List.of(version));
             dao.insertProposal(proposal, caller.login());
             dao.insertVersion(id, version);
+            DiscountLimits limits = resolveLimitsForLine(roomLine);
             proposal.put("access", access(caller));
+            proposal.put("discountGuidance", limits.toGuidanceMap());
             store.changed(caller, "commercial.proposal.created", "COMMERCIAL_PROPOSAL", id, Map.of("roomId", roomId));
             return proposal;
         });
@@ -169,18 +206,25 @@ public class CommercialService {
         if (blank(validUntil) || !(body.get("assumptions") instanceof List<?>) || !finite(body.get("discountPct"))) {
             fail(ErrorCode.VAL_REQ, "Complete validity, discount and assumptions.");
         }
-        if (discount < 0 || discount > 18) fail(ErrorCode.DISCOUNT_UNSAFE, "Discounts above 18% are not permitted. Escalate through the approval matrix.", "discountPct");
+        DiscountLimits limits = resolveLimits(row);
+        if (discount < 0 || discount > limits.executiveLimitPct()) {
+            fail(ErrorCode.DISCOUNT_UNSAFE, "Discounts above " + pct(limits.executiveLimitPct())
+                    + "% are not permitted. Escalate through the approval matrix.", "discountPct");
+        }
         List<Map<String, Object>> discounts = mapList(row.get("discounts"));
-        if (discount > 5 && discounts.stream().noneMatch(d -> "approved".equals(d.get("status")) && number(d.get("discountPct")) == discount)) {
-            fail(ErrorCode.VAL_REQ, "Discounts above 5% must be approved through the discount matrix before they can be applied.", "discountPct");
+        if (discount > limits.standardLimitPct()
+                && discounts.stream().noneMatch(d -> "approved".equals(d.get("status")) && number(d.get("discountPct")) == discount)) {
+            fail(ErrorCode.VAL_REQ, "Discounts above " + pct(limits.standardLimitPct())
+                    + "% must be approved through the discount matrix before they can be applied.", "discountPct");
         }
         if (discounts.stream().anyMatch(d -> "pending".equals(d.get("status"))) && discount != number(row.get("discountPct"))) {
             fail(ErrorCode.LINE_STATE, "Resolve the open discount request before changing the proposal price.");
         }
         List<Map<String, Object>> features = mapList(row.get("features"));
         Map<String, Object> infra = map(row.get("infrastructure"));
-        if (!preservesMargin(discount, number(row.get("marginPct")))) {
-            fail(ErrorCode.VAL_RANGE, "This discount would take the estimated margin below the 28% guardrail.", "discountPct");
+        if (!preservesMargin(discount, number(row.get("marginPct")), limits.marginFloorPct())) {
+            fail(ErrorCode.VAL_RANGE, "This discount would take the estimated margin below the "
+                    + pct(limits.marginFloorPct()) + "% guardrail.", "discountPct");
         }
         Map<String, Object> sums = totals(features, infra, discount);
         int currentVersion = integer(row.get("version"));
@@ -195,7 +239,7 @@ public class CommercialService {
         if (!dao.updateProposal(updated, currentVersion, caller.login())) stale();
         dao.insertVersion(id, nextVersionRow);
         store.changed(caller, "commercial.proposal.updated", "COMMERCIAL_PROPOSAL", id, Map.of("version", nextVersion));
-        return withAccess(updated, caller);
+        return withAccess(updated, caller, limits);
     }
 
     @Transactional
@@ -203,19 +247,24 @@ public class CommercialService {
         gate.require(caller, "DS-DSK-03"); gate.role(caller, "COM"); requiredKey(key);
         return store.idempotent(caller, key, "commercial.discount.request", Map.of("id", id, "body", body), () -> {
             Map<String, Object> row = lockProposal(id); gate.resource(caller, row); gate.version(ifMatch, row);
+            DiscountLimits limits = resolveLimits(row);
             double discount = number(body.get("discountPct"));
             String reason = text(body.get("reason"));
-            if (!finite(body.get("discountPct")) || discount <= 5 || discount > 18) {
-                fail(ErrorCode.DISCOUNT_UNSAFE, "Request a value above 5% and no greater than the 18% executive ceiling.", "discountPct");
+            if (!finite(body.get("discountPct")) || discount <= limits.standardLimitPct() || discount > limits.executiveLimitPct()) {
+                fail(ErrorCode.DISCOUNT_UNSAFE, "Request a value above " + pct(limits.standardLimitPct())
+                        + "% and no greater than the " + pct(limits.executiveLimitPct()) + "% executive ceiling.", "discountPct");
             }
             if (reason.trim().length() < 8) fail(ErrorCode.VAL_REQ, "Explain the commercial reason in at least eight characters.", "reason");
-            if (!preservesMargin(discount, number(row.get("marginPct")))) fail(ErrorCode.DISCOUNT_UNSAFE, "This discount would breach the 28% margin floor and cannot be requested.", "discountPct");
+            if (!preservesMargin(discount, number(row.get("marginPct")), limits.marginFloorPct())) {
+                fail(ErrorCode.DISCOUNT_UNSAFE, "This discount would breach the " + pct(limits.marginFloorPct())
+                        + "% margin floor and cannot be requested.", "discountPct");
+            }
             List<Map<String, Object>> discounts = new ArrayList<>(mapList(row.get("discounts")));
             if (discounts.stream().anyMatch(d -> "pending".equals(d.get("status")))) fail(ErrorCode.LINE_STATE, "There is already an open discount request.");
             Map<String, Object> request = new LinkedHashMap<>();
             request.put("id", "DISC-" + (discounts.size() + 1)); request.put("discountPct", discount);
             request.put("reason", reason.trim()); request.put("status", "pending"); request.put("submittedBy", caller.displayName());
-            request.put("submittedAt", clock.instant().toString()); request.put("approvalLevel", approvalLevel(discount));
+            request.put("submittedAt", clock.instant().toString()); request.put("approvalLevel", approvalLevel(discount, limits));
             discounts.add(request);
             int currentVersion = integer(row.get("version"));
             int nextVersion = currentVersion + 1;
@@ -225,7 +274,7 @@ public class CommercialService {
             updated.put("status", "awaiting-approval"); updated.put("discounts", discounts);
             store.changed(caller, "commercial.discount.requested", "COMMERCIAL_PROPOSAL", id,
                     Map.of("discountPct", discount, "requestId", request.get("id")));
-            return withAccess(updated, caller);
+            return withAccess(updated, caller, limits);
         });
     }
 
@@ -240,21 +289,30 @@ public class CommercialService {
         List<Map<String, Object>> discounts = new ArrayList<>(mapList(row.get("discounts")));
         Map<String, Object> target = discounts.stream().filter(d -> requestId.equals(d.get("id"))).findFirst().orElse(null);
         if (target == null || !"pending".equals(target.get("status"))) fail(ErrorCode.LINE_STATE, "Only a pending discount request can be decided.");
-        if ("approve".equals(decision) && "executive".equals(target.get("approvalLevel")) && !caller.roles().contains(EXECUTIVE_APPROVER_ROLE)) {
+        DiscountLimits limits = resolveLimits(row);
+        double requestedPct = number(target.get("discountPct"));
+        if ("approve".equals(decision) && requestedPct > limits.executiveLimitPct()) {
+            fail(ErrorCode.DISCOUNT_UNSAFE, "This discount exceeds the " + pct(limits.executiveLimitPct())
+                    + "% executive ceiling and cannot be approved.", "discountPct");
+        }
+        boolean requiresExecutive = "executive".equals(target.get("approvalLevel"))
+                || "executive".equals(approvalLevel(requestedPct, limits));
+        if ("approve".equals(decision) && requiresExecutive && !caller.roles().contains(EXECUTIVE_APPROVER_ROLE)) {
             throw new ApiException(ErrorCode.NO_PERMISSION, "This request exceeds business-unit authority and requires executive approval.");
         }
-        if ("approve".equals(decision) && !preservesMargin(number(target.get("discountPct")), number(row.get("marginPct")))) {
-            fail(ErrorCode.DISCOUNT_UNSAFE, "This discount would breach the 28% margin floor and cannot be approved.", "discountPct");
+        if ("approve".equals(decision) && !preservesMargin(requestedPct, number(row.get("marginPct")), limits.marginFloorPct())) {
+            fail(ErrorCode.DISCOUNT_UNSAFE, "This discount would breach the " + pct(limits.marginFloorPct())
+                    + "% margin floor and cannot be approved.", "discountPct");
         }
         Map<String, Object> decided = copy(target); decided.put("status", "approve".equals(decision) ? "approved" : "rejected");
         decided.put("decisionBy", caller.displayName()); decided.put("decisionAt", clock.instant().toString()); decided.put("decisionNote", note);
         discounts.replaceAll(d -> requestId.equals(d.get("id")) ? decided : d);
-        double approvedPct = "approve".equals(decision) ? number(target.get("discountPct")) : number(row.get("discountPct"));
+        double approvedPct = "approve".equals(decision) ? requestedPct : number(row.get("discountPct"));
         List<Map<String, Object>> features = mapList(row.get("features"));
         Map<String, Object> sums = totals(features, map(row.get("infrastructure")), approvedPct);
         int currentVersion = integer(row.get("version"));
         int nextVersion = currentVersion + 1;
-        String pctText = BigDecimal.valueOf(number(target.get("discountPct"))).stripTrailingZeros().toPlainString();
+        String pctText = pct(requestedPct);
         Map<String, Object> nextVersionRow = version(nextVersion, clock.instant(), caller.displayName(),
                 "Discount " + decision + " · " + pctText + "%", sums, approvedPct,
                 features, stringList(row.get("assumptions")), mapList(row.get("redlines")));
@@ -266,7 +324,7 @@ public class CommercialService {
         if (!dao.updateProposal(updated, currentVersion, caller.login())) stale();
         dao.insertVersion(id, nextVersionRow);
         store.changed(caller, "commercial.discount." + decision, "COMMERCIAL_PROPOSAL", id, Map.of("requestId", requestId));
-        return withAccess(updated, caller);
+        return withAccess(updated, caller, limits);
     }
 
     @Transactional
@@ -456,11 +514,113 @@ public class CommercialService {
     }
 
     private Map<String, Object> withAccess(Map<String, Object> row, Caller c) {
+        return withAccess(row, c, resolveLimits(row));
+    }
+
+    private Map<String, Object> withAccess(Map<String, Object> row, Caller c, DiscountLimits limits) {
         Map<String, Object> out = copy(row);
         Map<String, Object> access = access(c);
         out.put("access", access);
+        out.put("discountGuidance", limits.toGuidanceMap());
         if (!Boolean.TRUE.equals(access.get("viewMargin"))) out.remove("marginPct");
         return out;
+    }
+
+    private DiscountLimits resolveLimits(Map<String, Object> proposal) {
+        String line = text(proposal.get("productLine"));
+        if (blank(line)) {
+            line = roomProductLine(text(proposal.get("roomId")));
+        }
+        return resolveLimitsForLine(line);
+    }
+
+    private DiscountLimits resolveLimits(Map<String, Object> proposal,
+                                         Map<String, String> productLineByRoom,
+                                         List<Map<String, Object>> approvedBooks) {
+        String line = text(proposal.get("productLine"));
+        if (blank(line)) {
+            line = productLineByRoom.getOrDefault(text(proposal.get("roomId")), "");
+        }
+        return matchPriceBook(line, approvedBooks).map(CommercialService::toLimits).orElse(DEFAULT_LIMITS);
+    }
+
+    private DiscountLimits resolveLimitsForLine(String productLine) {
+        if (blank(productLine)) return DEFAULT_LIMITS;
+        Optional<Map<String, Object>> exact = dao.findApprovedPriceBook(productLine);
+        if (exact.isPresent()) return toLimits(exact.get());
+        return matchPriceBook(productLine, dao.approvedPriceBooks())
+                .map(CommercialService::toLimits)
+                .orElse(DEFAULT_LIMITS);
+    }
+
+    private String roomProductLine(String roomId) {
+        if (pursuit == null || blank(roomId)) return "";
+        return pursuit.roomBrand(roomId).map(PursuitDao.RoomBrand::productLine).orElse("");
+    }
+
+    private Map<String, String> roomProductLines() {
+        if (pursuit == null) return Map.of();
+        Map<String, String> byRoom = new LinkedHashMap<>();
+        for (Map<String, Object> room : pursuit.rooms()) {
+            String rid = text(room.get("id"));
+            String line = text(room.get("productLine"));
+            if (!blank(rid) && !blank(line)) byRoom.putIfAbsent(rid, line);
+        }
+        return byRoom;
+    }
+
+    static Optional<Map<String, Object>> matchPriceBook(String productLine, List<Map<String, Object>> books) {
+        if (blank(productLine) || books == null || books.isEmpty()) return Optional.empty();
+        String trimmed = productLine.trim();
+        for (Map<String, Object> book : books) {
+            if (trimmed.equalsIgnoreCase(text(book.get("productLine")).trim())) {
+                return Optional.of(book);
+            }
+        }
+        Set<String> targetTokens = productLineTokens(trimmed);
+        if (targetTokens.isEmpty()) return Optional.empty();
+        Map<String, Object> best = null;
+        int bestScore = 0;
+        for (Map<String, Object> book : books) {
+            Set<String> bookTokens = productLineTokens(text(book.get("productLine")));
+            int score = 0;
+            for (String token : targetTokens) {
+                if (bookTokens.contains(token)) score++;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = book;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private static Set<String> productLineTokens(String raw) {
+        if (blank(raw)) return Set.of();
+        Set<String> tokens = new LinkedHashSet<>();
+        for (String part : raw.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+            if (part.length() < 2 || PRODUCT_LINE_STOP_WORDS.contains(part)) continue;
+            tokens.add("gtb".equals(part) ? "igtb" : part);
+        }
+        return tokens;
+    }
+
+    private static DiscountLimits toLimits(Map<String, Object> book) {
+        if (book == null || book.isEmpty()) return DEFAULT_LIMITS;
+        double std = nonnegativeOrDefault(book.get("standardLimitPct"), DEFAULT_LIMITS.standardLimitPct());
+        double bu = nonnegativeOrDefault(book.get("businessUnitLimitPct"), DEFAULT_LIMITS.businessUnitLimitPct());
+        double exec = nonnegativeOrDefault(book.get("executiveLimitPct"), DEFAULT_LIMITS.executiveLimitPct());
+        double floor = nonnegativeOrDefault(book.get("marginFloorPct"), DEFAULT_LIMITS.marginFloorPct());
+        String currency = blank(text(book.get("currency"))) ? DEFAULT_LIMITS.currency() : text(book.get("currency"));
+        return new DiscountLimits(std, bu, exec, floor, currency);
+    }
+
+    private static double nonnegativeOrDefault(Object raw, double fallback) {
+        return finiteNonnegative(raw) ? number(raw) : fallback;
+    }
+
+    private static String pct(double value) {
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
     private static Map<String, Object> access(Caller c) {
@@ -498,8 +658,15 @@ public class CommercialService {
         return result;
     }
 
-    static String approvalLevel(double pct) { return pct <= 5 ? "within-guidance" : pct <= 12 ? "business-unit" : "executive"; }
-    static boolean preservesMargin(double discount, double margin) { return discount >= 0 && (1 - discount / 100) * margin >= 28; }
+    static String approvalLevel(double pct) { return approvalLevel(pct, DEFAULT_LIMITS); }
+    static String approvalLevel(double pct, DiscountLimits limits) {
+        return pct <= limits.standardLimitPct() ? "within-guidance"
+                : pct <= limits.businessUnitLimitPct() ? "business-unit" : "executive";
+    }
+    static boolean preservesMargin(double discount, double margin) { return preservesMargin(discount, margin, DEFAULT_LIMITS.marginFloorPct()); }
+    static boolean preservesMargin(double discount, double margin, double marginFloorPct) {
+        return discount >= 0 && (1 - discount / 100) * margin >= marginFloorPct;
+    }
     private static double round(double n) { return BigDecimal.valueOf(n).setScale(2, RoundingMode.HALF_UP).doubleValue(); }
     private static String lastSix(Instant i) { String value = Long.toString(i.toEpochMilli()); return value.substring(Math.max(0, value.length() - 6)); }
     private static void requiredKey(String key) { if (blank(key)) fail(ErrorCode.VAL_REQ, "An Idempotency-Key is required.", "Idempotency-Key"); }

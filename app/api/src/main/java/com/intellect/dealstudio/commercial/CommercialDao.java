@@ -48,6 +48,29 @@ public class CommercialDao {
                 .list();
     }
 
+    public List<Map<String, Object>> approvedPriceBooks() {
+        return jdbc.sql("""
+                SELECT * FROM DS_COM_PRICE_BOOK
+                 WHERE LIMITS_STATUS = 'approved'
+                 ORDER BY SORT_ORDER, BOOK_ID""")
+                .query((rs, n) -> priceBookRow(rs))
+                .list();
+    }
+
+    public Optional<Map<String, Object>> findApprovedPriceBook(String productLine) {
+        if (productLine == null || productLine.isBlank()) return Optional.empty();
+        return jdbc.sql("""
+                SELECT * FROM DS_COM_PRICE_BOOK
+                 WHERE LOWER(PRODUCT_LINE) = LOWER(:line)
+                   AND LIMITS_STATUS = 'approved'
+                 ORDER BY SORT_ORDER, BOOK_ID""")
+                .param("line", productLine.trim())
+                .query((rs, n) -> priceBookRow(rs))
+                .list()
+                .stream()
+                .findFirst();
+    }
+
     public Optional<Map<String, Object>> lockPriceBook(String bookId) {
         return jdbc.sql("SELECT * FROM DS_COM_PRICE_BOOK WHERE BOOK_ID = :id FOR UPDATE")
                 .param("id", bookId)
