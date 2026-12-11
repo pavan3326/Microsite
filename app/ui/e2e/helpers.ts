@@ -6,7 +6,7 @@ export const STUDIO_URL = (process.env['STUDIO_URL'] ?? 'http://127.0.0.1:5000')
 export const ROOM_URL = (process.env['ROOM_URL'] ?? 'http://127.0.0.1:4200').replace(/\/$/, '');
 
 const CONSOLE_ROUTES: Readonly<Record<string, string>> = {
-  C02: '/seller',
+  C02: '/sales',
   C03: '/deal-studio',
   C04: '/presales',
   C05: '/deal-desk',
@@ -14,7 +14,7 @@ const CONSOLE_ROUTES: Readonly<Record<string, string>> = {
   C07: '/sandbox',
   C08: '/knowledge',
   C09: '/enablement',
-  C10: '',
+  C10: '/partner',
   C11: '/admin',
 };
 
