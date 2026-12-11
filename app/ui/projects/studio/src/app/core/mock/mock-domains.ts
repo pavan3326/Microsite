@@ -15,6 +15,12 @@ export const DS_MOCK_DOMAINS: readonly MockDomain[] = [
   // follow the bids switch; these two prefixes carry the rest.
   // Configuration lists (`GET /lists/{code}`) follow the meetings switch: the stand-in serves the meeting lists only.
   { name: 'meetings', prefixes: ['/meetings', '/actions', '/lists'] },
+  // The seller's side of the deal room (`deal-room.yaml`, /deal-rooms): buying-team access, questions, our plan steps.
+  { name: 'rooms', prefixes: ['/deal-rooms'] },
+  // The knowledge library (`library.yaml`): answers, promotion of bid answers, proof.
+  { name: 'library', prefixes: ['/library'] },
+  // The admin area (`admin.yaml`): people and access, lists, product lines, owner groups.
+  { name: 'admin', prefixes: ['/admin'] },
 ];
 
 /** No aliases yet; one name may later switch on several area domains together. */

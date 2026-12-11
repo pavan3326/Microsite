@@ -37,7 +37,7 @@ const COLUMN_FIELD: Record<string, string | null> = {
             <dt>{{ 'workbench.grid.priced' | transloco }}</dt>
             @if (t().priced.cost.value !== null) {
               <dd class="wbg-tile__v">{{ money(t().priced.cost.value) }}</dd>
-              <dd class="wbg-tile__s">{{ 'workbench.grid.pricedSub' | transloco: { n: t().priced.days.lines, days: t().priced.days.value ?? 0 } }}</dd>
+              <dd class="wbg-tile__s">{{ (t().priced.days.lines === 1 ? 'workbench.grid.pricedSubOne' : 'workbench.grid.pricedSub') | transloco: { n: t().priced.days.lines, days: t().priced.days.value ?? 0 } }}</dd>
             } @else {
               <dd class="wbg-tile__v wbg-tile__v--none">{{ t().priced.days.lines ? ('workbench.grid.daysNeeded' | transloco) : ('workbench.grid.nothing' | transloco) }}</dd>
             }
@@ -55,7 +55,7 @@ const COLUMN_FIELD: Record<string, string | null> = {
             <dt>{{ 'workbench.grid.partner' | transloco }}</dt>
             @if (t().partner.value !== null) {
               <dd class="wbg-tile__v">{{ money(t().partner.value) }}</dd>
-              <dd class="wbg-tile__s">{{ 'workbench.grid.partnerSub' | transloco: { n: t().partner.lines } }}</dd>
+              <dd class="wbg-tile__s">{{ (t().partner.lines === 1 ? 'workbench.grid.partnerSubOne' : 'workbench.grid.partnerSub') | transloco: { n: t().partner.lines } }}</dd>
             } @else {
               <dd class="wbg-tile__v wbg-tile__v--none">{{ 'workbench.grid.nothing' | transloco }}</dd>
             }
@@ -194,9 +194,9 @@ export class WorkbenchGrid {
     const tr = (k: string, p?: Record<string, unknown>) => this.i18n.translate('workbench.grid.' + k, p);
     if (t.priced.days.missing === 1) out.push(tr('missingDaysOne'));
     else if (t.priced.days.missing > 1) out.push(tr('missingDays', { n: t.priced.days.missing }));
-    if (t.partner.missing) out.push(tr('missingPartner', { n: t.partner.missing }));
+    if (t.partner.missing) out.push(tr(t.partner.missing === 1 ? 'missingPartnerOne' : 'missingPartner', { n: t.partner.missing }));
     const hidden = t.priced.days.hidden + t.partner.hidden;
-    if (hidden) out.push(tr('hiddenNote', { n: hidden }));
+    if (hidden) out.push(tr(hidden === 1 ? 'hiddenNoteOne' : 'hiddenNote', { n: hidden }));
     return out;
   });
 

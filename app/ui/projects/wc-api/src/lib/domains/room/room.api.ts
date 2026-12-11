@@ -3,14 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { idempotencyKey, injectApiUrl, newIdempotencyKey, toHttpParams } from '../../common/api-base';
 import {
-  BrandProfile, BrandUpdate, CapabilityMap, DocumentDownload, DocumentRoom, FeatureBoard, InfrastructureChoices,
-  InfrastructurePlan, JourneyList, Plan, QuestionList, QuestionTopic, RequirementList, RequirementQuery, Room,
-  RoomProposal, RoomQuestion, RoomSandbox,
+  BrandProfile, BrandUpdate, CapabilityMap, DocumentDownload, DocumentRoom, FeatureBoard, GuestList, InfrastructureChoices, InfrastructurePlan, InviteDraft, InviteIssued, InvitePreview, JourneyList, Plan, QuestionList, QuestionTopic, RequirementList, RequirementQuery, Room, RoomGuest, RoomProposal, RoomQuestion, RoomSandbox, RoomSnapshot, SellerQuestion, SellerQuestionList, SellerRoomList,
 } from './room.models';
 
 const ifMatch = (version: number) => new HttpHeaders({ 'If-Match': `"${version}"` });
 
-/** `contracts/deal-room.yaml` (10 operations). Guests only; served by the in-browser stand-in until the Room API exists. */
+/** `contracts/deal-room.yaml`, the guest's ten room operations. Served by the stand-in, or by the Room API (app/api, package room) live. */
 @Injectable({ providedIn: 'root' })
 export class RoomApi {
   private readonly http = inject(HttpClient);
@@ -129,5 +127,85 @@ export class RoomApi {
   /** operationId launchRoomSandbox - POST /rooms/{roomId}/sandbox/actions/launch */
   launchSandbox(roomId: string, roleId: string): Observable<RoomSandbox> {
     return this.http.post<RoomSandbox>(this.room(roomId, 'sandbox/actions/launch'), { roleId });
+  }
+}
+
+/**
+ * The seller's side of a deal room (`contracts/deal-room.yaml`, /deal-rooms): buying-team access (DS-SEL-01), answering
+ * the room's questions (DR-ROOM-09), our side of the plan (DR-ROOM-10) and publishing a new version. Staff only.
+ */
+@Injectable({ providedIn: 'root' })
+export class RoomAccessApi {
+  private readonly http = inject(HttpClient);
+  private readonly url = injectApiUrl('deal-rooms');
+
+  private room(roomId: string, path = ''): string {
+    return this.url(`${encodeURIComponent(roomId)}${path ? `/${path}` : ''}`);
+  }
+
+  /** operationId listSellerRooms - GET /deal-rooms */
+  listRooms(): Observable<SellerRoomList> {
+    return this.http.get<SellerRoomList>(this.url());
+  }
+
+  /** operationId listRoomGuests - GET /deal-rooms/{roomId}/guests */
+  listGuests(roomId: string): Observable<GuestList> {
+    return this.http.get<GuestList>(this.room(roomId, 'guests'));
+  }
+
+  /** operationId previewRoomInvite - POST /deal-rooms/{roomId}/guests/actions/preview (no side effects) */
+  previewInvite(roomId: string, draft: InviteDraft): Observable<InvitePreview> {
+    return this.http.post<InvitePreview>(this.room(roomId, 'guests/actions/preview'), draft);
+  }
+
+  /** operationId inviteRoomGuest - POST /deal-rooms/{roomId}/guests (Idempotency-Key: one per press of Send) */
+  invite(roomId: string, draft: InviteDraft, key = newIdempotencyKey()): Observable<InviteIssued> {
+    return this.http.post<InviteIssued>(this.room(roomId, 'guests'), draft, { headers: idempotencyKey(key) });
+  }
+
+  /** operationId extendRoomGuest - POST .../guests/{guestId}/actions/extend */
+  extend(roomId: string, g: Pick<RoomGuest, 'id' | 'version'>, days: number): Observable<RoomGuest> {
+    return this.http.post<RoomGuest>(this.room(roomId, `guests/${g.id}/actions/extend`), { days }, { headers: ifMatch(g.version) });
+  }
+
+  /** operationId expireRoomGuest - POST .../guests/{guestId}/actions/expire */
+  expire(roomId: string, g: Pick<RoomGuest, 'id' | 'version'>): Observable<RoomGuest> {
+    return this.http.post<RoomGuest>(this.room(roomId, `guests/${g.id}/actions/expire`), {}, { headers: ifMatch(g.version) });
+  }
+
+  /** operationId reissueRoomGuest - POST .../guests/{guestId}/actions/reissue */
+  reissue(roomId: string, g: Pick<RoomGuest, 'id' | 'version'>, days: number): Observable<InviteIssued> {
+    return this.http.post<InviteIssued>(this.room(roomId, `guests/${g.id}/actions/reissue`), { days }, { headers: ifMatch(g.version) });
+  }
+
+  /** operationId removeRoomGuest - POST .../guests/{guestId}/actions/remove */
+  remove(roomId: string, g: Pick<RoomGuest, 'id' | 'version'>): Observable<RoomGuest> {
+    return this.http.post<RoomGuest>(this.room(roomId, `guests/${g.id}/actions/remove`), {}, { headers: ifMatch(g.version) });
+  }
+
+  /** operationId listSellerQuestions - GET /deal-rooms/{roomId}/questions */
+  listQuestions(roomId: string): Observable<SellerQuestionList> {
+    return this.http.get<SellerQuestionList>(this.room(roomId, 'questions'));
+  }
+
+  /** operationId answerRoomQuestion - POST .../questions/{questionId}/actions/answer */
+  answer(roomId: string, q: Pick<SellerQuestion, 'id' | 'version'>, text: string): Observable<SellerQuestion> {
+    return this.http.post<SellerQuestion>(this.room(roomId, `questions/${q.id}/actions/answer`), { text }, { headers: ifMatch(q.version) });
+  }
+
+  /** operationId getSellerPlan - GET /deal-rooms/{roomId}/plan */
+  getPlan(roomId: string): Observable<Plan> {
+    return this.http.get<Plan>(this.room(roomId, 'plan'));
+  }
+
+  /** operationId completeOurPlanStep / reopenOurPlanStep */
+  tickStep(roomId: string, stepId: string, done: boolean, planVersion: number): Observable<Plan> {
+    const verb = done ? 'complete' : 'reopen';
+    return this.http.post<Plan>(this.room(roomId, `plan/steps/${encodeURIComponent(stepId)}/actions/${verb}`), null, { headers: ifMatch(planVersion) });
+  }
+
+  /** operationId publishRoom - POST /deal-rooms/{roomId}/actions/publish */
+  publish(roomId: string): Observable<{ snapshot: RoomSnapshot }> {
+    return this.http.post<{ snapshot: RoomSnapshot }>(this.room(roomId, 'actions/publish'), {});
   }
 }

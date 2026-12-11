@@ -1,0 +1,1043 @@
+[
+ {
+  "step": "get-mapping-sbo",
+  "method": "GET",
+  "path": "/studio-ext/sandbox-mapping",
+  "login": "lucas.moreau",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "MAP-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Client Onboarding & Digital KYC",
+     "featureFlag": "wealth.onboarding.v2",
+     "demoPersona": "UK Private Banker + HNW Client",
+     "dataPack": "uk-hnw-synthetic-500",
+     "maxDays": 45,
+     "dailyCostCapGbp": 22,
+     "updatedBy": "Sandbox Owner",
+     "updatedAt": "2027-01-09T10:00:00Z"
+    },
+    {
+     "id": "MAP-2",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Automated Tax-Loss Harvesting",
+     "featureFlag": "wealth.cgt.harvesting",
+     "demoPersona": "Discretionary Portfolio Manager",
+     "dataPack": "uk-portfolios-multi-ccy",
+     "maxDays": 30,
+     "dailyCostCapGbp": 28,
+     "updatedBy": "Sandbox Owner",
+     "updatedAt": "2027-01-09T10:30:00Z"
+    }
+   ],
+   "access": {
+    "edit": true
+   }
+  }
+ },
+ {
+  "step": "get-mapping-ops",
+  "method": "GET",
+  "path": "/studio-ext/sandbox-mapping",
+  "login": "ivan.kowalski",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "MAP-1",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Client Onboarding & Digital KYC",
+     "featureFlag": "wealth.onboarding.v2",
+     "demoPersona": "UK Private Banker + HNW Client",
+     "dataPack": "uk-hnw-synthetic-500",
+     "maxDays": 45,
+     "dailyCostCapGbp": 22,
+     "updatedBy": "Sandbox Owner",
+     "updatedAt": "2027-01-09T10:00:00Z"
+    },
+    {
+     "id": "MAP-2",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Automated Tax-Loss Harvesting",
+     "featureFlag": "wealth.cgt.harvesting",
+     "demoPersona": "Discretionary Portfolio Manager",
+     "dataPack": "uk-portfolios-multi-ccy",
+     "maxDays": 30,
+     "dailyCostCapGbp": 28,
+     "updatedBy": "Sandbox Owner",
+     "updatedAt": "2027-01-09T10:30:00Z"
+    }
+   ],
+   "access": {
+    "edit": false
+   }
+  }
+ },
+ {
+  "step": "get-devkit-ops",
+  "method": "GET",
+  "path": "/studio-ext/developer-kit",
+  "login": "ivan.kowalski",
+  "status": 200,
+  "body": {
+   "keys": [
+    {
+     "id": "KEY-1",
+     "label": "Ashcombe Integration Eval",
+     "prefix": "sbx_live_84ac91ef02••••",
+     "scope": "sandbox:read sandbox:orders",
+     "status": "active",
+     "issuedBy": "Platform Ops",
+     "issuedAt": "2027-01-09T11:00:00Z",
+     "expiresAt": "2027-02-28"
+    }
+   ],
+   "collections": [
+    {
+     "name": "Wealth OpenAPI 3.1 Specification",
+     "format": "OpenAPI YAML",
+     "version": "R27.1"
+    },
+    {
+     "name": "Postman Evaluation Collection",
+     "format": "Postman v2.1",
+     "version": "R27.1"
+    },
+    {
+     "name": "TypeScript & Java Sandbox SDKs",
+     "format": "SDK Bundle",
+     "version": "2.4.0"
+    }
+   ],
+   "access": {
+    "issue": false
+   }
+  }
+ },
+ {
+  "step": "get-hub-enb",
+  "method": "GET",
+  "path": "/studio-ext/enablement/hub",
+  "login": "lena.varga",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PLB-1",
+     "version": 1,
+     "title": "UK Wealth Discovery Call Playbook",
+     "kind": "Playbook",
+     "productLine": "iGCB / Wealth",
+     "summary": "Lead with adviser onboarding speed, UK data residency in eu-west-2, and live sandbox proof within 48 hours.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T09:00:00Z"
+    },
+    {
+     "id": "PLB-2",
+     "version": 1,
+     "title": "Competing Against Legacy Core Suites",
+     "kind": "Battle Card",
+     "productLine": "iGCB / Wealth",
+     "summary": "Highlight modular eMACH.ai deployment without rip-and-replace and transparent 18-week migration milestones.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "access": {
+    "publish": true
+   }
+  }
+ },
+ {
+  "step": "get-hub-sel",
+  "method": "GET",
+  "path": "/studio-ext/enablement/hub",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PLB-1",
+     "version": 1,
+     "title": "UK Wealth Discovery Call Playbook",
+     "kind": "Playbook",
+     "productLine": "iGCB / Wealth",
+     "summary": "Lead with adviser onboarding speed, UK data residency in eu-west-2, and live sandbox proof within 48 hours.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T09:00:00Z"
+    },
+    {
+     "id": "PLB-2",
+     "version": 1,
+     "title": "Competing Against Legacy Core Suites",
+     "kind": "Battle Card",
+     "productLine": "iGCB / Wealth",
+     "summary": "Highlight modular eMACH.ai deployment without rip-and-replace and transparent 18-week migration milestones.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "access": {
+    "publish": false
+   }
+  }
+ },
+ {
+  "step": "get-practice-enb",
+  "method": "GET",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "lena.varga",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PRC-1",
+     "scenario": "Private Bank CIO Security Deep-Dive",
+     "focus": "Residency & SOC 2 Objection Handling",
+     "prospectVisible": false,
+     "owner": "Sam Okafor",
+     "status": "active",
+     "createdAt": "2027-01-09T13:00:00Z"
+    }
+   ],
+   "access": {
+    "create": true
+   }
+  }
+ },
+ {
+  "step": "get-practice-sel",
+  "method": "GET",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PRC-1",
+     "scenario": "Private Bank CIO Security Deep-Dive",
+     "focus": "Residency & SOC 2 Objection Handling",
+     "prospectVisible": false,
+     "owner": "Sam Okafor",
+     "status": "active",
+     "createdAt": "2027-01-09T13:00:00Z"
+    }
+   ],
+   "access": {
+    "create": true
+   }
+  }
+ },
+ {
+  "step": "get-partner-par",
+  "method": "GET",
+  "path": "/studio-ext/partner/deals",
+  "login": "maya.fischer",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PTR-1",
+     "version": 1,
+     "bankName": "Caledonian Private Wealth",
+     "partnerName": "Accenture UK FS",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 620000,
+     "status": "pending_approval",
+     "coBrandedRoom": "Pending approval",
+     "registeredAt": "2027-01-10T11:30:00Z"
+    }
+   ],
+   "access": {
+    "register": true,
+    "approve": false
+   }
+  }
+ },
+ {
+  "step": "get-partner-sel",
+  "method": "GET",
+  "path": "/studio-ext/partner/deals",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PTR-1",
+     "version": 1,
+     "bankName": "Caledonian Private Wealth",
+     "partnerName": "Accenture UK FS",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 620000,
+     "status": "pending_approval",
+     "coBrandedRoom": "Pending approval",
+     "registeredAt": "2027-01-10T11:30:00Z"
+    }
+   ],
+   "access": {
+    "register": false,
+    "approve": true
+   }
+  }
+ },
+ {
+  "step": "update-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-1",
+  "login": "lucas.moreau",
+  "status": 200,
+  "body": {
+   "id": "MAP-1",
+   "version": 2,
+   "productLine": "iGCB / Wealth",
+   "featureName": "Client Onboarding & Digital KYC",
+   "featureFlag": "wealth.onboarding.v3",
+   "demoPersona": "UK Adviser",
+   "dataPack": "uk-hnw-synthetic-900",
+   "maxDays": 90,
+   "dailyCostCapGbp": 5,
+   "updatedBy": "Lucas Moreau",
+   "updatedAt": "2026-12-09T18:19:45.117084800Z"
+  }
+ },
+ {
+  "step": "issue-key-ops-refused",
+  "method": "POST",
+  "path": "/studio-ext/developer-kit/keys",
+  "login": "ivan.kowalski",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/studio-ext/developer-kit/keys",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "add-playbook",
+  "method": "POST",
+  "path": "/studio-ext/enablement/hub",
+  "login": "lena.varga",
+  "status": 201,
+  "body": {
+   "id": "PLB-3",
+   "version": 1,
+   "title": "Islamic Wealth Objections",
+   "kind": "Playbook",
+   "productLine": "iGCB / Wealth",
+   "summary": "Lead with the Shariah board workflow.",
+   "publishedBy": "Lena Varga",
+   "publishedAt": "2026-12-09T18:19:45.173074200Z"
+  }
+ },
+ {
+  "step": "add-playbook-defaults",
+  "method": "POST",
+  "path": "/studio-ext/enablement/hub",
+  "login": "lena.varga",
+  "status": 201,
+  "body": {
+   "id": "PLB-4",
+   "version": 1,
+   "title": "Second card",
+   "kind": "Battle Card",
+   "productLine": "iGCB / Wealth",
+   "summary": "Defaults for kind and line.",
+   "publishedBy": "Lena Varga",
+   "publishedAt": "2026-12-09T18:19:45.185056800Z"
+  }
+ },
+ {
+  "step": "create-practice-sel",
+  "method": "POST",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "sam.okafor",
+  "status": 201,
+  "body": {
+   "id": "PRC-2",
+   "scenario": "UK Wealth Discovery Dry Run",
+   "focus": "Pricing objections",
+   "prospectVisible": false,
+   "owner": "Sam Okafor",
+   "status": "active",
+   "createdAt": "2026-12-09T18:19:45.198992800Z"
+  }
+ },
+ {
+  "step": "create-practice-enb",
+  "method": "POST",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "lena.varga",
+  "status": 201,
+  "body": {
+   "id": "PRC-3",
+   "scenario": "CIO walk-through",
+   "focus": "Discovery & Objection Handling",
+   "prospectVisible": false,
+   "owner": "Lena Varga",
+   "status": "active",
+   "createdAt": "2026-12-09T18:19:45.210899200Z"
+  }
+ },
+ {
+  "step": "register-deal",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals",
+  "login": "maya.fischer",
+  "status": 201,
+  "body": {
+   "id": "PTR-2",
+   "version": 1,
+   "bankName": "Northgate Private Bank",
+   "partnerName": "Maya Fischer",
+   "productLine": "iGCB / Wealth",
+   "estimatedValueGbp": 50000,
+   "status": "pending_approval",
+   "coBrandedRoom": "Pending approval",
+   "registeredAt": "2026-12-09T18:19:45.221192700Z"
+  }
+ },
+ {
+  "step": "register-deal-full",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals",
+  "login": "maya.fischer",
+  "status": 201,
+  "body": {
+   "id": "PTR-3",
+   "version": 1,
+   "bankName": "Harbour Trust",
+   "partnerName": "Fischer Advisory",
+   "productLine": "eMACH Lending",
+   "estimatedValueGbp": 900000,
+   "status": "pending_approval",
+   "coBrandedRoom": "Pending approval",
+   "registeredAt": "2026-12-09T18:19:45.231882500Z"
+  }
+ },
+ {
+  "step": "approve-deal-new",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-2/actions/approve",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "id": "PTR-2",
+   "version": 2,
+   "bankName": "Northgate Private Bank",
+   "partnerName": "Maya Fischer",
+   "productLine": "iGCB / Wealth",
+   "estimatedValueGbp": 50000,
+   "status": "approved",
+   "coBrandedRoom": "RM-PTR-2",
+   "registeredAt": "2026-12-09T18:19:45.221192700Z",
+   "approvedBy": "Sam Okafor",
+   "approvedAt": "2026-12-09T18:19:45.249081800Z"
+  }
+ },
+ {
+  "step": "approve-deal-seed",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-1/actions/approve",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "id": "PTR-1",
+   "version": 2,
+   "bankName": "Caledonian Private Wealth",
+   "partnerName": "Accenture UK FS",
+   "productLine": "iGCB / Wealth",
+   "estimatedValueGbp": 620000,
+   "status": "approved",
+   "coBrandedRoom": "RM-PTR-1",
+   "registeredAt": "2027-01-10T11:30:00Z",
+   "approvedBy": "Sam Okafor",
+   "approvedAt": "2026-12-09T18:19:45.261542100Z"
+  }
+ },
+ {
+  "step": "stale-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-1",
+  "login": "lucas.moreau",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/studio-ext/sandbox-mapping/MAP-1",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "no-if-match-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-2",
+  "login": "lucas.moreau",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/studio-ext/sandbox-mapping/MAP-2",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-2",
+  "login": "lucas.moreau",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter the demo persona.",
+   "instance": "/api/ds/v1/studio-ext/sandbox-mapping/MAP-2",
+   "errors": [
+    {
+     "field": "demoPersona",
+     "code": "VAL-REQ"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-playbook",
+  "method": "POST",
+  "path": "/studio-ext/enablement/hub",
+  "login": "lena.varga",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter key talk track or competitive takeaway.",
+   "instance": "/api/ds/v1/studio-ext/enablement/hub",
+   "errors": [
+    {
+     "field": "summary",
+     "code": "VAL-REQ"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-practice",
+  "method": "POST",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "sam.okafor",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter the coaching scenario name.",
+   "instance": "/api/ds/v1/studio-ext/enablement/practice-rooms",
+   "errors": [
+    {
+     "field": "scenario",
+     "code": "VAL-REQ"
+    }
+   ]
+  }
+ },
+ {
+  "step": "bad-input-deal",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals",
+  "login": "maya.fischer",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter the prospective bank name.",
+   "instance": "/api/ds/v1/studio-ext/partner/deals",
+   "errors": [
+    {
+     "field": "bankName",
+     "code": "VAL-REQ"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-2",
+  "login": "ivan.kowalski",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/studio-ext/sandbox-mapping/MAP-2",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-playbook",
+  "method": "POST",
+  "path": "/studio-ext/enablement/hub",
+  "login": "sam.okafor",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/studio-ext/enablement/hub",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-register",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals",
+  "login": "sam.okafor",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/studio-ext/partner/deals",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-role-approve",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-3/actions/approve",
+  "login": "maya.fischer",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/studio-ext/partner/deals/PTR-3/actions/approve",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "wrong-screen-hub",
+  "method": "GET",
+  "path": "/studio-ext/enablement/hub",
+  "login": "maya.fischer",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/studio-ext/enablement/hub",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "step": "not-found-mapping",
+  "method": "PUT",
+  "path": "/studio-ext/sandbox-mapping/MAP-9",
+  "login": "lucas.moreau",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Sandbox mapping not found.",
+   "instance": "/api/ds/v1/studio-ext/sandbox-mapping/MAP-9",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "step": "not-found-approve",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-99/actions/approve",
+  "login": "sam.okafor",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Partner deal registration not found.",
+   "instance": "/api/ds/v1/studio-ext/partner/deals/PTR-99/actions/approve",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "step": "stale-approve",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-2/actions/approve",
+  "login": "sam.okafor",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/studio-ext/partner/deals/PTR-2/actions/approve",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "step": "reapprove",
+  "method": "POST",
+  "path": "/studio-ext/partner/deals/PTR-2/actions/approve",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "id": "PTR-2",
+   "version": 3,
+   "bankName": "Northgate Private Bank",
+   "partnerName": "Maya Fischer",
+   "productLine": "iGCB / Wealth",
+   "estimatedValueGbp": 50000,
+   "status": "approved",
+   "coBrandedRoom": "RM-PTR-2",
+   "registeredAt": "2026-12-09T18:19:45.221192700Z",
+   "approvedBy": "Sam Okafor",
+   "approvedAt": "2026-12-09T18:19:45.393225600Z"
+  }
+ },
+ {
+  "step": "after-mapping",
+  "method": "GET",
+  "path": "/studio-ext/sandbox-mapping",
+  "login": "lucas.moreau",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "MAP-1",
+     "version": 2,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Client Onboarding & Digital KYC",
+     "featureFlag": "wealth.onboarding.v3",
+     "demoPersona": "UK Adviser",
+     "dataPack": "uk-hnw-synthetic-900",
+     "maxDays": 90,
+     "dailyCostCapGbp": 5,
+     "updatedBy": "Lucas Moreau",
+     "updatedAt": "2026-12-09T18:19:45.117084800Z"
+    },
+    {
+     "id": "MAP-2",
+     "version": 1,
+     "productLine": "iGCB / Wealth",
+     "featureName": "Automated Tax-Loss Harvesting",
+     "featureFlag": "wealth.cgt.harvesting",
+     "demoPersona": "Discretionary Portfolio Manager",
+     "dataPack": "uk-portfolios-multi-ccy",
+     "maxDays": 30,
+     "dailyCostCapGbp": 28,
+     "updatedBy": "Sandbox Owner",
+     "updatedAt": "2027-01-09T10:30:00Z"
+    }
+   ],
+   "access": {
+    "edit": true
+   }
+  }
+ },
+ {
+  "step": "after-devkit",
+  "method": "GET",
+  "path": "/studio-ext/developer-kit",
+  "login": "ivan.kowalski",
+  "status": 200,
+  "body": {
+   "keys": [
+    {
+     "id": "KEY-1",
+     "label": "Ashcombe Integration Eval",
+     "prefix": "sbx_live_84ac91ef02••••",
+     "scope": "sandbox:read sandbox:orders",
+     "status": "active",
+     "issuedBy": "Platform Ops",
+     "issuedAt": "2027-01-09T11:00:00Z",
+     "expiresAt": "2027-02-28"
+    }
+   ],
+   "collections": [
+    {
+     "name": "Wealth OpenAPI 3.1 Specification",
+     "format": "OpenAPI YAML",
+     "version": "R27.1"
+    },
+    {
+     "name": "Postman Evaluation Collection",
+     "format": "Postman v2.1",
+     "version": "R27.1"
+    },
+    {
+     "name": "TypeScript & Java Sandbox SDKs",
+     "format": "SDK Bundle",
+     "version": "2.4.0"
+    }
+   ],
+   "access": {
+    "issue": false
+   }
+  }
+ },
+ {
+  "step": "after-hub",
+  "method": "GET",
+  "path": "/studio-ext/enablement/hub",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PLB-4",
+     "version": 1,
+     "title": "Second card",
+     "kind": "Battle Card",
+     "productLine": "iGCB / Wealth",
+     "summary": "Defaults for kind and line.",
+     "publishedBy": "Lena Varga",
+     "publishedAt": "2026-12-09T18:19:45.185056800Z"
+    },
+    {
+     "id": "PLB-3",
+     "version": 1,
+     "title": "Islamic Wealth Objections",
+     "kind": "Playbook",
+     "productLine": "iGCB / Wealth",
+     "summary": "Lead with the Shariah board workflow.",
+     "publishedBy": "Lena Varga",
+     "publishedAt": "2026-12-09T18:19:45.173074200Z"
+    },
+    {
+     "id": "PLB-1",
+     "version": 1,
+     "title": "UK Wealth Discovery Call Playbook",
+     "kind": "Playbook",
+     "productLine": "iGCB / Wealth",
+     "summary": "Lead with adviser onboarding speed, UK data residency in eu-west-2, and live sandbox proof within 48 hours.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T09:00:00Z"
+    },
+    {
+     "id": "PLB-2",
+     "version": 1,
+     "title": "Competing Against Legacy Core Suites",
+     "kind": "Battle Card",
+     "productLine": "iGCB / Wealth",
+     "summary": "Highlight modular eMACH.ai deployment without rip-and-replace and transparent 18-week migration milestones.",
+     "publishedBy": "Enablement Team",
+     "publishedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "access": {
+    "publish": false
+   }
+  }
+ },
+ {
+  "step": "after-practice",
+  "method": "GET",
+  "path": "/studio-ext/enablement/practice-rooms",
+  "login": "lena.varga",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PRC-3",
+     "scenario": "CIO walk-through",
+     "focus": "Discovery & Objection Handling",
+     "prospectVisible": false,
+     "owner": "Lena Varga",
+     "status": "active",
+     "createdAt": "2026-12-09T18:19:45.210899200Z"
+    },
+    {
+     "id": "PRC-2",
+     "scenario": "UK Wealth Discovery Dry Run",
+     "focus": "Pricing objections",
+     "prospectVisible": false,
+     "owner": "Sam Okafor",
+     "status": "active",
+     "createdAt": "2026-12-09T18:19:45.198992800Z"
+    },
+    {
+     "id": "PRC-1",
+     "scenario": "Private Bank CIO Security Deep-Dive",
+     "focus": "Residency & SOC 2 Objection Handling",
+     "prospectVisible": false,
+     "owner": "Sam Okafor",
+     "status": "active",
+     "createdAt": "2027-01-09T13:00:00Z"
+    }
+   ],
+   "access": {
+    "create": true
+   }
+  }
+ },
+ {
+  "step": "after-partner-par",
+  "method": "GET",
+  "path": "/studio-ext/partner/deals",
+  "login": "maya.fischer",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PTR-3",
+     "version": 1,
+     "bankName": "Harbour Trust",
+     "partnerName": "Fischer Advisory",
+     "productLine": "eMACH Lending",
+     "estimatedValueGbp": 900000,
+     "status": "pending_approval",
+     "coBrandedRoom": "Pending approval",
+     "registeredAt": "2026-12-09T18:19:45.231882500Z"
+    },
+    {
+     "id": "PTR-2",
+     "version": 3,
+     "bankName": "Northgate Private Bank",
+     "partnerName": "Maya Fischer",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 50000,
+     "status": "approved",
+     "coBrandedRoom": "RM-PTR-2",
+     "registeredAt": "2026-12-09T18:19:45.221192700Z",
+     "approvedBy": "Sam Okafor",
+     "approvedAt": "2026-12-09T18:19:45.393225600Z"
+    },
+    {
+     "id": "PTR-1",
+     "version": 2,
+     "bankName": "Caledonian Private Wealth",
+     "partnerName": "Accenture UK FS",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 620000,
+     "status": "approved",
+     "coBrandedRoom": "RM-PTR-1",
+     "registeredAt": "2027-01-10T11:30:00Z",
+     "approvedBy": "Sam Okafor",
+     "approvedAt": "2026-12-09T18:19:45.261542100Z"
+    }
+   ],
+   "access": {
+    "register": true,
+    "approve": false
+   }
+  }
+ },
+ {
+  "step": "after-partner-sel",
+  "method": "GET",
+  "path": "/studio-ext/partner/deals",
+  "login": "sam.okafor",
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "PTR-3",
+     "version": 1,
+     "bankName": "Harbour Trust",
+     "partnerName": "Fischer Advisory",
+     "productLine": "eMACH Lending",
+     "estimatedValueGbp": 900000,
+     "status": "pending_approval",
+     "coBrandedRoom": "Pending approval",
+     "registeredAt": "2026-12-09T18:19:45.231882500Z"
+    },
+    {
+     "id": "PTR-2",
+     "version": 3,
+     "bankName": "Northgate Private Bank",
+     "partnerName": "Maya Fischer",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 50000,
+     "status": "approved",
+     "coBrandedRoom": "RM-PTR-2",
+     "registeredAt": "2026-12-09T18:19:45.221192700Z",
+     "approvedBy": "Sam Okafor",
+     "approvedAt": "2026-12-09T18:19:45.393225600Z"
+    },
+    {
+     "id": "PTR-1",
+     "version": 2,
+     "bankName": "Caledonian Private Wealth",
+     "partnerName": "Accenture UK FS",
+     "productLine": "iGCB / Wealth",
+     "estimatedValueGbp": 620000,
+     "status": "approved",
+     "coBrandedRoom": "RM-PTR-1",
+     "registeredAt": "2027-01-10T11:30:00Z",
+     "approvedBy": "Sam Okafor",
+     "approvedAt": "2026-12-09T18:19:45.261542100Z"
+    }
+   ],
+   "access": {
+    "register": false,
+    "approve": true
+   }
+  }
+ }
+]

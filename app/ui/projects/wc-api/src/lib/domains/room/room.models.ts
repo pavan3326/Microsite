@@ -145,6 +145,99 @@ export interface Plan {
   readonly steps: readonly PlanStep[];
 }
 
+// ------------------------------------------------------------------ guest sign-in (deal-room.yaml, guest session)
+
+/** The guest the service signed in, from an invite link or the demo seam. One role in one room. */
+export interface GuestSession {
+  readonly user: { readonly id: string; readonly name: string; readonly email: string };
+  /** The buying-team role: PBE, PSP, PIT or PPR. */
+  readonly role: string;
+  readonly roleTitle: string;
+  readonly room: { readonly id: string; readonly title: string; readonly bank: string };
+  readonly businessDate: string;
+  /** The room pages this role reaches and how, from the screen policy. */
+  readonly screens: readonly { readonly screenId: string; readonly mode: 'work' | 'review' | 'read' }[];
+}
+
+export interface GuestSignIn {
+  readonly token: string;
+  readonly session: GuestSession;
+}
+
+// ------------------------------------------------------------------ the seller's side (DS-SEL-01, DR-ROOM-09, DR-ROOM-10)
+
+export type GuestStatus = 'invited' | 'active' | 'expired' | 'removed';
+
+export interface RoomGuest {
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+  readonly role: string;
+  readonly roleTitle: string;
+  readonly status: GuestStatus;
+  /** The last day the link works (yyyy-mm-dd). */
+  readonly linkExpiresOn: string;
+  /** True when the link ends within the warning window (and has not ended). */
+  readonly endingSoon: boolean;
+  readonly invitedBy: string;
+  readonly invitedAt: string;
+  readonly lastSeenAt?: string;
+  readonly version: number;
+}
+
+export interface SellerRoom {
+  readonly id: string;
+  readonly title: string;
+  readonly bank: string;
+  readonly snapshot?: RoomSnapshot;
+  readonly guests: number;
+  readonly waiting: number;
+}
+
+export interface SellerRoomList {
+  readonly items: readonly SellerRoom[];
+}
+
+export interface GuestList {
+  readonly room: { readonly id: string; readonly title: string; readonly bank: string };
+  readonly businessDate: string;
+  readonly roles: readonly { readonly code: string; readonly title: string }[];
+  readonly defaults: { readonly linkDays: number; readonly warnDays: number };
+  readonly items: readonly RoomGuest[];
+}
+
+export interface InviteDraft {
+  readonly name: string;
+  readonly email: string;
+  readonly role: string;
+  readonly linkDays?: number;
+}
+
+export interface InvitePreview {
+  readonly to: string;
+  readonly subject: string;
+  readonly body: readonly string[];
+  readonly linkExpiresOn: string;
+}
+
+/** A new personal link, shown to the seller once. */
+export interface InviteIssued {
+  readonly guest: RoomGuest;
+  readonly invite: { readonly link: string; readonly expiresOn: string };
+}
+
+export interface SellerQuestion extends RoomQuestion {
+  readonly version: number;
+  readonly access: { readonly answer: 'edit' | 'read' };
+}
+
+export interface SellerQuestionList {
+  readonly room: { readonly id: string; readonly title: string; readonly bank: string };
+  readonly items: readonly SellerQuestion[];
+  readonly waiting: number;
+  readonly total: number;
+}
+
 export type CapabilityLayer = 'channels' | 'core' | 'operations' | 'foundation';
 export type CapabilityCoverage = 'standard' | 'configured' | 'planned';
 

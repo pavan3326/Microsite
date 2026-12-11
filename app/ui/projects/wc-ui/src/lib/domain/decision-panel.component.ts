@@ -101,6 +101,10 @@ export class WcDecisionPanel {
   readonly legs = input<readonly WcDecisionLeg[]>([]);
   readonly checks = input<readonly WcDecisionCheck[]>([]);
   readonly attestation = input.required<WcAttestation>();
+  /** False: the attestation's registry id and version stay out of sight (still emitted with the decision). Deal Studio
+   *  fix 14, 9 Dec 2026: a bid's final approver reads a sentence, not a registry reference. Default true keeps every
+   *  existing screen as it was. */
+  readonly showAttestationRef = input(true);
   readonly approveLabel = input<string>('wc.decision.approve');
   readonly returnLabel = input<string>('wc.decision.returnWithReason');
   /** An optional note from the checker (up to 1,000 characters), returned with the decision. */

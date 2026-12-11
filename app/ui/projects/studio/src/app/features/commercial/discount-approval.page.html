@@ -33,7 +33,7 @@
                 <label class="cm-field cm-field--wide"><span class="cm-eyebrow">{{ 'commercial.discount.reason' | transloco }}</span><textarea class="cm-control cm-control--area" [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea></label>
               </div>
               <button type="button" wcButton variant="primary" [disabled]="busy() || !reason().trim() || hasPending(p)" (click)="request()">{{ 'commercial.discount.submit' | transloco }}</button>
-            } @else { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
+            } @else if (!canDecide) { <p class="cm-note">{{ 'commercial.common.readOnly' | transloco }}</p> }
             <div class="cm-list">
               @for (request of p.discounts; track request.id) {
                 <article class="cm-item">

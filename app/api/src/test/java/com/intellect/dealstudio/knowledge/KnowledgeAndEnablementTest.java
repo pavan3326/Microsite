@@ -35,7 +35,11 @@ class KnowledgeAndEnablementTest {
 
     @BeforeEach
     void clean() {
+        // Knowledge and enablement both moved to their own tables on 9 Dec 2026, so we put both back to the
+        // demo rows. The document delete stays for the areas still on DS_WF_DOCUMENT.
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        KnowledgeDaoTest.resetKnowledge(jdbc);
+        com.intellect.dealstudio.enablement.EnablementPartnerTestData.reset(jdbc);
     }
 
     @Test

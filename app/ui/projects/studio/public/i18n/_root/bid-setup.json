@@ -7,7 +7,6 @@
     "back": "Back",
     "next": "Next",
     "notSet": "Not set",
-    "dealLine": "{{account}} · {{opportunity}}",
     "links": {
       "setup": "Bid plan",
       "import": "Import the RFP",
@@ -114,10 +113,8 @@
         "check": "Check lines",
         "done": "Create lines"
       },
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the import from a bid's plan.",
       "uploadHeading": "Upload the RFP",
-      "uploadHint": "Excel (xlsx or xls) or csv, up to 10 MB. We read the first sheet.",
+      "uploadHint": "We read the first sheet, one requirement to a row.",
       "uploadLabel": "RFP spreadsheet",
       "replaceHint": "Uploading again replaces the file we have. Nothing is created until the last step.",
       "file": "{{name}} · {{size}}",
@@ -183,6 +180,11 @@
       "addPart": "Add a part",
       "removePart": "Remove part {{n}}",
       "doSplit": "Split into {{n}} lines",
+      "changeRef": "Change reference",
+      "renameLine": "Change this line's reference",
+      "renameHint": "The bank's words stay exactly as they are. Give the line the reference the bank meant.",
+      "doRename": "Save the reference",
+      "renamed": "Reference changed",
       "join": "Join with the line above",
       "joined": "Lines joined.",
       "splitDone": "Line split.",
@@ -206,12 +208,11 @@
         "mb": "{{n}} MB"
       },
       "saveCountsFirst": "Save the counts first.",
-      "maxParts": "Up to 10 parts."
+      "maxParts": "Up to 10 parts.",
+      "uploadRules": "Excel or CSV, one file, up to 10 MB"
     },
     "scale": {
       "description": "How our six fits read in the bank's own scale, and what each code means for price and dates.",
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the scale mapping from a bid's plan.",
       "own": "Mapped for this bid",
       "library": "As in the library. Saving a change makes a copy for this bid.",
       "fitsHeading": "Our fit to the bank's code",
@@ -247,7 +248,28 @@
       "pickCode": "Pick a bank code for {{fit}}.",
       "noChangesFits": "Change a code, then save.",
       "noChangesRules": "Change a rule, then save.",
-      "codesHintYou": "Set what happens to price and dates for each code."
+      "codesHintYou": "Set what happens to price and dates for each code.",
+      "rateHeading": "Day rate",
+      "rateHint": "Costed lines are priced at this rate on the workbench and in the submission.",
+      "rateHintYou": "Set the blended day rate for this bid. Costed lines are priced at it on the workbench and in the submission.",
+      "rateAmount": "Rate per day",
+      "rateCurrency": "Currency",
+      "rateCurrencyHint": "Three letters, such as USD",
+      "rateNotSet": "Not set yet. Costed lines show days without a price until commercial sets it.",
+      "ratePerDay": "{{money}} a day",
+      "rateBad": "Enter a day rate over 0 with at most two decimals.",
+      "rateBadCcy": "Give the currency as three letters, such as USD.",
+      "savedRate": "Day rate saved.",
+      "noChangesRate": "Change a rule or the day rate, then save."
+    },
+    "picker": {
+      "heading": "Your bids",
+      "orOpen": "Or open a bid you already set up.",
+      "due": "Due {{date}}",
+      "lines": "{{n}} lines",
+      "lineOne": "1 line",
+      "noneHeading": "You are not on a bid yet",
+      "noneBody": "When the bid manager adds you to a deal team, the bid shows here."
     }
   }
 }

@@ -18,6 +18,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowRight,
   LucideBadgeCheck,
+  LucideBell,
   LucideBookOpen,
   LucideCalendarClock,
   LucideCheck,
@@ -28,6 +29,7 @@ import {
   LucideFileDiff,
   LucideHand,
   LucideInbox,
+  LucideHourglass,
   LucideLayers,
   LucideList,
   LucideLock,
@@ -63,6 +65,7 @@ import { WorkbenchGrid } from './workbench-grid.component';
 import {
   BulkHold,
   LANES,
+  READER_LANES,
   LaneId,
   ageDays,
   bidFigures,
@@ -79,13 +82,14 @@ import {
   laneOf,
   nextAfter,
   pendingView,
+  releaseWords,
   rowTag,
   sees,
 } from './workbench.model';
 
 type View = 'focus' | 'grid';
 const SCREEN = { workbench: 'DS-BID-04', bulk: 'DS-BID-05', grid: 'DS-BID-07' } as const;
-const LANE_ICONS = { needs: LucideInbox, costs: LucideCoins, confident: LucideBadgeCheck, done: LucideCheck, all: LucideList } as const;
+const LANE_ICONS = { needs: LucideInbox, held: LucideHourglass, costs: LucideCoins, confident: LucideBadgeCheck, done: LucideCheck, all: LucideList } as const;
 
 /**
  * DS-BID-04 Requirements workbench, DS-BID-07 its grid with totals, and DS-BID-05 bulk accept (slice 1b, 8 Dec 2026).
@@ -124,7 +128,7 @@ export class WorkbenchPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly I = {
-    arrow: LucideArrowRight, book: LucideBookOpen, cal: LucideCalendarClock, check: LucideCheck, down: LucideChevronDown,
+    arrow: LucideArrowRight, bell: LucideBell, book: LucideBookOpen, cal: LucideCalendarClock, check: LucideCheck, down: LucideChevronDown,
     left: LucideChevronLeft, up: LucideChevronUp, coins: LucideCoins, diff: LucideFileDiff, hand: LucideHand,
     layers: LucideLayers, lock: LucideLock, note: LucideMessageSquare, pencil: LucidePencil, shield: LucideShieldAlert,
     spark: LucideSparkles, alert: LucideTriangleAlert, undo: LucideUndo2,
@@ -154,6 +158,7 @@ export class WorkbenchPage {
   // ------------------------------------------------------------------ data
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly error = signal('');
+  protected readonly refused = signal(false);
   protected readonly bid = signal<Bid | null>(null);
   protected readonly scale = signal<BidScale | null>(null);
   private readonly stored = signal<readonly BidLine[]>([]);
@@ -177,18 +182,28 @@ export class WorkbenchPage {
     const want: View = v === 'grid' || v === 'focus' ? v : this.screenId === SCREEN.grid ? 'grid' : 'focus';
     return want === 'grid' && !this.canGrid() ? 'focus' : want;
   });
+  /** Read only on the workbench (bid manager, final approver): they hold no lines, so they work from "Held by". */
+  protected readonly reader = computed(() => {
+    const s = screenById(SCREEN.workbench);
+    return !!s && taskOn(s, this.personas())?.mode === 'read';
+  });
+  protected readonly lanes = computed(() => (this.reader() ? READER_LANES : LANES));
+  /** The person's own lane: "Needs you" for those who hold lines, "Held by" for readers. */
+  private readonly homeLane = computed<LaneId>(() => (this.reader() ? 'held' : 'needs'));
   protected readonly lane = computed<LaneId>(() => {
     const l = this.params().get('lane') as LaneId | null;
-    if (l && LANES.includes(l)) return l;
+    if (l && this.lanes().includes(l)) return l;
     if (this.screenId === SCREEN.bulk) return 'confident';
-    return this.screenId === SCREEN.grid ? 'costs' : 'needs';
+    return this.screenId === SCREEN.grid ? 'costs' : this.homeLane();
   });
   protected readonly scope = signal<'all' | 'mine'>('all');
   protected readonly heldBy = signal<string>('');
-  protected readonly filter = computed(() => ({ mine: this.scope() === 'mine' ? this.me().login : null, heldBy: this.heldBy() || null }));
+  protected readonly filter = computed(() => ({ me: this.me().login || null, mine: this.scope() === 'mine' ? this.me().login : null, heldBy: this.heldBy() || null }));
+  /** "Mine" only for a person who holds at least one open line; a reader who holds none is not offered an empty view. */
+  protected readonly holdsAny = computed(() => this.lines().some((l) => laneOf(l) !== 'done' && l.holder?.login === this.me().login));
   protected readonly filtered = computed(() => this.scope() !== 'all' || !!this.heldBy());
   protected readonly items = computed(() => laneLines(this.lines(), this.lane(), this.filter()));
-  protected readonly counts = computed(() => Object.fromEntries(LANES.map((l) => [l, laneLines(this.lines(), l, this.filter()).length])) as Record<LaneId, number>);
+  protected readonly counts = computed(() => Object.fromEntries([...LANES, 'held' as const].map((l) => [l, laneLines(this.lines(), l, this.filter()).length])) as Record<LaneId, number>);
   protected readonly holderList = computed(() => holders(this.lines(), this.today()));
   private readonly picked = computed(() => this.params().get('line'));
   protected readonly current = computed<BidLine | null>(() => {
@@ -201,7 +216,7 @@ export class WorkbenchPage {
     return c ? this.items().findIndex((l) => l.ref === c.ref) : -1;
   });
   protected readonly figures = computed(() => bidFigures(this.bid(), this.lines(), this.scale()));
-  protected readonly eligible = computed(() => (this.pending() ? [] : bulkEligible(this.stored())));
+  protected readonly eligible = computed(() => (this.pending() ? [] : bulkEligible(this.stored(), this.me().login)));
   protected readonly code = computed(() => codeFor(this.scale(), this.current()?.fit));
   protected readonly fourEyes = computed(() => {
     const c = this.current();
@@ -254,19 +269,19 @@ export class WorkbenchPage {
     this.state.set('loading');
     this.error.set('');
     try {
-      const [bid, scale, lines] = await Promise.all([
-        firstValueFrom(this.api.getBid(ref)),
-        firstValueFrom(this.api.getScale(ref)),
-        firstValueFrom(this.api.listLines(ref)),
-      ]);
-      this.bid.set(bid);
-      this.scale.set(scale);
+      // Slice-1 fix 5: the header fills as soon as the bid is in; only the lines' panels wait for the lines.
+      const bidP = firstValueFrom(this.api.getBid(ref)).then((b) => (this.bid.set(b), b));
+      const scaleP = firstValueFrom(this.api.getScale(ref)).then((s) => (this.scale.set(s), s));
+      const [, , lines] = await Promise.all([bidP, scaleP, firstValueFrom(this.api.listLines(ref))]);
       this.stored.set(lines.items);
       this.state.set('ready');
       // A link that names a line but no lane opens the lane that line sits in, so the list and the line agree.
       const linked = this.picked() && !this.params().get('lane') ? lines.items.find((l) => l.ref === this.picked()) : undefined;
-      if (linked) this.setParams({ lane: laneOf(linked) });
+      if (linked) this.setParams({ lane: this.laneFor(linked) });
     } catch (e) {
+      // A refusal (not on the deal team, no access to the screen, no such bid) is about access, not a fault: say so,
+      // and offer no retry, because trying again changes nothing.
+      this.refused.set(e instanceof ApiError && (e.status === 403 || e.status === 404));
       this.error.set(problemText(e, this.t('workbench.loadError')));
       this.state.set('error');
     }
@@ -296,7 +311,18 @@ export class WorkbenchPage {
   }
 
   /** Where each empty lane points next (the prototype's emptyCopy.go). */
-  protected readonly emptyGo: Record<LaneId, LaneId> = { needs: 'confident', costs: 'needs', confident: 'needs', done: 'needs', all: 'needs' };
+  protected readonly emptyGo = computed<Record<LaneId, LaneId>>(() => {
+    const home = this.homeLane();
+    return { needs: 'confident', held: 'all', costs: home, confident: home, done: home, all: home };
+  });
+
+  /** The lane a linked line opens in: its own kind, except a line that needs someone else opens where the person can see it. */
+  private laneFor(l: BidLine): LaneId {
+    const kind = laneOf(l);
+    if (kind !== 'needs') return kind;
+    if (l.holder?.login === this.me().login && !this.reader()) return 'needs';
+    return this.reader() ? 'held' : 'all';
+  }
 
   protected readonly productLineName = computed(() => {
     const p = this.bid()?.productLine ?? '';
@@ -544,7 +570,7 @@ export class WorkbenchPage {
     const l = this.current();
     const release = this.releaseInput();
     if (!l || !release) return;
-    await this.change(l, { promise: { release } }, this.t('workbench.toast.release', { ref: l.ref, release }));
+    await this.change(l, { promise: { release } }, this.t('workbench.toast.release', { ref: l.ref, release: this.words(release) }));
   }
 
   /** One PUT with the line's version; the line comes back as the server now sees it. */
@@ -719,6 +745,25 @@ export class WorkbenchPage {
   protected hasFlag = hasFlag;
   protected firstName = firstName;
   protected laneOf = laneOf;
+  protected ageDays = ageDays;
+
+  /**
+   * Chase the person a line waits on (the bid manager's job on the workbench, DS-BID-04 "Follow progress, chase
+   * holders"). Product decision: we do not send anything on the person's behalf; we put a short, ready reminder on the
+   * clipboard to paste into email or chat, which is how a bid desk chases today. A sent-reminder record can come later.
+   */
+  protected async chase(l: BidLine): Promise<void> {
+    const b = this.bid();
+    const text = this.t('workbench.chase.message', {
+      first: firstName(l.holder?.name), ref: l.ref, bank: b?.account ?? b?.title ?? '', due: this.dueLine(),
+    });
+    try {
+      await navigator.clipboard.writeText(text);
+      this.toast.show({ message: this.t('workbench.chase.copied', { name: l.holder?.name ?? '' }) });
+    } catch {
+      this.toast.show({ tone: 'info', message: text });
+    }
+  }
 
   /** The answer with the claim that goes beyond its source marked, as safe text runs. */
   protected answerRuns(l: BidLine): { text: string; mark: boolean }[] {
@@ -748,6 +793,11 @@ export class WorkbenchPage {
 
   protected releaseDate(release: string | undefined): string {
     return (release && this.scale()?.releases[release]) || '';
+  }
+
+  /** A release in plain words (fix 16): "Jun 2027", or "26.3" when its month is not known. */
+  protected words(release: string | undefined | null): string {
+    return release ? releaseWords(release, this.scale()?.releases) : '';
   }
 
   // ------------------------------------------------------------------ keyboard (the prototype's keys)

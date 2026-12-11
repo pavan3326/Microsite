@@ -10,7 +10,7 @@ import { DS_PERSONAS } from '../../policy/policy.generated';
  * (design/options_workbench/shared/bid.js), so the bid numbers and the signed-in person line up. Removed with the demo
  * provider when single sign-on is integrated.
  */
-export type DemoArea = 'pursuit' | 'leadership' | 'productLine' | 'platform';
+export type DemoArea = 'pursuit' | 'leadership' | 'productLine' | 'platform' | 'partner';
 
 export interface DemoPerson {
   /** The `?demoUser=` key: the persona code in lower case. */
@@ -36,10 +36,11 @@ const GROUP_AREA: Record<string, DemoArea> = {
   Leadership: 'leadership',
   'Product line owner group': 'productLine',
   'Platform owners': 'platform',
+  'Co-sell': 'partner',
 };
 
 /**
- * Persona code -> the illustrative person who holds it. All 22 carry the names and logins the API's demo sign-in knows
+ * Persona code -> the illustrative person who holds it. All 23 (22 staff and the partner) carry the names and logins the API's demo sign-in knows
  * (app/db/tools/generate_seed.py DEMO_PEOPLE, SECURITY_OFFICER and MORE_DEMO_NAMES), so one person is one person on both
  * sides and every persona card signs in live. The security officer is Riya Shah, as the service has her.
  */
@@ -66,6 +67,9 @@ const NAMES: Record<string, string> = {
   SEC: 'Riya Shah',
   ENB: 'Lena Varga',
   MKT: 'Paolo Ricci',
+  // 9 Dec 2026: the partner portal (DS-PTR-01) had nobody who could sign in to it. Same person as the service's
+  // demo partner (app/db/tools/generate_seed.py PARTNER_PEOPLE).
+  PAR: 'Maya Fischer',
 };
 
 export const DEMO_PEOPLE: readonly DemoPerson[] = DS_PERSONAS.map((p) => {
@@ -83,7 +87,7 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = DS_PERSONAS.map((p) => {
   };
 });
 
-export const DEMO_AREAS: readonly DemoArea[] = ['pursuit', 'leadership', 'productLine', 'platform'];
+export const DEMO_AREAS: readonly DemoArea[] = ['pursuit', 'leadership', 'productLine', 'platform', 'partner'];
 
 export function demoPersonByKey(key: string | null | undefined): DemoPerson | undefined {
   return key ? DEMO_PEOPLE.find((p) => p.key === key.toLowerCase()) : undefined;

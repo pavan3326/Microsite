@@ -6,3 +6,9 @@ app/api/target/
 app/_verify/
 app/.heavy.lock/
 app/.heavy.lock2/
+
+# Angular build cache
+.angular/
+
+# screen sweep output (app/ui/tools/e2e)
+/build/

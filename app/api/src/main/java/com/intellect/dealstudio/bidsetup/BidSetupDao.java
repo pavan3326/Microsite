@@ -295,6 +295,31 @@ public class BidSetupDao {
                 .param("b", bidId).param("u", userId).param("r", teamRole).param("by", actor).update();
     }
 
+    /**
+     * 10-Dec-2026 write sweep: the sales lead reads the bid (DS-BID-01, 08, 10, 11) but was never put on its team, so a
+     * new bid answered them with ACCESS-NOT-ON-TEAM. The sales leads already working the opportunity (its deal team,
+     * holding an active SEL grant) join the bid team as "Sales lead". Their edit rights still come from field policy.
+     */
+    public void addSellersOf(long bidId, String oppRef, String actor) {
+        jdbc.sql("""
+                INSERT INTO DS_BID_TEAM (BID_ID, USER_ID, TEAM_ROLE, ADDED_BY)
+                SELECT DISTINCT :b, t.USER_ID, 'Sales lead', :by FROM DS_WF_TEAM t
+                 WHERE t.RESOURCE_ID = :opp
+                   AND EXISTS (SELECT 1 FROM DS_IAM_ROLE_GRANT g WHERE g.USER_ID = t.USER_ID AND g.ROLE_CODE = 'SEL'
+                                  AND g.VALID_FROM <= CURRENT_TIMESTAMP
+                                  AND (g.VALID_TO IS NULL OR g.VALID_TO >= TRUNC(CURRENT_TIMESTAMP)))
+                   AND NOT EXISTS (SELECT 1 FROM DS_BID_TEAM x WHERE x.BID_ID = :b AND x.USER_ID = t.USER_ID)""")
+                .param("b", bidId).param("opp", oppRef).param("by", actor).update();
+    }
+
+    /** The bid's blended day rate (DS-BID-03, set by commercial). Not a setup change, so the bid's version stays. */
+    public void setDayRate(long bidId, java.math.BigDecimal amount, String currency, String actor) {
+        jdbc.sql("""
+                UPDATE DS_BID_BID SET DAY_RATE = :a, DAY_RATE_CCY = :c, UPDATED_BY = :by, UPDATED_AT = SYSTIMESTAMP
+                 WHERE BID_ID = :b""")
+                .param("a", amount).param("c", currency).param("by", actor).param("b", bidId).update();
+    }
+
     public int updateBidSetup(long bidId, long expectedVersion, Instant dueAt, String timeZone, long productId,
                               long commercialId, Long finalApproverId, String actor) {
         return jdbc.sql("""
@@ -360,6 +385,15 @@ public class BidSetupDao {
                 .param("txt", text).param("o", ownerId).param("bu", bu).param("pl", pl).param("by", actor)
                 .update(k, "LINE_ID");
         return k.getKey().longValue();
+    }
+
+    /** Puts the library's proposal on a line just created by the import (LibraryMatcher). */
+    public void applyMatch(long lineId, LibraryMatcher.Match m) {
+        jdbc.sql("""
+                UPDATE DS_BID_REQUIREMENT_LINE SET ANSWER_TEXT = :ans, OUR_FIT = :fit, BAND = :band, ORIGIN = 'LIBRARY',
+                       SOURCE_WHERE = :sw, SOURCE_RELEASE = :sr, SOURCE_PASSAGE = :sp WHERE LINE_ID = :id""")
+                .param("ans", m.answer()).param("fit", m.fit()).param("band", m.band()).param("sw", m.sourceWhere())
+                .param("sr", m.sourceRelease()).param("sp", m.sourcePassage()).param("id", lineId).update();
     }
 
     public void setSectionTotal(long bidId, String code, int total) {

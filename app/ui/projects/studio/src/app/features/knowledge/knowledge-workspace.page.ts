@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { KnowledgeApi, KnowledgeOverview } from '@wc/api/lib/domains/knowledge/knowledge.api';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
@@ -8,12 +8,14 @@ import { WcState } from '@wc/ui/lib/feedback/state.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
 import { commercialProblemText } from '../commercial/commercial-context';
+import { WcEntitlementService, personasFromCapabilities } from '@wc/core';
+import { screenById, screenRoute, taskOn } from '../../core/consoles';
 
 const SCREEN_META: Record<string, { title: string; description: string }> = {
   'DS-KNW-01': { title: 'Shared corporate annexures', description: 'Maintain company profiles, ISO/SOC certificates, and CVs reused across every RFP submission kit.' },
   'DS-KNW-02': { title: 'Standard upload template (non-MSOCK)', description: 'Upload structured knowledge batches for product lines without an MSOCK feed and fix rejected rows.' },
   'DS-KNW-03': { title: 'Release diff review', description: 'Review product release changes, impacted Deal Rooms, and approve new product-line versions.' },
-  'DS-KNW-04': { title: 'Journey curation', description: 'Curate buyer journeys by opportunity type (New Logo vs. Existing Account) for each product line.' },
+  'DS-KNW-04': { title: 'Journey curation', description: 'Curate prospect journeys by opportunity type (New Logo vs. Existing Account) for each product line.' },
   'DS-KNW-05': { title: 'Feature catalogue curation', description: 'Maintain platform and optional features, delivery estimates, and release tags.' },
   'DS-KNW-06': { title: 'Answer & security library', description: 'Author canonical functional and security RFP answers with fit ratings and ownership.' },
   'DS-KNW-07': { title: 'Proof library with consent & expiry', description: 'Curate client proof assets, track expiry dates, and require Legal consent sign-off before use.' },
@@ -29,7 +31,7 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
 /** C08 Knowledge & Content Studio (DS-KNW-01 through DS-KNW-14). */
 @Component({
   selector: 'ds-knowledge-workspace',
-  imports: [FormsModule, WcButton, WcSkeleton, WcState, WcPageHeader],
+  imports: [FormsModule, RouterLink, WcButton, WcSkeleton, WcState, WcPageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../pursuit/pursuit.scss'],
   template: `
@@ -118,11 +120,11 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
           @case ('DS-KNW-04') {
             @if (d.access.ced) {
               <section class="ps-card">
-                <h2 class="ps-h2">Add buyer journey</h2>
+                <h2 class="ps-h2">Add prospect journey</h2>
                 <div class="ps-form-grid">
                   <input class="ps-input" placeholder="Journey name" [ngModel]="f1()" (ngModelChange)="f1.set($event)" />
                   <select class="ps-select" [ngModel]="f2()" (ngModelChange)="f2.set($event)"><option value="New Logo">New Logo</option><option value="Existing Account">Existing Account</option></select>
-                  <input class="ps-input ps-field--full" placeholder="Measurable buyer outcome" [ngModel]="f3()" (ngModelChange)="f3.set($event)" />
+                  <input class="ps-input ps-field--full" placeholder="Measurable prospect outcome" [ngModel]="f3()" (ngModelChange)="f3.set($event)" />
                 </div>
                 <div class="ps-actions"><button type="button" wcButton variant="primary" [disabled]="busy()" (click)="addJourney()">Add journey</button></div>
               </section>
@@ -276,18 +278,40 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
           }
 
           @case ('DS-KNW-11') {
-            <section class="ps-card">
+            <section class="ps-card" data-testid="DS-KNW-11__readiness">
               <div class="ps-row">
-                <h2 class="ps-h2">Product-line readiness ({{ d.readiness.publishedTag }})</h2>
-                <span class="ps-pill ps-pill--pass">{{ d.readiness.checksPassed }}/{{ d.readiness.checksTotal }} checks passed</span>
+                <h2 class="ps-h2">Readiness of {{ d.productLine }} ({{ d.readiness.publishedTag }})</h2>
+                <span class="ps-pill" [class.ps-pill--pass]="d.readiness.checksPassed === d.readiness.checksTotal" [class.ps-pill--warn]="d.readiness.checksPassed !== d.readiness.checksTotal" data-testid="DS-KNW-11__count">{{ d.readiness.checksPassed }} of {{ d.readiness.checksTotal }} checks passed</span>
               </div>
-              <p class="ps-body">{{ d.readiness.note }}</p>
-              <div class="ps-small">Status: {{ d.readiness.status }} @if (d.readiness.publishedBy) { · Published by {{ d.readiness.publishedBy }} }</div>
+              <p class="ps-body">Sales leads can generate rooms for a line once the minimum set is in place. Each gap shows where it is fixed.</p>
+              <div class="ps-list" data-testid="DS-KNW-11__checks">
+                @for (ck of d.readiness.checks ?? []; track ck.code) {
+                  <div class="ps-item" [attr.data-testid]="'DS-KNW-11__check-' + ck.code">
+                    <div class="ps-row"><strong>{{ ck.label }}</strong><span class="ps-pill" [class.ps-pill--pass]="ck.passed" [class.ps-pill--warn]="!ck.passed">{{ ck.passed ? 'In place' : 'Gap' }}</span></div>
+                    <div class="ps-small">{{ ck.detail }}</div>
+                    @if (!ck.passed) {
+                      @if (fixLink(ck.fixScreen); as link) {
+                        <div class="ps-actions"><a wcButton variant="ghost" size="small" [routerLink]="link" [queryParams]="{ productLine: d.productLine }" [attr.data-testid]="'DS-KNW-11__fix-' + ck.code">Fix on {{ fixName(ck.fixScreen) }}</a></div>
+                      } @else {
+                        <div class="ps-small">Fixed on {{ fixName(ck.fixScreen) }}, by the person who owns it.</div>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+              <div class="ps-small">Status: {{ d.readiness.status === 'published' ? 'Published' : 'Ready to publish' }} @if (d.readiness.publishedBy) { · Last published by {{ d.readiness.publishedBy }} }</div>
+              @if (d.access.pla) {
+                <div class="ps-actions"><button type="button" wcButton variant="tertiary" [disabled]="busy()" (click)="runCheck(d.readiness.version)" data-testid="DS-KNW-11__run">Run readiness check</button></div>
+              }
               @if (d.access.plp) {
-                <div class="ps-form-grid">
-                  <input class="ps-input ps-field--full" placeholder="Publish release note" [ngModel]="f1()" (ngModelChange)="f1.set($event)" />
-                </div>
-                <div class="ps-actions"><button type="button" wcButton variant="primary" [disabled]="busy()" (click)="publishVersion(d.readiness.version)">Publish line version</button></div>
+                @if (d.readiness.checksPassed === d.readiness.checksTotal) {
+                  <div class="ps-form-grid">
+                    <input class="ps-input ps-field--full" placeholder="Publish release note" aria-label="Publish release note" [ngModel]="f1()" (ngModelChange)="f1.set($event)" />
+                  </div>
+                  <div class="ps-actions"><button type="button" wcButton variant="primary" [disabled]="busy()" (click)="publishVersion(d.readiness.version)" data-testid="DS-KNW-11__publish">Publish line version</button></div>
+                } @else {
+                  <p class="ps-notice" data-testid="DS-KNW-11__blocked">The line opens once every check passes.</p>
+                }
               }
             </section>
           }
@@ -351,6 +375,7 @@ const SCREEN_META: Record<string, { title: string; description: string }> = {
 export class KnowledgeWorkspacePage {
   private readonly api = inject(KnowledgeApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly entitlement = inject(WcEntitlementService);
   protected readonly screenId = String(this.route.snapshot.data['screenId'] ?? 'DS-KNW-01');
   protected readonly meta = SCREEN_META[this.screenId] ?? SCREEN_META['DS-KNW-01'];
 
@@ -359,7 +384,8 @@ export class KnowledgeWorkspacePage {
   protected readonly actionError = signal('');
   protected readonly notice = signal('');
   protected readonly busy = signal(false);
-  protected readonly productLine = signal('iGCB / Wealth');
+  // A readiness gap links here with ?productLine=, so the fix opens on the line that has the gap.
+  protected readonly productLine = signal(this.route.snapshot.queryParamMap.get('productLine') || 'iGCB / Wealth');
   protected readonly data = signal<KnowledgeOverview | null>(null);
   protected readonly f1 = signal('');
   protected readonly f2 = signal('');
@@ -411,6 +437,14 @@ export class KnowledgeWorkspacePage {
   protected addCollateral = () => this.run(() => firstValueFrom(this.api.addCollateral(this.productLine(), { title: this.f1().trim(), format: this.f2() || 'PDF Deck', audience: this.f3() || 'Executive' })), 'Collateral asset added.');
   protected addTemplate = () => this.run(() => firstValueFrom(this.api.addTemplate(this.productLine(), { name: this.f1().trim(), blockType: this.f2() || 'Hero + Journeys' })), 'Template added.');
   protected addRegionalMember = () => this.run(() => firstValueFrom(this.api.addRegionalMember(this.productLine(), { region: this.f1() || 'UK', person: this.f2().trim(), roleTitle: this.f3().trim() })), 'Regional team member added.');
+  protected runCheck = (v: number) => this.run(() => firstValueFrom(this.api.runReadinessCheck(this.productLine(), v)), 'Readiness check run.');
+  /** A gap links to the screen that fixes it when this person works there; otherwise it only names it. */
+  protected fixLink(screenId: string): string | null {
+    const s = screenById(screenId);
+    const personas = personasFromCapabilities(this.entitlement.granted());
+    return s && taskOn(s, personas) ? screenRoute(s) : null;
+  }
+  protected fixName(screenId: string): string { return screenById(screenId)?.menu ?? screenId; }
   protected publishVersion = (v: number) => this.run(() => firstValueFrom(this.api.publishLineVersion(this.productLine(), v, this.f1().trim())), 'Product-line version published.');
   protected resolveHealth = (id: string, v: number) => this.run(() => firstValueFrom(this.api.resolveHealthIssue(this.productLine(), id, v)), 'Health issue marked resolved.');
   protected promote = (id: string, v: number) => this.run(() => firstValueFrom(this.api.promoteBidAnswer(this.productLine(), id, v)), 'Bid answer promoted into canonical library.');

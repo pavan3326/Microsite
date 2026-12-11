@@ -46,7 +46,8 @@
       "save": "Record meeting",
       "saving": "Recording",
       "failed": "The meeting was not recorded",
-      "failedBody": "Check the details and try again."
+      "failedBody": "Check the details and try again.",
+      "attendees": "Attendees"
     },
     "minutes": {
       "add": "Add minutes",
@@ -76,7 +77,7 @@
       "viewSource": "Source",
       "viewDraft": "Draft",
       "readOnlyTitle": "You can read this draft",
-      "onlyRecorder": "Only the person who recorded the meeting can change or confirm these minutes.",
+      "onlyRecorder": "The deal team corrects this draft, and the person who recorded the meeting confirms it.",
       "sourceHeading": "What the minutes said",
       "noSource": "We have no source lines for this draft. Each row still shows the line it came from.",
       "draftHeading": "What we drafted",
@@ -181,7 +182,12 @@
         "dueDate": "Due",
         "status": "Status",
         "deal": "Deal"
-      }
+      },
+      "dueOverdue": "Overdue",
+      "dueAll": "All",
+      "dueLabel": "Which actions",
+      "introOverdue": "Actions on this deal that are past their due date.",
+      "emptyOverdue": "Nothing is overdue"
     },
     "decisions": {
       "back": "Back to meetings",
@@ -190,7 +196,8 @@
       "emptyBody": "Decisions appear here once a meeting's minutes are confirmed.",
       "who": "Who",
       "why": "Why",
-      "where": "From"
+      "where": "From",
+      "atLine": ", line {{line}}"
     }
   }
 }

@@ -1,5 +1,6 @@
 import { DsScreen, DsScreenMode } from '../policy/policy.generated';
 import { ROOM_SCREENS } from './guest-copy';
+import { isBuilt } from './built-screens';
 import type { DrAreaCapability } from './capabilities';
 
 /**
@@ -52,8 +53,10 @@ export function areaOf(screenId: string): DrArea | undefined {
   return DR_AREAS.find((a) => a.screens.includes(screenId));
 }
 
+/** The pages of a section this guest may open; an unbuilt page is never offered. */
 export function tasksIn(area: DrArea, personas: readonly string[], menuOnly = false): DsPersonaTask[] {
   return area.screens
+    .filter(isBuilt)
     .map((id) => screenById(id))
     .filter((s): s is DsScreen => !!s)
     .map((s) => taskOn(s, personas))

@@ -44,7 +44,7 @@
       "actionSaved": "Internal lifecycle updated.",
       "readyInternal": "All readiness controls are recorded. Ready is an internal status only; no external provisioning is represented.",
       "emptyTitle": "Queue is clear",
-      "emptyBody": "New seller requests appear here for internal triage."
+      "emptyBody": "New requests from sales leads appear here for internal triage."
     },
     "lifetime": {
       "title": "Sandbox lifetime & reclaim",

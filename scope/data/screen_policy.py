@@ -16,7 +16,7 @@ FIELDS: field-level policy for the first build slice (formal bid).
         "E holder" = edit only when the line is waiting on this person. Personas not listed are H.
 
 Sources: the workbench prototype, the strategy note's roles and line states, the persona journeys note and the
-architecture page's buying-team table. Where we decided something the sources don't say, the note says "our call".
+architecture page's prospect-team table. Where we decided something the sources don't say, the note says "our call".
 """
 
 SCREENS = [
@@ -83,7 +83,7 @@ SCREENS = [
     ("SC-B20", "DS-KNW-10", {"RGO": ("Work", "Choose who appears in your region's rooms"),
                              "PLA": ("Read", "See the team across regions")}),
     ("SC-B21", "DS-KNW-11", {"PLA": ("Work", "Run the readiness check and fix gaps"),
-                             "PLP": ("Review", "Preview as each buyer role and open the line"),
+                             "PLP": ("Review", "Preview as each prospect role and open the line"),
                              "CED": ("Read", "See what is still missing")}),
     ("SC-B22", "DS-KNW-12", {"CED": ("Work", "Fix stale, conflicting and unowned content"),
                              "PLA": ("Read", "See your line's content health")}),
@@ -93,16 +93,16 @@ SCREENS = [
                              "PLA": ("Read", "See what works for your line")}),
     # ---------------------------------------------------------------- Deal studio (C03)
     ("SC-C01", "DS-STU-01", {"SEL": ("Work", "Enter prospect, website, line, type, notes and any RFP")}),
-    ("SC-C06", "DS-STU-02", {"SEL": ("Work", "Fix what the guard found, preview as each buyer role, send for approval"),
+    ("SC-C06", "DS-STU-02", {"SEL": ("Work", "Fix what the guard found, preview as each prospect role, send for approval"),
                              "FAP": ("Review", "Approve or return the room")}),
     ("SC-C24", "DS-STU-03", {"SEL": ("Work", "Change a live room through a new version"),
                              "FAP": ("Review", "Approve the new version")}),
     ("SC-H12", "DS-STU-04", {"MKT": ("Work", "Create a campaign room and invite in bulk"),
                              "SEL": ("Read", "See leads the campaign produced")}),
-    # ---------------------------------------------------------------- Seller workspace (C02)
+    # ---------------------------------------------------------------- Sales lead workspace (C02)
     ("SC-C09", "DS-SEL-01", {"SEL": ("Work", "Invite by role, extend, expire or reissue links")}),
     ("SC-C22", "DS-SEL-02", {"SEL": ("Work", "Start the day: who is engaged, what needs a reply, next steps"),
-                             "BUH": ("Read", "Look into a seller's deals")}),
+                             "BUH": ("Read", "Look into a sales lead's deals")}),
     ("SC-C23", "DS-SEL-03", {"SEL": ("Work", "Make the prospect's choices with them in a meeting")}),
     ("SC-C26", "DS-SEL-04", {"SEL": ("Work", "Capture a lead and its opportunity"),
                              "SOP": ("Read", "Check pipeline data quality")}),
@@ -329,6 +329,10 @@ FIELDS = [
     ("DS-BID-03", "Scale", "Score per code", "What each code scores in the bank's evaluation", "Shown", "Number", "", "", {"FNL": "R", "COM": "R", "BID": "R"}),
     ("DS-BID-03", "Scale", "Money rule per code", "Costed, dated, or free if missed", "Pick per code", "Code", "Costed, Dated, Free if missed, None", "Yes",
      {"COM": "E", "FNL": "R", "BID": "R"}),
+    # 10-Dec-2026: the day rate the workbench prototype prices costed lines at ("Blended day rate set by commercial
+    # for this bid", design/options_workbench/shared/bid.js). It was read everywhere and set nowhere.
+    ("DS-BID-03", "Scale", "Day rate", "Blended day rate set by commercial for this bid, with its currency", "Amount and currency", "Money", "", "Yes to price",
+     {"COM": "E", "FNL": "R", "BID": "R"}),
     # DS-BID-04 workbench line
     ("DS-BID-04", "Requirement", "Bank reference and section", "The line as the bank numbered it", "Shown", "Text", "", "",
      {**{p: "R" for p in BIDP}, "PRV": "R", "COM": "R", "BID": "R", "FAP": "R"}),
@@ -401,7 +405,7 @@ FIELDS = [
     ("DS-MTG-03", "Action", "Source meeting", "The meeting and line the action came from", "Shown", "Reference", "", "",
      {p: "R" for p in ("SEL", "BID", "FNL", "TEC", "COM", "SIZ", "LEG", "PRV", "BUH")}),
     # ---- room fields
-    # The deal room (DR-ROOM-01, 02, 04, 05, 09, 10) and the seller's buying-team access (DS-SEL-01), 9 Dec 2026.
+    # The deal room (DR-ROOM-01, 02, 04, 05, 09, 10) and the sales lead's prospect-team access (DS-SEL-01), 9 Dec 2026.
     # "E own side" = edit only the plan steps that belong to the person's own side: a guest ticks the bank's steps,
     # our people tick ours. On the other side's steps the rule reads. Rows are filtered on the server too: the IT
     # and security evaluator (PIT) gets technical requirement lines only, and nothing internal (our fit, cost, days,
@@ -432,7 +436,7 @@ FIELDS = [
      {"PBE": "E", "PSP": "E", "PIT": "E", "PPR": "E", "SEL": "R"}),
     ("DR-ROOM-09", "Question", "Topic", "Product, technical, commercial or plan", "Pick one", "Code", "Question topics", "Yes",
      {"PBE": "E", "PSP": "E", "PIT": "E", "PPR": "E", "SEL": "R"}),
-    ("DR-ROOM-09", "Question", "Answer", "Our reply, from the seller", "Text area", "Text", "", "Yes to answer",
+    ("DR-ROOM-09", "Question", "Answer", "Our reply, from the sales lead", "Text area", "Text", "", "Yes to answer",
      {"SEL": "E", "PBE": "R", "PSP": "R", "PIT": "R", "PPR": "R"}),
     ("DR-ROOM-10", "Plan", "Bank side done", "Ticking the bank's own steps", "Tick", "Boolean", "", "",
      {"PSP": "E own side", "PBE": "R", "SEL": "R"}),
@@ -440,7 +444,7 @@ FIELDS = [
      {"SEL": "E own side", "PSP": "R", "PBE": "R"}),
     ("DS-SEL-01", "Guest", "Name and email", "Who is invited", "Text", "Text", "", "Yes",
      {"SEL": "E"}),
-    ("DS-SEL-01", "Guest", "Role", "Their buying-team role, which decides the pages they see", "Pick one", "Code", "Buying-team roles", "Yes",
+    ("DS-SEL-01", "Guest", "Role", "Their prospect-team role, which decides the pages they see", "Pick one", "Code", "Buying-team roles", "Yes",
      {"SEL": "E"}),
     ("DS-SEL-01", "Guest", "Link expires", "When their link stops working", "Date", "Date", "", "Yes",
      {"SEL": "E"}),
@@ -565,7 +569,7 @@ FIELDS = [
      {"PLA": "E owner", "ADM": "E"}),
     ("DS-ADM-02", "Group", "Members by role", "Who fills each owner-group role", "Pick people", "Reference", "People", "",
      {"PLA": "E owner", "ADM": "E"}),
-     # Deal Room intake, internal review, buying-team access and opportunity lifecycle field disclosure.
+     # Deal Room intake, internal review, prospect-team access and opportunity lifecycle field disclosure.
      ("DS-STU-01", "Intake", "Prospect or customer name", "The account shown on the microsite", "Text", "Text", "", "Yes", {"SEL": "E"}),
      ("DS-STU-01", "Intake", "Website URL", "The site used for a local brand preview", "URL", "Text", "", "Yes", {"SEL": "E"}),
      ("DS-STU-01", "Intake", "Product line and engagement", "The product and relationship context", "Pick one", "Reference", "Product lines and engagement types", "Yes", {"SEL": "E"}),
@@ -584,13 +588,13 @@ FIELDS = [
      ("DS-SEL-05", "Strategy call", "Leadership agreement", "The BU or Regional Head's confirmation", "Action", "Code", "Agree recommendation", "Yes", {"BUH": "E", "SEL": "R"}),
      ("DS-SEL-06", "Closure", "Outcome, actual close date and revenue", "The final result and booked amount", "Pick one and number", "Code, date and money", "Won or Lost", "Yes", {"SEL": "E", "BUH": "R"}),
      ("DS-SEL-06", "Closure", "Reason, competitor and analysis", "Why the opportunity closed and what we learned", "Pick one and text", "Code and text", "Closure reasons", "Yes for Lost", {"SEL": "E", "BUH": "R"}),
-      # Engagement intelligence: seller daybook, prospect brief and leadership outcomes.
+      # Engagement intelligence: sales lead daybook, prospect brief and leadership outcomes.
       ("DS-SEL-02", "Pursuits", "Account, topic, stage and estimate", "The current pursuit position and its recorded estimated value", "Shown", "Text, code, money", "", "", {"SEL": "R", "BUH": "R"}),
-      ("DS-SEL-02", "Room", "Room status, access expiry and buyer activity", "Whether the prospect room is live, who is using it and when access ends", "Shown", "Status, date, number", "", "", {"SEL": "R", "BUH": "R"}),
-      ("DS-SEL-02", "Follow-up", "Open questions and next actions", "The buyer's unanswered question and the next seller commitment", "Shown", "List", "", "", {"SEL": "R", "BUH": "R"}),
+      ("DS-SEL-02", "Room", "Room status, access expiry and prospect activity", "Whether the prospect room is live, who is using it and when access ends", "Shown", "Status, date, number", "", "", {"SEL": "R", "BUH": "R"}),
+      ("DS-SEL-02", "Follow-up", "Open questions and next actions", "The prospect's unanswered question and the next sales lead commitment", "Shown", "List", "", "", {"SEL": "R", "BUH": "R"}),
       ("DS-SEL-09", "Account", "Opportunity context and incumbent", "The account, opportunity, current provider and recorded estimate", "Shown", "Text, code, money", "", "", {"SEL": "R", "BUH": "R"}),
       ("DS-SEL-09", "Signals", "Engagement score and activity", "Score, time, room section visits, link clicks and downloads", "Shown", "Number, timestamp, list", "", "", {"SEL": "R", "BUH": "R"}),
-      ("DS-SEL-09", "Buying committee", "Buyer name, role and room access", "Invited buying-team members, role, access state and last visit", "Shown", "List", "", "", {"SEL": "R", "BUH": "R"}),
+      ("DS-SEL-09", "Prospect team", "Prospect name, role and room access", "Invited prospect-team members, role, access state and last visit", "Shown", "List", "", "", {"SEL": "R", "BUH": "R"}),
       ("DS-SEL-09", "Account context", "Buying triggers", "Signals to explore in the strategy conversation", "Shown", "List", "", "", {"SEL": "R", "BUH": "R"}),
       ("DS-LDR-01", "Pipeline", "Pursuit count and value by stage", "Open opportunity value and count, grouped by P0 through P5", "Shown", "Number, money", "", "", {"BUH": "R", "SOP": "R"}),
       ("DS-LDR-01", "Engagement", "Engagement distribution", "Active, warming and quiet prospect signals across open pursuits", "Shown", "Number", "", "", {"BUH": "R", "SOP": "R"}),
@@ -618,6 +622,6 @@ FIELDS = [
       ("DS-SBX-02", "Day-0 readiness", "Readiness controls and evidence note", "Scope, identity, synthetic data, security and Day-0 ownership checks", "Action and text", "Boolean and text", "Every check must pass before ready", "Yes", {"OPS": "E", "SBO": "R"}),
       ("DS-SBX-03", "Lifetime", "Expiry and one-time extension", "Current expiry and capped extension for the shared workspace", "Date and action", "Date and integer", "30-day extension; 90-day total cap", "", {"OPS": "E", "SEL": "R"}),
       ("DS-SBX-03", "Lifecycle", "Expire and reclaim", "End access and reclaim internal workspace records after expiry or failure", "Action", "Code", "Expire; reclaim after expiry or failure", "", {"OPS": "E", "SEL": "R"}),
-      ("DS-SBX-03", "Cost", "Estimated cost per deal", "Internal lifetime estimate hidden from seller and prospect roles", "Shown", "Money", "", "", {"OPS": "R"}),
+      ("DS-SBX-03", "Cost", "Estimated cost per deal", "Internal lifetime estimate hidden from sales lead and prospect roles", "Shown", "Money", "", "", {"OPS": "R"}),
       ("DS-SBX-03", "Readiness", "Lifecycle and Day-0 status", "Whether internal readiness is still pending, clear, expired or reclaimed", "Shown", "Status", "", "", {"OPS": "R", "SEL": "R"}),
 ]

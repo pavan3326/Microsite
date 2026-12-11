@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WcAuthProvider } from '@wc/core';
+import { WcAuthProvider, WcSignInResult } from '@wc/core';
 import { provideAppAuth } from './auth';
 import { DemoAuthProvider } from './demo-auth.provider';
 import { DEMO_PASSWORD, demoPersonByKey, demoPersonByUsername } from './demo-directory';
@@ -16,7 +16,7 @@ describe('demo sign-in (deal room guests)', () => {
   });
 
   it('signs a persona card in and carries the person in the bearer token', () => {
-    expect(auth.signInAs('pbe').ok).toBe(true);
+    expect((auth.signInAs('pbe') as WcSignInResult).ok).toBe(true);
     expect(auth.person()?.name).toBe('Harriet Cole');
     expect(decodeDemoToken(`Bearer ${auth.accessToken()}`)).toEqual({ userId: 'DR-G-PBE', activeRole: null });
   });

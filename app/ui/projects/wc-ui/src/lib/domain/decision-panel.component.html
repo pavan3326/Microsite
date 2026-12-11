@@ -91,7 +91,9 @@
       <!-- Fix wave 5 (N6, E15): the collapsed bar shows the whole sentence and its id too, so nobody ticks a sentence they cannot read. -->
       <div class="wc-dp__attest" data-testid="wc-decision-panel__attestation">
         <wc-checkbox [label]="attestation().text" [value]="attested()" (valueChange)="attested.set($event)" />
-        <span class="wc-dp__attest-id">{{ attestation().id }} {{ attestation().version }}</span>
+        @if (showAttestationRef()) {
+          <span class="wc-dp__attest-id">{{ attestation().id }} {{ attestation().version }}</span>
+        }
       </div>
       <div class="wc-dp__actions">
         @if (allowReturn()) {

@@ -1,4 +1,4 @@
-<wc-page-header [title]="bid()?.account ?? bid()?.title ?? ''" [loading]="state() === 'loading'" [description]="bid() ? (bid()!.account ? bid()!.title + ' · ' : '') + dueLine() : ''">
+<wc-page-header [title]="bid()?.account ?? bid()?.title ?? ''" [loading]="state() === 'loading' && !bid()" [description]="bid() ? (bid()!.account ? bid()!.title + ' · ' : '') + dueLine() : ''">
   @if (state() === 'ready') {
     <dl wcPageActions class="wb-stats" [attr.aria-label]="'workbench.stats.label' | transloco" data-testid="DS-BID-04__stats">
       <div class="wb-stat">
@@ -13,7 +13,7 @@
         <dt class="wb-stat__l">{{ 'workbench.stats.score' | transloco }}</dt>
         @if (figures().score !== null) {
           <dd class="wb-stat__v">{{ figures().score!.toFixed(2) }} <small>{{ 'workbench.stats.scoreOf' | transloco }}</small></dd>
-          <dd class="wb-stat__s">{{ 'workbench.stats.scoreSub' | transloco: { n: figures().scored } }}</dd>
+          <dd class="wb-stat__s">{{ (figures().scored === 1 ? 'workbench.stats.scoreSubOne' : 'workbench.stats.scoreSub') | transloco: { n: figures().scored } }}</dd>
         } @else {
           <dd class="wb-stat__v wb-stat__v--none">{{ 'workbench.stats.scoreNone' | transloco }}</dd>
           <dd class="wb-stat__s">{{ 'workbench.stats.scoreSubNone' | transloco }}</dd>
@@ -51,9 +51,13 @@
 </wc-page-header>
 
 @if (state() === 'error') {
-  <wc-banner tone="error" scope="section" [title]="'workbench.loadError' | transloco" [body]="error()" data-testid="DS-BID-04__error">
-    <button wcBannerAction type="button" class="wb-retry" (click)="load(bidRef())">{{ 'workbench.retry' | transloco }}</button>
-  </wc-banner>
+  @if (refused()) {
+    <wc-banner tone="info" scope="section" [title]="'workbench.refusedTitle' | transloco" [body]="error()" data-testid="DS-BID-04__refused" />
+  } @else {
+    <wc-banner tone="error" scope="section" [title]="'workbench.loadError' | transloco" [body]="error()" data-testid="DS-BID-04__error">
+      <button wcBannerAction type="button" class="wb-retry" (click)="load(bidRef())">{{ 'workbench.retry' | transloco }}</button>
+    </wc-banner>
+  }
 }
 
 @if (state() === 'loading') {
@@ -69,22 +73,21 @@
     <nav class="wb-left" [attr.aria-label]="'workbench.lanes.label' | transloco">
       <div class="wb-lanes" role="group" [attr.aria-label]="'workbench.lanes.label' | transloco">
         <span class="wb-eyebrow wb-lanes__h">{{ 'workbench.lanes.label' | transloco }}</span>
-        @for (l of LANES; track l) {
+        @for (l of lanes(); track l) {
           @if (l === 'all') { <span class="wb-lanes__sep" role="presentation"></span> }
           <button type="button" class="wb-lane" [attr.aria-pressed]="lane() === l" (click)="setLane(l)" [attr.data-testid]="'DS-BID-04__lane-' + l">
             <wc-icon [icon]="laneIcons[l]" size="sm" />
             <span class="wb-lane__t"><span class="wb-lane__n">{{ 'workbench.lanes.' + l | transloco }}</span>
               <span class="wb-lane__d">{{ 'workbench.lanes.' + l + 'Hint' | transloco }}</span></span>
-            <span class="wb-lane__c" [class.is-hot]="l === 'needs' && !!counts()[l]" [attr.aria-label]="'workbench.lanes.count' | transloco: { n: counts()[l] }">{{ counts()[l] }}</span>
+            <span class="wb-lane__c" [class.is-hot]="(l === 'needs' || l === 'held') && !!counts()[l]" [attr.aria-label]="(counts()[l] === 1 ? 'workbench.lanes.countOne' : 'workbench.lanes.count') | transloco: { n: counts()[l] }">{{ counts()[l] }}</span>
           </button>
-        }
-        @if (figures().loaded < figures().total) {
-          <p class="wb-lanes__note" data-testid="DS-BID-04__loaded">{{ 'workbench.lanes.loaded' | transloco: { loaded: figures().loaded, total: figures().total } }}</p>
         }
       </div>
 
       <div class="wb-whose">
-        <wc-segmented [options]="scopeOptions()" [value]="scope()" (valueChange)="setScope($event)" [ariaLabel]="'workbench.whose.label' | transloco" data-testid="DS-BID-04__scope" />
+        @if (holdsAny()) {
+          <wc-segmented [options]="scopeOptions()" [value]="scope()" (valueChange)="setScope($event)" [ariaLabel]="'workbench.whose.label' | transloco" data-testid="DS-BID-04__scope" />
+        }
         <label class="wb-sr" for="wb-held">{{ 'workbench.whose.heldBy' | transloco }}</label>
         <select id="wb-held" class="wb-select" [ngModel]="heldBy()" (ngModelChange)="setHeld($event)" data-testid="DS-BID-04__held">
           <option value="">{{ 'workbench.whose.anyone' | transloco }}</option>
@@ -111,6 +114,7 @@
               <button type="button" class="wb-row" [attr.aria-current]="current()?.ref === l.ref ? 'true' : null" (click)="pick(l.ref, true)" [attr.data-ref]="l.ref">
                 <span class="wb-row__top">
                   <span class="wb-ref">{{ l.ref }}</span>
+                  @if (lane() === 'held' && l.holder && sees(l, 'holder')) { <span class="wb-row__who">{{ l.holder.name }}</span> }
                   @if (age(l); as a) { <span class="wb-age" [class.is-old]="a.old" [title]="'workbench.age.title' | transloco">{{ a.text }}</span> }
                   <wc-status-chip class="wb-row__tag" [label]="tag(l).label" [tone]="tag(l).tone" [icon]="tag(l).icon ?? null" [plain]="true" />
                 </span>
@@ -119,9 +123,6 @@
             </li>
           } @empty {
             <li class="wb-list-empty">{{ 'workbench.list.emptyShort.' + lane() | transloco }}</li>
-          }
-          @if (lane() === 'all' && !filtered() && figures().loaded < figures().total) {
-            <li class="wb-list-more">{{ 'workbench.list.loadedNote' | transloco: { loaded: figures().loaded, total: figures().total } }}</li>
           }
         </ul>
       }
@@ -236,12 +237,12 @@
               }
               @if (hasFlag(l, 'dated') && sees(l, 'promise')) {
                 <div class="wb-flag wb-flag--plain"><wc-icon [icon]="I.cal" size="sm" />
-                  <div><b>{{ l.promise ? ('workbench.flag.datedTitle' | transloco: { release: l.promise.release, date: l.promise.date ?? releaseDate(l.promise.release) }) : ('workbench.flag.datedNoRelease' | transloco) }}</b> {{ 'workbench.flag.datedBody' | transloco }}</div>
+                  <div><b>{{ l.promise ? ('workbench.flag.datedTitle' | transloco: { release: l.promise.date || words(l.promise.release) }) : ('workbench.flag.datedNoRelease' | transloco) }}</b> {{ 'workbench.flag.datedBody' | transloco }}</div>
                   @if (!l.promise && edits(l, 'promise')) {
                     <div class="wb-flag__act">
                       <label class="wb-sr" for="wb-rel">{{ 'workbench.flag.releaseLabel' | transloco: { ref: l.ref } }}</label>
                       <select id="wb-rel" class="wb-select wb-select--inline" [ngModel]="releaseInput()" (ngModelChange)="releaseInput.set($event)">
-                        @for (r of releaseOptions(); track r.release) { <option [value]="r.release">{{ 'workbench.flag.releaseOption' | transloco: r }}</option> }
+                        @for (r of releaseOptions(); track r.release) { <option [value]="r.release">{{ 'workbench.flag.releaseOption' | transloco: { release: r.date || words(r.release) } }}</option> }
                       </select>
                       <button wcButton variant="ghost" size="small" type="button" [loading]="busy()" (click)="saveRelease()">{{ 'workbench.flag.setRelease' | transloco }}</button>
                     </div>
@@ -317,7 +318,7 @@
                       <div class="wb-kv"><b class="wb-num">{{ amount(l.cost) }}</b>{{ 'workbench.age.days' | transloco: { n: l.costDays } }}</div>
                     }
                     @if (hasFlag(l, 'dated') && l.promise && sees(l, 'promise')) {
-                      <div class="wb-kv"><b>{{ l.promise.release }}</b>{{ l.promise.date ?? releaseDate(l.promise.release) }}</div>
+                      <div class="wb-kv"><b>{{ l.promise.date || words(l.promise.release) }}</b>{{ 'workbench.focus.plannedRelease' | transloco }}</div>
                     }
                     @if (hasFlag(l, 'partner') && l.partnerCost && sees(l, 'partnerCost')) {
                       <div class="wb-kv"><b class="wb-num">{{ amount(l.partnerCost) }}</b>{{ l.partnerCost.per }}</div>
@@ -343,8 +344,8 @@
               @if (filtered()) {
                 <button wcButton variant="primary" size="small" type="button" (click)="clearFilter()">{{ 'workbench.empty.clearFilter' | transloco }}</button>
               } @else {
-                <button wcButton variant="primary" size="small" type="button" [icon]="I.arrow" iconPosition="trailing" (click)="setLane(emptyGo[lane()])">
-                  {{ 'workbench.empty.goTo' | transloco: { lane: ('workbench.lanes.' + emptyGo[lane()] | transloco) } }}
+                <button wcButton variant="primary" size="small" type="button" [icon]="I.arrow" iconPosition="trailing" (click)="setLane(emptyGo()[lane()])">
+                  {{ 'workbench.empty.goTo' | transloco: { lane: ('workbench.lanes.' + emptyGo()[lane()] | transloco) } }}
                 </button>
               }
             </div>
@@ -367,6 +368,20 @@
           </div>
         }
         <div class="wb-verdict__row">
+          @if (reader()) {
+            <!-- Read-only on the workbench (bid manager, final approver): no line actions to grey out. Who holds the line,
+                 for how long, and a ready-made reminder to send them. -->
+            @if (current(); as l) {
+              @if (laneOf(l) !== 'done' && l.holder && sees(l, 'holder')) {
+                <button wcButton variant="primary" size="small" type="button" [icon]="I.bell" (click)="chase(l)" data-testid="DS-BID-04__chase">
+                  {{ 'workbench.chase.button' | transloco: { name: l.holder.name } }}
+                </button>
+                <span class="wb-reason" data-testid="DS-BID-04__held">{{ 'workbench.chase.held' | transloco: { name: l.holder.name, age: ageText(ageDays(l.since, today()) ?? 0) } }}</span>
+              } @else {
+                <span class="wb-reason">{{ (laneOf(l) === 'done' ? 'workbench.chase.done' : 'workbench.chase.nobody') | transloco }}</span>
+              }
+            }
+          } @else {
           <button wcButton variant="primary" size="small" type="button" [icon]="I.check" [loading]="busy()" [disabledReason]="approveReason(current())" (click)="approve()" aria-describedby="wb-reason" data-testid="DS-BID-04__approve">
             {{ approveLabel(current()) }} <kbd class="wb-kh wb-kbd-inv">A</kbd>
           </button>
@@ -386,6 +401,7 @@
               <wc-icon [icon]="current()?.actions?.approve?.ok ? I.hand : I.lock" size="sm" />{{ note }}
             }
           </span>
+          }
           <span class="wb-nav">
             <button type="button" class="wb-iconbtn" (click)="move(-1)" [attr.aria-label]="'workbench.verdict.prev' | transloco"><wc-icon [icon]="I.up" size="sm" /></button>
             <button type="button" class="wb-iconbtn" (click)="move(1)" [attr.aria-label]="'workbench.verdict.next' | transloco"><wc-icon [icon]="I.down" size="sm" /></button>
@@ -429,10 +445,10 @@
         <p><mark class="wb-cite-mark">{{ l.source.passage }}</mark></p>
       </div>
       <div class="wb-doc__f"><span>{{ 'workbench.source.cited' | transloco }}</span>
-        @if (l.source.release) { <wc-status-chip [label]="'workbench.source.release' | transloco: { release: l.source.release }" tone="neutral" [plain]="true" [icon]="null" /> }</div>
+        @if (l.source.release) { <wc-status-chip [label]="'workbench.source.release' | transloco: { release: words(l.source.release) }" tone="neutral" [plain]="true" [icon]="null" /> }</div>
     </div>
   } @else {
-    <div class="wb-nosrc"><b>{{ 'workbench.source.noneTitle' | transloco }}</b>{{ 'workbench.source.noneBody' | transloco: { release: bid()?.release ?? '' } }}</div>
+    <div class="wb-nosrc"><b>{{ 'workbench.source.noneTitle' | transloco }}</b>{{ 'workbench.source.noneBody' | transloco: { release: words(bid()?.release) } }}</div>
   }
   <dl class="wb-people">
     @if (l.owner && sees(l, 'owner')) { <div><dt>{{ 'workbench.source.owner' | transloco }}</dt><dd>{{ l.owner.name }}</dd></div> }

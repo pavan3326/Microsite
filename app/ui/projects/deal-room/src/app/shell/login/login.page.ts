@@ -67,9 +67,16 @@ export class LoginPage {
   }
 
 
-  protected chooseCard(p: DemoPerson): void {
+  /** A card signs in at once on the stand-in; live, the room answers first (a refusal shows the form's message). */
+  protected async chooseCard(p: DemoPerson): Promise<void> {
     if (this.busy() || !this.demo) return;
-    if (this.demo.signInAs(p.key).ok) this.enter();
+    const result = await this.demo.signInAs(p.key);
+    if (result.ok) {
+      this.failed.set(false);
+      this.enter();
+      return;
+    }
+    this.failed.set(true);
   }
 
   protected async submit(): Promise<void> {

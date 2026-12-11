@@ -90,6 +90,12 @@ public class KnowledgeController {
         return ResponseEntity.status(201).body(service.addRegionalMember(c, productLine, body));
     }
 
+    @PostMapping("/readiness/actions/check")
+    public Map<String, Object> runReadinessCheck(Caller c, @RequestParam(required = false) String productLine,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch) {
+        return service.runReadinessCheck(c, productLine, ifMatch);
+    }
+
     @PostMapping("/readiness/actions/publish")
     public Map<String, Object> publishLineVersion(Caller c, @RequestParam(required = false) String productLine,
             @RequestHeader(value = "If-Match", required = false) String ifMatch,

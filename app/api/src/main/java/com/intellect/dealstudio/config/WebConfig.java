@@ -54,7 +54,9 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(auth)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns(API + "/session/actions/demo-sign-in", API + "/rooms/**");
+                .excludePathPatterns(API + "/session/actions/demo-sign-in",
+                        // The deal room's guests sign in by link; the room package resolves them (V150).
+                        API + "/rooms/**", API + "/guest-session", API + "/guest-session/**");
     }
 
     @Override

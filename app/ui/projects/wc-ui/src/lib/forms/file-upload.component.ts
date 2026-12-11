@@ -98,6 +98,8 @@ export class WcFileUpload {
   readonly maxFiles = input<number>(10);
   /** The file list's accessible name; defaults to the library's "Upload documents". */
   readonly label = input<string>('');
+  /** The rules line in the caller's own words ("Excel or CSV, one file, up to 10 MB"). Empty: built from accept, size and count. */
+  readonly rules = input<string>('');
   readonly upload = input.required<(f: File) => Observable<HttpEvent<unknown>>>();
   readonly files = model<WcUploadedFile[]>([]);
   readonly removed = output<WcUploadedFile>();
@@ -121,8 +123,8 @@ export class WcFileUpload {
       ? this.i18n.translate('wc.fileUpload.typeList', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] })
       : names[0];
   });
-  protected readonly constraints = computed(() =>
-    this.i18n.translate('wc.fileUpload.constraints', { types: this.typeList(), size: this.maxSizeMb(), max: this.maxFiles() }),
+  protected readonly constraints = computed(
+    () => this.rules() || this.i18n.translate('wc.fileUpload.constraints', { types: this.typeList(), size: this.maxSizeMb(), max: this.maxFiles() }),
   );
   protected readonly accepted = computed(() => this.files().filter((f) => f.status !== 'rejected').length);
   protected readonly full = computed(() => this.accepted() >= this.maxFiles());

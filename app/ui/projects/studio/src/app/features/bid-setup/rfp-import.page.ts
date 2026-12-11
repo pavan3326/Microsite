@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideArrowLeft, LucideCircleCheck, LucideMerge, LucidePlus, LucideScale, LucideScissors, LucideTable2, LucideTrash2 } from '@lucide/angular';
+import { LucideArrowLeft, LucideCircleCheck, LucideMerge, LucidePencil, LucidePlus, LucideScale, LucideScissors, LucideTable2, LucideTrash2 } from '@lucide/angular';
 import { BidSetupApi } from '@wc/api/lib/domains/bid-setup/bid-setup.api';
 import type { ColumnMapping, ImportRow, RfpImport, SectionCount, SplitPart } from '@wc/api/lib/domains/bid-setup/bid-setup.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -16,7 +16,8 @@ import { WcStepper } from '@wc/ui/lib/navigation/stepper.component';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption, WcTone } from '@wc/ui/lib/core/types';
 import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
-import { screenById } from '../../core/consoles';
+import { screenById, taskOn } from '../../core/consoles';
+import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
 const ACCEPT = [
@@ -41,12 +42,15 @@ interface SplitDraft {
  * lines, which land with each section's owner in the workbench.
  *
  * The functional lead reads the checked lines (lineCountBySection) but changes nothing; what shows follows `access`.
+ *
+ * 10 Dec 2026: Change reference. A line whose reference the bank used twice (Excel turns 2.10 into 2.1) or left blank
+ * gets a one-part edit: the bank's words stay exactly, only the reference changes.
  */
 @Component({
   selector: 'ds-rfp-import',
   imports: [
     FormsModule, RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcIconButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcField, WcInput,
-    WcSelect, WcSegmented, WcFileUpload, WcStepper,
+    WcSelect, WcSegmented, WcFileUpload, WcStepper, BidPicker,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './rfp-import.page.html',
@@ -58,10 +62,13 @@ export class RfpImportPage {
   private readonly i18n = inject(TranslocoService);
   protected readonly ctx = bidSetupContext();
   protected readonly screen = screenById(BID.import);
+  /** With no bid on the address: this screen's own route, and what the person comes here to do, for the bid picker. */
+  protected readonly ownRoute = this.ctx.routeOf(BID.import);
+  protected readonly purpose = (this.screen && taskOn(this.screen, this.ctx.personas())?.purpose) ?? '';
   protected readonly accept = ACCEPT;
   protected readonly icons = {
     back: LucideArrowLeft, split: LucideScissors, merge: LucideMerge, add: LucidePlus, remove: LucideTrash2, done: LucideCircleCheck,
-    scale: LucideScale, workbench: LucideTable2,
+    scale: LucideScale, workbench: LucideTable2, edit: LucidePencil,
   };
   protected readonly label = (field: string) => fieldLabel(BID.import, field);
   protected readonly shows = shows;
@@ -286,6 +293,16 @@ export class RfpImportPage {
     setTimeout(() => document.querySelector<HTMLElement>(`[data-testid="DS-BID-02__split-part-0"]`)?.focus(), 30);
   }
 
+  /** 10 Dec 2026: a one-part edit that keeps the bank's words and changes only the reference (duplicate or blank). */
+  protected startRename(r: ImportRow): void {
+    this.split.set({ rowId: r.id, original: r.requirement ?? '', parts: [{ ref: r.ref ?? '', text: r.requirement ?? '' }] });
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-testid="DS-BID-02__split-ref-0"]`)?.focus(), 30);
+  }
+
+  protected canRename(r: ImportRow): boolean {
+    return !!r.requirement && r.problems.some((p) => p === 'duplicateReference' || p === 'noReference');
+  }
+
   protected patchPart(i: number, patch: Partial<{ ref: string; text: string }>): void {
     this.split.update((d) => (d ? { ...d, parts: d.parts.map((p, k) => (k === i ? { ...p, ...patch } : p)) } : d));
   }
@@ -304,7 +321,7 @@ export class RfpImportPage {
     if (!i || !d) return;
     const parts: SplitPart[] = d.parts.map((p) => (p.ref.trim() ? { ref: p.ref.trim(), text: p.text } : { text: p.text }));
     if (await this.run('split', () => this.api.split(this.ctx.bid(), i, d.rowId, parts))) {
-      this.toast.show({ tone: 'success', message: this.i18n.translate('bidSetup.import.splitDone') });
+      this.toast.show({ tone: 'success', message: this.i18n.translate(parts.length === 1 ? 'bidSetup.import.renamed' : 'bidSetup.import.splitDone') });
     }
   }
 

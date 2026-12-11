@@ -1,0 +1,6792 @@
+[
+ {
+  "label": "before GET DS-KNW-01 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-01 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-01 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-01 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-02 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGCB---Wealth-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-02 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGCB---Wealth-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-02 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGTB---Corporate-Liquidity-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-02 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "eMACH-ai-Core-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-03 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-03 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-03 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-03 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-04 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-04 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-04 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-04 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-05 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-05 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-05 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-05 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-06 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-06 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-06 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-06 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-07 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-07 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-07 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-07 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-08 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGCB / Wealth Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-08 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGCB / Wealth Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-08 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGTB / Corporate Liquidity Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-08 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "eMACH.ai Core Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-09 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-09 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-09 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-09 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-10 None",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-10 iGCB / Wealth",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-10 iGTB / Corporate Liquidity",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-10 eMACH.ai Core",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-11 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-11 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-11 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-11 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-12 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-12 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-12 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-12 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-13 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-13 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-13 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-13 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-14 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-14 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-14 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "before GET DS-KNW-14 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "bad screen id",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-PTR-01",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-range",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Screen ID must be a Knowledge Studio screen (DS-KNW-01..DS-KNW-14).",
+   "instance": "/api/ds/v1/knowledge/overview",
+   "errors": [
+    {
+     "field": "screenId",
+     "code": "VAL-RANGE"
+    }
+   ]
+  }
+ },
+ {
+  "label": "default screen",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "screen refused",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-screen",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "This screen is not part of your role. Ask an administrator if you need it.",
+   "instance": "/api/ds/v1/knowledge/overview",
+   "errors": [
+    {
+     "code": "ACCESS-SCREEN"
+    }
+   ]
+  }
+ },
+ {
+  "label": "add annexure",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/annexures",
+  "status": 201,
+  "body": {
+   "id": "ANX-3",
+   "version": 1,
+   "title": "Business Continuity Plan 2027",
+   "category": "Policy",
+   "validUntil": "2027-10-31",
+   "owner": "Grace Lindqvist",
+   "updatedAt": "2026-12-09T17:37:14.546362600Z",
+   "status": "current"
+  }
+ },
+ {
+  "label": "add annexure defaults",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/annexures",
+  "status": 201,
+  "body": {
+   "id": "ANX-4",
+   "version": 1,
+   "title": "Second annexure",
+   "category": "Certificate",
+   "validUntil": "2027-12-31",
+   "owner": "Grace Lindqvist",
+   "updatedAt": "2026-12-09T17:37:14.570549200Z",
+   "status": "current"
+  }
+ },
+ {
+  "label": "add upload",
+  "login": "omar.haddad",
+  "method": "POST",
+  "path": "/knowledge/uploads?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "UPL-2",
+   "version": 1,
+   "fileName": "liquidity-batch-01.xlsx",
+   "rowsAccepted": 30,
+   "rowsRejected": 1,
+   "status": "needs_fix",
+   "uploadedBy": "Omar Haddad",
+   "uploadedAt": "2026-12-09T17:37:14.590283800Z"
+  }
+ },
+ {
+  "label": "add upload defaults",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/uploads",
+  "status": 201,
+  "body": {
+   "id": "UPL-2",
+   "version": 1,
+   "fileName": "wealth-batch-02.xlsx",
+   "rowsAccepted": 24,
+   "rowsRejected": 0,
+   "status": "validated",
+   "uploadedBy": "Grace Lindqvist",
+   "uploadedAt": "2026-12-09T17:37:14.608361Z"
+  }
+ },
+ {
+  "label": "approve diff",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/release-diffs/DIF-1/actions/approve?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "DIF-1",
+   "version": 2,
+   "release": "R27.1",
+   "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+   "impactedRooms": 2,
+   "status": "approved",
+   "approvedBy": "Samuel Osei",
+   "approvedAt": "2026-12-09T17:37:14.635939400Z"
+  }
+ },
+ {
+  "label": "approve diff stale",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/release-diffs/DIF-1/actions/approve?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/knowledge/release-diffs/DIF-1/actions/approve",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "label": "approve diff not found",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/release-diffs/DIF-9/actions/approve?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 404,
+  "body": {
+   "type": "urn:dealstudio:problem:not-found",
+   "title": "Not Found",
+   "status": 404,
+   "detail": "Release diff not found.",
+   "instance": "/api/ds/v1/knowledge/release-diffs/DIF-9/actions/approve",
+   "errors": [
+    {
+     "code": "NOT-FOUND"
+    }
+   ]
+  }
+ },
+ {
+  "label": "approve diff refused role",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/release-diffs/DIF-1/actions/approve",
+  "status": 403,
+  "body": {
+   "type": "urn:dealstudio:problem:access-role",
+   "title": "Forbidden",
+   "status": 403,
+   "detail": "Your role cannot perform this action.",
+   "instance": "/api/ds/v1/knowledge/release-diffs/DIF-1/actions/approve",
+   "errors": [
+    {
+     "code": "ACCESS-ROLE"
+    }
+   ]
+  }
+ },
+ {
+  "label": "add journey",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/journeys?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "JRN-3",
+   "version": 1,
+   "name": "Cash Pooling Set-up",
+   "opportunityType": "Existing Account",
+   "outcome": "Pool 40 entities in a week.",
+   "status": "published",
+   "updatedBy": "Grace Lindqvist",
+   "updatedAt": "2026-12-09T17:37:14.707412900Z"
+  }
+ },
+ {
+  "label": "add journey bad input",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/journeys?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 422,
+  "body": {
+   "type": "urn:dealstudio:problem:val-req",
+   "title": "Unprocessable Entity",
+   "status": 422,
+   "detail": "Enter journey name.",
+   "instance": "/api/ds/v1/knowledge/journeys",
+   "errors": [
+    {
+     "field": "name",
+     "code": "VAL-REQ"
+    }
+   ]
+  }
+ },
+ {
+  "label": "add feature",
+  "login": "nadia.rahman",
+  "method": "POST",
+  "path": "/knowledge/features?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "FTR-3",
+   "version": 1,
+   "name": "Sweeping Engine",
+   "kind": "platform",
+   "weeks": 3,
+   "releaseTag": "R27.2",
+   "status": "active",
+   "updatedBy": "Nadia Rahman"
+  }
+ },
+ {
+  "label": "add answer",
+  "login": "li.wei",
+  "method": "POST",
+  "path": "/knowledge/answers?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "ANS-3",
+   "version": 1,
+   "topic": "Zero-Trust mTLS",
+   "category": "Security",
+   "fit": "S",
+   "canonicalText": "All service-to-service traffic uses mTLS 1.3.",
+   "owner": "Li Wei",
+   "updatedAt": "2026-12-09T17:37:14.767598600Z"
+  }
+ },
+ {
+  "label": "add proof",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/proofs?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "PRF-3",
+   "version": 1,
+   "client": "Regional Treasury Bank",
+   "headline": "Cut idle balances by 18%.",
+   "expiresAt": "2027-12-31",
+   "consentStatus": "pending_legal",
+   "owner": "Grace Lindqvist"
+  }
+ },
+ {
+  "label": "approve proof consent",
+  "login": "clara.novak",
+  "method": "POST",
+  "path": "/knowledge/proofs/PRF-2/actions/approve-consent?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "PRF-2",
+   "version": 2,
+   "client": "Nordic Wealth Group",
+   "headline": "Cut compliance review cost by 31% in first 6 months.",
+   "expiresAt": "2027-08-31",
+   "consentStatus": "approved",
+   "owner": "Elena Novak",
+   "approvedBy": "Clara Novak"
+  }
+ },
+ {
+  "label": "approve new proof consent",
+  "login": "clara.novak",
+  "method": "POST",
+  "path": "/knowledge/proofs/PRF-3/actions/approve-consent?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "PRF-3",
+   "version": 2,
+   "client": "Regional Treasury Bank",
+   "headline": "Cut idle balances by 18%.",
+   "expiresAt": "2027-12-31",
+   "consentStatus": "approved",
+   "owner": "Grace Lindqvist",
+   "approvedBy": "Clara Novak"
+  }
+ },
+ {
+  "label": "add collateral",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/collateral?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "COL-2",
+   "version": 1,
+   "title": "Liquidity Two-Pager",
+   "format": "One-pager",
+   "audience": "Executive & CIO",
+   "updatedBy": "Grace Lindqvist",
+   "updatedAt": "2026-12-09T17:37:14.832304300Z"
+  }
+ },
+ {
+  "label": "add template",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/templates?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "TPL-2",
+   "version": 1,
+   "name": "Treasury Room",
+   "blockType": "Hero + Journeys",
+   "status": "published",
+   "updatedBy": "Grace Lindqvist"
+  }
+ },
+ {
+  "label": "add regional member",
+  "login": "aisha.bello",
+  "method": "POST",
+  "path": "/knowledge/regional-teams?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 201,
+  "body": {
+   "id": "RTM-3",
+   "version": 1,
+   "region": "ME",
+   "person": "Aisha Bello",
+   "roleTitle": "Regional Director",
+   "active": true
+  }
+ },
+ {
+  "label": "publish line version",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/readiness/actions/publish?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "version": 2,
+   "publishedTag": "v2027.2",
+   "status": "published",
+   "checksPassed": 6,
+   "checksTotal": 6,
+   "note": "Published for the January release",
+   "publishedBy": "Samuel Osei",
+   "publishedAt": "2026-12-09T17:37:14.901187900Z"
+  }
+ },
+ {
+  "label": "publish line version stale",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/readiness/actions/publish?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/knowledge/readiness/actions/publish",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "label": "publish no if-match",
+  "login": "samuel.osei",
+  "method": "POST",
+  "path": "/knowledge/readiness/actions/publish",
+  "status": 412,
+  "body": {
+   "type": "urn:dealstudio:problem:version-stale",
+   "title": "Precondition Failed",
+   "status": 412,
+   "detail": "Refresh this record before saving.",
+   "instance": "/api/ds/v1/knowledge/readiness/actions/publish",
+   "errors": [
+    {
+     "field": "version",
+     "code": "VERSION-STALE"
+    }
+   ]
+  }
+ },
+ {
+  "label": "resolve health",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/health/HLT-1/actions/resolve?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "HLT-1",
+   "version": 2,
+   "kind": "Expiring Proof",
+   "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+   "severity": "medium",
+   "status": "resolved",
+   "resolvedBy": "Grace Lindqvist"
+  }
+ },
+ {
+  "label": "promote bid answer",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/promotions/PRM-1/actions/promote?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "PRM-1",
+   "version": 2,
+   "sourceBid": "BID-2027-001",
+   "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+   "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+   "suggestedBy": "Asha Rao",
+   "status": "promoted",
+   "promotedBy": "Grace Lindqvist",
+   "promotedAt": "2026-12-09T17:37:14.968299500Z"
+  }
+ },
+ {
+  "label": "promote bid answer again",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/promotions/PRM-1/actions/promote?productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "id": "PRM-1",
+   "version": 3,
+   "sourceBid": "BID-2027-001",
+   "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+   "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+   "suggestedBy": "Asha Rao",
+   "status": "promoted",
+   "promotedBy": "Grace Lindqvist",
+   "promotedAt": "2026-12-09T17:37:14.995736400Z"
+  }
+ },
+ {
+  "label": "add answer wealth",
+  "login": "grace.lindqvist",
+  "method": "POST",
+  "path": "/knowledge/answers",
+  "status": 201,
+  "body": {
+   "id": "ANS-3",
+   "version": 1,
+   "topic": "Wealth answer",
+   "category": "Functional",
+   "fit": "S",
+   "canonicalText": "Text.",
+   "owner": "Grace Lindqvist",
+   "updatedAt": "2026-12-09T17:37:15.013140500Z"
+  }
+ },
+ {
+  "label": "after GET DS-KNW-01 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-4",
+     "version": 1,
+     "title": "Second annexure",
+     "category": "Certificate",
+     "validUntil": "2027-12-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.570549200Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-3",
+     "version": 1,
+     "title": "Business Continuity Plan 2027",
+     "category": "Policy",
+     "validUntil": "2027-10-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.546362600Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-01 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-4",
+     "version": 1,
+     "title": "Second annexure",
+     "category": "Certificate",
+     "validUntil": "2027-12-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.570549200Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-3",
+     "version": 1,
+     "title": "Business Continuity Plan 2027",
+     "category": "Policy",
+     "validUntil": "2027-10-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.546362600Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-01 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-4",
+     "version": 1,
+     "title": "Second annexure",
+     "category": "Certificate",
+     "validUntil": "2027-12-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.570549200Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-3",
+     "version": 1,
+     "title": "Business Continuity Plan 2027",
+     "category": "Policy",
+     "validUntil": "2027-10-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.546362600Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-01 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-01&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [
+    {
+     "id": "ANX-4",
+     "version": 1,
+     "title": "Second annexure",
+     "category": "Certificate",
+     "validUntil": "2027-12-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.570549200Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-3",
+     "version": 1,
+     "title": "Business Continuity Plan 2027",
+     "category": "Policy",
+     "validUntil": "2027-10-31",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.546362600Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-1",
+     "version": 1,
+     "title": "Intellect Design Arena Corporate Profile 2027",
+     "category": "Company Profile",
+     "validUntil": "2027-12-31",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-05T09:00:00Z",
+     "status": "current"
+    },
+    {
+     "id": "ANX-2",
+     "version": 1,
+     "title": "ISO 27001 & SOC 2 Type II Attestation Pack",
+     "category": "Certificate",
+     "validUntil": "2027-09-30",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-06T11:00:00Z",
+     "status": "current"
+    }
+   ],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-02 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-2",
+     "version": 1,
+     "fileName": "wealth-batch-02.xlsx",
+     "rowsAccepted": 24,
+     "rowsRejected": 0,
+     "status": "validated",
+     "uploadedBy": "Grace Lindqvist",
+     "uploadedAt": "2026-12-09T17:37:14.608361Z"
+    },
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGCB---Wealth-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-02 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-2",
+     "version": 1,
+     "fileName": "wealth-batch-02.xlsx",
+     "rowsAccepted": 24,
+     "rowsRejected": 0,
+     "status": "validated",
+     "uploadedBy": "Grace Lindqvist",
+     "uploadedAt": "2026-12-09T17:37:14.608361Z"
+    },
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGCB---Wealth-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-02 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-2",
+     "version": 1,
+     "fileName": "liquidity-batch-01.xlsx",
+     "rowsAccepted": 30,
+     "rowsRejected": 1,
+     "status": "needs_fix",
+     "uploadedBy": "Omar Haddad",
+     "uploadedAt": "2026-12-09T17:37:14.590283800Z"
+    },
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "iGTB---Corporate-Liquidity-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-02 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-02&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [
+    {
+     "id": "UPL-1",
+     "version": 1,
+     "fileName": "eMACH-ai-Core-Template.xlsx",
+     "rowsAccepted": 48,
+     "rowsRejected": 2,
+     "status": "needs_fix",
+     "uploadedBy": "Product Line Admin",
+     "uploadedAt": "2027-01-08T10:00:00Z"
+    }
+   ],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-03 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-03 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-03 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 2,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "approved",
+     "approvedBy": "Samuel Osei",
+     "approvedAt": "2026-12-09T17:37:14.635939400Z"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-03 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-03&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [
+    {
+     "id": "DIF-1",
+     "version": 1,
+     "release": "R27.1",
+     "summary": "Added automated CGT harvesting & joint trust workflow; 3 answers updated.",
+     "impactedRooms": 2,
+     "status": "pending_approval"
+    }
+   ],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-04 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-04 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-04 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-3",
+     "version": 1,
+     "name": "Cash Pooling Set-up",
+     "opportunityType": "Existing Account",
+     "outcome": "Pool 40 entities in a week.",
+     "status": "published",
+     "updatedBy": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.707412900Z"
+    },
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-04 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-04&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [
+    {
+     "id": "JRN-1",
+     "version": 1,
+     "name": "High-Net-Worth Digital Onboarding",
+     "opportunityType": "New Logo",
+     "outcome": "Cut adviser onboarding from 11 days to 45 minutes with automated KYC.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:00:00Z"
+    },
+    {
+     "id": "JRN-2",
+     "version": 1,
+     "name": "Discretionary Portfolio Rebalancing",
+     "opportunityType": "Existing Account",
+     "outcome": "Model drift alerts and bulk tax-aware rebalancing across 20k mandates.",
+     "status": "published",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-07T09:30:00Z"
+    }
+   ],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-05 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-05 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-05 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-3",
+     "version": 1,
+     "name": "Sweeping Engine",
+     "kind": "platform",
+     "weeks": 3,
+     "releaseTag": "R27.2",
+     "status": "active",
+     "updatedBy": "Nadia Rahman"
+    },
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-05 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-05&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [
+    {
+     "id": "FTR-1",
+     "version": 1,
+     "name": "Client Onboarding & Digital KYC",
+     "kind": "platform",
+     "weeks": 6,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    },
+    {
+     "id": "FTR-2",
+     "version": 1,
+     "name": "Automated Tax-Loss Harvesting",
+     "kind": "optional",
+     "weeks": 4,
+     "releaseTag": "R27.1",
+     "status": "active",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-06 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-3",
+     "version": 1,
+     "topic": "Wealth answer",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Text.",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:15.013140500Z"
+    },
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-06 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-3",
+     "version": 1,
+     "topic": "Wealth answer",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Text.",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:15.013140500Z"
+    },
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-06 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-5",
+     "version": 1,
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "category": "Promoted from BID-2027-001",
+     "fit": "S",
+     "canonicalText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.998255700Z"
+    },
+    {
+     "id": "ANS-4",
+     "version": 1,
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "category": "Promoted from BID-2027-001",
+     "fit": "S",
+     "canonicalText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "owner": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.972132800Z"
+    },
+    {
+     "id": "ANS-3",
+     "version": 1,
+     "topic": "Zero-Trust mTLS",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All service-to-service traffic uses mTLS 1.3.",
+     "owner": "Li Wei",
+     "updatedAt": "2026-12-09T17:37:14.767598600Z"
+    },
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-06 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-06&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [
+    {
+     "id": "ANS-1",
+     "version": 1,
+     "topic": "UK GDPR & London Data Residency",
+     "category": "Security",
+     "fit": "S",
+     "canonicalText": "All client PII and ledger records remain strictly within AWS eu-west-2 (London) with customer-managed KMS keys.",
+     "owner": "Li Wei",
+     "updatedAt": "2027-01-08T14:00:00Z"
+    },
+    {
+     "id": "ANS-2",
+     "version": 1,
+     "topic": "Multi-Currency Portfolio Valuation",
+     "category": "Functional",
+     "fit": "S",
+     "canonicalText": "Real-time multi-currency valuation with configurable FX snap rates and historical lookback.",
+     "owner": "Elena Novak",
+     "updatedAt": "2027-01-08T14:30:00Z"
+    }
+   ],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-07 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-07 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-07 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-3",
+     "version": 2,
+     "client": "Regional Treasury Bank",
+     "headline": "Cut idle balances by 18%.",
+     "expiresAt": "2027-12-31",
+     "consentStatus": "approved",
+     "owner": "Grace Lindqvist",
+     "approvedBy": "Clara Novak"
+    },
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 2,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "approved",
+     "owner": "Elena Novak",
+     "approvedBy": "Clara Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-07 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-07&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [
+    {
+     "id": "PRF-1",
+     "version": 1,
+     "client": "Tier-1 UK Private Bank (Anonymised)",
+     "headline": "42% faster RM onboarding and £14B migrated in 18 weeks.",
+     "expiresAt": "2027-11-30",
+     "consentStatus": "approved",
+     "owner": "Elena Novak"
+    },
+    {
+     "id": "PRF-2",
+     "version": 1,
+     "client": "Nordic Wealth Group",
+     "headline": "Cut compliance review cost by 31% in first 6 months.",
+     "expiresAt": "2027-08-31",
+     "consentStatus": "pending_legal",
+     "owner": "Elena Novak"
+    }
+   ],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-08 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGCB / Wealth Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-08 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGCB / Wealth Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-08 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-2",
+     "version": 1,
+     "title": "Liquidity Two-Pager",
+     "format": "One-pager",
+     "audience": "Executive & CIO",
+     "updatedBy": "Grace Lindqvist",
+     "updatedAt": "2026-12-09T17:37:14.832304300Z"
+    },
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "iGTB / Corporate Liquidity Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-08 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-08&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [
+    {
+     "id": "COL-1",
+     "version": 1,
+     "title": "eMACH.ai Core Executive Overview Deck",
+     "format": "PDF Deck",
+     "audience": "Board & CIO",
+     "updatedBy": "Elena Novak",
+     "updatedAt": "2027-01-06T12:00:00Z"
+    }
+   ],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-09 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-09 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-09 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-2",
+     "version": 1,
+     "name": "Treasury Room",
+     "blockType": "Hero + Journeys",
+     "status": "published",
+     "updatedBy": "Grace Lindqvist"
+    },
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-09 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-09&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [
+    {
+     "id": "TPL-1",
+     "version": 1,
+     "name": "UK Private Bank Flagship Room",
+     "blockType": "Hero + Journeys + Feature Board + Hosting",
+     "status": "published",
+     "updatedBy": "Elena Novak"
+    }
+   ],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-10 None",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-10 iGCB / Wealth",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-10 iGTB / Corporate Liquidity",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-3",
+     "version": 1,
+     "region": "ME",
+     "person": "Aisha Bello",
+     "roleTitle": "Regional Director",
+     "active": true
+    },
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-10 eMACH.ai Core",
+  "login": "omar.haddad",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-10&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [
+    {
+     "id": "RTM-1",
+     "version": 1,
+     "region": "UK",
+     "person": "Sam Okafor",
+     "roleTitle": "UK Wealth Sales Director",
+     "active": true
+    },
+    {
+     "id": "RTM-2",
+     "version": 1,
+     "region": "UK",
+     "person": "Asha Rao",
+     "roleTitle": "Principal Functional Architect",
+     "active": true
+    }
+   ],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": false,
+    "pla": true,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-11 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-11 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-11 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 2,
+    "publishedTag": "v2027.2",
+    "status": "published",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "Published for the January release",
+    "publishedBy": "Samuel Osei",
+    "publishedAt": "2026-12-09T17:37:14.901187900Z"
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-11 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-11&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {
+    "version": 1,
+    "publishedTag": "v2027.1",
+    "status": "ready_to_publish",
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "note": "All mandatory journeys, features, security answers, and proof consents verified."
+   },
+   "health": [],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-12 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-12 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-12 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 2,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "resolved",
+     "resolvedBy": "Grace Lindqvist"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-12 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-12&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [
+    {
+     "id": "HLT-1",
+     "version": 1,
+     "kind": "Expiring Proof",
+     "item": "PRF-2 Nordic Wealth consent renewal due in 45 days",
+     "severity": "medium",
+     "status": "open"
+    },
+    {
+     "id": "HLT-2",
+     "version": 1,
+     "kind": "Unowned Answer",
+     "item": "ANS-09 legacy FIX 4.4 connectivity note needs owner",
+     "severity": "low",
+     "status": "open"
+    }
+   ],
+   "bidPromotions": [],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-13 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-13 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-13 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 3,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "promoted",
+     "promotedBy": "Grace Lindqvist",
+     "promotedAt": "2026-12-09T17:37:14.995736400Z"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-13 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-13&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [
+    {
+     "id": "PRM-1",
+     "version": 1,
+     "sourceBid": "BID-2027-001",
+     "topic": "Joint Trust Account Beneficial Owners (up to 8)",
+     "answerText": "Standard configuration supports up to 8 beneficial owners per trust account with full KYC audit trail.",
+     "suggestedBy": "Asha Rao",
+     "status": "pending"
+    }
+   ],
+   "performance": [],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-14 None",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-14 iGCB / Wealth",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=iGCB%20/%20Wealth",
+  "status": 200,
+  "body": {
+   "productLine": "iGCB / Wealth",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-14 iGTB / Corporate Liquidity",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=iGTB%20/%20Corporate%20Liquidity",
+  "status": 200,
+  "body": {
+   "productLine": "iGTB / Corporate Liquidity",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ },
+ {
+  "label": "after GET DS-KNW-14 eMACH.ai Core",
+  "login": "grace.lindqvist",
+  "method": "GET",
+  "path": "/knowledge/overview?screenId=DS-KNW-14&productLine=eMACH.ai%20Core",
+  "status": 200,
+  "body": {
+   "productLine": "eMACH.ai Core",
+   "productLines": [
+    "iGCB / Wealth",
+    "iGTB / Corporate Liquidity",
+    "eMACH.ai Core"
+   ],
+   "annexures": [],
+   "uploads": [],
+   "releaseDiffs": [],
+   "journeys": [],
+   "features": [],
+   "answers": [],
+   "proofs": [],
+   "collateral": [],
+   "templates": [],
+   "regionalTeams": [],
+   "readiness": {},
+   "health": [],
+   "bidPromotions": [],
+   "performance": [
+    {
+     "id": "PERF-1",
+     "asset": "High-Net-Worth Digital Onboarding",
+     "roomViews": 64,
+     "rfpReuses": 11,
+     "winRatePct": 68
+    },
+    {
+     "id": "PERF-2",
+     "asset": "UK GDPR & London Data Residency",
+     "roomViews": 49,
+     "rfpReuses": 19,
+     "winRatePct": 74
+    }
+   ],
+   "access": {
+    "ced": true,
+    "pla": false,
+    "plp": false,
+    "rgo": false,
+    "sbo": false,
+    "cmo": false,
+    "tec": false,
+    "leg": false
+   }
+  }
+ }
+]

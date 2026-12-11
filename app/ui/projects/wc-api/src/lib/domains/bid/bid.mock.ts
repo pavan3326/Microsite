@@ -762,7 +762,7 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
       if (seen.has(ref)) throw new Refusal('VAL-RANGE', `Line ${ref} is named twice.`, 'lines');
       seen.add(ref);
     }
-    open(req, [SCREEN_WORKBENCH]);
+    const o = open(req, [SCREEN_WORKBENCH]);
     const status = meta().status;
     if (status !== 'OPEN') throw new Refusal('BID-LOCKED', `This bid is ${status.toLowerCase()}. Its lines can no longer change.`);
     const results: Record<string, unknown>[] = [];
@@ -771,6 +771,12 @@ export function bidMockHandlersFor(apiBasePath: string, access: BidMockAccess): 
       const ref = (i.ref as string).trim();
       const one: MockRequest = { ...req, params: { ...req.params, lineRef: ref }, headers: req.headers.set('If-Match', `"${i.version}"`) };
       try {
+        // Bulk accept covers only the caller's own lines (LineActionsService.bulkApprove, slice 1 review).
+        const owned = lines(store).find((x) => x.ref === ref);
+        if (owned && owned.owner?.toLowerCase() !== o.me.login.toLowerCase()) {
+          const whose = owned.owner ? `${person(owned.owner)?.name}'s` : 'not owned by anyone';
+          throw new Refusal('LINE-ACTION', `Line ${ref} is ${whose}. Accepting lines together covers only your own lines.`, 'lines');
+        }
         const line = approve(one, store).body as Record<string, unknown>;
         results.push({ ref, ok: true, status: line['status'], line });
         approved++;

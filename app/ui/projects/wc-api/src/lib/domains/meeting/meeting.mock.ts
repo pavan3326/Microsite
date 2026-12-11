@@ -163,11 +163,12 @@ const DB = 'meeting.db';
 
 function db(store: MockStore, seed: MeetingSeed): Db {
   return store.getDoc<Db>(DB, () => ({
-    meetings: seed.meetings.map((m) => ({ ...m, status: 'CONFIRMED', version: 1, confirmedVersion: 1 })),
+    // A seeded meeting is confirmed, or held with no minutes yet (V161's solution review: status RECORDED).
+    meetings: seed.meetings.map((m) => ({ ...m, status: m.status ?? 'CONFIRMED', version: 1, confirmedVersion: m.minutesId === null ? 0 : 1 })),
     minutes: [],
     decisions: seed.decisions.map((d) => ({ ...d })),
     actions: seed.actions.map((a) => ({ ...a, version: 1 })),
-    nextMinutes: seed.meetings.length + 1,
+    nextMinutes: seed.meetings.filter((m) => m.minutesId !== null).length + 1,
   }));
 }
 

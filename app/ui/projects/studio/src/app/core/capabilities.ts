@@ -20,6 +20,7 @@ export const DS_CAPABILITIES = [
   'area.sandbox',
   'area.knowledge',
   'area.enablement',
+  'area.partner',
   'area.admin',
   // Personas (scope/data/masters.py, internal side)
   'persona.SEL',
@@ -44,6 +45,8 @@ export const DS_CAPABILITIES = [
   'persona.SEC',
   'persona.ENB',
   'persona.MKT',
+  // The partner (9 Dec 2026): works the partner portal (DS-PTR-01).
+  'persona.PAR',
   // Grant scope (platform roles are granted globally, as the service grants them)
   'scope.global',
   'scope.businessUnit',

@@ -116,6 +116,52 @@ class BidSetupApiTest {
     }
 
     @Test
+    void commercialSetsTheBidsDayRateOnTheScaleAndOthersReadIt() throws Exception {
+        // 10-Dec-2026: the day rate was read everywhere (line cost, submission exposure) and set nowhere.
+        String bid = created(newBid("OPP-2027-011")).get("ref").asText();
+        String path = API + "/bids/" + bid + "/scale-mapping";
+        JsonNode m = ok(get(path), "sofia.costa");
+        assertThat(m.at("/access/dayRate").asText()).isEqualTo("edit");
+        assertThat(m.path("dayRate").isMissingNode() || m.get("dayRate").isNull()).isTrue(); // not set yet
+        String v = "\"" + m.get("version").asText() + "\"";
+        // checked before anything is written
+        assertField(fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":0,\"currency\":\"USD\"}}"), "sofia.costa", 422), "VAL-RANGE", "dayRate.amount");
+        assertField(fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950,\"currency\":\"US\"}}"), "sofia.costa", 422), "VAL-FMT", "dayRate.currency");
+        // the functional lead reads the rate but may not set it
+        assertThat(ok(get(path), "asha.rao").at("/access/dayRate").asText()).isEqualTo("read");
+        fail(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950,\"currency\":\"USD\"}}"), "asha.rao", 403);
+        JsonNode saved = ok(put(path).header("If-Match", v).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"dayRate\":{\"amount\":950.5,\"currency\":\"usd\"}}"), "sofia.costa");
+        assertThat(saved.at("/dayRate/amount").decimalValue()).isEqualByComparingTo("950.5");
+        assertThat(saved.at("/dayRate/currency").asText()).isEqualTo("USD");
+        // a rate alone never copies the library scale
+        assertThat(saved.get("own").asBoolean()).isEqualTo(m.get("own").asBoolean());
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_BID WHERE BID_REF = '" + bid + "' AND DAY_RATE = 950.5 AND DAY_RATE_CCY = 'USD'"))
+                .isEqualTo(1);
+        assertThat(ok(get(path), "tom.hale").at("/dayRate/currency").asText()).isEqualTo("USD");
+    }
+
+    @Test
+    void theSalesLeadWorkingTheOpportunityJoinsTheNewBidsTeam() throws Exception {
+        // 10-Dec-2026 write sweep: the sales lead reads the bid but was never on its team (ACCESS-NOT-ON-TEAM).
+        jdbc.sql("DELETE FROM DS_WF_TEAM WHERE RESOURCE_ID = 'OPP-2027-011'").update();
+        jdbc.sql("DELETE FROM DS_WF_RESOURCE WHERE RESOURCE_ID = 'OPP-2027-011'").update();
+        jdbc.sql("INSERT INTO DS_WF_RESOURCE (RESOURCE_ID, BU_CODE, PRODUCT_LINE, REGION_CODE, OPP_TYPE)"
+                + " VALUES ('OPP-2027-011', 'WEALTH', 'EMACH_WEALTH', 'UK', 'NEW_LOGO')").update();
+        jdbc.sql("INSERT INTO DS_WF_TEAM (RESOURCE_ID, USER_ID) SELECT 'OPP-2027-011', USER_ID FROM DS_IAM_USER"
+                + " WHERE LOGIN IN ('sam.okafor', 'asha.rao')").update();
+        String bid = created(newBid("OPP-2027-011")).get("ref").asText();
+        String team = "SELECT COUNT(*) FROM DS_BID_TEAM t JOIN DS_BID_BID b ON b.BID_ID = t.BID_ID JOIN DS_IAM_USER u"
+                + " ON u.USER_ID = t.USER_ID WHERE b.BID_REF = '" + bid + "' AND u.LOGIN = ";
+        assertThat(count(team + "'sam.okafor' AND t.TEAM_ROLE = 'Sales lead'")).isEqualTo(1);
+        // someone on the opportunity's team without the sales lead role is not added as one
+        assertThat(count(team + "'asha.rao' AND t.TEAM_ROLE = 'Sales lead'")).isZero();
+    }
+
+    @Test
     void theBidsScaleIsACopySoTheLibraryIsUntouched() throws Exception {
         String bid = created(newBid("OPP-2027-011")).get("ref").asText();
         assertThat(count("SELECT COUNT(*) FROM DS_BID_RESPONSE_SCALE WHERE SCOPE_TYPE = 'BID' AND SCOPE_VALUE = '" + bid + "'")).isEqualTo(1);
@@ -277,7 +323,8 @@ class BidSetupApiTest {
         assertThat(i.at("/mapping/priority").asInt()).isEqualTo(3);
         assertThat(i.get("preview")).hasSize(5);
         assertThat(i.has("rows")).isFalse();
-        assertThat(count("SELECT COUNT(*) FROM DS_BID_IMPORT WHERE FILE_SHA256 IS NOT NULL AND FILE_SIZE > 0")).isEqualTo(1);
+        // The demo bids' committed imports (V160) are there too; this upload is the one waiting for its columns.
+        assertThat(count("SELECT COUNT(*) FROM DS_BID_IMPORT WHERE FILE_SHA256 IS NOT NULL AND FILE_SIZE > 0 AND STATUS = 'UPLOADED'")).isEqualTo(1);
     }
 
     @Test
@@ -343,6 +390,44 @@ class BidSetupApiTest {
     }
 
     @Test
+    void importedLinesArriveBandedAgainstTheApprovedAnswerLibrary() throws Exception {
+        // Pin the review dates the bands depend on, so the test does not change with the calendar.
+        String pin = "UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2099-12-31' WHERE ANSWER_REF IN ('ANS-0001', 'ANS-0012')";
+        jdbc.sql(pin).update();
+        try {
+            String bid = importedBid();
+            JsonNode lines = ok(get(API + "/bids/" + bid + "/lines"), "asha.rao");
+
+            // A.01 asks what library answer ANS-0001 answers, for the bid's release: a strong match, fit Standard.
+            JsonNode a01 = find(lines.get("items"), "ref", "A.01");
+            assertThat(a01.get("band").asText()).isEqualTo("strong");
+            assertThat(a01.get("origin").asText()).isEqualTo("library");
+            assertThat(a01.get("fit").asText()).isEqualTo("Standard");
+            assertThat(a01.get("answer").asText()).startsWith("Yes. Individual and joint clients onboard digitally.");
+
+            // F.03 also asks for seven-year retention, which ANS-0012 does not cover: the answer to read, fit left open.
+            JsonNode f03 = find(lines.get("items"), "ref", "F.03");
+            assertThat(f03.get("band").asText()).isEqualTo("check");
+            assertThat(f03.get("origin").asText()).isEqualTo("library");
+            assertThat(f03.has("fit") && !f03.get("fit").isNull()).isFalse();
+
+            // Nothing in the library speaks to C.01: no source, left blank on purpose.
+            JsonNode c01 = find(lines.get("items"), "ref", "C.01");
+            assertThat(c01.get("band").asText()).isEqualTo("none");
+            assertThat(c01.has("answer") && !c01.get("answer").asText().isBlank()).isFalse();
+
+            assertThat(count("SELECT COUNT(*) FROM DS_BID_REQUIREMENT_LINE l JOIN DS_BID_BID b ON b.BID_ID = l.BID_ID"
+                    + " WHERE b.BID_REF = '" + bid + "' AND l.BAND = 'STRONG' AND l.SOURCE_WHERE LIKE '%ANS-0001'")).isEqualTo(1);
+            String detail = jdbc.sql("SELECT DETAIL_JSON FROM DS_AUD_EVENT WHERE ACTION = 'rfp.committed' AND ENTITY_ID LIKE :b"
+                    + " ORDER BY AUDIT_ID DESC FETCH FIRST 1 ROWS ONLY").param("b", bid + "%").query(String.class).single();
+            assertThat(detail).contains("libraryBands").contains("\"strong\"");
+        } finally {
+            jdbc.sql("UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2027-09-30' WHERE ANSWER_REF = 'ANS-0001'").update();
+            jdbc.sql("UPDATE DS_LIB_ANSWER SET REVIEW_DUE = DATE '2027-04-30' WHERE ANSWER_REF = 'ANS-0012'").update();
+        }
+    }
+
+    @Test
     void importStepRefusals() throws Exception {
         String bid = created(newBid("OPP-2027-011")).get("ref").asText();
         assertThat(code(upload(bid, new MockMultipartFile("file", "rfp.txt", "text/plain", "x".getBytes()), "tom.hale", 415)))
@@ -381,6 +466,15 @@ class BidSetupApiTest {
         assertThat(asha.has("columns")).isFalse();
         assertThat(code(fail(post(path + "/rows/actions/merge").header("If-Match", "\"" + i.get("version").asText() + "\"")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"rows\":[1,2]}"), "asha.rao", 403))).isEqualTo("ACCESS-NO-PERMISSION");
+        // 10 Dec 2026: one part changes only the reference and keeps the bank's words; changed words are still refused.
+        assertThat(code(fail(post(path + "/rows/" + b06.get("id").asText() + "/actions/split")
+                .header("If-Match", "\"" + i.get("version").asText() + "\"").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"parts\":[{\"ref\":\"B.6A\",\"text\":\"Something else.\"}]}"), "tom.hale", 422))).isEqualTo("VAL-RANGE");
+        String words = b06.get("requirement").asText();
+        JsonNode renamed = postStep(bid, i, "rows/" + b06.get("id").asText() + "/actions/split",
+                Map.of("parts", List.of(Map.of("ref", "B.6A", "text", words))));
+        assertThat(find(renamed.get("rows"), "ref", "B.6A").get("requirement").asText()).isEqualTo(words);
+        assertThat(renamed.get("rows").size()).isEqualTo(i.get("rows").size());
     }
 
     @Test

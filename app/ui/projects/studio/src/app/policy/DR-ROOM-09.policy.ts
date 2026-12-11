@@ -46,7 +46,7 @@ export const DR_ROOM_09_POLICY: WcScreenFieldPolicy = {
       "resource": "question",
       "section": "Question",
       "label": "Answer",
-      "holds": "Our reply, from the seller",
+      "holds": "Our reply, from the sales lead",
       "input": "Text area",
       "dataType": "Text",
       "values": "",

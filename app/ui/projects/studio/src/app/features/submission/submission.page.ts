@@ -1,3 +1,4 @@
+import { WcBreakpoints } from '@wc/ui/lib/core/breakpoints';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import type { BankLine, BankView, HolderGroup, Submission, SubmissionCheckItem }
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcIcon } from '@wc/ui/lib/core/icon.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
-import { WcAttestation, WcDecision, WcDecisionCheck, WcDecisionPanel } from '@wc/ui/lib/domain/decision-panel.component';
+import { WcAttestation, WcDecision, WcDecisionPanel } from '@wc/ui/lib/domain/decision-panel.component';
 import { WcBanner, WcToastService } from '@wc/ui/lib/feedback';
 import { WcSkeleton } from '@wc/ui/lib/feedback/skeleton.component';
 import { formatDate, formatDateTime, formatMoney } from '@wc/ui/lib/format/format';
@@ -50,6 +51,14 @@ export class SubmissionPage {
   private readonly session = inject(WcSessionService);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
+  private readonly bp = inject(WcBreakpoints);
+
+  /**
+   * Slice-1 fix 18: on a phone the sign-off starts as one bar (title, what holds it, Open) so the evidence above stays
+   * readable; Open shows the panel's own bottom sheet. Larger screens keep the side column.
+   */
+  protected readonly phone = computed(() => this.bp.isXs());
+  protected readonly sheetOpen = signal(false);
 
   protected readonly I = { pass: LucideCircleCheck, fail: LucideCircleX, download: LucideDownload, lock: LucideLock, shield: LucideShieldAlert, alert: LucideTriangleAlert };
 
@@ -163,14 +172,29 @@ export class SubmissionPage {
     const s = this.submission();
     if (!s) return '';
     const due = s.dueAt ? this.t('submission.due', { date: formatDate(s.dueAt.slice(0, 10)) }) : '';
-    return [s.ref, due].filter(Boolean).join(' · ');
+    // Fix 16: one pattern on every bid screen - the bank as the title, then the pursuit; no reference code in the header.
+    return [this.bankName() ? s.title : '', due].filter(Boolean).join(' · ');
   });
 
-  protected readonly decisionChecks = computed<WcDecisionCheck[]>(() =>
-    (this.submission()?.checks ?? []).map((c) => ({ label: this.t('submission.checks.' + c.code), passed: c.ok, detail: c.ok ? null : this.checkDetail(c) })),
-  );
+  /** The bank for this bid, from the picker's list (fix 16). Falls back to the pursuit title when the list is not in. */
+  protected readonly bankName = computed(() => this.bidList().find((b) => b.ref === this.bidRef())?.account ?? '');
+  protected readonly headTitle = computed(() => this.bankName() || this.submission()?.title || this.t('submission.title'));
 
-  protected readonly attestation = computed<WcAttestation>(() => ({ id: 'Response sign-off', version: 'v1', text: this.t('submission.signoff.attest') }));
+  /** Slice-1 fix 14: the sign-off panel shows a one-line count of the checks and a link to the checks card, not a
+   *  second, cut-off copy of the list. Approve is still held by the server's reason while any check fails. */
+  protected readonly checkCount = computed(() => {
+    const c = this.submission()?.checks ?? [];
+    return { passed: c.filter((x) => x.ok).length, total: c.length };
+  });
+
+  protected showChecks(): void {
+    const go = () => document.getElementById('sb-checks-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (this.tab() === 'check') go();
+    else void this.router.navigate([], { queryParams: { tab: null }, queryParamsHandling: 'merge', replaceUrl: true }).then(() => setTimeout(go));
+  }
+
+  /** The registry id and version are stored with the decision; the panel hides them from the reader (fix 14). */
+  protected readonly attestation = computed<WcAttestation>(() => ({ id: 'response-signoff', version: '1', text: this.t('submission.signoff.attest') }));
 
   /** Shown instead of the buttons when this person may not decide (the server's reason, as written). */
   protected readonly readOnlyReason = computed(() => {
@@ -181,7 +205,7 @@ export class SubmissionPage {
 
   protected readonly blockedReason = computed(() => {
     const a = this.submission()?.actions.approve;
-    return !a || a.ok ? '' : a.reason ?? '';
+    return !a || a.ok ? '' : a.reason ?? this.t('submission.signoff.blocked');
   });
 
   protected readonly releases = computed(() => {

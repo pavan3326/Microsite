@@ -29,7 +29,7 @@ public class SessionController {
     /** Scope types as the web app names them. */
     static final Map<String, String> SCOPE_KIND = Map.of("GLOBAL", "global", "BU", "businessUnit",
             "PRODUCT_LINE", "productLine", "REGION", "region", "OPP_TYPE", "opportunityType", "TEMPLATE", "template",
-            "ROOM", "dealRoom");
+            "ROOM", "dealRoom", "DEAL", "deal");
 
     private final CallerService callers;
     private final IamDao dao;
@@ -84,6 +84,7 @@ public class SessionController {
                 case "REGION" -> g.regionCode();
                 case "OPP_TYPE" -> g.oppType();
                 case "ROOM" -> g.roomId() == null ? null : String.valueOf(g.roomId());
+                case "DEAL" -> g.scopeValue();
                 default -> null;
             };
             Map<String, Object> scope = new LinkedHashMap<>();

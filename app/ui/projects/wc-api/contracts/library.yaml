@@ -1,0 +1,1445 @@
+# Deal Studio knowledge library (slice 2). Kept in step with app/api LibraryController by hand;
+# the stand-in is projects/wc-api/src/lib/domains/library/library.mock.ts.
+openapi: 3.1.0
+info:
+  title: Deal Studio, knowledge library
+  version: 0.1.0
+  description: 'Deal Studio slice 2: the answer and security library (DS-KNW-06), promotion of bid answers (DS-KNW-13) and
+    the proof library (DS-KNW-07), as app/api LibraryController serves them. Field policy as for bids: hidden fields are left
+    out, `access` says edit or read, a write to a read-only or hidden field is 403 FIELD-READ-ONLY or FIELD-HIDDEN. Versions
+    travel as ETag and come back as If-Match (412 VERSION-STALE). Creates take an Idempotency-Key. Library codes: LIBRARY-STATE,
+    LIBRARY-STALE, LIBRARY-NAME-FOUND, LIBRARY-PROMOTED, LIBRARY-OWNER, PROOF-NOT-USABLE. Search is a plain LIKE over topic,
+    question and answer text for now; Oracle Text replaces it behind the same operations.'
+servers:
+- url: /api/ds/v1
+security:
+- bearerAuth: []
+paths:
+  /library/answers:
+    get:
+      operationId: listAnswers
+      summary: 'The answer and security library (DS-KNW-06): every answer the person may see, the counts for the filters and
+        what they may create. Readers see approved answers only.'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words that must all appear in the topic, question or answer (a plain LIKE search for now).
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        description: 'Which answers: all (not retired, the default), current, stale, in_review, draft, retired or mine.'
+        schema:
+          type: string
+          enum:
+          - all
+          - current
+          - stale
+          - in_review
+          - draft
+          - retired
+          - mine
+      - name: kind
+        in: query
+        required: false
+        description: Standard or security answers only.
+        schema:
+          type: string
+          enum:
+          - STANDARD
+          - SECURITY
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerList'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+    post:
+      operationId: createAnswer
+      summary: Write a new answer as a draft. A content editor writes standard answers; the technical lead writes security
+        answers and owns them.
+      parameters:
+      - &id003
+        $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerChange'
+      responses:
+        '201':
+          description: Created
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/search:
+    get:
+      operationId: findAnswers
+      summary: 'The workbench lookup: approved answers that match the words, or one bid line, best first. Stale answers are
+        listed, marked and not usable. For people on the workbench line screen or the library.'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: 'What to look for. Optional when bidRef and lineRef name a line: its requirement text is used.'
+        schema:
+          type: string
+      - name: bidRef
+        in: query
+        required: false
+        description: The bid of the line.
+        schema:
+          type: string
+      - name: lineRef
+        in: query
+        required: false
+        description: The line.
+        schema:
+          type: string
+      - name: kind
+        in: query
+        required: false
+        description: Standard or security answers only.
+        schema:
+          type: string
+          enum:
+          - STANDARD
+          - SECURITY
+      - name: limit
+        in: query
+        required: false
+        description: How many, 1 to 20 (default 5).
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerMatches'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}:
+    parameters:
+    - &id001
+      $ref: '#/components/parameters/Ref'
+    get:
+      operationId: getAnswer
+      summary: One answer, with its access map and the actions open to the person.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    put:
+      operationId: updateAnswer
+      summary: Change an answer. A change to the wording or the source of an approved or waiting answer takes its approval
+        away. The review date of an approved answer moves only by review.
+      parameters:
+      - &id002
+        $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/submit:
+    parameters:
+    - *id001
+    post:
+      operationId: submitAnswer
+      summary: Send a draft for approval. Needs a source and no client names.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/approve:
+    parameters:
+    - *id001
+    post:
+      operationId: approveAnswer
+      summary: The product line approver approves the answer as canonical (answer.approved). A past review date moves forward.
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/return:
+    parameters:
+    - *id001
+    post:
+      operationId: returnAnswer
+      summary: The approver sends the answer back to draft with a note.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/review:
+    parameters:
+    - *id001
+    post:
+      operationId: reviewAnswer
+      summary: The owner (or a content editor, for a standard answer) confirms an approved answer is still right and sets
+        the next review date.
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/retire:
+    parameters:
+    - *id001
+    post:
+      operationId: retireAnswer
+      summary: Retire an answer with a reason.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/answers/{ref}/actions/use:
+    parameters:
+    - *id001
+    post:
+      operationId: useAnswer
+      summary: The workbench takes an approved, current answer into a line. 409 LIBRARY-STALE while it is past its review
+        date. Returns the wording; the workbench writes it to its own line.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Use'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerUse'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/promotions/candidates:
+    get:
+      operationId: listPromotionCandidates
+      summary: 'DS-KNW-13: approved or locked bid answers not yet in the library, each with the client names found and a scrubbed
+        wording.'
+      parameters:
+      - name: bidRef
+        in: query
+        required: false
+        description: One bid only.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateList'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+  /library/promotions:
+    get:
+      operationId: listPromotions
+      summary: 'What has been promoted: everything for the content editors, and their own answers for a functional lead.'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionList'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    post:
+      operationId: promoteAnswer
+      summary: Promote a bid answer. 422 LIBRARY-NAME-FOUND while the wording names a client; 409 LIBRARY-PROMOTED when it
+        is already in the library. The new answer waits for the approver.
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Promote'
+      responses:
+        '201':
+          description: Created
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionResult'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof:
+    get:
+      operationId: listProof
+      summary: 'The proof library (DS-KNW-07). Sellers see only proof they can use today: confirmed by legal and in date.'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words that must all appear.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: all (not retired), usable, with_legal, draft, not_covered, expired or retired.
+        schema:
+          type: string
+          enum:
+          - all
+          - usable
+          - with_legal
+          - draft
+          - not_covered
+          - expired
+          - retired
+      - name: kind
+        in: query
+        required: false
+        description: Case study, reference or award.
+        schema:
+          type: string
+          enum:
+          - CASE_STUDY
+          - REFERENCE
+          - AWARD
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProofList'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+    post:
+      operationId: createProof
+      summary: Add proof as a draft, with what the client agreed to and a use-until date.
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProofChange'
+      responses:
+        '201':
+          description: Created
+          headers:
+            ETag:
+              $ref: ./_common.yaml#/components/headers/ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}:
+    parameters:
+    - *id001
+    get:
+      operationId: getProof
+      summary: One proof.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+    put:
+      operationId: updateProof
+      summary: Change proof. A change to what legal confirmed sends it back to draft.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProofChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}/actions/send-to-legal:
+    parameters:
+    - *id001
+    post:
+      operationId: sendProofToLegal
+      summary: Send proof to legal. Proof that names a client needs the consent recorded first.
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}/actions/confirm:
+    parameters:
+    - *id001
+    post:
+      operationId: confirmProof
+      summary: Legal confirms the consent covers the use.
+      parameters:
+      - *id002
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}/actions/decline:
+    parameters:
+    - *id001
+    post:
+      operationId: declineProof
+      summary: Legal says the consent does not cover the use, with a note.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}/actions/retire:
+    parameters:
+    - *id001
+    post:
+      operationId: retireProof
+      summary: Retire proof with a reason.
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '412':
+          $ref: ./_common.yaml#/components/responses/Problem412
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+  /library/proof/{ref}/actions/pick:
+    parameters:
+    - *id001
+    post:
+      operationId: pickProof
+      summary: A seller picks proof for a pursuit. 409 PROOF-NOT-USABLE unless it is confirmed and in date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pick'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proof'
+        '400':
+          $ref: ./_common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: ./_common.yaml#/components/responses/Unauthenticated
+        '403':
+          $ref: '#/components/responses/Refused'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '409':
+          $ref: ./_common.yaml#/components/responses/Conflict
+        '422':
+          $ref: ./_common.yaml#/components/responses/Problem422
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    Ref:
+      name: ref
+      in: path
+      required: true
+      schema:
+        type: string
+        example: ANS-0001
+  responses:
+    Refused:
+      description: A refusal as an RFC 9457 problem; `errors[].code` names it.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ./_common.yaml#/components/schemas/Problem
+  schemas:
+    Person:
+      type: object
+      properties:
+        login:
+          type: string
+        name:
+          type: string
+    Action:
+      type: object
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+        reason:
+          type: string
+    Access:
+      type: object
+      description: 'Each policy field the person may see: edit or read. A field left out is hidden and is not in the record.'
+      additionalProperties:
+        type: string
+        enum:
+        - edit
+        - read
+    Source:
+      type: object
+      properties:
+        text:
+          type: string
+        release:
+          type: string
+    Answer:
+      type: object
+      required:
+      - ref
+      - status
+      - stale
+      - version
+      - access
+      - actions
+      - useCount
+      - productLine
+      properties:
+        ref:
+          type: string
+        kind:
+          type: string
+          enum:
+          - STANDARD
+          - SECURITY
+        topic:
+          type: string
+        question:
+          type: string
+        answerText:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - IN_REVIEW
+          - APPROVED
+          - RETIRED
+        stale:
+          type: boolean
+          description: Approved and past its review date.
+        owner:
+          $ref: '#/components/schemas/Person'
+        source:
+          $ref: '#/components/schemas/Source'
+        reviewDate:
+          type: string
+          format: date
+        region:
+          type: string
+        productLine:
+          type: string
+        reviewedOn:
+          type: string
+          format: date
+        reviewedBy:
+          $ref: '#/components/schemas/Person'
+        submittedBy:
+          $ref: '#/components/schemas/Person'
+        approvedBy:
+          $ref: '#/components/schemas/Person'
+        approvedOn:
+          type: string
+          format: date
+        approvalNote:
+          type: string
+        retireReason:
+          type: string
+        useCount:
+          type: integer
+        promotedFrom:
+          type: object
+          properties:
+            bidRef:
+              type: string
+            lineRef:
+              type: string
+        version:
+          type: integer
+        access:
+          $ref: '#/components/schemas/Access'
+        actions:
+          type: object
+          properties:
+            edit:
+              $ref: '#/components/schemas/Action'
+            submit:
+              $ref: '#/components/schemas/Action'
+            approve:
+              $ref: '#/components/schemas/Action'
+            return:
+              $ref: '#/components/schemas/Action'
+            review:
+              $ref: '#/components/schemas/Action'
+            retire:
+              $ref: '#/components/schemas/Action'
+            use:
+              $ref: '#/components/schemas/Action'
+    AnswerList:
+      type: object
+      required:
+      - items
+      - total
+      - counts
+      - create
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+        total:
+          type: integer
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        create:
+          type: object
+          required:
+          - ok
+          properties:
+            ok:
+              type: boolean
+            reason:
+              type: string
+            productLine:
+              type: string
+            kind:
+              type: string
+            access:
+              $ref: '#/components/schemas/Access'
+            owners:
+              type: array
+              items:
+                $ref: '#/components/schemas/Person'
+            reviewDate:
+              type: string
+              format: date
+            regions:
+              type: array
+              items:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  name:
+                    type: string
+    AnswerChange:
+      type: object
+      description: Only the fields sent change. A field the person may only read is 403 FIELD-READ-ONLY.
+      properties:
+        topic:
+          type: string
+          maxLength: 120
+        question:
+          type: string
+          maxLength: 1000
+        answerText:
+          type: string
+          maxLength: 8000
+        region:
+          type:
+          - string
+          - 'null'
+        owner:
+          type: string
+          description: A login.
+        source:
+          oneOf:
+          - type: string
+          - $ref: '#/components/schemas/Source'
+        reviewDate:
+          type: string
+          format: date
+        productLine:
+          type: string
+          description: On create only.
+    AnswerMatch:
+      type: object
+      properties:
+        ref:
+          type: string
+        kind:
+          type: string
+        topic:
+          type: string
+        question:
+          type: string
+        answerText:
+          type: string
+        owner:
+          $ref: '#/components/schemas/Person'
+        source:
+          $ref: '#/components/schemas/Source'
+        reviewDate:
+          type: string
+          format: date
+        stale:
+          type: boolean
+        score:
+          type: integer
+        usable:
+          $ref: '#/components/schemas/Action'
+        version:
+          type: integer
+    AnswerMatches:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerMatch'
+        words:
+          description: What was searched for. Left out when the search came from a bid line, as that is the line's own requirement.
+          type: array
+          items:
+            type: string
+    AnswerUse:
+      type: object
+      properties:
+        ref:
+          type: string
+        question:
+          type: string
+        answerText:
+          type: string
+        source:
+          $ref: '#/components/schemas/Source'
+        reviewDate:
+          type: string
+          format: date
+        useCount:
+          type: integer
+    Use:
+      type: object
+      properties:
+        bidRef:
+          type: string
+        lineRef:
+          type: string
+    Note:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+    Reason:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+    Review:
+      type: object
+      properties:
+        reviewDate:
+          type: string
+          format: date
+          description: 'Default: the business date plus the review period for the kind.'
+    Candidate:
+      type: object
+      properties:
+        bidRef:
+          type: string
+        bidTitle:
+          type: string
+        lineRef:
+          type: string
+        section:
+          type: object
+          properties:
+            code:
+              type: string
+            name:
+              type: string
+        requirement:
+          type: string
+        lineStatus:
+          type: string
+        origin:
+          type: string
+        approvedAt:
+          type: string
+          format: date-time
+        lineOwner:
+          $ref: '#/components/schemas/Person'
+        bidAnswer:
+          type: string
+        namesFound:
+          type: array
+          items:
+            type: string
+        suggested:
+          type: object
+          properties:
+            wording:
+              type: string
+            topic:
+              type: string
+            kind:
+              type: string
+            source:
+              $ref: '#/components/schemas/Source'
+        access:
+          $ref: '#/components/schemas/Access'
+    CandidateList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidate'
+        total:
+          type: integer
+        bids:
+          type: array
+          items:
+            type: object
+            properties:
+              ref:
+                type: string
+              title:
+                type: string
+              count:
+                type: integer
+        owners:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/Person'
+        reviewDates:
+          type: object
+          additionalProperties:
+            type: string
+            format: date
+    Promotion:
+      type: object
+      properties:
+        bidRef:
+          type: string
+        bidTitle:
+          type: string
+        lineRef:
+          type: string
+        requirement:
+          type: string
+        lineOwner:
+          $ref: '#/components/schemas/Person'
+        bidAnswer:
+          type: string
+        namesFound:
+          type: array
+          items:
+            type: string
+        answerRef:
+          type: string
+        answerStatus:
+          type: string
+        question:
+          type: string
+        promotedBy:
+          $ref: '#/components/schemas/Person'
+        promotedOn:
+          type: string
+          format: date
+        access:
+          $ref: '#/components/schemas/Access'
+    PromotionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Promotion'
+        total:
+          type: integer
+        scope:
+          type: string
+          enum:
+          - all
+          - mine
+    Promote:
+      type: object
+      required:
+      - bidRef
+      - lineRef
+      - question
+      - wording
+      - owner
+      properties:
+        bidRef:
+          type: string
+        lineRef:
+          type: string
+        question:
+          type: string
+          maxLength: 1000
+        wording:
+          type: string
+          maxLength: 8000
+        topic:
+          type: string
+          maxLength: 120
+        kind:
+          type: string
+          enum:
+          - STANDARD
+          - SECURITY
+        owner:
+          type: string
+        source:
+          oneOf:
+          - type: string
+          - $ref: '#/components/schemas/Source'
+        reviewDate:
+          type: string
+          format: date
+    PromotionResult:
+      type: object
+      properties:
+        promotion:
+          $ref: '#/components/schemas/Promotion'
+        answer:
+          $ref: '#/components/schemas/Answer'
+    Proof:
+      type: object
+      required:
+      - ref
+      - status
+      - state
+      - usable
+      - version
+      - access
+      - actions
+      properties:
+        ref:
+          type: string
+        kind:
+          type: string
+          enum:
+          - CASE_STUDY
+          - REFERENCE
+          - AWARD
+        title:
+          type: string
+        summary:
+          type: string
+        client:
+          type: string
+        clientLabel:
+          type: string
+        consent:
+          type: string
+        useUntil:
+          type: string
+          format: date
+        segment:
+          type: string
+        region:
+          type: string
+        productLine:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - WITH_LEGAL
+          - CONFIRMED
+          - NOT_COVERED
+          - RETIRED
+        state:
+          type: string
+          enum:
+          - usable
+          - expired
+          - with_legal
+          - draft
+          - not_covered
+          - retired
+        usable:
+          type: boolean
+        owner:
+          $ref: '#/components/schemas/Person'
+        legalNote:
+          type: string
+        legalBy:
+          $ref: '#/components/schemas/Person'
+        legalOn:
+          type: string
+          format: date
+        retireReason:
+          type: string
+        useCount:
+          type: integer
+        version:
+          type: integer
+        access:
+          $ref: '#/components/schemas/Access'
+        actions:
+          type: object
+          properties:
+            edit:
+              $ref: '#/components/schemas/Action'
+            sendToLegal:
+              $ref: '#/components/schemas/Action'
+            confirm:
+              $ref: '#/components/schemas/Action'
+            decline:
+              $ref: '#/components/schemas/Action'
+            retire:
+              $ref: '#/components/schemas/Action'
+            pick:
+              $ref: '#/components/schemas/Action'
+    ProofList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proof'
+        total:
+          type: integer
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        create:
+          type: object
+          required:
+          - ok
+          properties:
+            ok:
+              type: boolean
+            reason:
+              type: string
+            productLine:
+              type: string
+            access:
+              $ref: '#/components/schemas/Access'
+            regions:
+              type: array
+              items:
+                type: object
+        canReview:
+          description: True for legal, who confirm that the consent covers the use.
+          type: boolean
+        canPick:
+          description: True for a seller, who picks usable proof for a pursuit.
+          type: boolean
+    ProofChange:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - CASE_STUDY
+          - REFERENCE
+          - AWARD
+        title:
+          type: string
+          maxLength: 300
+        summary:
+          type: string
+          maxLength: 4000
+        client:
+          type:
+          - string
+          - 'null'
+        clientLabel:
+          type:
+          - string
+          - 'null'
+        consent:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        useUntil:
+          type: string
+          format: date
+        segment:
+          type:
+          - string
+          - 'null'
+        region:
+          type:
+          - string
+          - 'null'
+        owner:
+          type: string
+    Pick:
+      type: object
+      required:
+      - usedFor
+      properties:
+        usedFor:
+          type: string
+          maxLength: 200
+          description: The pursuit or bid the proof is for.

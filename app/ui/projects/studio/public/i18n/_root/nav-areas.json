@@ -2,7 +2,7 @@
   "nav": {
     "area": {
       "home": "Home",
-      "seller": "Seller workspace",
+      "seller": "Sales lead workspace",
       "studio": "Deal studio",
       "presales": "Presales workbench",
       "desk": "Deal desk",
@@ -10,11 +10,12 @@
       "sandbox": "Sandboxes",
       "knowledge": "Knowledge and content",
       "enablement": "Enablement",
+      "partner": "Partner deals",
       "admin": "Admin and configuration"
     },
     "areaShort": {
       "home": "Home",
-      "seller": "Seller",
+      "seller": "Sales lead",
       "studio": "Studio",
       "presales": "Presales",
       "desk": "Desk",
@@ -22,6 +23,7 @@
       "sandbox": "Sandbox",
       "knowledge": "Content",
       "enablement": "Enable",
+      "partner": "Partners",
       "admin": "Admin"
     }
   }

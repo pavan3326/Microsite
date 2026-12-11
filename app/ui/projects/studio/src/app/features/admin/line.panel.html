@@ -1,0 +1,99 @@
+<wc-side-panel [title]="isNew ? ('admin.lines.registerTitle' | transloco) : (line()?.name ?? ('common.loading' | transloco))" [subtitle]="line()?.businessUnit?.name ?? ''">
+  <div class="ds-pp" data-testid="DS-ADM-11__panel">
+    @if (loadError()) {
+      <wc-banner tone="error" scope="section" [title]="'admin.loadError' | transloco" [body]="loadError()">
+        <button wcBannerAction type="button" class="ds-pp__link" (click)="retry()">{{ 'admin.retry' | transloco }}</button>
+      </wc-banner>
+    } @else if (!isNew && !line()) {
+      <p class="ds-pp__muted" aria-live="polite">{{ 'common.loading' | transloco }}</p>
+    } @else {
+      @if (error()) {
+        <wc-banner tone="error" scope="form" [title]="'admin.failed' | transloco" [body]="error()" [announce]="true" data-testid="DS-ADM-11__error" />
+      }
+      @if (isNew) {
+        <p class="ds-pp__muted">{{ 'admin.lines.registerIntro' | transloco }}</p>
+      } @else if (line()!.missing.length) {
+        <wc-banner tone="warning" scope="section" [title]="'admin.lines.missingTitle' | transloco" [body]="'admin.lines.missingBody' | transloco" />
+      }
+
+      <section class="ds-pp__sec" [attr.aria-label]="'admin.lines.registration' | transloco">
+        <h3 class="ds-pp__h">{{ 'admin.lines.registration' | transloco }}</h3>
+        @if (edits('name')) {
+          <wc-field [label]="'admin.lines.name' | transloco" [required]="true" [maxLength]="200">
+            <input wcInput type="text" maxlength="200" [ngModel]="name()" (ngModelChange)="name.set($event)" data-testid="DS-ADM-11__name" />
+          </wc-field>
+        }
+        @if (isNew) {
+          <wc-field [label]="'admin.lines.bu' | transloco" [required]="true" [hint]="'admin.lines.buHint' | transloco">
+            <wc-select [options]="buOptions()" [value]="bu()" (valueChange)="bu.set($event); regions.set([])" data-testid="DS-ADM-11__bu" />
+          </wc-field>
+        }
+        @if (edits('regions')) {
+          <wc-field [label]="'admin.lines.regions' | transloco" [required]="true">
+            <wc-multi-select [options]="regionOptions()" [value]="regions()" (valueChange)="regions.set($event)" data-testid="DS-ADM-11__regions" />
+          </wc-field>
+        }
+        @if (edits('opportunityTypes')) {
+          <wc-field [label]="'admin.lines.types' | transloco" [required]="true" [hint]="'admin.lines.typesHint' | transloco">
+            <wc-multi-select [options]="typeOptions()" [value]="types()" (valueChange)="types.set($event)" data-testid="DS-ADM-11__types" />
+          </wc-field>
+        }
+        @if (!isNew) {
+          <dl class="ds-pp__facts">
+            @if (!edits('name')) { <dt>{{ 'admin.lines.name' | transloco }}</dt><dd>{{ line()!.name }}</dd> }
+            <dt>{{ 'admin.lines.bu' | transloco }}</dt><dd>{{ line()!.businessUnit.name }}</dd>
+            @if (!edits('regions')) {
+              <dt>{{ 'admin.lines.regions' | transloco }}</dt><dd>{{ line()!.regions.map(regionName).join(', ') }}</dd>
+            }
+            @if (!edits('opportunityTypes')) {
+              <dt>{{ 'admin.lines.types' | transloco }}</dt><dd>{{ line()!.opportunityTypes.map(typeLabel).join(', ') }}</dd>
+            }
+            <dt>{{ 'admin.lines.registeredBy' | transloco }}</dt><dd>{{ line()!.registeredBy.name }}</dd>
+          </dl>
+        }
+      </section>
+
+      @if (!isNew) {
+        <section class="ds-pp__sec" [attr.aria-label]="'admin.lines.details' | transloco">
+          <h3 class="ds-pp__h">{{ 'admin.lines.details' | transloco }}</h3>
+          @if (edits('summary')) {
+            <wc-field [label]="'admin.lines.summary' | transloco" [maxLength]="1000" [hint]="'admin.lines.summaryHint' | transloco">
+              <textarea wcInput rows="4" maxlength="1000" [ngModel]="summary()" (ngModelChange)="summary.set($event)" data-testid="DS-ADM-11__summary"></textarea>
+            </wc-field>
+          }
+          @if (edits('currentRelease')) {
+            <wc-field [label]="'admin.lines.release' | transloco" [hint]="'admin.lines.releaseHint' | transloco">
+              <wc-select [options]="releaseOptions()" [value]="release()" (valueChange)="release.set($event)" [emptyText]="'admin.lines.noReleases' | transloco" data-testid="DS-ADM-11__release" />
+            </wc-field>
+          }
+          @if (edits('knowledgeSource')) {
+            <wc-segmented [label]="'admin.lines.sourceLabel' | transloco" [hint]="'admin.lines.sourceHint' | transloco" [options]="sourceOptions()" [value]="source()" (valueChange)="source.set($event)" data-testid="DS-ADM-11__source" />
+          }
+          <dl class="ds-pp__facts">
+            @if (!edits('summary')) {
+              <dt>{{ 'admin.lines.summary' | transloco }}</dt><dd>{{ line()!.summary || ('admin.lines.notYet' | transloco) }}</dd>
+            }
+            @if (!edits('currentRelease')) {
+              <dt>{{ 'admin.lines.release' | transloco }}</dt><dd>{{ releaseLabel() || ('admin.lines.notYet' | transloco) }}</dd>
+            }
+            @if (!edits('knowledgeSource')) {
+              <dt>{{ 'admin.lines.sourceLabel' | transloco }}</dt><dd>{{ line()!.knowledgeSource ? ('admin.lines.source.' + line()!.knowledgeSource | transloco) : ('admin.lines.notYet' | transloco) }}</dd>
+            }
+            @if (line()!.ownerGroup) {
+              <dt>{{ 'admin.lines.group' | transloco }}</dt>
+              <dd>{{ 'admin.lines.groupFacts' | transloco: { name: line()!.ownerGroup!.name, count: line()!.ownerGroup!.members } }}</dd>
+            }
+          </dl>
+        </section>
+      }
+    }
+  </div>
+  <div wcPanelFooter>
+    <button wcButton variant="ghost" type="button" (click)="ref.close()">{{ (anyEdit() ? 'common.cancel' : 'admin.close') | transloco }}</button>
+    @if (anyEdit() && (isNew || line())) {
+      <button wcButton variant="primary" type="button" [loading]="busy()" [disabledReason]="reason()" (click)="save()" data-testid="DS-ADM-11__save">
+        {{ (isNew ? 'admin.lines.register' : 'admin.lines.save') | transloco }}
+      </button>
+    }
+  </div>
+</wc-side-panel>

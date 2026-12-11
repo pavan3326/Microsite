@@ -10,7 +10,7 @@ Output:
   projects/studio/src/app/policy/policy.generated.ts         personas, consoles, Deal Studio screens
   projects/studio/src/app/policy/<SCREEN>.policy.ts          one per screen that has field rules
   projects/studio/src/app/policy/field-policies.generated.ts the registry of those files
-  projects/deal-room/src/app/policy/policy.generated.ts      buying-team personas and the deal room screens
+  projects/deal-room/src/app/policy/policy.generated.ts      prospect-team personas and the deal room screens
 
 Also reads scope/data/scope_items.py for each screen's title, and the API's field keys from the database seed
 generator (app/db/tools/generate_seed.py: LINE_KEYS, BID_KEYS, MTG_KEYS, camel), so a policy field here is named exactly as the
@@ -97,7 +97,10 @@ def main():
             problems.append(f"{code}: no console for prefix {prefix}")
             continue
         full = titles.get(scope_id, code)
-        entry = {"scopeId": scope_id, "screenId": code, "console": console, "title": menu_label(full),
+        menu = getattr(policy, "MENU", {}).get(code)
+        if not menu:
+            problems.append(f"{code}: no MENU label in screen_policy.py")
+        entry = {"scopeId": scope_id, "screenId": code, "console": console, "title": menu_label(full), "menu": menu or menu_label(full),
                  "summary": full, "personas": {}}
         for persona, (mode, purpose) in modes.items():
             if persona not in known:
@@ -126,15 +129,20 @@ def main():
 
     studio_screens = [s for s in screens if s["screenId"].startswith("DS-")]
     room_screens = [s for s in screens if s["screenId"].startswith("DR-")]
-    internal = [p for p in personas if p["side"] == "Studio"]
-    guests = [p for p in personas if p["group"] == "Buying team"]
+    # Staff, and partners (9 Dec 2026): a partner works in the Studio's partner portal (C10, DS-PTR-01), so the
+    # Studio signs them in too. Prospect-team guests sign in to the deal room only.
+    internal = [p for p in personas if p["side"] in ("Studio", "Partner")]
+    # 10-Dec-2026: the guests are the prospect side (the group was renamed "Prospect team"; no more "buying team").
+    guests = [p for p in personas if p["side"] == "Prospect"]
 
     types = (
         "export type DsScreenMode = 'work' | 'review' | 'read';\n"
         "export interface DsPersona { readonly code: string; readonly title: string; readonly side: string; readonly group: string; readonly does: string }\n"
         "export interface DsConsole { readonly id: string; readonly name: string; readonly kind: string }\n"
         "export interface DsScreen {\n  readonly scopeId: string;\n  readonly screenId: string;\n  readonly console: string;\n"
-        "  /** Menu label: the scope item's title up to its colon. */\n  readonly title: string;\n  readonly summary: string;\n"
+        "  /** The scope item's title up to its colon (the register's name for the screen). */\n  readonly title: string;\n"
+        "  /** Short label for the menu, page tabs and home cards (screen_policy.py MENU). Never hand-written. */\n"
+        "  readonly menu: string;\n  readonly summary: string;\n"
         "  /** Who may open it, how, and what they come here to do. A persona not listed has no access. Work and Review put\n"
         "   * the screen in the persona's menu; Read screens open only from the record they belong to. */\n"
         "  readonly personas: Readonly<Record<string, { readonly mode: DsScreenMode; readonly purpose: string }>>;\n}\n\n"

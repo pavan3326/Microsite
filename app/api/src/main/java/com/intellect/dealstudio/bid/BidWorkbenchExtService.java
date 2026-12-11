@@ -1,6 +1,8 @@
 package com.intellect.dealstudio.bid;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,6 +12,13 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.Bid;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.Clarification;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.ExpertQuery;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.KitPart;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.PersonRef;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.PrebidQuestion;
+import com.intellect.dealstudio.bid.BidWorkbenchExtDao.Workbench;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
@@ -20,15 +29,24 @@ import com.intellect.dealstudio.workflow.WorkflowStore;
  * Extended formal RFP bid workflows: Ask an expert (DS-BID-06), Bid cockpit (DS-BID-08),
  * Technical/sizing/deviations (DS-BID-09), Pre-bid questions (DS-BID-10), Kit assembly (DS-BID-12),
  * and Post-submission clarifications (DS-BID-13).
+ *
+ * 9 Dec 2026: we moved this area off the "bid-workbench-ext" JSON document and onto the DS_BIDX_ tables, through
+ * {@link BidWorkbenchExtDao}. The answers are the same, field for field. One document per area made every write
+ * wait on one row lock, and nothing in it could be referenced or reported. Each change now locks only its own
+ * record and checks its version column; creates lock the bid's workbench row so numbers stay in sequence.
+ * We still call WorkflowStore for audit and outbox ({@code store.changed}) with the same action names.
+ * A bid ref that is not a bid now answers NOT-FOUND, because rows must belong to a real bid. Before, any ref
+ * showed a copy of the demo bid.
  */
 @Service
 public class BidWorkbenchExtService {
-    private static final String DOC = "bid-workbench-ext";
+    private final BidWorkbenchExtDao dao;
     private final WorkflowStore store;
     private final WorkflowGate gate;
     private final Clock clock;
 
-    public BidWorkbenchExtService(WorkflowStore store, WorkflowGate gate, Clock clock) {
+    public BidWorkbenchExtService(BidWorkbenchExtDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+        this.dao = dao;
         this.store = store;
         this.gate = gate;
         this.clock = clock;
@@ -37,8 +55,10 @@ public class BidWorkbenchExtService {
     // --------------------------------------------------------------------- DS-BID-06 Ask an expert
     public Map<String, Object> listExpertQueries(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-06");
-        Map<String, Object> bid = bidDoc(bidRef);
-        return map("bidRef", bidRef, "items", records(bid.get("expertQueries")),
+        Bid bid = bid(bidRef);
+        List<Map<String, Object>> items = new ArrayList<>();
+        dao.expertQueries(bid.bidId()).forEach(q -> items.add(view(q)));
+        return map("bidRef", bidRef, "items", items,
                 "access", map("ask", roles.contains("FNL") || roles.contains("TEC"), "answer", roles.contains("CED")));
     }
 
@@ -46,19 +66,15 @@ public class BidWorkbenchExtService {
     public Map<String, Object> createExpertQuery(Caller c, String bidRef, Map<String, Object> body) {
         gate.require(c, "DS-BID-06");
         requireRole(c, Set.of("FNL", "TEC"), "Only functional or technical leads can route expert queries.");
-        String lineRef = reqText(body, "lineRef", "Enter the requirement line reference.");
-        String expert = reqText(body, "expertName", "Choose the specialist to route this question to.");
+        String lineRef = limit(reqText(body, "lineRef", "Enter the requirement line reference."), "lineRef", 400);
+        String expert = limit(reqText(body, "expertName", "Choose the specialist to route this question to."), "expertName", 400);
         String question = reqText(body, "question", "Write the question for the specialist.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("expertQueries")));
-        Map<String, Object> item = map("id", "EXP-" + (list.size() + 101), "version", 1, "lineRef", lineRef,
-                "expertName", expert, "question", question, "askedBy", c.displayName(),
-                "askedAt", now(), "status", "open", "answer", "", "promoteToLibrary", false);
-        list.add(0, item);
-        bid.put("expertQueries", list);
-        save(c, root, "bid.expert_query.created", bidRef, Map.of("queryId", item.get("id"), "lineRef", lineRef));
-        return item;
+        Bid bid = bid(bidRef);
+        dao.lockWorkbench(bid.bidId(), c.login());
+        long id = dao.addExpertQuery(bid.bidId(), lineRef, dao.person(expert), question, me(c), now(), c.login());
+        ExpertQuery q = dao.expertQuery(id).orElseThrow();
+        store.changed(c, "bid.expert_query.created", "BID", bidRef, Map.of("queryId", q.ref(), "lineRef", lineRef));
+        return view(q);
     }
 
     @Transactional
@@ -66,39 +82,44 @@ public class BidWorkbenchExtService {
         gate.require(c, "DS-BID-06");
         gate.role(c, "CED");
         String answer = reqText(body, "answer", "Enter the specialist answer.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("expertQueries")));
-        Map<String, Object> q = findById(list, queryId, "Expert query not found.");
-        gate.version(ifMatch, q);
-        q.put("answer", answer);
-        q.put("answeredBy", c.displayName());
-        q.put("answeredAt", now());
-        q.put("promoteToLibrary", Boolean.TRUE.equals(body.get("promoteToLibrary")));
-        q.put("status", "answered");
-        q.put("version", num(q.get("version"), 1) + 1);
-        bid.put("expertQueries", list);
-        save(c, root, "bid.expert_query.answered", bidRef, Map.of("queryId", queryId));
-        return q;
+        Bid bid = bid(bidRef);
+        ExpertQuery q = dao.lockExpertQuery(bid.bidId(), queryId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Expert query not found."));
+        gate.version(ifMatch, map("version", q.version()));
+        dao.answerExpertQuery(q.queryId(), q.version(), answer, me(c), now(),
+                Boolean.TRUE.equals(body.get("promoteToLibrary")), c.login());
+        store.changed(c, "bid.expert_query.answered", "BID", bidRef, Map.of("queryId", queryId));
+        return view(dao.expertQuery(q.queryId()).orElseThrow());
     }
 
     // --------------------------------------------------------------------- DS-BID-08 Bid cockpit
     public Map<String, Object> getCockpit(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-08");
-        Map<String, Object> bid = bidDoc(bidRef);
-        List<Map<String, Object>> sections = records(bid.get("sections"));
-        int total = sections.stream().mapToInt(s -> num(s.get("totalLines"), 0)).sum();
-        int approved = sections.stream().mapToInt(s -> num(s.get("approvedLines"), 0)).sum();
+        Bid bid = bid(bidRef);
+        long b = bid.bidId();
+        Workbench wb = dao.workbench(b).orElse(new Workbench(null, null));
+        List<Map<String, Object>> sections = new ArrayList<>();
+        int total = 0;
+        int approved = 0;
+        for (var s : dao.sections(b)) {
+            total += s.totalLines();
+            approved += s.approvedLines();
+            sections.add(map("code", s.code(), "name", s.name(), "owner", s.owner(), "totalLines", s.totalLines(),
+                    "approvedLines", s.approvedLines(), "flaggedLines", s.flaggedLines()));
+        }
         int readinessPct = total == 0 ? 0 : Math.round((approved * 100f) / total);
-        long openQueries = records(bid.get("expertQueries")).stream().filter(q -> "open".equals(q.get("status"))).count();
-        long openPrebid = records(bid.get("prebidQuestions")).stream().filter(q -> !"answered".equals(q.get("status"))).count();
-        long kitReady = records(bid.get("kitParts")).stream().filter(k -> "ready".equals(k.get("status"))).count();
-        return map("bidRef", bidRef, "title", "Ashcombe & Hale UK Wealth Platform RFP",
-                "dueAt", "2027-01-24T17:00:00Z", "readinessPct", readinessPct,
+        List<Map<String, Object>> chases = new ArrayList<>();
+        dao.chases(b).forEach(ch -> chases.add(map("id", ch.ref(), "sectionCode", ch.sectionCode(), "note", ch.note(),
+                "sentBy", ch.sentBy(), "sentAt", iso(ch.sentAt()))));
+        List<KitPart> kit = dao.kitParts(b);
+        long kitReady = kit.stream().filter(k -> "ready".equals(k.status())).count();
+        // A bid whose workbench has no cockpit title or due date of its own shows the bid's.
+        return map("bidRef", bidRef, "title", wb.cockpitTitle() != null ? wb.cockpitTitle() : bid.title(),
+                "dueAt", iso(wb.dueAt() != null ? wb.dueAt() : bid.dueAt()), "readinessPct", readinessPct,
                 "approvedLines", approved, "totalLines", total,
-                "openExpertQueries", openQueries, "openPrebidQuestions", openPrebid,
-                "kitPartsReady", kitReady, "kitPartsTotal", records(bid.get("kitParts")).size(),
-                "sections", sections, "chases", records(bid.get("chases")),
+                "openExpertQueries", dao.openExpertQueries(b), "openPrebidQuestions", dao.openPrebidQuestions(b),
+                "kitPartsReady", kitReady, "kitPartsTotal", kit.size(),
+                "sections", sections, "chases", chases,
                 "access", map("chase", roles.contains("BID")));
     }
 
@@ -106,27 +127,39 @@ public class BidWorkbenchExtService {
     public Map<String, Object> chaseSection(Caller c, String bidRef, Map<String, Object> body) {
         gate.require(c, "DS-BID-08");
         gate.role(c, "BID");
-        String sectionCode = reqText(body, "sectionCode", "Select a section to chase.");
+        String sectionCode = limit(reqText(body, "sectionCode", "Select a section to chase."), "sectionCode", 400);
         String note = reqText(body, "note", "Enter a short chase note.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> chases = new ArrayList<>(records(bid.get("chases")));
-        Map<String, Object> entry = map("id", "CHS-" + (chases.size() + 1), "sectionCode", sectionCode,
-                "note", note, "sentBy", c.displayName(), "sentAt", now());
-        chases.add(0, entry);
-        bid.put("chases", chases);
-        save(c, root, "bid.cockpit.chased", bidRef, Map.of("sectionCode", sectionCode));
+        Bid bid = bid(bidRef);
+        dao.lockWorkbench(bid.bidId(), c.login());
+        dao.addChase(bid.bidId(), sectionCode, note, me(c), now(), c.login());
+        store.changed(c, "bid.cockpit.chased", "BID", bidRef, Map.of("sectionCode", sectionCode));
         return getCockpit(c, bidRef);
     }
 
     // --------------------------------------------------------------------- DS-BID-09 Technical, Sizing & Deviations
     public Map<String, Object> getDeliverables(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-09");
-        Map<String, Object> bid = bidDoc(bidRef);
+        Bid bid = bid(bidRef);
+        long b = bid.bidId();
+        Map<String, Object> technical = dao.technical(b, false).map(t -> map("version", t.version(),
+                "architectureSummary", t.architectureSummary(), "securityPosture", t.securityPosture(),
+                "status", t.status(), "updatedBy", t.updatedBy(), "updatedAt", iso(t.updatedAt())))
+                // 10-Dec-2026 write sweep: a bid with no outline yet came back null and the page failed on any bid but
+                // the sample one. It is the empty version 1 that updateTechnical already treats it as.
+                .orElse(map("version", 1, "architectureSummary", "", "securityPosture", "", "status", "not started"));
+        Map<String, Object> sizing = dao.sizing(b, false).map(s -> map("version", s.version(),
+                "concurrentUsers", s.concurrentUsers(), "peakTps", s.peakTps(), "storageTb", s.storageTb(),
+                "recommendedTier", s.recommendedTier(), "estimatedMonthlyInfraGbp", s.estimatedMonthlyInfraGbp(),
+                "status", s.status(), "updatedBy", s.updatedBy(), "updatedAt", iso(s.updatedAt())))
+                .orElse(map("version", 1, "concurrentUsers", null, "peakTps", null, "storageTb", null,
+                        "recommendedTier", "Not sized yet", "estimatedMonthlyInfraGbp", null, "status", "not started"));
+        List<Map<String, Object>> deviations = new ArrayList<>();
+        dao.deviations(b).forEach(d -> deviations.add(map("id", d.ref(), "clause", d.clause(), "position", d.position(),
+                "risk", d.risk(), "status", d.status(), "author", d.author(), "loggedAt", iso(d.loggedAt()))));
         return map("bidRef", bidRef,
-                "technical", bid.get("technical"),
-                "sizing", bid.get("sizing"),
-                "deviations", records(bid.get("deviations")),
+                "technical", technical,
+                "sizing", sizing,
+                "deviations", deviations,
                 "access", map("editTechnical", roles.contains("TEC"), "editSizing", roles.contains("SIZ"),
                         "editDeviations", roles.contains("LEG")));
     }
@@ -135,18 +168,16 @@ public class BidWorkbenchExtService {
     public Map<String, Object> updateTechnical(Caller c, String bidRef, String ifMatch, Map<String, Object> body) {
         gate.require(c, "DS-BID-09");
         gate.role(c, "TEC");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        Map<String, Object> tech = new LinkedHashMap<>(obj(bid.get("technical")));
-        gate.version(ifMatch, tech);
-        tech.put("architectureSummary", reqText(body, "architectureSummary", "Enter the technical architecture summary."));
-        tech.put("securityPosture", reqText(body, "securityPosture", "Enter the security and residency posture."));
-        tech.put("status", textOr(body.get("status"), "draft"));
-        tech.put("version", num(tech.get("version"), 1) + 1);
-        tech.put("updatedBy", c.displayName());
-        tech.put("updatedAt", now());
-        bid.put("technical", tech);
-        save(c, root, "bid.technical.updated", bidRef, Map.of("status", tech.get("status")));
+        Bid bid = bid(bidRef);
+        var current = dao.technical(bid.bidId(), true);
+        // A bid with no technical proposal yet counts as version 1, as an empty record always did.
+        gate.version(ifMatch, current.map(t -> map("version", t.version())).orElse(map()));
+        String summary = reqText(body, "architectureSummary", "Enter the technical architecture summary.");
+        String posture = reqText(body, "securityPosture", "Enter the security and residency posture.");
+        String status = limit(textOr(body.get("status"), "draft"), "status", 60);
+        dao.saveTechnical(bid.bidId(), current.map(t -> (long) t.version()).orElse(0L), summary, posture, status,
+                me(c), now(), c.login());
+        store.changed(c, "bid.technical.updated", "BID", bidRef, Map.of("status", status));
         return getDeliverables(c, bidRef);
     }
 
@@ -154,24 +185,18 @@ public class BidWorkbenchExtService {
     public Map<String, Object> updateSizing(Caller c, String bidRef, String ifMatch, Map<String, Object> body) {
         gate.require(c, "DS-BID-09");
         gate.role(c, "SIZ");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        Map<String, Object> sizing = new LinkedHashMap<>(obj(bid.get("sizing")));
-        gate.version(ifMatch, sizing);
+        Bid bid = bid(bidRef);
+        var current = dao.sizing(bid.bidId(), true);
+        gate.version(ifMatch, current.map(s -> map("version", s.version())).orElse(map()));
         int users = boundedInt(body.get("concurrentUsers"), "concurrentUsers", 10, 50000);
         int tps = boundedInt(body.get("peakTps"), "peakTps", 1, 10000);
         int storageTb = boundedInt(body.get("storageTb"), "storageTb", 1, 500);
-        sizing.put("concurrentUsers", users);
-        sizing.put("peakTps", tps);
-        sizing.put("storageTb", storageTb);
-        sizing.put("recommendedTier", users > 1000 || tps > 400 ? "Enterprise Active-Active HA" : "Dedicated UK Cloud HA");
-        sizing.put("estimatedMonthlyInfraGbp", 4200 + users * 4 + tps * 12 + storageTb * 180);
-        sizing.put("status", textOr(body.get("status"), "ready"));
-        sizing.put("version", num(sizing.get("version"), 1) + 1);
-        sizing.put("updatedBy", c.displayName());
-        sizing.put("updatedAt", now());
-        bid.put("sizing", sizing);
-        save(c, root, "bid.sizing.updated", bidRef, Map.of("concurrentUsers", users, "peakTps", tps));
+        String tier = users > 1000 || tps > 400 ? "Enterprise Active-Active HA" : "Dedicated UK Cloud HA";
+        int monthly = 4200 + users * 4 + tps * 12 + storageTb * 180;
+        String status = limit(textOr(body.get("status"), "ready"), "status", 60);
+        dao.saveSizing(bid.bidId(), current.map(s -> (long) s.version()).orElse(0L), users, tps, storageTb, tier,
+                monthly, status, me(c), now(), c.login());
+        store.changed(c, "bid.sizing.updated", "BID", bidRef, Map.of("concurrentUsers", users, "peakTps", tps));
         return getDeliverables(c, bidRef);
     }
 
@@ -179,24 +204,23 @@ public class BidWorkbenchExtService {
     public Map<String, Object> addDeviation(Caller c, String bidRef, Map<String, Object> body) {
         gate.require(c, "DS-BID-09");
         gate.role(c, "LEG");
-        String clause = reqText(body, "clause", "Enter the RFP clause reference.");
+        String clause = limit(reqText(body, "clause", "Enter the RFP clause reference."), "clause", 400);
         String position = reqText(body, "position", "Enter Intellect's legal position or deviation.");
-        String risk = textOr(body.get("risk"), "medium");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> devs = new ArrayList<>(records(bid.get("deviations")));
-        devs.add(0, map("id", "DEV-" + (devs.size() + 1), "clause", clause, "position", position,
-                "risk", risk, "status", "logged", "author", c.displayName(), "loggedAt", now()));
-        bid.put("deviations", devs);
-        save(c, root, "bid.deviation.added", bidRef, Map.of("clause", clause));
+        String risk = limit(textOr(body.get("risk"), "medium"), "risk", 60);
+        Bid bid = bid(bidRef);
+        dao.lockWorkbench(bid.bidId(), c.login());
+        dao.addDeviation(bid.bidId(), clause, position, risk, me(c), now(), c.login());
+        store.changed(c, "bid.deviation.added", "BID", bidRef, Map.of("clause", clause));
         return getDeliverables(c, bidRef);
     }
 
     // --------------------------------------------------------------------- DS-BID-10 Pre-bid questions
     public Map<String, Object> listPrebidQuestions(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-10");
-        Map<String, Object> bid = bidDoc(bidRef);
-        return map("bidRef", bidRef, "items", records(bid.get("prebidQuestions")),
+        Bid bid = bid(bidRef);
+        List<Map<String, Object>> items = new ArrayList<>();
+        dao.prebidQuestions(bid.bidId()).forEach(q -> items.add(view(q)));
+        return map("bidRef", bidRef, "items", items,
                 "access", map("suggest", roles.contains("BID") || roles.contains("FNL"), "logAnswer", roles.contains("BID")));
     }
 
@@ -204,18 +228,14 @@ public class BidWorkbenchExtService {
     public Map<String, Object> createPrebidQuestion(Caller c, String bidRef, Map<String, Object> body) {
         gate.require(c, "DS-BID-10");
         requireRole(c, Set.of("BID", "FNL"), "Only bid managers and functional leads can add pre-bid questions.");
-        String section = reqText(body, "section", "Enter the RFP section.");
+        String section = limit(reqText(body, "section", "Enter the RFP section."), "section", 400);
         String question = reqText(body, "question", "Write the pre-bid question for the bank.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("prebidQuestions")));
-        Map<String, Object> item = map("id", "PBQ-" + (list.size() + 1), "version", 1, "section", section,
-                "question", question, "raisedBy", c.displayName(), "raisedAt", now(),
-                "status", "submitted", "bankAnswer", "");
-        list.add(0, item);
-        bid.put("prebidQuestions", list);
-        save(c, root, "bid.prebid_question.created", bidRef, Map.of("questionId", item.get("id")));
-        return item;
+        Bid bid = bid(bidRef);
+        dao.lockWorkbench(bid.bidId(), c.login());
+        long id = dao.addPrebidQuestion(bid.bidId(), section, question, me(c), now(), c.login());
+        PrebidQuestion q = dao.prebidQuestion(id).orElseThrow();
+        store.changed(c, "bid.prebid_question.created", "BID", bidRef, Map.of("questionId", q.ref()));
+        return view(q);
     }
 
     @Transactional
@@ -223,25 +243,30 @@ public class BidWorkbenchExtService {
         gate.require(c, "DS-BID-10");
         gate.role(c, "BID");
         String answer = reqText(body, "bankAnswer", "Enter the bank's official response.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("prebidQuestions")));
-        Map<String, Object> q = findById(list, qId, "Pre-bid question not found.");
-        gate.version(ifMatch, q);
-        q.put("bankAnswer", answer);
-        q.put("status", "answered");
-        q.put("answeredAt", now());
-        q.put("version", num(q.get("version"), 1) + 1);
-        bid.put("prebidQuestions", list);
-        save(c, root, "bid.prebid_question.answered", bidRef, Map.of("questionId", qId));
-        return q;
+        Bid bid = bid(bidRef);
+        PrebidQuestion q = dao.lockPrebidQuestion(bid.bidId(), qId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Pre-bid question not found."));
+        gate.version(ifMatch, map("version", q.version()));
+        dao.answerPrebidQuestion(q.questionId(), q.version(), answer, now(), c.login());
+        store.changed(c, "bid.prebid_question.answered", "BID", bidRef, Map.of("questionId", qId));
+        return view(dao.prebidQuestion(q.questionId()).orElseThrow());
     }
 
     // --------------------------------------------------------------------- DS-BID-12 Kit assembly (8 parts)
     public Map<String, Object> getKit(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-12");
-        Map<String, Object> bid = bidDoc(bidRef);
-        return map("bidRef", bidRef, "parts", records(bid.get("kitParts")),
+        Bid bid = bid(bidRef);
+        List<Map<String, Object>> parts = new ArrayList<>();
+        for (KitPart k : dao.kitParts(bid.bidId())) {
+            Map<String, Object> m = map("id", k.ref(), "version", k.version(), "number", k.number(), "title", k.title(),
+                    "owner", k.owner(), "status", k.status(), "fileName", nz(k.fileName()));
+            if (k.updatedAt() != null) {
+                m.put("updatedBy", k.updatedBy());
+                m.put("updatedAt", iso(k.updatedAt()));
+            }
+            parts.add(m);
+        }
+        return map("bidRef", bidRef, "parts", parts,
                 "access", map("assemble", roles.contains("BID")));
     }
 
@@ -249,30 +274,28 @@ public class BidWorkbenchExtService {
     public Map<String, Object> updateKitPart(Caller c, String bidRef, String partId, String ifMatch, Map<String, Object> body) {
         gate.require(c, "DS-BID-12");
         gate.role(c, "BID");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> parts = new ArrayList<>(records(bid.get("kitParts")));
-        Map<String, Object> part = findById(parts, partId, "Submission kit part not found.");
-        gate.version(ifMatch, part);
+        Bid bid = bid(bidRef);
+        KitPart part = dao.lockKitPart(bid.bidId(), partId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Submission kit part not found."));
+        gate.version(ifMatch, map("version", part.version()));
         String status = textOr(body.get("status"), "ready");
         if (!Set.of("pending", "in_review", "ready").contains(status)) {
             throw new ApiException(ErrorCode.VAL_RANGE, "Choose pending, in_review, or ready.", "status");
         }
-        part.put("status", status);
-        if (body.containsKey("fileName")) part.put("fileName", text(body.get("fileName")).trim());
-        part.put("updatedBy", c.displayName());
-        part.put("updatedAt", now());
-        part.put("version", num(part.get("version"), 1) + 1);
-        bid.put("kitParts", parts);
-        save(c, root, "bid.kit_part.updated", bidRef, Map.of("partId", partId, "status", status));
+        String fileName = body.containsKey("fileName") ? limit(text(body.get("fileName")).trim(), "fileName", 400)
+                : part.fileName();
+        dao.updateKitPart(part.partId(), part.version(), status, fileName, me(c), now(), c.login());
+        store.changed(c, "bid.kit_part.updated", "BID", bidRef, Map.of("partId", partId, "status", status));
         return getKit(c, bidRef);
     }
 
     // --------------------------------------------------------------------- DS-BID-13 Post-submission clarifications
     public Map<String, Object> listClarifications(Caller c, String bidRef) {
         Set<String> roles = gate.require(c, "DS-BID-13");
-        Map<String, Object> bid = bidDoc(bidRef);
-        return map("bidRef", bidRef, "items", records(bid.get("clarifications")),
+        Bid bid = bid(bidRef);
+        List<Map<String, Object>> items = new ArrayList<>();
+        dao.clarifications(bid.bidId()).forEach(x -> items.add(view(x)));
+        return map("bidRef", bidRef, "items", items,
                 "access", map("log", roles.contains("BID"), "answer", roles.contains("FNL"), "signoff", roles.contains("PRV")));
     }
 
@@ -280,19 +303,15 @@ public class BidWorkbenchExtService {
     public Map<String, Object> createClarification(Caller c, String bidRef, Map<String, Object> body) {
         gate.require(c, "DS-BID-13");
         gate.role(c, "BID");
-        String lineRef = textOr(body.get("lineRef"), "General");
+        String lineRef = limit(textOr(body.get("lineRef"), "General"), "lineRef", 400);
         String question = reqText(body, "question", "Enter the bank's clarification question.");
         boolean changesPromise = Boolean.TRUE.equals(body.get("changesPromise"));
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("clarifications")));
-        Map<String, Object> item = map("id", "CLR-" + (list.size() + 1), "version", 1, "lineRef", lineRef,
-                "question", question, "changesPromise", changesPromise, "answer", "",
-                "status", "open", "loggedBy", c.displayName(), "loggedAt", now());
-        list.add(0, item);
-        bid.put("clarifications", list);
-        save(c, root, "bid.clarification.logged", bidRef, Map.of("clarificationId", item.get("id")));
-        return item;
+        Bid bid = bid(bidRef);
+        dao.lockWorkbench(bid.bidId(), c.login());
+        long id = dao.addClarification(bid.bidId(), lineRef, question, changesPromise, me(c), now(), c.login());
+        Clarification item = dao.clarification(id).orElseThrow();
+        store.changed(c, "bid.clarification.logged", "BID", bidRef, Map.of("clarificationId", item.ref()));
+        return view(item);
     }
 
     @Transactional
@@ -300,116 +319,89 @@ public class BidWorkbenchExtService {
         gate.require(c, "DS-BID-13");
         gate.role(c, "FNL");
         String answer = reqText(body, "answer", "Write the clarification response.");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("clarifications")));
-        Map<String, Object> item = findById(list, cId, "Clarification not found.");
-        gate.version(ifMatch, item);
-        boolean changesPromise = Boolean.TRUE.equals(body.get("changesPromise")) || Boolean.TRUE.equals(item.get("changesPromise"));
-        item.put("answer", answer);
-        item.put("changesPromise", changesPromise);
-        item.put("answeredBy", c.displayName());
-        item.put("answeredAt", now());
-        item.put("status", changesPromise ? "awaiting_signoff" : "answered");
-        item.put("version", num(item.get("version"), 1) + 1);
-        bid.put("clarifications", list);
-        save(c, root, "bid.clarification.answered", bidRef, Map.of("clarificationId", cId));
-        return item;
+        Bid bid = bid(bidRef);
+        Clarification item = dao.lockClarification(bid.bidId(), cId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Clarification not found."));
+        gate.version(ifMatch, map("version", item.version()));
+        boolean changesPromise = Boolean.TRUE.equals(body.get("changesPromise")) || item.changesPromise();
+        dao.answerClarification(item.clarificationId(), item.version(), answer, changesPromise,
+                changesPromise ? "awaiting_signoff" : "answered", me(c), now(), c.login());
+        store.changed(c, "bid.clarification.answered", "BID", bidRef, Map.of("clarificationId", cId));
+        return view(dao.clarification(item.clarificationId()).orElseThrow());
     }
 
     @Transactional
     public Map<String, Object> signoffClarification(Caller c, String bidRef, String cId, String ifMatch) {
         gate.require(c, "DS-BID-13");
         gate.role(c, "PRV");
-        Map<String, Object> root = db();
-        Map<String, Object> bid = ensureBid(root, bidRef);
-        List<Map<String, Object>> list = new ArrayList<>(records(bid.get("clarifications")));
-        Map<String, Object> item = findById(list, cId, "Clarification not found.");
-        gate.version(ifMatch, item);
-        if (!"awaiting_signoff".equals(item.get("status"))) {
+        Bid bid = bid(bidRef);
+        Clarification item = dao.lockClarification(bid.bidId(), cId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Clarification not found."));
+        gate.version(ifMatch, map("version", item.version()));
+        if (!"awaiting_signoff".equals(item.status())) {
             throw new ApiException(ErrorCode.LINE_STATE, "Only clarifications awaiting product sign-off can be signed off.");
         }
-        item.put("status", "signed_off");
-        item.put("signedOffBy", c.displayName());
-        item.put("signedOffAt", now());
-        item.put("version", num(item.get("version"), 1) + 1);
-        bid.put("clarifications", list);
-        save(c, root, "bid.clarification.signed_off", bidRef, Map.of("clarificationId", cId));
-        return item;
+        dao.signOffClarification(item.clarificationId(), item.version(), me(c), now(), c.login());
+        store.changed(c, "bid.clarification.signed_off", "BID", bidRef, Map.of("clarificationId", cId));
+        return view(dao.clarification(item.clarificationId()).orElseThrow());
     }
 
-    // --------------------------------------------------------------------- Seed & helpers
-    private Map<String, Object> db() {
-        return store.read(DOC, () -> map("bids", new LinkedHashMap<>(Map.of("BID-2027-001", seedBid()))));
+    // --------------------------------------------------------------------- record views, keys in the order the screens have always had
+    private static Map<String, Object> view(ExpertQuery q) {
+        Map<String, Object> m = map("id", q.ref(), "version", q.version(), "lineRef", q.lineRef(),
+                "expertName", q.expertName(), "question", q.question(), "askedBy", q.askedBy(),
+                "askedAt", iso(q.askedAt()), "status", q.status(), "answer", nz(q.answer()),
+                "promoteToLibrary", q.promoteToLibrary());
+        if (q.answeredAt() != null) {
+            m.put("answeredBy", q.answeredBy());
+            m.put("answeredAt", iso(q.answeredAt()));
+        }
+        return m;
     }
 
-    private Map<String, Object> bidDoc(String bidRef) {
-        Map<String, Object> bids = obj(db().get("bids"));
-        return bids.containsKey(bidRef) ? obj(bids.get(bidRef)) : seedBid();
+    private static Map<String, Object> view(PrebidQuestion q) {
+        Map<String, Object> m = map("id", q.ref(), "version", q.version(), "section", q.section(),
+                "question", q.question(), "raisedBy", q.raisedBy(), "raisedAt", iso(q.raisedAt()),
+                "status", q.status(), "bankAnswer", nz(q.bankAnswer()));
+        if (q.answeredAt() != null) m.put("answeredAt", iso(q.answeredAt()));
+        return m;
     }
 
-    private Map<String, Object> ensureBid(Map<String, Object> root, String bidRef) {
-        Map<String, Object> bids = new LinkedHashMap<>(obj(root.get("bids")));
-        Map<String, Object> bid = bids.containsKey(bidRef) ? new LinkedHashMap<>(obj(bids.get(bidRef))) : seedBid();
-        bids.put(bidRef, bid);
-        root.put("bids", bids);
-        return bid;
+    private static Map<String, Object> view(Clarification x) {
+        Map<String, Object> m = map("id", x.ref(), "version", x.version(), "lineRef", x.lineRef(),
+                "question", x.question(), "changesPromise", x.changesPromise(), "answer", nz(x.answer()));
+        if (x.answeredAt() != null) {
+            m.put("answeredBy", x.answeredBy());
+            m.put("answeredAt", iso(x.answeredAt()));
+        }
+        m.put("status", x.status());
+        m.put("loggedBy", x.loggedBy());
+        m.put("loggedAt", iso(x.loggedAt()));
+        if (x.signedOffAt() != null) {
+            m.put("signedOffBy", x.signedOffBy());
+            m.put("signedOffAt", iso(x.signedOffAt()));
+        }
+        return m;
     }
 
-    private void save(Caller c, Map<String, Object> root, String action, String bidRef, Map<String, ?> detail) {
-        store.save(DOC, root);
-        store.changed(c, action, "BID", bidRef, detail);
+    // --------------------------------------------------------------------- helpers
+    /** The bid by its public ref, resolved the way BidDao does. Rows can only belong to a real bid. */
+    private Bid bid(String bidRef) {
+        return dao.bid(bidRef).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "There is no bid " + bidRef + "."));
     }
 
-    private static Map<String, Object> seedBid() {
-        return map(
-                "sections", List.of(
-                        map("code", "A", "name", "Client Onboarding & KYC", "owner", "Asha Rao", "totalLines", 12, "approvedLines", 11, "flaggedLines", 1),
-                        map("code", "B", "name", "Discretionary Portfolio Management", "owner", "Asha Rao", "totalLines", 14, "approvedLines", 10, "flaggedLines", 2),
-                        map("code", "C", "name", "Orders & Execution", "owner", "Asha Rao", "totalLines", 8, "approvedLines", 6, "flaggedLines", 1),
-                        map("code", "D", "name", "Security, Residency & Cloud", "owner", "Li Wei", "totalLines", 10, "approvedLines", 9, "flaggedLines", 0)),
-                "chases", List.of(
-                        map("id", "CHS-1", "sectionCode", "B", "note", "Please confirm tax-lot rebalancing roadmap date before Friday sign-off.",
-                                "sentBy", "Tom Hale", "sentAt", "2027-01-10T14:20:00Z")),
-                "expertQueries", List.of(
-                        map("id", "EXP-101", "version", 1, "lineRef", "B.09", "expertName", "Elena Novak (Product Library)",
-                                "question", "Does R27.1 support automated CGT harvesting across joint accounts in the UK?",
-                                "askedBy", "Asha Rao", "askedAt", "2027-01-10T10:15:00Z", "status", "open", "answer", "", "promoteToLibrary", false)),
-                "technical", map("version", 1,
-                        "architectureSummary", "Cloud-native microservices on Dedicated UK Cloud (London) with active-active Oracle HA and API gateway.",
-                        "securityPosture", "ISO 27001, SOC 2 Type II, UK GDPR data residency locked to eu-west-2, TLS 1.3 + customer-managed KMS keys.",
-                        "status", "draft", "updatedBy", "Li Wei", "updatedAt", "2027-01-10T11:00:00Z"),
-                "sizing", map("version", 1, "concurrentUsers", 250, "peakTps", 120, "storageTb", 8,
-                        "recommendedTier", "Dedicated UK Cloud HA", "estimatedMonthlyInfraGbp", 8080,
-                        "status", "ready", "updatedBy", "Vikram Desai", "updatedAt", "2027-01-10T12:30:00Z"),
-                "deviations", List.of(
-                        map("id", "DEV-1", "clause", "MSA 14.2 — Liability Cap",
-                                "position", "Propose capping indirect liability at 12 months' platform fees per Intellect standard UK template.",
-                                "risk", "medium", "status", "logged", "author", "Nadia Al-Mansoor", "loggedAt", "2027-01-10T15:00:00Z")),
-                "prebidQuestions", List.of(
-                        map("id", "PBQ-1", "version", 1, "section", "Section 4 — Migration",
-                                "question", "Will historical 7-year transaction ledgers be migrated in full or archived read-only?",
-                                "raisedBy", "Asha Rao", "raisedAt", "2027-01-09T09:30:00Z", "status", "answered",
-                                "bankAnswer", "Migrate 3 years live into operational tables; retain 4 prior years in read-only archive.",
-                                "answeredAt", "2027-01-10T16:00:00Z")),
-                "kitParts", List.of(
-                        map("id", "KIT-1", "version", 1, "number", 1, "title", "Executive Summary & Cover Letter", "owner", "Sam Okafor", "status", "ready", "fileName", "01-Executive-Summary.pdf"),
-                        map("id", "KIT-2", "version", 1, "number", 2, "title", "Functional Requirements Matrix", "owner", "Asha Rao", "status", "in_review", "fileName", "02-Functional-Matrix.xlsx"),
-                        map("id", "KIT-3", "version", 1, "number", 3, "title", "Technical & Security Proposal", "owner", "Li Wei", "status", "ready", "fileName", "03-Technical-Architecture.pdf"),
-                        map("id", "KIT-4", "version", 1, "number", 4, "title", "Infrastructure Sizing Workbook", "owner", "Vikram Desai", "status", "ready", "fileName", "04-Sizing-Workbook.xlsx"),
-                        map("id", "KIT-5", "version", 1, "number", 5, "title", "Commercial & Pricing Schedule", "owner", "Sofia Costa", "status", "in_review", "fileName", "05-Commercial-Schedule.pdf"),
-                        map("id", "KIT-6", "version", 1, "number", 6, "title", "Legal Deviations & MSA Markup", "owner", "Nadia Al-Mansoor", "status", "ready", "fileName", "06-Legal-Deviations.docx"),
-                        map("id", "KIT-7", "version", 1, "number", 7, "title", "Corporate Annexures & CVs", "owner", "Tom Hale", "status", "ready", "fileName", "07-Corporate-Annexures.pdf"),
-                        map("id", "KIT-8", "version", 1, "number", 8, "title", "Signed Compliance Declaration", "owner", "Tom Hale", "status", "pending", "fileName", "")),
-                "clarifications", List.of(
-                        map("id", "CLR-1", "version", 1, "lineRef", "A.19",
-                                "question", "Please confirm whether joint trust accounts support 4+ beneficial owners without custom code.",
-                                "changesPromise", true, "answer", "Confirmed: standard configuration supports up to 8 beneficial owners per trust account.",
-                                "answeredBy", "Asha Rao", "answeredAt", "2027-01-11T08:00:00Z", "status", "awaiting_signoff",
-                                "loggedBy", "Tom Hale", "loggedAt", "2027-01-10T17:45:00Z")));
+    private PersonRef me(Caller c) {
+        return dao.caller(c.userId(), c.displayName());
     }
 
-    private String now() { return clock.instant().toString(); }
+    /** To the microsecond, which is what a TIMESTAMP column keeps, so a saved time reads back as written. */
+    private Instant now() { return clock.instant().truncatedTo(ChronoUnit.MICROS); }
+    private static String iso(Instant i) { return i == null ? null : i.toString(); }
+    private static String nz(String s) { return s == null ? "" : s; }
+    private static String limit(String s, String field, int max) {
+        if (s.length() > max) throw new ApiException(ErrorCode.VAL_RANGE, "Keep this under " + max + " characters.", field);
+        return s;
+    }
     private static void requireRole(Caller c, Set<String> allowed, String msg) {
         if (c.roles().stream().noneMatch(allowed::contains)) throw new ApiException(ErrorCode.NO_PERMISSION, msg);
     }
@@ -424,18 +416,8 @@ public class BidWorkbenchExtService {
         if (i < min || i > max) throw new ApiException(ErrorCode.VAL_RANGE, field + " must be between " + min + " and " + max + ".", field);
         return i;
     }
-    private static Map<String, Object> findById(List<Map<String, Object>> list, String id, String msg) {
-        return list.stream().filter(x -> id.equals(x.get("id"))).findFirst()
-                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, msg));
-    }
     private static String text(Object o) { return o instanceof String s ? s : ""; }
     private static String textOr(Object o, String fallback) { String s = text(o).trim(); return s.isEmpty() ? fallback : s; }
-    private static int num(Object o, int fallback) { return o instanceof Number n ? n.intValue() : fallback; }
-    @SuppressWarnings("unchecked") private static Map<String, Object> obj(Object o) { return o instanceof Map<?, ?> m ? (Map<String, Object>) m : new LinkedHashMap<>(); }
-    @SuppressWarnings("unchecked") private static List<Map<String, Object>> records(Object o) {
-        if (!(o instanceof List<?> l)) return new ArrayList<>();
-        return l.stream().filter(Map.class::isInstance).map(m -> new LinkedHashMap<>((Map<String, Object>) m)).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-    }
     private static Map<String, Object> map(Object... kv) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i < kv.length; i += 2) m.put(String.valueOf(kv[i]), kv[i + 1]);

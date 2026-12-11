@@ -345,6 +345,14 @@ export const MEETING_SEED: MeetingSeed = {
     {
       "login": "jordan.lee",
       "bidRole": "Final approver"
+    },
+    {
+      "login": "kenji.sato",
+      "bidRole": "Sizing engineer"
+    },
+    {
+      "login": "clara.novak",
+      "bidRole": "Legal"
     }
   ],
   "permissions": {
@@ -406,7 +414,8 @@ export const MEETING_SEED: MeetingSeed = {
         "sofia.costa"
       ],
       "summary": "We agreed the bid plan, owners per section and the review dates. The bank wants the response in its own tracker.",
-      "pricePoints": null
+      "pricePoints": null,
+      "status": "CONFIRMED"
     },
     {
       "id": 2,
@@ -422,7 +431,26 @@ export const MEETING_SEED: MeetingSeed = {
         "tom.hale"
       ],
       "summary": "We reviewed the day rate and the discount position against the bank's budget signal.",
-      "pricePoints": "Day rate held at the list rate. Discount ceiling 12 percent without BU head approval."
+      "pricePoints": "Day rate held at the list rate. Discount ceiling 12 percent without BU head approval.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": 3,
+      "minutesId": null,
+      "type": "SOLUTION_REVIEW",
+      "title": "Solution review",
+      "at": "2027-01-08T14:00:00Z",
+      "visibility": "DEAL_TEAM",
+      "recordedBy": "asha.rao",
+      "attendees": [
+        "asha.rao",
+        "li.wei",
+        "kenji.sato",
+        "daniel.mensah"
+      ],
+      "summary": null,
+      "pricePoints": null,
+      "status": "RECORDED"
     }
   ],
   "decisions": [
@@ -438,9 +466,9 @@ export const MEETING_SEED: MeetingSeed = {
     {
       "id": 2,
       "meetingId": 1,
-      "text": "Section C goes to Daniel, with Asha as backup.",
+      "text": "Sections A to D go to Asha, E and F to Li Wei, sizing to Kenji and the legal terms to Clara.",
       "decidedBy": "tom.hale",
-      "reason": "Daniel owns the planning content.",
+      "reason": "Each lead owns the sections in their own field.",
       "sourceLine": 6,
       "recordedAt": "2026-11-20T10:00:00Z"
     },
@@ -470,7 +498,7 @@ export const MEETING_SEED: MeetingSeed = {
     {
       "id": 2,
       "meetingId": 1,
-      "text": "Draft the integration answers in section B.",
+      "text": "Draft the integration answers in section E.",
       "owner": "li.wei",
       "dueDate": "2026-12-18",
       "status": "IN_PROGRESS",

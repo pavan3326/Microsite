@@ -50,6 +50,34 @@ class RulesMinutesReaderTest {
     }
 
     @Test
+    void aDateWrittenInTheMinutesAnchorsADayWithNoYear() {
+        // Recorded on 20 Jan 2027, but the minutes say they were held on 9 December 2026: "18 Dec" is that December,
+        // not December 2027.
+        Context late = new Context(TEAM, LocalDate.of(2027, 1, 20));
+        Draft d = reader.read(TextExtractor.plain("""
+                Solution review
+                Date: 9 December 2026
+
+                Actions
+                - Li Wei to send the diagram, due 18 Dec
+                """), late);
+        assertThat(d.actions().get(0).dueDate()).isEqualTo(LocalDate.of(2026, 12, 18));
+        // With no date line, the meeting record's date decides: the next 18 Dec after 20 Jan 2027.
+        Draft plain = reader.read(TextExtractor.plain("""
+                Actions
+                - Li Wei to send the diagram, due 18 Dec
+                """), late);
+        assertThat(plain.actions().get(0).dueDate()).isEqualTo(LocalDate.of(2027, 12, 18));
+        // A date line with no year is not trusted over the meeting's own date.
+        Draft noYear = reader.read(TextExtractor.plain("""
+                Date: 9 December
+                Actions
+                - Li Wei to send the diagram, due 18 Dec
+                """), late);
+        assertThat(noYear.actions().get(0).dueDate()).isEqualTo(LocalDate.of(2027, 12, 18));
+    }
+
+    @Test
     void weekdaysAndAmbiguousFirstNamesAreLeftBlank() {
         Draft d = read("""
                 Actions

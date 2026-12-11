@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideTable2 } from '@lucide/angular';
@@ -7,11 +8,13 @@ import type { MoneyRule, ScaleMapping, ScaleMappingChange } from '@wc/api/lib/do
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcStatusChip } from '@wc/ui/lib/data/status-chip.component';
 import { WcBanner, WcSkeleton, WcState, WcToastService } from '@wc/ui/lib/feedback';
-import { WcSelect } from '@wc/ui/lib/forms';
+import { WcField, WcInput, WcSelect } from '@wc/ui/lib/forms';
+import { formatMoney } from '@wc/ui/lib/format/format';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import type { WcOption } from '@wc/ui/lib/core/types';
 import { firstValueFrom } from 'rxjs';
-import { screenById } from '../../core/consoles';
+import { screenById, taskOn } from '../../core/consoles';
+import { BidPicker } from './bid-picker.component';
 import { BID, bidSetupContext, edits, fieldLabel, problemCode, problemText, shows } from './bid-setup-context';
 
 const RULES: readonly MoneyRule[] = ['priced', 'dated', 'free', 'none'];
@@ -24,7 +27,7 @@ const RULES: readonly MoneyRule[] = ['priced', 'dated', 'free', 'none'];
  */
 @Component({
   selector: 'ds-scale-mapping',
-  imports: [RouterLink, TranslocoPipe, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcSelect],
+  imports: [FormsModule, RouterLink, TranslocoPipe, WcField, WcInput, WcPageHeader, WcButton, WcBanner, WcSkeleton, WcState, WcStatusChip, WcSelect, BidPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scale-mapping.page.html',
   styleUrl: './scale-mapping.page.scss',
@@ -35,6 +38,9 @@ export class ScaleMappingPage {
   private readonly i18n = inject(TranslocoService);
   protected readonly ctx = bidSetupContext();
   protected readonly screen = screenById(BID.scale);
+  /** With no bid on the address: this screen's own route, and what the person comes here to do, for the bid picker. */
+  protected readonly ownRoute = this.ctx.routeOf(BID.scale);
+  protected readonly purpose = (this.screen && taskOn(this.screen, this.ctx.personas())?.purpose) ?? '';
   protected readonly icons = { back: LucideArrowLeft, workbench: LucideTable2 };
   protected readonly label = (field: string) => fieldLabel(BID.scale, field);
   protected readonly shows = shows;
@@ -57,18 +63,36 @@ export class ScaleMappingPage {
   );
   protected readonly fitsDirty = computed(() => (this.scale()?.fits ?? []).some((f) => (this.fits()[f.fit] ?? null) !== (f.code ?? null)));
   protected readonly rulesDirty = computed(() => (this.scale()?.codes ?? []).some((c) => c.moneyRule !== undefined && this.rules()[c.code] !== c.moneyRule));
-  protected readonly dirty = computed(() => this.fitsDirty() || this.rulesDirty());
+  // 10 Dec 2026: the bid's blended day rate, set by commercial (DS-BID-03 "Day rate").
+  protected readonly rate = signal('');
+  protected readonly ccy = signal('');
+  protected readonly rateDirty = computed(() => {
+    const d = this.scale()?.dayRate;
+    if (!edits(this.scale()?.access, 'dayRate')) return false;
+    return this.rate().trim() !== (d ? String(d.amount) : '') || this.ccy().trim().toUpperCase() !== (d?.currency ?? '');
+  });
+  protected readonly rateText = computed(() => {
+    const d = this.scale()?.dayRate;
+    return d ? this.i18n.translate('bidSetup.scale.ratePerDay', { money: formatMoney(d.amount, { currency: d.currency }) }) : '';
+  });
+  protected readonly dirty = computed(() => this.fitsDirty() || this.rulesDirty() || this.rateDirty());
   /** What the idle save bar says, by what this person may change. */
   protected readonly idleHint = computed(() => {
     const a = this.scale()?.access;
     const fits = edits(a, 'bankCodeForEachOfOurFits');
     const rules = edits(a, 'moneyRulePerCode');
+    if (!fits && rules && edits(a, 'dayRate')) return 'bidSetup.scale.noChangesRate';
     return fits && rules ? 'bidSetup.scale.noChanges' : fits ? 'bidSetup.scale.noChangesFits' : 'bidSetup.scale.noChangesRules';
   });
-  protected readonly canEdit = computed(() => edits(this.scale()?.access, 'bankCodeForEachOfOurFits') || edits(this.scale()?.access, 'moneyRulePerCode'));
+  protected readonly canEdit = computed(() => ['bankCodeForEachOfOurFits', 'moneyRulePerCode', 'dayRate'].some((k) => edits(this.scale()?.access, k)));
   protected readonly missingFit = computed(() => (this.scale()?.fits ?? []).find((f) => !this.fits()[f.fit])?.fit ?? null);
   protected readonly saveBlock = computed(() => {
     if (this.fitsDirty() && this.missingFit()) return this.i18n.translate('bidSetup.scale.pickCode', { fit: this.missingFit() });
+    if (this.rateDirty()) {
+      const n = Number(this.rate());
+      if (!this.rate().trim() || !Number.isFinite(n) || n <= 0 || n >= 1_000_000 || Math.round(n * 100) !== n * 100) return this.i18n.translate('bidSetup.scale.rateBad');
+      if (!/^[A-Za-z]{3}$/.test(this.ccy().trim())) return this.i18n.translate('bidSetup.scale.rateBadCcy');
+    }
     return '';
   });
 
@@ -95,6 +119,8 @@ export class ScaleMappingPage {
     this.scale.set(s);
     this.fits.set(Object.fromEntries((s.fits ?? []).map((f) => [f.fit, f.code ?? null])));
     this.rules.set(Object.fromEntries(s.codes.filter((c) => c.moneyRule).map((c) => [c.code, c.moneyRule!])));
+    this.rate.set(s.dayRate ? String(s.dayRate.amount) : '');
+    this.ccy.set(s.dayRate?.currency ?? '');
   }
 
   protected setFit(fit: string, code: string | null): void {
@@ -120,13 +146,16 @@ export class ScaleMappingPage {
     if (this.rulesDirty() && edits(s.access, 'moneyRulePerCode')) {
       body.moneyRules = Object.fromEntries(s.codes.filter((c) => this.rules()[c.code] !== c.moneyRule).map((c) => [c.code, this.rules()[c.code]]));
     }
-    if (!body.fits && !body.moneyRules) return;
+    if (this.rateDirty() && edits(s.access, 'dayRate')) {
+      body.dayRate = { amount: Number(this.rate()), currency: this.ccy().trim().toUpperCase() };
+    }
+    if (!body.fits && !body.moneyRules && !body.dayRate) return;
     this.busy.set(true);
     this.saveError.set('');
     this.staleNote.set(false);
     try {
       this.use(await firstValueFrom(this.api.updateScaleMapping(s.bidRef, s.version, body)));
-      this.toast.show({ tone: 'success', message: this.i18n.translate(body.fits ? 'bidSetup.scale.savedFits' : 'bidSetup.scale.savedRules') });
+      this.toast.show({ tone: 'success', message: this.i18n.translate(body.fits ? 'bidSetup.scale.savedFits' : body.moneyRules ? 'bidSetup.scale.savedRules' : 'bidSetup.scale.savedRate') });
     } catch (e) {
       if (problemCode(e) === 'VERSION-STALE') {
         await this.load(s.bidRef);

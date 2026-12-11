@@ -33,6 +33,8 @@ public enum ErrorCode {
     /** Confirm is refused while an action has no owner or no due date (decision D6). */
     MINUTES_INCOMPLETE("MINUTES-INCOMPLETE", HttpStatus.UNPROCESSABLE_ENTITY),
     VERSION_STALE("VERSION-STALE", HttpStatus.PRECONDITION_FAILED),
+    /** DS-KNW-11: a line opens only once its readiness check passes (the minimum set is in place). */
+    READINESS_GAPS("READINESS-GAPS", HttpStatus.UNPROCESSABLE_ENTITY),
     /** Bid set-up and RFP import (slice 1, DS-BID-01 to 03). */
     BID_STATE("BID-STATE", HttpStatus.CONFLICT),
     BID_EXISTS("BID-EXISTS", HttpStatus.CONFLICT),
@@ -46,6 +48,27 @@ public enum ErrorCode {
     BID_LOCKED("BID-LOCKED", HttpStatus.CONFLICT),
     SUBMISSION_NOT_READY("SUBMISSION-NOT-READY", HttpStatus.CONFLICT),
     SUBMISSION_APPROVER("SUBMISSION-APPROVER", HttpStatus.FORBIDDEN),
+    /** Knowledge library (slice 2, DS-KNW-06, -13, -07, -02). */
+    LIBRARY_STATE("LIBRARY-STATE", HttpStatus.CONFLICT),
+    LIBRARY_STALE("LIBRARY-STALE", HttpStatus.CONFLICT),
+    LIBRARY_NAME_FOUND("LIBRARY-NAME-FOUND", HttpStatus.UNPROCESSABLE_ENTITY),
+    LIBRARY_PROMOTED("LIBRARY-PROMOTED", HttpStatus.CONFLICT),
+    LIBRARY_OWNER("LIBRARY-OWNER", HttpStatus.FORBIDDEN),
+    PROOF_NOT_USABLE("PROOF-NOT-USABLE", HttpStatus.CONFLICT),
+
+    /** Admin area (DS-ADM-01, 02, 03, 11): four eyes on access, grant and review states, list rules. */
+    ADMIN_FOUR_EYES("ADMIN-FOUR-EYES", HttpStatus.FORBIDDEN),
+    GRANT_STATE("GRANT-STATE", HttpStatus.CONFLICT),
+    GRANT_EXISTS("GRANT-EXISTS", HttpStatus.CONFLICT),
+    PERSON_EXISTS("PERSON-EXISTS", HttpStatus.CONFLICT),
+    REVIEW_STATE("REVIEW-STATE", HttpStatus.CONFLICT),
+    REVIEW_INCOMPLETE("REVIEW-INCOMPLETE", HttpStatus.UNPROCESSABLE_ENTITY),
+    LIST_LOCKED("LIST-LOCKED", HttpStatus.CONFLICT),
+    LIST_VALUE_EXISTS("LIST-VALUE-EXISTS", HttpStatus.CONFLICT),
+    PRODUCT_LINE_EXISTS("PRODUCT-LINE-EXISTS", HttpStatus.CONFLICT),
+    /** Idempotency-Key (_common.yaml IdempotencyKey): missing is 400 VAL-REQ, reused for another request 422. */
+    IDEMPOTENCY_KEY_MISSING("VAL-REQ", HttpStatus.BAD_REQUEST),
+    IDEMPOTENCY_REUSED("VAL-IDEMPOTENCY", HttpStatus.UNPROCESSABLE_ENTITY),
     GUARD_OPEN("GUARD-OPEN", HttpStatus.CONFLICT),
     ROOM_READ_ONLY("ROOM-READ-ONLY", HttpStatus.FORBIDDEN),
     OPP_CLOSED("OPP-CLOSED", HttpStatus.CONFLICT),

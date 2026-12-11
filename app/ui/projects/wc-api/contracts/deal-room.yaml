@@ -23,6 +23,17 @@ info:
     answers 403 ACCESS-SCREEN; a role that only reads it answers 403 ROOM-READ-ONLY on a write. The technical evaluator
     (PIT) reads technical requirements only; the list and its summary are cut to them on the server.
 
+    **Guest sign-in (9 Dec 2026).** A guest arrives with a personal invite link; `acceptRoomInvite` turns the link's token
+    into a session token for that one seat (role and room). The demo seam (`guestDemoSignIn`) signs a demo guest in by
+    login, as the studio's demo sign-in does. An expired link answers 403 ROOM-INVITE-EXPIRED, a replaced or withdrawn
+    one 403 ROOM-INVITE-REVOKED, an unknown one 404. When the seller ends a link or removes the seat, every session from
+    it ends too (401 AUTH-INVALID). A link works to the end of its last day, judged on the room's business date. In front
+    of the deal room app the gateway serves `/session` from `/guest-session`.
+
+    **The seller's side (9 Dec 2026)** lives under `/deal-rooms` and is staff only: buying-team access (DS-SEL-01),
+    answering questions (DR-ROOM-09, SEL Work), our side of the plan (DR-ROOM-10) and publishing a new version. A seller
+    reaches a room when they hold the screen on the room's deal team; anyone else 403 ACCESS-SCREEN.
+
     **Conventions** as `_common.yaml`: base `/api/ds/v1`; state changes are `POST …/actions/<verb>`; versions travel as
     ETag and writes take If-Match (412 VERSION-STALE); a create takes Idempotency-Key. Errors are RFC 9457 problems
     with `errors[]` of `{ code, field?, message }`; `detail` is the text to show, written to the guest as "you".
@@ -248,6 +259,399 @@ paths:
         '404': { $ref: '#/components/responses/Refused' }
         '409': { $ref: ./_common.yaml#/components/responses/Conflict }
         '412': { $ref: '#/components/responses/Refused' }
+  /guest-session/actions/accept-invite:
+    post:
+      operationId: acceptRoomInvite
+      security: []
+      summary: Open the room from a personal invite link. Returns a session token for the guest's one seat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              additionalProperties: false
+              properties:
+                token: { type: string, maxLength: 200, description: The token from the invite link. }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestSignIn' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /guest-session/actions/demo-sign-in:
+    post:
+      operationId: guestDemoSignIn
+      security: []
+      summary: The demo seam for guests - sign a demo guest in by login. Off unless the service runs demo sign-in.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login]
+              additionalProperties: false
+              properties:
+                login: { type: string, maxLength: 60, examples: [harriet.cole] }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestSignIn' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '422': { $ref: '#/components/responses/Refused' }
+  /guest-session:
+    get:
+      operationId: getGuestSession
+      summary: Who is signed in, their role and room, and the room pages that role reaches.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestSession' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+  /guest-session/actions/sign-out:
+    post:
+      operationId: guestSignOut
+      summary: Ends this session. 204.
+      responses:
+        '204': { description: Signed out }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+  /deal-rooms:
+    get:
+      operationId: listSellerRooms
+      summary: The rooms this seller works (DS-SEL-01), with seats and questions waiting.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SellerRoomList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: listRoomGuests
+      summary: The buying team's seats (DS-SEL-01). Seller only.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+    post:
+      operationId: inviteRoomGuest
+      summary: |
+        Invite someone by role. Returns the seat and their personal link, shown this once. A second seat for the same
+        email is 409 ROOM-GUEST-EXISTS. Audited; raises prospect.invited (EV-ACC-04).
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteDraft' }
+      responses:
+        '201':
+          description: Invited
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InviteIssued' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests/actions/preview:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: previewRoomInvite
+      summary: The email an invite would send, checked the same way as the invite. Changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteDraft' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitePreview' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests/{guestId}/actions/extend:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/GuestId'
+    post:
+      operationId: extendRoomGuest
+      summary: 'Give the link more days: from its last day, or from today when it has ended. A removed seat is 409 ROOM-GUEST-STATE.'
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                days: { type: integer, minimum: 1, maximum: 60, description: 'Default: the link setting (14).' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomGuest' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests/{guestId}/actions/expire:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/GuestId'
+    post:
+      operationId: expireRoomGuest
+      summary: 'End the link today. Every session from it ends at once. A link already ended is 409 ROOM-GUEST-STATE.'
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomGuest' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests/{guestId}/actions/reissue:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/GuestId'
+    post:
+      operationId: reissueRoomGuest
+      summary: 'A new personal link (shown this once); every earlier link for the seat stops working.'
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                days: { type: integer, minimum: 1, maximum: 60, description: 'Default: the link setting (14).' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InviteIssued' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/guests/{guestId}/actions/remove:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/GuestId'
+    post:
+      operationId: removeRoomGuest
+      summary: 'Take the seat away for good: links and sessions end.'
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomGuest' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/questions:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: listSellerQuestions
+      summary: The room's questions for the seller - waiting first, oldest first; then answered, newest first.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SellerQuestionList' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/questions/{questionId}/actions/answer:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - name: questionId
+      in: path
+      required: true
+      schema: { type: integer }
+    post:
+      operationId: answerRoomQuestion
+      summary: Answer a waiting question; the guests read it at once. Answered already is 409 ROOM-QUESTION-STATE.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              additionalProperties: false
+              properties:
+                text: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: ./_common.yaml#/components/headers/ETag }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SellerQuestion' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/plan:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    get:
+      operationId: getSellerPlan
+      summary: The shared plan as our side works it; `canTick` is true on our steps.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/plan/steps/{stepId}/actions/complete:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/StepId'
+    post:
+      operationId: completeOurPlanStep
+      summary: Tick or untick one of our steps. The bank's steps are 403 ROOM-STEP-OWNER.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/plan/steps/{stepId}/actions/reopen:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    - $ref: '#/components/parameters/StepId'
+    post:
+      operationId: reopenOurPlanStep
+      summary: Tick or untick one of our steps. The bank's steps are 403 ROOM-STEP-OWNER.
+      parameters:
+      - $ref: ./_common.yaml#/components/parameters/IfMatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
+        '409': { $ref: ./_common.yaml#/components/responses/Conflict }
+        '412': { $ref: '#/components/responses/Refused' }
+  /deal-rooms/{roomId}/actions/publish:
+    parameters:
+    - $ref: '#/components/parameters/RoomId'
+    post:
+      operationId: publishRoom
+      summary: |
+        Publish a new version of the room (DS-STU-03): the composition plus the bid's signed-off lines, built on the
+        server by the room publish rules, stored whole, then made the live version in one step.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [snapshot]
+                properties:
+                  snapshot: { $ref: '#/components/schemas/Snapshot' }
+        '400': { $ref: ./_common.yaml#/components/responses/BadRequest }
+        '401': { $ref: ./_common.yaml#/components/responses/Unauthenticated }
+        '403': { $ref: '#/components/responses/Refused' }
+        '404': { $ref: '#/components/responses/Refused' }
   /rooms/{roomId}/capabilities:
     parameters:
     - $ref: '#/components/parameters/RoomId'
@@ -539,6 +943,11 @@ components:
       in: path
       required: true
       schema: { type: string, examples: [ROOM-1001] }
+    GuestId:
+      name: guestId
+      in: path
+      required: true
+      schema: { type: integer, examples: [5] }
     StepId:
       name: stepId
       in: path
@@ -556,6 +965,8 @@ components:
         ROOM-READ-ONLY 403 (the role reads the page only); ROOM-STEP-OWNER 403 (our side ticks our steps); NOT-FOUND
         404 (another room, an unknown step); VERSION-STALE 412; VAL-REQ, VAL-LEN, VAL-RANGE, VAL-UNKNOWN 422;
         ROOM-REQUIRES 422 (a picked feature needs one not picked; `params.feature` and `params.needs` name both).
+        Guest sign-in: ROOM-INVITE-EXPIRED 403, ROOM-INVITE-REVOKED 403, AUTH-INVALID 401 (access ended).
+        Seller side: ROOM-GUEST-EXISTS 409, ROOM-GUEST-STATE 409, ROOM-QUESTION-STATE 409, VAL-FMT 422.
       content:
         application/problem+json:
           schema: { $ref: ./_common.yaml#/components/schemas/Problem }
@@ -798,6 +1209,153 @@ components:
         version: { $ref: ./_common.yaml#/components/schemas/Version }
         businessDate: { type: string, format: date, description: Today in the room, for overdue. }
         steps: { type: array, items: { $ref: '#/components/schemas/PlanStep' } }
+    GuestSession:
+      type: object
+      required: [user, role, roleTitle, room, businessDate, screens]
+      properties:
+        user:
+          type: object
+          required: [id, name, email]
+          properties:
+            id: { type: string, examples: ['guest:1'] }
+            name: { type: string }
+            email: { type: string }
+        role: { type: string, enum: [PBE, PSP, PIT, PPR] }
+        roleTitle: { type: string, examples: [Business evaluator] }
+        room:
+          type: object
+          required: [id, title, bank]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            bank: { type: string }
+        businessDate: { type: string, format: date }
+        screens:
+          type: array
+          items:
+            type: object
+            required: [screenId, mode]
+            properties:
+              screenId: { type: string }
+              mode: { type: string, enum: [work, review, read] }
+    GuestSignIn:
+      type: object
+      required: [token, session]
+      properties:
+        token: { type: string }
+        session: { $ref: '#/components/schemas/GuestSession' }
+    RoomGuest:
+      type: object
+      required: [id, name, email, role, roleTitle, status, linkExpiresOn, endingSoon, invitedBy, invitedAt, version]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [PBE, PSP, PIT, PPR] }
+        roleTitle: { type: string }
+        status: { type: string, enum: [invited, active, expired, removed] }
+        linkExpiresOn: { type: string, format: date, description: The last day the link works. }
+        endingSoon: { type: boolean, description: The link ends within the warning window (3 days by default). }
+        invitedBy: { type: string }
+        invitedAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time }
+        version: { $ref: ./_common.yaml#/components/schemas/Version }
+    GuestList:
+      type: object
+      required: [room, businessDate, roles, defaults, items]
+      properties:
+        room:
+          type: object
+          required: [id, title, bank]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            bank: { type: string }
+        businessDate: { type: string, format: date }
+        roles:
+          type: array
+          items:
+            type: object
+            required: [code, title]
+            properties:
+              code: { type: string }
+              title: { type: string }
+        defaults:
+          type: object
+          required: [linkDays, warnDays]
+          properties:
+            linkDays: { type: integer }
+            warnDays: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/RoomGuest' } }
+    InviteDraft:
+      type: object
+      required: [name, email, role]
+      additionalProperties: false
+      properties:
+        name: { type: string, maxLength: 200 }
+        email: { type: string, maxLength: 200 }
+        role: { type: string, enum: [PBE, PSP, PIT, PPR] }
+        linkDays: { type: integer, minimum: 1, maximum: 60 }
+    InvitePreview:
+      type: object
+      required: [to, subject, body, linkExpiresOn]
+      properties:
+        to: { type: string }
+        subject: { type: string }
+        body: { type: array, items: { type: string }, description: The email's paragraphs. The link goes after the third. }
+        linkExpiresOn: { type: string, format: date }
+    InviteIssued:
+      type: object
+      required: [guest, invite]
+      properties:
+        guest: { $ref: '#/components/schemas/RoomGuest' }
+        invite:
+          type: object
+          required: [link, expiresOn]
+          properties:
+            link: { type: string, description: The personal link. Shown once; only its hash is kept. }
+            expiresOn: { type: string, format: date }
+    SellerRoom:
+      type: object
+      required: [id, title, bank, guests, waiting]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        bank: { type: string }
+        snapshot: { $ref: '#/components/schemas/Snapshot' }
+        guests: { type: integer, description: Seats not removed. }
+        waiting: { type: integer, description: Questions waiting for an answer. }
+    SellerRoomList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SellerRoom' } }
+    SellerQuestion:
+      allOf:
+      - $ref: '#/components/schemas/Question'
+      - type: object
+        required: [version, access]
+        properties:
+          version: { $ref: ./_common.yaml#/components/schemas/Version }
+          access:
+            type: object
+            required: [answer]
+            properties:
+              answer: { type: string, enum: [edit, read] }
+    SellerQuestionList:
+      type: object
+      required: [room, items, waiting, total]
+      properties:
+        room:
+          type: object
+          required: [id, title, bank]
+          properties:
+            id: { type: string }
+            title: { type: string }
+            bank: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/SellerQuestion' } }
+        waiting: { type: integer }
+        total: { type: integer }
     CapabilityMap:
       type: object
       required: [snapshot, domains]

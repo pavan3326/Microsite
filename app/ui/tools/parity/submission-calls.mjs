@@ -38,6 +38,9 @@ export async function submissionCalls({ step, get, memo, API }) {
   });
   await step(`lines ${B2} as asha`, get('asha.rao', `/bids/${B2}/lines`));
   await step(`asha bulk approves every line of ${B2}`, (s) => ({ method: 'POST', path: `${API}/bids/${B2}/lines/actions/bulk-approve`, login: 'asha.rao', body: { lines: versions(s, `lines ${B2} as asha`) } }));
+  // Bulk accept covers only the caller's own lines: Li Wei's two S lines were refused to Asha; Li Wei accepts them.
+  await step(`lines ${B2} as li`, get('li.wei', `/bids/${B2}/lines`));
+  await step(`li bulk approves the S lines of ${B2}`, (s) => ({ method: 'POST', path: `${API}/bids/${B2}/lines/actions/bulk-approve`, login: 'li.wei', body: { lines: versions(s, `lines ${B2} as li`).filter((l) => l.ref.startsWith('S.')) } }));
   await step('R.01 as li after bulk', get('li.wei', `/bids/${B2}/lines/R.01`));
   await step('R.01 as asha after bulk', get('asha.rao', `/bids/${B2}/lines/R.01`));
   await step('li reopens R.01: refused', (s) => ({ method: 'POST', path: `${API}/bids/${B2}/lines/R.01/actions/reopen`, login: 'li.wei', headers: { 'If-Match': q(memo[s]['R.01 as asha after bulk']?.version) }, body: {} }));

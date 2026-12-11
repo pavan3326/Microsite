@@ -62,14 +62,19 @@ def main() -> int:
     v100 = next((STUDIO / "app" / "db" / "migration" / "demo").glob("V100__*.sql")).read_text(encoding="utf-8")
     team = [{"login": m.group(1), "bidRole": m.group(2)} for m in
             re.finditer(r"INSERT INTO DS_BID_TEAM .*?LOGIN = '([^']+)'\), '([^']+)'", v100)]
+    # V160 adds the sizing engineer and legal to the first bid's team.
+    v160 = next((STUDIO / "app" / "db" / "migration" / "demo").glob("V160__*.sql")).read_text(encoding="utf-8")
+    team += [{"login": m.group(1), "bidRole": m.group(2)} for m in
+             re.finditer(r"INSERT INTO DS_BID_TEAM .*?BID-2027-001'\), \(SELECT USER_ID FROM DS_IAM_USER WHERE LOGIN = '([^']+)'\), '([^']+)'", v160)]
     assert team, "no deal team in V100"
 
     meetings, decisions, actions = [], [], []
     for mi, m in enumerate(g.DEMO_MEETINGS, start=1):
         at = m["at"].replace(" ", "T") + "Z"
-        meetings.append({"id": mi, "minutesId": mi, "type": m["type"], "title": m["title"], "at": at,
+        recorded = m.get("status") == "RECORDED"  # held, no minutes yet (V161)
+        meetings.append({"id": mi, "minutesId": None if recorded else mi, "type": m["type"], "title": m["title"], "at": at,
                          "visibility": m["visibility"], "recordedBy": m["by"], "attendees": m["attendees"],
-                         "summary": m["summary"], "pricePoints": m.get("price")})
+                         "summary": m["summary"], "pricePoints": m.get("price"), "status": m.get("status", "CONFIRMED")})
         for text, by, reason, line in m["decisions"]:
             decisions.append({"id": len(decisions) + 1, "meetingId": mi, "text": text, "decidedBy": by, "reason": reason,
                               "sourceLine": line, "recordedAt": at})

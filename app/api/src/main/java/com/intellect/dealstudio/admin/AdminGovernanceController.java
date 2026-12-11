@@ -94,8 +94,6 @@ public class AdminGovernanceController {
         return service.confirmScaleMoney(c, scaleId, ifMatch);
     }
 
-    @PostMapping("/product-lines")
-    public ResponseEntity<Map<String, Object>> registerProductLine(Caller c, @RequestBody Map<String, Object> body) {
-        return ResponseEntity.status(201).body(service.registerProductLine(c, body));
-    }
+    // 10-Dec-2026 write sweep: POST /product-lines was removed here. AdminController maps the same path with
+    // consumes=JSON, so this one could never be reached; DS-ADM-11 registers lines through AdminController.
 }

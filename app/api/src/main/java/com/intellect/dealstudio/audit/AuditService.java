@@ -47,11 +47,19 @@ public class AuditService {
                                           SCOPE_VALUE, DETAIL_JSON)
                 VALUES (:actor, :kind, :action, :type, :id, :bu, :st, :sv, :detail)""")
                 .param("actor", e.actorLogin()).param("action", e.action())
-                .param("kind", e.actorLogin() != null && e.actorLogin().startsWith("system:") ? "SYSTEM" : "STAFF")
+                .param("kind", kind(e.actorLogin()))
                 .param("type", e.entityType()).param("id", e.entityId())
                 .param("bu", e.buCode()).param("st", e.scopeType()).param("sv", e.scopeValue())
                 .param("detail", toJson(e.detail()))
                 .update();
+    }
+
+    /** "system:..." is automation, "guest:..." a buying-team guest in a room (V150), anyone else our staff. */
+    private static String kind(String actor) {
+        if (actor != null && actor.startsWith("system:")) {
+            return "SYSTEM";
+        }
+        return actor != null && actor.startsWith("guest:") ? "GUEST" : "STAFF";
     }
 
     private String toJson(Object o) {

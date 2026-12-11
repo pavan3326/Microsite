@@ -34,7 +34,7 @@ export function byMeetingDay(rows: readonly MeetingDecision[]): { day: string; i
   imports: [WcPageHeader, WcButton, WcSkeleton, WcState, RouterLink, TranslocoPipe, WcDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <wc-page-header [title]="screen?.title ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
+    <wc-page-header [title]="screen?.menu ?? ''" [description]="deal() ? ('meetings.dealLine' | transloco: { title: deal()!.title, account: deal()!.account }) : ''">
       <div wcPageActions>
         @if (canSeeMeetings()) {
           <a wcButton variant="tertiary" [icon]="back" [routerLink]="ctx.routeOf(MTG.list)" [queryParams]="{ deal: ctx.deal() }">{{ 'meetings.decisions.back' | transloco }}</a>
@@ -74,7 +74,7 @@ export function byMeetingDay(rows: readonly MeetingDecision[]): { day: string; i
                             } @else {
                               {{ d.sourceMeeting.title }}
                             }
-                            @if (d.sourceLine) { <span class="ds-dec__line">{{ 'meetings.minutes.line' | transloco: { line: d.sourceLine } }}</span> }
+                            @if (d.sourceLine) { <span class="ds-dec__line">{{ 'meetings.decisions.atLine' | transloco: { line: d.sourceLine } }}</span> }
                           </dd>
                         </div>
                       </dl>
@@ -102,7 +102,7 @@ export function byMeetingDay(rows: readonly MeetingDecision[]): { day: string; i
     .ds-dec__meta dt { font: var(--wc-type-label); color: var(--color-subheading); }
     .ds-dec__meta dd { margin: 0; font: var(--wc-type-body-m); color: var(--color-body-l); overflow-wrap: anywhere; }
     .ds-dec__meta a { color: var(--color-text-link); }
-    .ds-dec__line { margin-inline-start: var(--wc-space-2); font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
+    .ds-dec__line { font: var(--wc-type-body-s); color: var(--wc-color-text-secondary); }
   `,
 })
 export class DecisionLogPage {

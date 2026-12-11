@@ -206,6 +206,64 @@ export const ROOM_QUESTIONS: readonly QuestionRecord[] = [
   },
 ];
 
+/**
+ * The buying team's seats in the demo room (DS-SEL-01, journey UJ-C03), as the seller sees them. The four active
+ * guests are the deal room's demo people (they sign in through the demo seam by `demoLogin`). Eleanor holds a link she
+ * has not used yet; Owen's link ran out before he used it. Each seat's personal link is a token; the demo tokens are
+ * fixed so a demo can open the room by link. In a real room a token is random and shown to the seller once.
+ */
+export type GuestRole = 'PBE' | 'PSP' | 'PIT' | 'PPR';
+export const GUEST_ROLE_CODES: readonly GuestRole[] = ['PBE', 'PSP', 'PIT', 'PPR'];
+
+export interface GuestRecord {
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+  readonly role: GuestRole;
+  /** INVITED until the first sign-in by link, then ACTIVE. EXPIRED when the seller ends the link; REMOVED for good. */
+  readonly state: 'INVITED' | 'ACTIVE' | 'EXPIRED' | 'REMOVED';
+  /** The last day the link and every session from it work (yyyy-mm-dd). */
+  readonly linkExpiresOn: string;
+  readonly invitedBy: string;
+  readonly invitedAt: string;
+  readonly lastSeenAt?: string;
+  readonly demoLogin?: string;
+  readonly version: number;
+}
+
+export interface InviteRecord {
+  readonly token: string;
+  readonly guestId: number;
+  readonly revoked: boolean;
+}
+
+/** How long a new link works, in days (EV-ACC-06: the access and policy setting; our default). */
+export const ROOM_LINK_DAYS = 14;
+/** A link this close to its last day shows as ending soon (EV-ACC-06, link.expiring; our call). */
+export const ROOM_LINK_WARN_DAYS = 3;
+
+export const ROOM_GUESTS: readonly GuestRecord[] = [
+  { id: 1, name: 'Harriet Cole', email: 'harriet.cole@ashcombehale.example', role: 'PBE', state: 'ACTIVE', linkExpiresOn: '2027-01-29', invitedBy: 'Sam Okafor', invitedAt: '2026-12-15T10:00:00Z', lastSeenAt: '2027-01-07T11:20:00Z', demoLogin: 'harriet.cole', version: 2 },
+  { id: 2, name: 'Jonathan Reeve', email: 'jonathan.reeve@ashcombehale.example', role: 'PSP', state: 'ACTIVE', linkExpiresOn: '2027-01-29', invitedBy: 'Sam Okafor', invitedAt: '2026-12-15T10:02:00Z', lastSeenAt: '2027-01-08T17:05:00Z', demoLogin: 'jonathan.reeve', version: 2 },
+  { id: 3, name: 'Priyanka Shah', email: 'priyanka.shah@ashcombehale.example', role: 'PIT', state: 'ACTIVE', linkExpiresOn: '2027-01-13', invitedBy: 'Sam Okafor', invitedAt: '2026-12-30T09:15:00Z', lastSeenAt: '2027-01-08T08:10:00Z', demoLogin: 'priyanka.shah', version: 2 },
+  { id: 4, name: 'Martin Doyle', email: 'martin.doyle@ashcombehale.example', role: 'PPR', state: 'ACTIVE', linkExpiresOn: '2027-01-29', invitedBy: 'Sam Okafor', invitedAt: '2027-01-04T14:30:00Z', lastSeenAt: '2027-01-10T16:40:00Z', demoLogin: 'martin.doyle', version: 3 },
+  { id: 5, name: 'Eleanor Marsh', email: 'eleanor.marsh@ashcombehale.example', role: 'PBE', state: 'INVITED', linkExpiresOn: '2027-01-22', invitedBy: 'Sam Okafor', invitedAt: '2027-01-08T09:30:00Z', version: 1 },
+  { id: 6, name: 'Owen Pritchard', email: 'owen.pritchard@ashcombehale.example', role: 'PIT', state: 'INVITED', linkExpiresOn: '2027-01-06', invitedBy: 'Sam Okafor', invitedAt: '2026-12-23T12:00:00Z', version: 1 },
+];
+
+export const ROOM_INVITES: readonly InviteRecord[] = [
+  { token: 'demo-invite-harriet', guestId: 1, revoked: false },
+  { token: 'demo-invite-jonathan', guestId: 2, revoked: false },
+  { token: 'demo-invite-priyanka', guestId: 3, revoked: false },
+  // Martin's first link was reissued when he changed his email domain; the old one is refused.
+  { token: 'demo-invite-martin-old', guestId: 4, revoked: true },
+  { token: 'demo-invite-martin', guestId: 4, revoked: false },
+  { token: 'demo-invite-eleanor', guestId: 5, revoked: false },
+  { token: 'demo-invite-owen', guestId: 6, revoked: false },
+];
+
+/** Where a personal link opens the room. */
+export const ROOM_LINK_BASE = 'http://localhost:4267/invite';
 export const ROOM_CAPABILITY_DOMAINS: readonly CapabilityDomain[] = [
   {
     id: 'dom-client',

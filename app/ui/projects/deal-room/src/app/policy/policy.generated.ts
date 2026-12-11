@@ -6,8 +6,10 @@ export interface DsScreen {
   readonly scopeId: string;
   readonly screenId: string;
   readonly console: string;
-  /** Menu label: the scope item's title up to its colon. */
+  /** The scope item's title up to its colon (the register's name for the screen). */
   readonly title: string;
+  /** Short label for the menu, page tabs and home cards (screen_policy.py MENU). Never hand-written. */
+  readonly menu: string;
   readonly summary: string;
   /** Who may open it, how, and what they come here to do. A persona not listed has no access. Work and Review put
    * the screen in the persona's menu; Read screens open only from the record they belong to. */
@@ -19,28 +21,28 @@ export const DR_PERSONAS: readonly DsPersona[] = [
     "code": "PBE",
     "title": "Prospect business evaluator",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Checks the fit, picks features, tries the sandbox"
   },
   {
     "code": "PSP",
     "title": "Prospect sponsor",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Reads the summary, the plan and the proposal, and decides"
   },
   {
     "code": "PIT",
     "title": "Prospect IT and security evaluator",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Chooses infrastructure, checks security and residency"
   },
   {
     "code": "PPR",
     "title": "Prospect procurement",
     "side": "Prospect",
-    "group": "Buying team",
+    "group": "Prospect team",
     "does": "Checks the submission is complete and on time"
   }
 ];
@@ -51,6 +53,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-01",
     "console": "C01",
     "title": "Room home",
+    "menu": "Home",
     "summary": "Room home: welcome, understanding, why now, step tracker",
     "personas": {
       "PBE": {
@@ -76,6 +79,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-02",
     "console": "C01",
     "title": "Journeys and agents pages",
+    "menu": "How it works",
     "summary": "Journeys and agents pages",
     "personas": {
       "PBE": {
@@ -93,6 +97,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-03",
     "console": "C01",
     "title": "Spatial graph views",
+    "menu": "Capability map",
     "summary": "Spatial graph views",
     "personas": {
       "PBE": {
@@ -106,6 +111,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-04",
     "console": "C01",
     "title": "Requirements map and fit for the prospect",
+    "menu": "Your requirements",
     "summary": "Requirements map and fit for the prospect",
     "personas": {
       "PBE": {
@@ -127,6 +133,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-05",
     "console": "C01",
     "title": "Feature selection with presets and dependencies",
+    "menu": "Choose features",
     "summary": "Feature selection with presets and dependencies",
     "personas": {
       "PBE": {
@@ -144,6 +151,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-06",
     "console": "C01",
     "title": "Brand studio",
+    "menu": "Your brand",
     "summary": "Brand studio",
     "personas": {
       "PBE": {
@@ -157,6 +165,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-07",
     "console": "C01",
     "title": "Self-serve infrastructure with a live estimate",
+    "menu": "Hosting",
     "summary": "Self-serve infrastructure with a live estimate",
     "personas": {
       "PIT": {
@@ -174,6 +183,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-08",
     "console": "C01",
     "title": "Document room with NDA gate",
+    "menu": "Documents",
     "summary": "Document room with NDA gate",
     "personas": {
       "PIT": {
@@ -191,6 +201,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-09",
     "console": "C01",
     "title": "Q&A threads and grounded room assistant",
+    "menu": "Questions",
     "summary": "Q&A threads and grounded room assistant",
     "personas": {
       "PBE": {
@@ -220,6 +231,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-10",
     "console": "C01",
     "title": "Mutual action plan",
+    "menu": "Our plan",
     "summary": "Mutual action plan",
     "personas": {
       "PSP": {
@@ -241,6 +253,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-11",
     "console": "C01",
     "title": "Proposal page",
+    "menu": "Proposal",
     "summary": "Proposal page: compare, ask, request change, accept",
     "personas": {
       "PSP": {
@@ -262,6 +275,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-12",
     "console": "C01",
     "title": "Live provisioning tracker for the prospect",
+    "menu": "Your sandbox",
     "summary": "Live provisioning tracker for the prospect",
     "personas": {
       "PBE": {
@@ -279,6 +293,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-13",
     "console": "C01",
     "title": "Sandbox entry with demo personas and guided tour",
+    "menu": "Try the sandbox",
     "summary": "Sandbox entry with demo personas and guided tour",
     "personas": {
       "PBE": {
@@ -296,6 +311,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-14",
     "console": "C01",
     "title": "Onboard mode with live deployment tracker",
+    "menu": "Deployment",
     "summary": "Onboard mode with live deployment tracker",
     "personas": {
       "EXC": {
@@ -313,6 +329,7 @@ export const DR_SCREENS: readonly DsScreen[] = [
     "screenId": "DR-ROOM-15",
     "console": "C01",
     "title": "Grow mode",
+    "menu": "Your account",
     "summary": "Grow mode: release notes, health, upsell rooms, renewal",
     "personas": {
       "EXC": {

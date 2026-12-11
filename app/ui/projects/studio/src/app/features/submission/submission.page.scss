@@ -52,7 +52,8 @@
 
 // ------------------------------------------------------------------ readiness
 .sb-ready { border-inline-start: 4px solid var(--sb-returned); }
-.sb-ready.is-ready { border-inline-start-color: var(--sb-approved); }
+// Slice-1 fix 19: a side edge means needs attention, so a ready response has none.
+.sb-ready.is-ready { border-inline-start: 0; }
 .sb-ready .sb-h2 wc-icon { color: var(--sb-returned); }
 .sb-ready.is-ready .sb-h2 wc-icon { color: var(--sb-approved); }
 .sb-ready__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--wc-space-4); }
@@ -94,3 +95,18 @@
   .sb-check__s { grid-column: 2; text-align: left; }
 }
 
+
+/* Slice-1 fix 14: the sign-off panel counts the checks and links to the card, instead of a cut-off second list. */
+.sb-dp-checks { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--wc-space-2); margin: var(--wc-space-3) 0 0; font: var(--wc-type-body-s); color: var(--color-body-m); }
+
+/* Slice-1 fix 18: on a phone the sign-off starts as one bar above the bottom navigation. */
+.sb-phonebar {
+  position: fixed; inset-inline: 0; bottom: calc(var(--wc-shell-bottom-h, 64px) + env(safe-area-inset-bottom, 0px)); z-index: 150;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--wc-space-3);
+  padding: var(--wc-space-2) var(--wc-space-4); background: var(--color-container); border-top: 1px solid var(--color-divider); box-shadow: var(--wc-elevation-3);
+}
+.sb-phonebar__text { display: flex; flex-direction: column; min-width: 0; font: var(--wc-type-body-s); }
+.sb-phonebar__text .sb-muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-phonebar { min-height: 56px; box-sizing: border-box; }
+// The panel's phone sheet sits on top of the bar, not over it.
+wc-decision-panel.sb-lifted { bottom: calc(var(--wc-shell-bottom-h, 64px) + 56px + env(safe-area-inset-bottom, 0px)) !important; }

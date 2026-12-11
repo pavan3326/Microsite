@@ -1,0 +1,241 @@
+<wc-page-header [title]="'library.answers.title' | transloco" [loading]="state() === 'loading'" [description]="'library.answers.description' | transloco">
+  <div wcPageActions class="lb-head">
+    @if (create().ok) {
+      <button wcButton variant="primary" type="button" [icon]="I.add" (click)="startNew()" data-testid="DS-KNW-06__new">{{ 'library.answers.new' | transloco }}</button>
+    }
+  </div>
+</wc-page-header>
+
+@if (state() === 'loading') {
+  <div class="lb-loading" aria-busy="true" [attr.aria-label]="'library.answers.loading' | transloco">
+    <wc-skeleton shape="block" height="44px" />
+    <wc-skeleton preset="list" [rows]="6" />
+  </div>
+}
+
+@if (state() === 'refused') {
+  <wc-state variant="permission" size="page" [heading]="'library.answers.refusedHeading' | transloco" [body]="error()" data-testid="DS-KNW-06__refused" />
+}
+
+@if (state() === 'error') {
+  <wc-state variant="error" size="page" [heading]="'library.answers.loadError' | transloco" [body]="error()" data-testid="DS-KNW-06__error">
+    <button wcButton variant="ghost" type="button" (click)="load()">{{ 'library.retry' | transloco }}</button>
+  </wc-state>
+}
+
+@if (state() === 'ready' && list(); as l) {
+  @if (reader()) {
+    <wc-banner tone="info" scope="section" [title]="'library.answers.readerTitle' | transloco" [body]="'library.answers.readerBody' | transloco" data-testid="DS-KNW-06__reader" />
+  }
+
+  <div class="lb-tools">
+    <form class="lb-search" role="search" (submit)="$event.preventDefault(); search(searchText())">
+      <label class="lb-sr" for="lb-q">{{ 'library.answers.searchLabel' | transloco }}</label>
+      <input id="lb-q" wcInput type="search" [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" name="q"
+        [placeholder]="'library.answers.searchPlaceholder' | transloco" data-testid="DS-KNW-06__search" />
+      <button wcButton variant="ghost" type="submit">{{ 'library.search' | transloco }}</button>
+    </form>
+    <div class="lb-kind" role="group" [attr.aria-label]="'library.answers.kindLabel' | transloco">
+      @for (k of ['', 'STANDARD', 'SECURITY']; track k) {
+        <button type="button" class="lb-chip" [attr.aria-pressed]="(kind() ?? '') === k" (click)="setKind(k)" [attr.data-testid]="'DS-KNW-06__kind-' + (k || 'all')">
+          {{ 'library.answers.kind.' + (k || 'all') | transloco }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="lb-chips" role="group" [attr.aria-label]="'library.answers.viewLabel' | transloco" data-testid="DS-KNW-06__views">
+    @for (v of views(); track v) {
+      <button type="button" class="lb-chip" [attr.aria-pressed]="view() === v" (click)="setView(v)" [attr.data-testid]="'DS-KNW-06__view-' + v">
+        {{ 'library.answers.view.' + v | transloco }} <b class="lb-count">{{ l.counts[v] }}</b>
+      </button>
+    }
+  </div>
+
+  <div class="lb-layout" [class.has-detail]="showDetail()">
+    <section class="lb-list" [attr.aria-label]="'library.answers.listLabel' | transloco" data-testid="DS-KNW-06__list">
+      @if (!l.items.length) {
+        @if (filtered()) {
+          <wc-state variant="filtered-empty" [heading]="'library.answers.filteredHeading' | transloco" [body]="'library.answers.filteredBody' | transloco" data-testid="DS-KNW-06__filtered-empty">
+            <button wcButton variant="ghost" type="button" (click)="clearFilters()">{{ 'library.clearFilters' | transloco }}</button>
+          </wc-state>
+        } @else {
+          <wc-state variant="first-use" [heading]="'library.answers.emptyHeading' | transloco" [body]="(create().ok ? 'library.answers.emptyBodyEdit' : 'library.answers.emptyBodyRead') | transloco" data-testid="DS-KNW-06__empty" />
+        }
+      } @else {
+        <p class="lb-muted lb-total">{{ (l.total === 1 ? 'library.answers.totalOne' : 'library.answers.total') | transloco: { n: l.total } }}</p>
+        <ul class="lb-items">
+          @for (a of l.items; track a.ref) {
+            <li>
+              <button type="button" class="lb-item" [class.is-on]="a.ref === selectedRef()" [attr.aria-current]="a.ref === selectedRef() ? 'true' : null" (click)="select(a.ref)" [attr.data-testid]="'DS-KNW-06__item-' + a.ref">
+                <span class="lb-item__top">
+                  <span class="lb-item__topic">
+                    @if (a.kind === 'SECURITY') { <wc-icon [icon]="I.security" size="sm" [attr.aria-label]="'library.answers.kind.SECURITY' | transloco" /> }
+                    {{ a.topic }}
+                  </span>
+                  <wc-status-chip [label]="'library.answers.state.' + stateOf(a) | transloco" [tone]="TONE[stateOf(a)]" />
+                </span>
+                <span class="lb-item__q">{{ a.question }}</span>
+                <span class="lb-item__meta">
+                  @if (a.owner) { <span>{{ a.owner.name }}</span> }
+                  @if (a.reviewDate) {
+                    <span [class.lb-warn]="a.stale">{{ (a.stale ? 'library.answers.reviewWas' : 'library.answers.reviewBy') | transloco: { date: date(a.reviewDate) } }}</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (showDetail()) {
+      <section class="lb-detail" [attr.aria-label]="'library.answers.detailLabel' | transloco" data-testid="DS-KNW-06__detail">
+        <button wcButton variant="tertiary" type="button" class="lb-back" [icon]="I.back" (click)="mode() === 'new' ? cancelForm() : close()">{{ 'library.backToList' | transloco }}</button>
+
+        @if (mode() === 'new' || mode() === 'edit') {
+          <!-- ======================================================== the form -->
+          <form class="lb-card lb-form" (submit)="$event.preventDefault(); save()" data-testid="DS-KNW-06__form">
+            <h2 class="lb-h2">{{ (mode() === 'new' ? 'library.answers.newTitle' : 'library.answers.editTitle') | transloco }}</h2>
+            @if (mode() === 'new' && create().kind === 'SECURITY') {
+              <p class="lb-muted">{{ 'library.answers.newSecurity' | transloco }}</p>
+            }
+            @if (mode() === 'edit' && detail()?.status === 'APPROVED') {
+              <wc-banner tone="warning" scope="form" [title]="'library.answers.editApprovedTitle' | transloco" [body]="'library.answers.editApprovedBody' | transloco" />
+            }
+            @if (formError()) {
+              <wc-banner tone="error" scope="form" [title]="'library.answers.saveError' | transloco" [body]="formError()" data-testid="DS-KNW-06__form-error" />
+            }
+            @if (edits('topic')) {
+              <wc-field [label]="'library.f.topic' | transloco" [required]="true" [maxLength]="120">
+                <input wcInput name="topic" [ngModel]="f.topic()" (ngModelChange)="f.topic.set($event)" data-testid="DS-KNW-06__f-topic" />
+              </wc-field>
+            }
+            @if (edits('question')) {
+              <wc-field [label]="'library.f.question' | transloco" [hint]="'library.f.questionHint' | transloco" [required]="true" [maxLength]="1000">
+                <textarea wcInput rows="2" name="question" [ngModel]="f.question()" (ngModelChange)="f.question.set($event)" data-testid="DS-KNW-06__f-question"></textarea>
+              </wc-field>
+            }
+            @if (edits('answerText')) {
+              <wc-field [label]="'library.f.answerText' | transloco" [hint]="'library.f.answerHint' | transloco" [required]="true" [maxLength]="8000">
+                <textarea wcInput rows="6" name="answerText" [ngModel]="f.answerText()" (ngModelChange)="f.answerText.set($event)" data-testid="DS-KNW-06__f-answer"></textarea>
+              </wc-field>
+            }
+            @if (edits('source')) {
+              <div class="lb-row">
+                <wc-field class="lb-grow" [label]="'library.f.source' | transloco" [hint]="'library.f.sourceHint' | transloco" [maxLength]="400">
+                  <input wcInput name="source" [ngModel]="f.source()" (ngModelChange)="f.source.set($event)" data-testid="DS-KNW-06__f-source" />
+                </wc-field>
+                <wc-field class="lb-narrow" [label]="'library.f.release' | transloco">
+                  <input wcInput name="release" [ngModel]="f.release()" (ngModelChange)="f.release.set($event)" />
+                </wc-field>
+              </div>
+            }
+            <div class="lb-row">
+              @if (edits('reviewDate') && !(mode() === 'edit' && detail()?.status === 'APPROVED')) {
+                <wc-field [label]="'library.f.reviewDate' | transloco" [hint]="'library.f.reviewHint' | transloco">
+                  <input wcInput type="date" name="reviewDate" [ngModel]="f.reviewDate()" (ngModelChange)="f.reviewDate.set($event)" data-testid="DS-KNW-06__f-review" />
+                </wc-field>
+              }
+              @if (edits('region')) {
+                <wc-field [label]="'library.f.region' | transloco">
+                  <wc-select [options]="regionOptions()" [value]="f.region()" (valueChange)="f.region.set($any($event) ?? '')" data-testid="DS-KNW-06__f-region" />
+                </wc-field>
+              }
+              @if (edits('owner') && ownerChoice()) {
+                <wc-field [label]="'library.f.owner' | transloco">
+                  <wc-select [options]="ownerOptions()" [value]="f.owner()" (valueChange)="f.owner.set($any($event) ?? '')" data-testid="DS-KNW-06__f-owner" />
+                </wc-field>
+              }
+            </div>
+            <div class="lb-actions">
+              <button wcButton variant="primary" type="submit" [loading]="busy()" data-testid="DS-KNW-06__save">{{ (mode() === 'new' ? 'library.answers.saveDraft' : 'library.save') | transloco }}</button>
+              <button wcButton variant="ghost" type="button" (click)="mode() === 'new' ? close() : cancelForm()">{{ 'library.cancel' | transloco }}</button>
+            </div>
+          </form>
+        } @else if (detailState() === 'loading') {
+          <div class="lb-card"><wc-skeleton preset="list" [rows]="5" /></div>
+        } @else if (detailState() === 'gone') {
+          <wc-state variant="not-applicable" [heading]="'library.answers.goneHeading' | transloco" [body]="'library.answers.goneBody' | transloco" data-testid="DS-KNW-06__gone" />
+        } @else if (detail(); as a) {
+          <!-- ======================================================== one answer -->
+          <article class="lb-card lb-read" data-testid="DS-KNW-06__answer">
+            <header class="lb-read__head">
+              <div class="lb-read__title">
+                <p class="lb-eyebrow">
+                  @if (a.kind === 'SECURITY') { <wc-icon [icon]="I.security" size="sm" /> }
+                  {{ a.topic }} · {{ 'library.answers.kind.' + (a.kind ?? 'STANDARD') | transloco }}
+                </p>
+                <h2 class="lb-h2">{{ a.question }}</h2>
+              </div>
+              <wc-status-chip [label]="'library.answers.state.' + stateOf(a) | transloco" [tone]="TONE[stateOf(a)]" data-testid="DS-KNW-06__state" />
+            </header>
+
+            @if (a.stale) {
+              <wc-banner tone="warning" scope="section" [title]="'library.answers.staleTitle' | transloco: { days: staleDays(a) }" [body]="a.actions.use.reason ?? ''" data-testid="DS-KNW-06__stale" />
+            }
+            @if (a.status === 'DRAFT' && a.approvalNote) {
+              <wc-banner tone="warning" scope="section" [title]="'library.answers.returnedTitle' | transloco" [body]="a.approvalNote" data-testid="DS-KNW-06__returned" />
+            }
+
+            <p class="lb-prose" data-testid="DS-KNW-06__text">{{ a.answerText }}</p>
+
+            <dl class="lb-facts">
+              @if (see(a, 'owner') && a.owner) { <div><dt>{{ 'library.f.owner' | transloco }}</dt><dd>{{ a.owner.name }}</dd></div> }
+              @if (see(a, 'source')) { <div><dt>{{ 'library.f.source' | transloco }}</dt><dd>{{ a.source ? a.source.text + (a.source.release ? ' (' + a.source.release + ')' : '') : ('library.answers.noSource' | transloco) }}</dd></div> }
+              @if (see(a, 'reviewDate')) { <div><dt>{{ 'library.f.reviewDate' | transloco }}</dt><dd [class.lb-warn]="a.stale">{{ date(a.reviewDate) }}</dd></div> }
+              @if (see(a, 'region')) { <div><dt>{{ 'library.f.region' | transloco }}</dt><dd>{{ regionName(a.region) }}</dd></div> }
+              @if (a.approvedBy) { <div><dt>{{ 'library.answers.approvedBy' | transloco }}</dt><dd>{{ a.approvedBy.name }}, {{ date(a.approvedOn) }}</dd></div> }
+              @if (a.reviewedBy) { <div><dt>{{ 'library.answers.reviewedBy' | transloco }}</dt><dd>{{ a.reviewedBy.name }}, {{ date(a.reviewedOn) }}</dd></div> }
+              @if (a.promotedFrom) { <div><dt>{{ 'library.answers.promotedFrom' | transloco }}</dt><dd>{{ 'library.answers.promotedFromValue' | transloco: a.promotedFrom }}</dd></div> }
+              <div><dt>{{ 'library.answers.used' | transloco }}</dt><dd>{{ (a.useCount === 1 ? 'library.answers.usedOne' : 'library.answers.usedN') | transloco: { n: a.useCount } }}</dd></div>
+              @if (a.retireReason) { <div><dt>{{ 'library.answers.retiredBecause' | transloco }}</dt><dd>{{ a.retireReason }}</dd></div> }
+              @if (a.status !== 'DRAFT' && see(a, 'approvalNote') && a.approvalNote) { <div><dt>{{ 'library.f.approvalNote' | transloco }}</dt><dd>{{ a.approvalNote }}</dd></div> }
+            </dl>
+
+            @if (pending(); as p) {
+              <form class="lb-decide" (submit)="$event.preventDefault(); confirm()" data-testid="DS-KNW-06__decide">
+                <h3 class="lb-h3">{{ 'library.answers.decide.' + p + '.title' | transloco }}</h3>
+                @if (p === 'review') {
+                  <wc-field [label]="'library.answers.decide.review.date' | transloco" [hint]="'library.answers.decide.review.hint' | transloco">
+                    <input wcInput type="date" name="nextReview" [ngModel]="nextReview()" (ngModelChange)="nextReview.set($event)" data-testid="DS-KNW-06__next-review" />
+                  </wc-field>
+                } @else {
+                  <wc-field [label]="'library.answers.decide.' + p + '.label' | transloco" [required]="p !== 'approve'" [maxLength]="2000">
+                    <textarea wcInput rows="3" name="note" [ngModel]="note()" (ngModelChange)="note.set($event)" data-testid="DS-KNW-06__note"></textarea>
+                  </wc-field>
+                }
+                <div class="lb-actions">
+                  <button wcButton [variant]="p === 'retire' ? 'danger' : 'primary'" type="submit" [loading]="busy()" data-testid="DS-KNW-06__confirm">{{ 'library.answers.decide.' + p + '.go' | transloco }}</button>
+                  <button wcButton variant="ghost" type="button" (click)="pending.set(null)">{{ 'library.cancel' | transloco }}</button>
+                </div>
+              </form>
+            } @else {
+              <div class="lb-actions lb-actions--wrap" data-testid="DS-KNW-06__actions">
+                @if (a.actions.approve.ok) {
+                  <button wcButton variant="primary" type="button" [icon]="I.approve" (click)="ask('approve')" data-testid="DS-KNW-06__approve">{{ 'library.answers.act.approve' | transloco }}</button>
+                  <button wcButton variant="ghost" type="button" [icon]="I.ret" (click)="ask('return')" data-testid="DS-KNW-06__return">{{ 'library.answers.act.return' | transloco }}</button>
+                }
+                @if (a.status === 'DRAFT' && a.actions.edit.ok) {
+                  <button wcButton variant="primary" type="button" [icon]="I.send" [loading]="busy()" [disabledReason]="a.actions.submit.ok ? '' : (a.actions.submit.reason ?? '')" (click)="ask('submit')" data-testid="DS-KNW-06__submit">{{ 'library.answers.act.submit' | transloco }}</button>
+                }
+                @if (a.status === 'APPROVED' && a.actions.edit.ok) {
+                  <button wcButton [variant]="a.stale ? 'primary' : 'ghost'" type="button" [icon]="I.review" [disabledReason]="a.actions.review.ok ? '' : (a.actions.review.reason ?? '')" (click)="ask('review')" data-testid="DS-KNW-06__review">{{ 'library.answers.act.review' | transloco }}</button>
+                }
+                @if (a.actions.edit.ok) {
+                  <button wcButton variant="ghost" type="button" [icon]="I.edit" (click)="startEdit()" data-testid="DS-KNW-06__edit">{{ 'library.edit' | transloco }}</button>
+                }
+                @if (a.status !== 'RETIRED' && a.actions.edit.ok) {
+                  <button wcButton variant="danger-ghost" type="button" [icon]="I.retire" [disabledReason]="a.actions.retire.ok ? '' : (a.actions.retire.reason ?? '')" (click)="ask('retire')" data-testid="DS-KNW-06__retire">{{ 'library.answers.act.retire' | transloco }}</button>
+                }
+                @if (!a.actions.edit.ok && !a.actions.approve.ok) {
+                  <p class="lb-muted" data-testid="DS-KNW-06__read-only">{{ a.actions.edit.reason }}</p>
+                }
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+  </div>
+}

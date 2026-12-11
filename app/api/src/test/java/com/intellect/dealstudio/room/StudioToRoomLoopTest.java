@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,10 +24,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /** End-to-end tests for Task #11: dynamic multi-room exchange, live telemetry, staff room-scope, assisted mode, handover & campaigns. */
-@SpringBootTest
+@SpringBootTest(properties = "dealstudio.business-date=2027-01-11")
 @AutoConfigureMockMvc
 @ActiveProfiles("local")
-@Import(RoomApiTest.FixedClock.class)
 class StudioToRoomLoopTest {
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() { };
 
@@ -39,16 +37,19 @@ class StudioToRoomLoopTest {
     @BeforeEach
     void resetState() {
         jdbc.update("DELETE FROM DS_WF_DOCUMENT");
+        // 9 Dec 2026: the pursuit, engagement and visit-log documents are tables now; put them back to the demo too.
+        com.intellect.dealstudio.pursuit.PursuitTestData.reset(jdbc);
     }
 
     @Test
     void liveRoomVisitStreamsTelemetryAndAssistedModeUpdatesRoomScope() throws Exception {
-        // 1. Exchange guest invite for RM-AH-2027 (via ROOM-1001) and visit overview + update features
-        Map<String, Object> exchanged = read(mvc.perform(post("/api/ds/v1/rooms/session")
+        // 1. A guest of ROOM-1001 (pursuit room RM-AH-2027) signs in and opens the overview.
+        //    Merged 9-Dec-2026: the room's one guest sign-in (/guest-session) replaced Replit's /rooms/session.
+        Map<String, Object> signedIn = read(mvc.perform(post("/api/ds/v1/guest-session/actions/demo-sign-in")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("roomId", "ROOM-1001", "inviteToken", "hc-812"))))
+                .content(json.writeValueAsString(Map.of("login", "harriet.cole"))))
                 .andExpect(status().isOk()).andReturn());
-        String guestBearer = "Bearer " + exchanged.get("accessToken");
+        String guestBearer = "Bearer " + signedIn.get("token");
 
         mvc.perform(get("/api/ds/v1/rooms/ROOM-1001").header("Authorization", guestBearer))
                 .andExpect(status().isOk());
@@ -75,6 +76,13 @@ class StudioToRoomLoopTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> selection = (Map<String, Object>) board.get("selection");
         assertThat(String.valueOf(selection.get("updatedBy"))).contains("assisted");
+
+        // 3b. The guest sees the seller's change on their own features page (one selection, not two copies).
+        Map<String, Object> guestBoard = read(mvc.perform(get("/api/ds/v1/rooms/ROOM-1001/features").header("Authorization", guestBearer))
+                .andExpect(status().isOk()).andReturn());
+        @SuppressWarnings("unchecked")
+        Map<String, Object> guestSelection = (Map<String, Object>) guestBoard.get("selection");
+        assertThat(String.valueOf(guestSelection.get("updatedBy"))).contains("assisted");
 
         // 4. Invalid infrastructure input in Assisted Mode returns 422 (never 500)
         mvc.perform(put("/api/ds/v1/commercial/room-scope/RM-AH-2027/assisted")

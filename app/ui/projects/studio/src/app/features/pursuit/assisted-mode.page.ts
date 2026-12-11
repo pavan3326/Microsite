@@ -31,7 +31,7 @@ import { commercialProblemText } from '../commercial/commercial-context';
           <div class="ps-row">
             <div>
               <h2 class="ps-h2">1. Choose pursuit room</h2>
-              <p class="ps-small">Select an active Deal Room to co-configure live with the buying team.</p>
+              <p class="ps-small">Select an active Deal Room to co-configure live with the prospect's team.</p>
             </div>
             <div class="ps-actions">
               <select class="ps-select" [ngModel]="selectedRoomId()" (ngModelChange)="selectRoom($event)" aria-label="Pursuit room">

@@ -14,6 +14,10 @@
   background: var(--color-container); box-shadow: 0 -1px 0 var(--color-divider);
 }
 
+// 10 Dec 2026: the day rate card sits under the two cards, across the grid.
+[data-testid='DS-BID-03__rate'] { grid-column: 1 / -1; }
+.ds-sc__rate { display: flex; flex-wrap: wrap; gap: var(--wc-space-3) var(--wc-space-4); align-items: flex-start; }
+.ds-sc__rate-read { margin: 0; font: var(--wc-type-body-l); font-variant-numeric: tabular-nums; color: var(--color-body-l, inherit); }
 @media (max-width: 1023.98px) {
   .ds-sc { grid-template-columns: minmax(0, 1fr); }
 }

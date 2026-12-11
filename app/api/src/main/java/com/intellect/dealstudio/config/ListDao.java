@@ -20,7 +20,11 @@ public class ListDao {
     }
 
     /** {@code scopeType} is GLOBAL for a value every scope uses; otherwise the value applies at that scope only. */
-    public record ValueRow(String code, String label, String scopeType, String scopeValue) {
+    public record ValueRow(String code, String label, String scopeType, String scopeValue, boolean active) {
+
+        public ValueRow(String code, String label, String scopeType, String scopeValue) {
+            this(code, label, scopeType, scopeValue, true);
+        }
     }
 
     public Optional<ListRow> list(String code) {
@@ -37,6 +41,17 @@ public class ListDao {
                  WHERE LIST_CODE = :c AND ACTIVE = 'Y' ORDER BY SORT_ORDER, VALUE_CODE""")
                 .param("c", code)
                 .query((rs, n) -> new ValueRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)))
+                .list();
+    }
+
+    /** Every value, retired ones too, so an old record can still show the label it was saved with. */
+    public List<ValueRow> allValues(String code) {
+        return jdbc.sql("""
+                SELECT VALUE_CODE, LABEL, SCOPE_TYPE, SCOPE_VALUE, ACTIVE FROM DS_CFG_LIST_VALUE
+                 WHERE LIST_CODE = :c ORDER BY SORT_ORDER, VALUE_CODE""")
+                .param("c", code)
+                .query((rs, n) -> new ValueRow(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        "Y".equals(rs.getString(5))))
                 .list();
     }
 }

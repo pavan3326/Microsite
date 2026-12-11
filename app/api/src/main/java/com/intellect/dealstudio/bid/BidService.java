@@ -680,6 +680,12 @@ public class BidService {
 
     private Map<String, Object> view(Ctx ctx, LineRow l) {
         Map<String, FieldAccess> fa = FieldPolicyService.resolve(ctx.fieldRules(), ctx.o().roles(), relation(ctx.caller(), l));
+        // 10-Dec-2026 write sweep: once the bid is submitted (or the line locked) a save is refused with BID-LOCKED,
+        // but access still said edit, so the workbench offered an Edit that could only fail. Access now reads.
+        if (!"OPEN".equals(ctx.o().bid().status()) || "LOCKED".equals(l.status())) {
+            fa = new LinkedHashMap<>(fa);
+            fa.replaceAll((k, a) -> a == FieldAccess.EDIT ? FieldAccess.READ : a);
+        }
         Map<String, Object> full = LineView.full(l, ctx.o().bid(), ctx.fitToCode(), ctx.codes());
         Verdict v = verdict(ctx, l);
         ReturnVerdict rv = ApprovalRule.returnOf(facts(l), asker(ctx));

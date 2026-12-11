@@ -33,8 +33,12 @@ function standIn() {
 type Call = ReturnType<typeof standIn>;
 
 async function approveAll(call: Call): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  // Each owner accepts their own lines (bulk accept covers only the caller's lines): Asha the R lines, Li Wei the S lines.
   const lines = (await call('asha.rao', 'GET', `/bids/${BID2}/lines`)).body.items as { ref: string; version: number }[];
-  return (await call('asha.rao', 'POST', `/bids/${BID2}/lines/actions/bulk-approve`, { lines: lines.map((l) => ({ ref: l.ref, version: l.version })) })).body;
+  const of = (p: string) => lines.filter((l) => l.ref.startsWith(p)).map((l) => ({ ref: l.ref, version: l.version }));
+  const a = (await call('asha.rao', 'POST', `/bids/${BID2}/lines/actions/bulk-approve`, { lines: of('R.') })).body;
+  const b = (await call('li.wei', 'POST', `/bids/${BID2}/lines/actions/bulk-approve`, { lines: of('S.') })).body;
+  return { items: [...a.items, ...b.items], total: a.total + b.total, approved: a.approved + b.approved, refused: a.refused + b.refused };
 }
 
 describe('submission check: what blocks, and who sees what', () => {
@@ -53,10 +57,11 @@ describe('submission check: what blocks, and who sees what', () => {
     expect(s.score!.current).toBeUndefined();
   });
 
-  it('holds bid 1 on the lines not loaded yet and the other client\'s name', async () => {
+  it("holds bid 1 on the other client's name; every line of its RFP is in", async () => {
     const call = standIn();
     const s = (await call('tom.hale', 'GET', `/bids/${BID1}/submission`)).body as Submission;
-    expect(s.checks.find((c) => c.code === 'allLoaded')!.ok).toBe(false);
+    // V160: the RFP is fully imported, so the bid's total is the lines it holds.
+    expect(s.checks.find((c) => c.code === 'allLoaded')!.ok).toBe(true);
     expect(s.checks.find((c) => c.code === 'noNameOrClaim')!.lines).toContain('C.18');
     expect(blockingCount(s)).toBeGreaterThan(0);
   });

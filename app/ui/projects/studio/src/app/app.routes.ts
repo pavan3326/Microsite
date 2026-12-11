@@ -62,11 +62,18 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-BID-01': () => import('./features/bid-setup/bid-setup.page').then((m) => m.BidSetupPage),
   'DS-BID-02': () => import('./features/bid-setup/rfp-import.page').then((m) => m.RfpImportPage),
   'DS-BID-03': () => import('./features/bid-setup/scale-mapping.page').then((m) => m.ScaleMappingPage),
+  'DS-SEL-01': () => import('./features/room-access/room-access.page').then((m) => m.RoomAccessPage),
+  'DS-KNW-06': () => import('./features/library/answers.page').then((m) => m.AnswersPage),
+  'DS-KNW-13': () => import('./features/library/promote.page').then((m) => m.PromotePage),
+  'DS-KNW-07': () => import('./features/library/proof.page').then((m) => m.ProofPage),
+  'DS-ADM-01': () => import('./features/admin/people-access.page').then((m) => m.PeopleAccessPage),
+  'DS-ADM-03': () => import('./features/admin/lists.page').then((m) => m.ListsPage),
+  'DS-ADM-11': () => import('./features/admin/product-lines.page').then((m) => m.ProductLinesPage),
+  'DS-ADM-02': () => import('./features/admin/owner-group.page').then((m) => m.OwnerGroupPage),
   'DS-STU-01': () => import('./features/pursuit/intake-wizard.page').then((m) => m.IntakeWizardPage),
   'DS-STU-02': () => import('./features/pursuit/studio-review.page').then((m) => m.StudioReviewPage),
   'DS-STU-03': () => import('./features/pursuit/room-versions.page').then((m) => m.RoomVersionsPage),
   'DS-STU-04': () => import('./features/pursuit/campaign-rooms.page').then((m) => m.CampaignRoomsPage),
-  'DS-SEL-01': () => import('./features/pursuit/buying-team.page').then((m) => m.BuyingTeamPage),
   'DS-SEL-03': () => import('./features/pursuit/assisted-mode.page').then((m) => m.AssistedModePage),
   'DS-SEL-04': () => import('./features/pursuit/opportunity.page').then((m) => m.OpportunityPage),
   'DS-SEL-05': () => import('./features/pursuit/bid-decision.page').then((m) => m.BidDecisionPage),
@@ -94,18 +101,12 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-KNW-03': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-04': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-05': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
-  'DS-KNW-06': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
-  'DS-KNW-07': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-08': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-09': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-10': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-11': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-12': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
-  'DS-KNW-13': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
   'DS-KNW-14': () => import('./features/knowledge/knowledge-workspace.page').then((m) => m.KnowledgeWorkspacePage),
-  'DS-ADM-01': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
-  'DS-ADM-02': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
-  'DS-ADM-03': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
   'DS-ADM-04': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
   'DS-ADM-05': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
   'DS-ADM-06': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
@@ -113,7 +114,6 @@ const BUILT_SCREENS: Readonly<Record<string, Route['loadComponent']>> = {
   'DS-ADM-08': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
   'DS-ADM-09': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
   'DS-ADM-10': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
-  'DS-ADM-11': () => import('./features/admin/admin-workspace.page').then((m) => m.AdminWorkspacePage),
 };
 
 /** One console: its landing and one route per screen, a placeholder until the screen is built. */
@@ -130,15 +130,15 @@ function consoleRoute(area: DsConsoleArea): Route {
         path: s.screenId.toLowerCase(),
         canMatch: [matchScreen(s.screenId)],
         loadComponent: BUILT_SCREENS[s.screenId] ?? (() => import('./shared/placeholder/screen-placeholder.page').then((m) => m.ScreenPlaceholderPage)),
-        title: s.title,
-        data: { screenId: s.screenId, console: area.console, breadcrumb: s.title },
+        title: s.menu,
+        data: { screenId: s.screenId, console: area.console, breadcrumb: s.menu },
       })),
     ],
   };
 }
 
 /**
- * Foundation-owned. Home, then the nine consoles on the rail (C02-C09, C11), each behind its persona's screens.
+ * Foundation-owned. Home, then the ten consoles on the rail (C02-C11), each behind its persona's screens.
  * The rail shows a console only where the person works or reviews there (`area.*`); the routes also admit Read
  * screens, reached from their record.
  */
@@ -172,13 +172,6 @@ export const routes: Routes = [
         data: { screenId: 'DS-HOM-01', breadcrumb: 'nav.area.home' },
       },
       ...DS_CONSOLE_AREAS.map(consoleRoute),
-      {
-        path: 'ds-ptr-01',
-        canMatch: [matchScreen('DS-PTR-01')],
-        loadComponent: BUILT_SCREENS['DS-PTR-01'],
-        title: 'Partner portal',
-        data: { screenId: 'DS-PTR-01', console: 'C10', breadcrumb: 'Partner portal' },
-      },
       {
         path: 'no-access',
         loadComponent: () => import('./shell/error-pages').then((m) => m.NotAvailablePage),

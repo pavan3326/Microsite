@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.intellect.dealstudio.iam.Caller;
-import com.intellect.dealstudio.room.RoomService;
+import com.intellect.dealstudio.room.RoomWorkspaceService;
 
 @RestController
 @RequestMapping("/api/ds/v1/commercial")
 public class CommercialController {
     private final CommercialService service;
-    private final RoomService rooms;
-    public CommercialController(CommercialService service, RoomService rooms) {
+    private final RoomWorkspaceService rooms;
+    public CommercialController(CommercialService service, RoomWorkspaceService rooms) {
         this.service = service;
         this.rooms = rooms;
     }

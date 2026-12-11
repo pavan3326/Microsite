@@ -1,4 +1,367 @@
 {
+  "admin": {
+    "loadError": "We could not load this page.",
+    "retry": "Try again",
+    "failed": "That did not go through.",
+    "stale": "Someone changed this while you had it open. We have loaded the latest version, so check it and try again.",
+    "scopeKind": {
+      "global": "Everything",
+      "businessUnit": "Business unit",
+      "productLine": "Product line",
+      "region": "Region",
+      "deal": "One deal"
+    },
+    "personStatus": {
+      "ACTIVE": "Active",
+      "DISABLED": "Disabled",
+      "LEFT": "Left"
+    },
+    "requestStatus": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "reviewStatus": {
+      "OPEN": "Being prepared",
+      "SUBMITTED": "With security",
+      "CONFIRMED": "Confirmed"
+    },
+    "tab": {
+      "people": "People",
+      "requests": "Waiting for approval",
+      "review": "Access review"
+    },
+    "people": {
+      "title": "People and access",
+      "description": "Who works in the studio, the roles they hold and where those roles apply.",
+      "descriptionLine": "Who holds roles on your product line.",
+      "tabsLabel": "People and access sections",
+      "intro": "Open a person to see their roles, ask for a new one or remove one. A new role starts once someone else approves it.",
+      "introLine": "The people who hold a role on your product line. An administrator changes who holds what.",
+      "withoutAccess": "People with no role yet: {{count}}. They can sign in but see nothing until someone approves a role for them.",
+      "search": "Search by name, job title or role",
+      "caption": "People",
+      "noun": "people",
+      "nounOne": "person",
+      "col": {
+        "person": "Person",
+        "roles": "Roles",
+        "status": "Status"
+      },
+      "noRoles": "No role yet",
+      "waiting": "Waiting: {{count}}",
+      "emptyHeading": "Nobody here yet",
+      "emptyBody": "Add the first person, then ask for the role they need.",
+      "noResults": "Nobody matches that search"
+    },
+    "add": {
+      "button": "Add person",
+      "title": "Add a person",
+      "intro": "They start with no role. Once they are added, ask for the role they need and someone else approves it.",
+      "emailHint": "Their work address, like name@example.com.",
+      "save": "Add person",
+      "done": "We added {{name}}. Now ask for the role they need."
+    },
+    "person": {
+      "surface": "Person",
+      "name": "Name",
+      "jobTitle": "Job title",
+      "email": "Email",
+      "status": "Status",
+      "region": "Region",
+      "signsInAs": "Signs in as",
+      "roles": "Roles",
+      "noRoles": "No role yet. Ask for one and someone else approves it.",
+      "approvedBy": "Approved by {{name}}",
+      "lastReview": "Kept in the {{period}} access review",
+      "removedBy": "Removed by {{name}}",
+      "ended": "Ended",
+      "endedChip": "Ended",
+      "edit": {
+        "button": "Edit details",
+        "title": "Edit details",
+        "save": "Save details",
+        "saved": "Details saved.",
+        "fillName": "Enter a name first."
+      },
+      "ask": {
+        "button": "Ask for a role",
+        "open": "The form is open below.",
+        "title": "Ask for a role",
+        "intro": "Someone other than you approves this, usually security. The role starts the moment they do.",
+        "role": "Role",
+        "where": "Where it applies",
+        "reason": "Why they need it",
+        "reasonHint": "Security reads this when they decide.",
+        "send": "Send for approval",
+        "sent": "Sent for approval. Someone else decides it.",
+        "fillRole": "Pick a role first.",
+        "fillScope": "Say where the role applies.",
+        "fillReason": "Say why they need it."
+      },
+      "revoke": {
+        "button": "Remove",
+        "title": "Remove {{role}}?",
+        "body": "They lose what this role lets them do straight away. We keep the record of who held it and why it ended.",
+        "label": "Reason",
+        "do": "Remove role",
+        "fill": "Enter a reason first.",
+        "done": "{{role}} removed."
+      },
+      "requests": {
+        "title": "Roles asked for",
+        "withdraw": "Withdraw",
+        "withdrawn": "Request withdrawn."
+      },
+      "left": {
+        "heading": "Leaving",
+        "hint": "When someone leaves, every role they hold ends at once and anything waiting for them is withdrawn.",
+        "button": "Mark as left",
+        "title": "Mark {{name}} as left?",
+        "body": "Their {{count}} active roles end now and they can no longer sign in. Their record stays as it was.",
+        "do": "Mark as left",
+        "done": "{{name}} is marked as left."
+      }
+    },
+    "requests": {
+      "intro": "Roles someone asked for. Nobody approves a role they asked for, or a role for themselves.",
+      "waiting": "Waiting",
+      "recent": "Recently decided",
+      "noneWaiting": "Nothing is waiting. New requests show here as soon as they are sent.",
+      "what": "{{role}} for {{name}}",
+      "askedBy": "Asked by {{name}}",
+      "decidedBy": {
+        "APPROVED": "Approved by {{name}}",
+        "REJECTED": "Rejected by {{name}}",
+        "WITHDRAWN": "Withdrawn by {{name}}",
+        "PENDING": "Waiting"
+      },
+      "held": {
+        "OWN_REQUEST": "You asked for this, so someone else approves it.",
+        "OWN_ROLE": "This role is for you, so someone else approves it."
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve {{role}} for {{name}}?",
+      "approveBody": "The role starts now. On a deal, they also join the deal team.",
+      "rejectTitle": "Reject {{role}} for {{name}}?",
+      "rejectBody": "The person who asked sees your note.",
+      "noteOptional": "Note (optional)",
+      "noteRequired": "Note",
+      "fillNote": "Enter a note first.",
+      "approved": "Approved. {{name}} has the role now.",
+      "rejected": "Request rejected."
+    },
+    "review": {
+      "intro": "Once a quarter we check every role still makes sense. The administrator decides each one, then security confirms. Roles marked to remove end when security confirms.",
+      "notStarted": "The {{period}} review has not started",
+      "due": "It is due by {{date}}.",
+      "last": "The {{period}} review was confirmed by {{name}}.",
+      "start": "Start this quarter's review",
+      "waitStart": "The administrator starts it. You confirm it once they send it to you.",
+      "started": "Review started. Every role held today is on the list.",
+      "summary": "Review summary",
+      "heading": "{{period}} review",
+      "preparedBy": "Prepared by {{name}}. Due by {{date}}.",
+      "confirmedBy": "Confirmed by {{name}}.",
+      "count": {
+        "total": "Roles",
+        "kept": "Keep",
+        "removed": "Remove",
+        "open": "Not decided"
+      },
+      "returnedNote": "Security sent this back",
+      "heldOwn": "You prepared this review, so another security officer confirms it.",
+      "confirmNote": "Security's note",
+      "filter": {
+        "label": "Show",
+        "all": "All",
+        "open": "Not decided",
+        "remove": "To remove"
+      },
+      "col": {
+        "who": "Person and role",
+        "scope": "Where",
+        "decision": "Decision"
+      },
+      "caption": "Roles in this review",
+      "noun": "roles",
+      "nounOne": "role",
+      "emptyHeading": "No roles to review",
+      "emptyBody": "Nobody held a role when this review started.",
+      "noResults": "No roles match this filter",
+      "keep": "Keep",
+      "remove": "Remove",
+      "ended": "Ended already",
+      "own": "Yours: someone else decides",
+      "decision": {
+        "KEEP": "Keep",
+        "REMOVE": "Remove",
+        "none": "Not decided"
+      },
+      "removeTitle": "Remove {{role}} from {{name}}?",
+      "removeBody": "The role ends when security confirms the review.",
+      "removeLabel": "Reason",
+      "removeDo": "Mark to remove",
+      "removeFill": "Enter a reason first.",
+      "submit": "Send to security",
+      "submitWait": "Decide the {{count}} roles left first.",
+      "submitTitle": "Send the review to security?",
+      "submitBody": "Keep: {{kept}}. Remove: {{removed}}. Security checks it and confirms it, or sends it back.",
+      "submitted": "Sent to security.",
+      "confirm": "Confirm review",
+      "confirmTitle": "Confirm the {{period}} review?",
+      "confirmBody": "Roles marked to remove end now: {{removed}}. The review then cannot change.",
+      "confirmed": "Review confirmed.",
+      "return": "Send back",
+      "returnTitle": "Send the review back?",
+      "returnBody": "The administrator sees your note and changes what needs changing.",
+      "returned": "Sent back to the administrator."
+    },
+    "lists": {
+      "title": "Lists",
+      "description": "The choices people pick from across the studio, and where each one applies.",
+      "navLabel": "Lists",
+      "noneHeading": "No lists to show",
+      "noneBody": "There are no lists you look after or read.",
+      "valuesCount": "Values: {{count}}",
+      "fixedShort": "fixed",
+      "readOnlyShort": "read only",
+      "ownedBy": "Looked after by: {{owner}}",
+      "fixed": "The studio relies on exactly these values, so you can rename them but not add or retire any.",
+      "readOnly": "You can read this list. Changes are made by: {{owner}}.",
+      "addTitle": "Add a value",
+      "newValue": "New value",
+      "appliesTo": "Applies to",
+      "add": "Add value",
+      "added": "\"{{label}}\" added. It is on offer straight away.",
+      "fillLabel": "Enter the value first.",
+      "fillScope": "Pick where it applies.",
+      "orderNote": "Shown in this order wherever the list is offered.",
+      "showRetired": "Show retired ({{count}})",
+      "noun": "values",
+      "nounOne": "value",
+      "emptyHeading": "No values yet",
+      "emptyBody": "Nothing is on this list yet.",
+      "emptyBodyAdd": "Add the first value above.",
+      "col": {
+        "label": "Value",
+        "scope": "Applies to",
+        "used": "Used by",
+        "state": "State"
+      },
+      "protected": "Always kept: the studio relies on it.",
+      "inUse": "On offer",
+      "retiredChip": "Retired",
+      "rename": "Rename",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "retire": "Retire",
+      "restore": "Restore",
+      "renameTitle": "Rename \"{{label}}\"?",
+      "renameBody": "The new name shows everywhere the value is used.",
+      "renameBodyUsed": "Records using it: {{count}}. They show the new name too.",
+      "renameDo": "Rename",
+      "renamed": "Renamed to \"{{label}}\".",
+      "moved": "\"{{label}}\" moved.",
+      "retireTitle": "Retire \"{{label}}\"?",
+      "retireBody": "It is no longer offered on new records. You can restore it later.",
+      "retireBodyUsed": "Records using it: {{count}}. They keep it and still show it. It is no longer offered on new records, and you can restore it later.",
+      "retireDo": "Retire",
+      "retired": "\"{{label}}\" retired.",
+      "restored": "\"{{label}}\" restored."
+    },
+    "close": "Close",
+    "lines": {
+      "title": "Product lines",
+      "description": "The lines we sell, where they sell and what the studio needs to answer for them.",
+      "intro": "An administrator registers a line. The line's own administrator then adds the summary, the release we quote against and where its knowledge comes from.",
+      "register": "Register a line",
+      "registerTitle": "Register a product line",
+      "registerIntro": "Name the line and say where it sells. Its administrator completes the rest.",
+      "surface": "Product line",
+      "caption": "Product lines",
+      "noun": "lines",
+      "nounOne": "line",
+      "emptyHeading": "No product lines yet",
+      "emptyBody": "An administrator registers the first one.",
+      "emptyBodyAdd": "Register the first line to start raising deals against it.",
+      "toFinish": "Lines you can finish: {{count}}. Each needs its summary, release and knowledge source.",
+      "col": {
+        "line": "Line",
+        "regions": "Regions",
+        "types": "Opportunity types",
+        "status": "Details"
+      },
+      "status": {
+        "REGISTERED": "Details to add",
+        "DETAILS_DONE": "Ready"
+      },
+      "missing": "Missing: {{count}} of 3",
+      "yours": "yours",
+      "openGroup": "Owner group",
+      "registration": "Registration",
+      "details": "What the studio needs",
+      "name": "Name",
+      "bu": "Business unit",
+      "buHint": "A line stays in the business unit it is registered in.",
+      "regions": "Regions",
+      "types": "Opportunity types",
+      "typesHint": "The kinds of deal raised against this line.",
+      "registeredBy": "Registered by",
+      "summary": "Summary",
+      "summaryHint": "Two or three lines on what the line is, for people new to it.",
+      "release": "Current release",
+      "releaseHint": "The release a dated answer can promise.",
+      "noReleases": "No releases for this line yet. Add one in Lists.",
+      "source": {
+        "MSOCK": "Product knowledge base",
+        "TEMPLATE": "Our upload template"
+      },
+      "sourceHint": "Where the answers for this line come from.",
+      "notYet": "Not added yet",
+      "group": "Owner group",
+      "groupFacts": "{{name}}, people: {{count}}",
+      "missingTitle": "Some details are still to add",
+      "missingBody": "Deals can be raised, but answers cannot be drafted until the summary, release and knowledge source are in.",
+      "save": "Save line",
+      "saved": "{{name}} saved.",
+      "registered": "{{name}} registered. Its owner group is ready to fill.",
+      "fillName": "Enter a name first.",
+      "fillBu": "Pick the business unit.",
+      "fillRegions": "Pick at least one region.",
+      "fillTypes": "Pick at least one opportunity type.",
+      "sourceLabel": "Knowledge source"
+    },
+    "group": {
+      "title": "Owner group",
+      "description": "Who covers each seat for {{line}}.",
+      "line": "Product line",
+      "noneHeading": "No product line to show",
+      "noneBody": "You look after the owner group of your own product line. Ask an administrator if that should be you.",
+      "filled": "Seats filled: {{filled}} of {{total}}",
+      "rename": "Rename group",
+      "renameTitle": "Rename the owner group?",
+      "renameDo": "Rename",
+      "renamed": "Group renamed.",
+      "name": "Group name",
+      "fillName": "Enter a name first.",
+      "readOnly": "You can read this group. The line's administrator changes who sits in it.",
+      "emptySeat": "Nobody covers this seat yet.",
+      "waiting": "{{name}} is waiting for approval. Asked by {{by}}.",
+      "add": "Add someone",
+      "addTitle": "Add someone as {{role}}",
+      "who": "Person",
+      "wholeLine": "The whole line",
+      "addNote": "Someone other than you approves this. The seat shows them as waiting until then.",
+      "fillWho": "Pick a person first.",
+      "asked": "Sent for approval. The seat shows them as waiting.",
+      "removeTitle": "Remove {{name}} from this seat?",
+      "removeDo": "Remove",
+      "removed": "{{name}} removed from the seat."
+    }
+  },
   "bidSetup": {
     "retry": "Try again",
     "loadError": "We could not load this just now",
@@ -7,7 +370,6 @@
     "back": "Back",
     "next": "Next",
     "notSet": "Not set",
-    "dealLine": "{{account}} · {{opportunity}}",
     "links": {
       "setup": "Bid plan",
       "import": "Import the RFP",
@@ -114,10 +476,8 @@
         "check": "Check lines",
         "done": "Create lines"
       },
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the import from a bid's plan.",
       "uploadHeading": "Upload the RFP",
-      "uploadHint": "Excel (xlsx or xls) or csv, up to 10 MB. We read the first sheet.",
+      "uploadHint": "We read the first sheet, one requirement to a row.",
       "uploadLabel": "RFP spreadsheet",
       "replaceHint": "Uploading again replaces the file we have. Nothing is created until the last step.",
       "file": "{{name}} · {{size}}",
@@ -183,6 +543,11 @@
       "addPart": "Add a part",
       "removePart": "Remove part {{n}}",
       "doSplit": "Split into {{n}} lines",
+      "changeRef": "Change reference",
+      "renameLine": "Change this line's reference",
+      "renameHint": "The bank's words stay exactly as they are. Give the line the reference the bank meant.",
+      "doRename": "Save the reference",
+      "renamed": "Reference changed",
       "join": "Join with the line above",
       "joined": "Lines joined.",
       "splitDone": "Line split.",
@@ -206,12 +571,11 @@
         "mb": "{{n}} MB"
       },
       "saveCountsFirst": "Save the counts first.",
-      "maxParts": "Up to 10 parts."
+      "maxParts": "Up to 10 parts.",
+      "uploadRules": "Excel or CSV, one file, up to 10 MB"
     },
     "scale": {
       "description": "How our six fits read in the bank's own scale, and what each code means for price and dates.",
-      "noBidHeading": "Pick a bid first",
-      "noBidBody": "Open the scale mapping from a bid's plan.",
       "own": "Mapped for this bid",
       "library": "As in the library. Saving a change makes a copy for this bid.",
       "fitsHeading": "Our fit to the bank's code",
@@ -247,7 +611,28 @@
       "pickCode": "Pick a bank code for {{fit}}.",
       "noChangesFits": "Change a code, then save.",
       "noChangesRules": "Change a rule, then save.",
-      "codesHintYou": "Set what happens to price and dates for each code."
+      "codesHintYou": "Set what happens to price and dates for each code.",
+      "rateHeading": "Day rate",
+      "rateHint": "Costed lines are priced at this rate on the workbench and in the submission.",
+      "rateHintYou": "Set the blended day rate for this bid. Costed lines are priced at it on the workbench and in the submission.",
+      "rateAmount": "Rate per day",
+      "rateCurrency": "Currency",
+      "rateCurrencyHint": "Three letters, such as USD",
+      "rateNotSet": "Not set yet. Costed lines show days without a price until commercial sets it.",
+      "ratePerDay": "{{money}} a day",
+      "rateBad": "Enter a day rate over 0 with at most two decimals.",
+      "rateBadCcy": "Give the currency as three letters, such as USD.",
+      "savedRate": "Day rate saved.",
+      "noChangesRate": "Change a rule or the day rate, then save."
+    },
+    "picker": {
+      "heading": "Your bids",
+      "orOpen": "Or open a bid you already set up.",
+      "due": "Due {{date}}",
+      "lines": "{{n}} lines",
+      "lineOne": "1 line",
+      "noneHeading": "You are not on a bid yet",
+      "noneBody": "When the bid manager adds you to a deal team, the bid shows here."
     }
   },
   "commercial": {
@@ -399,15 +784,15 @@
     },
     "workspace": {
       "title": "My day",
-      "intro": "A clear view of active pursuits, buyer signals and the work that moves them forward.",
+      "intro": "A clear view of active pursuits, prospect signals and the work that moves them forward.",
       "pipelineLink": "Open leads",
-      "daybook": "Seller workspace · Monday 11 January",
+      "daybook": "Sales lead workspace · Monday 11 January",
       "openPursuits": "The live book",
       "openCount": "{{count}} active pursuits in your book",
       "pipelineValue": "Open opportunity value",
       "attention": "Needs attention",
       "attentionBanner": "A few pursuits need a timely response",
-      "attentionCopy": "Start with the open buyer question, then clear the room checks that hold the next step.",
+      "attentionCopy": "Start with the prospect's open question, then clear the room checks that hold the next step.",
       "liveBook": "Pursuits",
       "pursuitList": "Where each conversation stands",
       "searchLabel": "Search pursuits",
@@ -427,11 +812,11 @@
       "colNext": "Next action",
       "colActions": "Actions",
       "unqualified": "Value not set",
-      "roomGuests": "{{count}} buyers",
+      "roomGuests": "{{count}} prospect guests",
       "expires": "Expires",
       "updated": "Updated",
       "briefLink": "Prospect brief",
-      "buyerVoice": "Buyer voice",
+      "buyerVoice": "Prospect voice",
       "openQuestions": "Questions to answer",
       "noQuestions": "No open questions",
       "noQuestionsCopy": "The room is quiet on questions. Keep the next client milestone current.",
@@ -467,21 +852,21 @@
       "prospect": "Prospect",
       "roomExpires": "Room access ends",
       "engagement": "Engagement signal",
-      "scoreLabel": "Buyer engagement score",
+      "scoreLabel": "Prospect engagement score",
       "scoreBand": {
         "active": "Active interest",
         "warming": "Building interest",
         "quiet": "Quiet lately"
       },
       "signalTrail": "Room activity",
-      "recentActivity": "What buyers explored",
+      "recentActivity": "What the prospect explored",
       "lastActivity": "Last activity",
       "filterAll": "All activity",
       "filterSections": "Sections",
       "filterClicks": "Clicks",
       "filterDownloads": "Downloads",
       "noActivity": "No room activity recorded",
-      "noActivityCopy": "We will show section visits and downloads here as buyers explore.",
+      "noActivityCopy": "We will show section visits and downloads here as the prospect explores.",
       "eventKind": {
         "section_visit": "Section visited",
         "click": "Link opened",
@@ -493,7 +878,7 @@
       "notVisited": "Not visited",
       "buyingGroup": "People involved",
       "committee": "Buying committee",
-      "noBuyers": "No invited buyers yet",
+      "noBuyers": "No prospect guests invited yet",
       "noBuyersCopy": "Invite the right people by role from room access.",
       "memberStatus": {
         "active": "Access active",
@@ -506,17 +891,17 @@
       "incumbent": "Current provider",
       "triggers": "Signals to explore",
       "callPrompt": "Ask what would make the next review useful for every role in the buying group.",
-      "returnToDay": "Return to the seller workspace"
+      "returnToDay": "Return to the sales lead workspace"
     },
     "leadership": {
       "title": "Pipeline command centre",
-      "intro": "A weekly view of opportunity value, buyer engagement and pursuits that need a hand.",
-      "workspaceLink": "Seller workspace",
+      "intro": "A weekly view of opportunity value, prospect engagement and pursuits that need a hand.",
+      "workspaceLink": "Sales lead workspace",
       "weeklyReview": "Leadership · weekly review",
       "signalTitle": "Where the pipeline has energy",
       "signalCopy": "Start with value by stage, then make room for the pursuits where momentum is changing.",
       "openValue": "Open pipeline value",
-      "roomsPublished": "{{count}} live buyer rooms",
+      "roomsPublished": "{{count}} live prospect rooms",
       "openPipeline": "Open pursuits",
       "openPipelineNote": "Across the current book",
       "activeBuyerRooms": "Live rooms",
@@ -531,7 +916,7 @@
       "valueFor": "{{stage}} stage value",
       "deals": "pursuits",
       "valueFootnote": "Values use recorded estimates only. Unqualified pursuits without an estimate are not included.",
-      "buyerSignals": "Buyer response",
+      "buyerSignals": "Prospect response",
       "engagementMix": "Engagement mix",
       "distributionFor": "{{band}} engagement",
       "totalTracked": "Scored pursuits",
@@ -540,7 +925,7 @@
       "attentionTitle": "Pursuits to review",
       "noAlerts": "No attention alerts",
       "noAlertsCopy": "Nothing in the current book is waiting on a response or follow-up.",
-      "reviewDeal": "Open seller workspace"
+      "reviewDeal": "Open sales lead workspace"
     },
     "learning": {
       "title": "Win and loss learning",
@@ -577,6 +962,325 @@
       "recordAction": "Record action",
       "recordedToast": "Learning action recorded.",
       "readOnly": "You can review the learning but cannot record feedback in this view."
+    }
+  },
+  "library": {
+    "retry": "Try again",
+    "search": "Search",
+    "clearFilters": "Clear the filters",
+    "backToList": "Back to the list",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "f": {
+      "topic": "Topic",
+      "question": "Question it answers",
+      "questionHint": "Write it the way a bank would ask it.",
+      "answerText": "Answer",
+      "answerHint": "Write it so a bid team can use it as it stands. No client names.",
+      "source": "Source",
+      "sourceHint": "Where the answer comes from, such as a product guide or a policy.",
+      "release": "Release",
+      "reviewDate": "Review by",
+      "reviewHint": "After this date the answer is stale and cannot be used until someone reviews it.",
+      "region": "Region",
+      "owner": "Owner",
+      "kind": "Kind",
+      "approvalNote": "Approver's note"
+    },
+    "answers": {
+      "title": "Answer library",
+      "description": "Approved answers to the questions banks ask, each with an owner, a source and a review date.",
+      "loading": "Loading the answer library",
+      "loadError": "We could not load the answer library just now",
+      "refusedHeading": "The answer library is not open to you",
+      "new": "New answer",
+      "newTitle": "New answer",
+      "editTitle": "Edit the answer",
+      "newSecurity": "You write security answers. They go to the product line approver like any other answer.",
+      "editApprovedTitle": "This answer goes back for approval",
+      "editApprovedBody": "Changing the wording of an approved answer takes its approval away. It goes back to draft until the approver looks again.",
+      "saveDraft": "Save as draft",
+      "saveError": "We could not save the answer",
+      "searchLabel": "Search the answers",
+      "searchPlaceholder": "Search by words in the question, the answer or the topic",
+      "kindLabel": "Kind of answer",
+      "kind": {
+        "all": "All answers",
+        "STANDARD": "Standard",
+        "SECURITY": "Security"
+      },
+      "viewLabel": "Filter by state",
+      "view": {
+        "all": "All",
+        "current": "Current",
+        "stale": "Needs review",
+        "in_review": "Waiting approval",
+        "draft": "Draft",
+        "retired": "Retired",
+        "mine": "Mine"
+      },
+      "state": {
+        "current": "Current",
+        "stale": "Needs review",
+        "in_review": "Waiting approval",
+        "draft": "Draft",
+        "retired": "Retired"
+      },
+      "readerTitle": "You can find and read approved answers",
+      "readerBody": "We show only answers that are approved. An answer that needs review cannot be used in a bid until its owner reviews it.",
+      "listLabel": "Answers",
+      "detailLabel": "The chosen answer",
+      "total": "{{n}} answers",
+      "totalOne": "1 answer",
+      "emptyHeading": "No answers yet",
+      "emptyBodyEdit": "Add the first answer, and send it for approval when it is ready.",
+      "emptyBodyRead": "When answers are approved for your product line, they show here.",
+      "filteredHeading": "No answers match",
+      "filteredBody": "Try other words, or clear the filters.",
+      "goneHeading": "We cannot show this answer",
+      "goneBody": "It may have been retired, or it is not one you can see.",
+      "everyRegion": "Every region",
+      "reviewBy": "Review by {{date}}",
+      "reviewWas": "Review was due {{date}}",
+      "staleTitle": "This answer is {{days}} days past its review date",
+      "returnedTitle": "The approver sent this back",
+      "noSource": "No source given",
+      "approvedBy": "Approved by",
+      "reviewedBy": "Last reviewed by",
+      "promotedFrom": "Came from",
+      "promotedFromValue": "Bid {{bidRef}}, line {{lineRef}}",
+      "used": "Used in bids",
+      "usedOne": "Once",
+      "usedN": "{{n}} times",
+      "retiredBecause": "Retired because",
+      "act": {
+        "submit": "Send for approval",
+        "approve": "Approve",
+        "return": "Send back",
+        "review": "Mark as reviewed",
+        "retire": "Retire"
+      },
+      "decide": {
+        "approve": {
+          "title": "Approve this answer",
+          "label": "Note for the owner (optional)",
+          "go": "Approve"
+        },
+        "return": {
+          "title": "Send this answer back",
+          "label": "What needs to change",
+          "go": "Send back"
+        },
+        "review": {
+          "title": "Mark this answer as reviewed",
+          "label": "Note",
+          "date": "Next review by",
+          "hint": "We suggest a date. Change it if this answer needs looking at sooner.",
+          "go": "Mark as reviewed"
+        },
+        "retire": {
+          "title": "Retire this answer",
+          "label": "Why it is retired",
+          "go": "Retire the answer"
+        }
+      },
+      "toast": {
+        "created": "We saved the answer as a draft",
+        "saved": "We saved your changes",
+        "savedDraft": "We saved your changes. The answer is back in draft for approval.",
+        "submit": "We sent the answer for approval",
+        "approve": "The answer is approved",
+        "return": "We sent the answer back to its owner",
+        "review": "The answer is reviewed and current again",
+        "retire": "The answer is retired",
+        "failed": "We could not do that just now"
+      }
+    },
+    "promote": {
+      "title": "Promote bid answers",
+      "titleMine": "My answers in the library",
+      "description": "Good answers from approved or locked bid lines, ready to join the library once the client names are out.",
+      "descriptionMine": "Bid answers of yours that went into the library.",
+      "loading": "Loading the bid answers",
+      "loadError": "We could not load the bid answers just now",
+      "refusedHeading": "Promoting bid answers is not open to you",
+      "viewLabel": "What to show",
+      "tabReady": "Ready to promote",
+      "tabPromoted": "Promoted",
+      "bidLabel": "Filter by bid",
+      "allBids": "All bids",
+      "listLabel": "Bid answers ready to promote",
+      "detailLabel": "The chosen bid answer",
+      "promotedLabel": "Promoted answers",
+      "emptyHeading": "Nothing to promote right now",
+      "emptyBody": "When a bid line is approved or locked, its answer shows here.",
+      "noneHeading": "Nothing promoted yet",
+      "noneBody": "Answers you promote from bids show here.",
+      "noneMineHeading": "None of your answers are in the library yet",
+      "noneMineBody": "When a content editor promotes one of your bid answers, it shows here.",
+      "line": "Line {{line}}",
+      "names": "{{n}} client names",
+      "namesOne": "1 client name",
+      "noNames": "No client names",
+      "answeredBy": "Answered by {{name}}",
+      "promotedBy": "Promoted by {{name}} on {{date}}",
+      "namesRemoved": "Names taken out: {{names}}",
+      "status": {
+        "APPROVED": "Approved line",
+        "LOCKED": "Locked line"
+      },
+      "bidAnswer": "The bid answer",
+      "namesTitle": "This answer names the client",
+      "namesBody": "We marked {{names}} above. We took them out of the library wording below. Check it reads well.",
+      "wording": "Library wording",
+      "wordingHint": "This is what bid teams will reuse. No client names.",
+      "questionHint": "The general question this answers, the way any bank would ask it.",
+      "stillNames": "The wording still names {{names}}",
+      "needQuestion": "Write the question it answers first",
+      "sourceNote": "We keep the bid line as the source: {{source}}.",
+      "go": "Promote to the library",
+      "afterNote": "The answer waits for the product line approver before anyone can use it.",
+      "saveError": "We could not promote this answer",
+      "toast": {
+        "done": "We promoted the answer as {{ref}}. It now waits for approval.",
+        "failed": "We could not promote this answer just now"
+      }
+    },
+    "proof": {
+      "title": "Proof library",
+      "description": "Case studies, references and awards, each with the client's consent and a date it can be used until.",
+      "descriptionSeller": "Proof you can use in a pursuit today. Legal has confirmed the consent and none of it has expired.",
+      "loading": "Loading the proof library",
+      "loadError": "We could not load the proof library just now",
+      "refusedHeading": "The proof library is not open to you",
+      "new": "New proof",
+      "newTitle": "New proof",
+      "editTitle": "Edit the proof",
+      "editLegalTitle": "This proof goes back to legal",
+      "editLegalBody": "Any change after legal has looked at it puts the proof back in draft, so legal can confirm it again.",
+      "saveDraft": "Save as draft",
+      "saveError": "We could not save the proof",
+      "sellerTitle": "You see only proof you can use",
+      "sellerBody": "Expired proof, and proof whose consent legal has not confirmed, never shows here.",
+      "legalWaiting": "{{n}} pieces of proof are waiting for legal",
+      "legalWaitingOne": "1 piece of proof is waiting for legal",
+      "legalBody": "Check that what the client agreed to covers how we want to use it.",
+      "legalOpen": "Show them",
+      "searchLabel": "Search the proof",
+      "searchPlaceholder": "Search by words in the title, the summary or the client",
+      "kindLabel": "Kind of proof",
+      "kind": {
+        "all": "All proof",
+        "CASE_STUDY": "Case study",
+        "REFERENCE": "Reference",
+        "AWARD": "Award"
+      },
+      "viewLabel": "Filter by state",
+      "view": {
+        "all": "All",
+        "usable": "Usable",
+        "with_legal": "With legal",
+        "draft": "Draft",
+        "not_covered": "Not covered",
+        "expired": "Expired",
+        "retired": "Retired"
+      },
+      "state": {
+        "usable": "Usable",
+        "with_legal": "With legal",
+        "draft": "Draft",
+        "not_covered": "Not covered",
+        "expired": "Expired",
+        "retired": "Retired"
+      },
+      "listLabel": "Proof",
+      "detailLabel": "The chosen proof",
+      "total": "{{n}} pieces of proof",
+      "totalOne": "1 piece of proof",
+      "emptyHeading": "No proof yet",
+      "emptyBodyEdit": "Add a case study, reference or award, then send it to legal.",
+      "emptyBodyRead": "When proof is ready to use, it shows here.",
+      "filteredHeading": "No proof matches",
+      "filteredBody": "Try other words, or clear the filters.",
+      "goneHeading": "We cannot show this proof",
+      "goneBody": "It may have expired or been retired, or it is not one you can see.",
+      "noClient": "No named client",
+      "noConsent": "Not recorded yet",
+      "useUntil": "Use until {{date}}",
+      "expiredOn": "Expired {{date}}",
+      "expiredTitle": "This proof has expired",
+      "expiredBody": "It could be used until {{date}}. Sales leads no longer see it. Agree a new date with the client and send it to legal again.",
+      "notCoveredTitle": "Legal says the consent does not cover this use",
+      "legalBy": "Legal review",
+      "used": "Used in pursuits",
+      "usedOne": "Once",
+      "usedN": "{{n}} times",
+      "retiredBecause": "Retired because",
+      "f": {
+        "kind": "Kind",
+        "title": "Title",
+        "summary": "What it shows",
+        "summaryHint": "The outcome, with its figures.",
+        "client": "Client",
+        "clientHint": "Leave empty for an award or anything with no named client.",
+        "clientLabel": "How we describe the client",
+        "clientLabelHint": "What sales leads see, such as a mid-sized UK private bank.",
+        "consent": "What the client agreed to",
+        "consentHint": "Legal checks this covers the use.",
+        "useUntil": "Use until",
+        "useUntilHint": "After this date nobody can pick it.",
+        "segment": "Segment",
+        "legalNote": "Legal's note"
+      },
+      "act": {
+        "pick": "Use for a pursuit",
+        "sendToLegal": "Send to legal",
+        "confirm": "Consent covers the use",
+        "decline": "Send back",
+        "retire": "Retire"
+      },
+      "decide": {
+        "pick": {
+          "title": "Use this proof for a pursuit",
+          "label": "Which pursuit or bid",
+          "hint": "So we know where each piece of proof has been used.",
+          "need": "Say which pursuit or bid first",
+          "go": "Use it"
+        },
+        "confirm": {
+          "title": "Confirm the consent covers the use",
+          "label": "Note (optional)",
+          "hint": "Anything sales leads or editors should know.",
+          "need": "",
+          "go": "Confirm"
+        },
+        "decline": {
+          "title": "Send this proof back",
+          "label": "Why the consent does not cover it",
+          "hint": "The editor sees this note.",
+          "need": "Say why first",
+          "go": "Send back"
+        },
+        "retire": {
+          "title": "Retire this proof",
+          "label": "Why it is retired",
+          "hint": "Retired proof is kept but nobody can pick it.",
+          "need": "Say why first",
+          "go": "Retire the proof"
+        }
+      },
+      "toast": {
+        "created": "We saved the proof as a draft",
+        "saved": "We saved your changes",
+        "savedDraft": "We saved your changes. The proof is back in draft for legal.",
+        "send-to-legal": "We sent the proof to legal",
+        "confirm": "Legal confirmed the proof. Sales leads can use it now.",
+        "decline": "We sent the proof back to the editor",
+        "retire": "The proof is retired",
+        "pick": "We noted the proof against your pursuit",
+        "failed": "We could not do that just now"
+      }
     }
   },
   "meetings": {
@@ -626,7 +1330,8 @@
       "save": "Record meeting",
       "saving": "Recording",
       "failed": "The meeting was not recorded",
-      "failedBody": "Check the details and try again."
+      "failedBody": "Check the details and try again.",
+      "attendees": "Attendees"
     },
     "minutes": {
       "add": "Add minutes",
@@ -656,7 +1361,7 @@
       "viewSource": "Source",
       "viewDraft": "Draft",
       "readOnlyTitle": "You can read this draft",
-      "onlyRecorder": "Only the person who recorded the meeting can change or confirm these minutes.",
+      "onlyRecorder": "The deal team corrects this draft, and the person who recorded the meeting confirms it.",
       "sourceHeading": "What the minutes said",
       "noSource": "We have no source lines for this draft. Each row still shows the line it came from.",
       "draftHeading": "What we drafted",
@@ -761,7 +1466,12 @@
         "dueDate": "Due",
         "status": "Status",
         "deal": "Deal"
-      }
+      },
+      "dueOverdue": "Overdue",
+      "dueAll": "All",
+      "dueLabel": "Which actions",
+      "introOverdue": "Actions on this deal that are past their due date.",
+      "emptyOverdue": "Nothing is overdue"
     },
     "decisions": {
       "back": "Back to meetings",
@@ -770,13 +1480,14 @@
       "emptyBody": "Decisions appear here once a meeting's minutes are confirmed.",
       "who": "Who",
       "why": "Why",
-      "where": "From"
+      "where": "From",
+      "atLine": ", line {{line}}"
     }
   },
   "nav": {
     "area": {
       "home": "Home",
-      "seller": "Seller workspace",
+      "seller": "Sales lead workspace",
       "studio": "Deal studio",
       "presales": "Presales workbench",
       "desk": "Deal desk",
@@ -784,11 +1495,12 @@
       "sandbox": "Sandboxes",
       "knowledge": "Knowledge and content",
       "enablement": "Enablement",
+      "partner": "Partner deals",
       "admin": "Admin and configuration"
     },
     "areaShort": {
       "home": "Home",
-      "seller": "Seller",
+      "seller": "Sales lead",
       "studio": "Studio",
       "presales": "Presales",
       "desk": "Desk",
@@ -796,6 +1508,7 @@
       "sandbox": "Sandbox",
       "knowledge": "Content",
       "enablement": "Enable",
+      "partner": "Partners",
       "admin": "Admin"
     },
     "shell": {
@@ -845,7 +1558,8 @@
           "pursuit": "Pursuit team",
           "leadership": "Leadership",
           "productLine": "Product line owner group",
-          "platform": "Platform owners"
+          "platform": "Platform owners",
+          "partner": "Partners"
         },
         "formHeading": "Or sign in with a login",
         "username": "Login",
@@ -855,7 +1569,7 @@
         "failedBody": "Check the login and try again. Each card shows one you can use.",
         "unavailableTitle": "The Studio service did not answer",
         "unavailableBody": "Start the service, or switch back to the in-browser data, and try again.",
-        "liveNote": "Connected to the Studio service. Ten of these people exist there; the others sign in only with the in-browser data."
+        "liveNote": "Connected to the Studio service. Every person here exists there and signs in live."
       }
     }
   },
@@ -980,7 +1694,7 @@
       "expiryLabel": "Link validity (days)",
       "inviteBtn": "Create private invite link",
       "invitedToast": "Private demo link created for {{name}}.",
-      "rosterTitle": "Invited buying team ({{count}})",
+      "rosterTitle": "Invited prospect team ({{count}})",
       "emptyRoster": "No external stakeholders invited yet.",
       "statusActive": "Active",
       "statusExpiring": "Expiring soon",
@@ -1090,6 +1804,138 @@
       "failed": "We could not close this opportunity."
     }
   },
+  "roomAccess": {
+    "description": "{{bank}}. {{title}}.",
+    "intro": {
+      "guests": "Who from the bank can open the room, and until when. Each person sees the pages for their role.",
+      "questions": "Questions the prospect's team asked in the room. They see your answer as soon as you send it.",
+      "plan": "The plan you agreed with the bank. You tick our steps; the bank ticks theirs."
+    },
+    "tabsLabel": "Room sections",
+    "tab": {
+      "guests": "Prospect team",
+      "questions": "Questions",
+      "plan": "Plan"
+    },
+    "room": "Room",
+    "noRooms": {
+      "heading": "No deal rooms yet",
+      "body": "A room appears here once you are on its deal team."
+    },
+    "loadError": "We could not load this room.",
+    "retry": "Try again",
+    "stale": "Someone changed this a moment ago. We have loaded the latest.",
+    "failed": "That did not work.",
+    "readOnly": "You can read this page. Changes are made by the sales lead on the deal team.",
+    "guests": {
+      "invite": "Invite someone",
+      "noun": "people",
+      "nounOne": "person",
+      "caption": "Prospect team",
+      "col": {
+        "person": "Person",
+        "role": "Role",
+        "link": "Link",
+        "seen": "Last in the room"
+      },
+      "emptyHeading": "Nobody is invited yet",
+      "emptyBody": "Invite the people evaluating with the bank. Each gets a personal link.",
+      "status": {
+        "active": "Active",
+        "invited": "Invited",
+        "expired": "Ended",
+        "removed": "Removed"
+      },
+      "endingSoon": "Ending soon",
+      "until": "Until {{date}}",
+      "ended": "Ended {{date}}",
+      "neverSeen": "Not yet",
+      "attention": "{{count}} links need a look: ending soon or ended.",
+      "attentionOne": "1 link needs a look: ending soon or ended.",
+      "action": {
+        "extend": "Extend link",
+        "reissue": "Send a new link",
+        "expire": "End link now",
+        "remove": "Remove from room"
+      },
+      "extendTitle": "Extend {{name}}'s link",
+      "reissueTitle": "Send {{name}} a new link",
+      "extendBody": "The link keeps working until the new date. Nothing is sent.",
+      "reissueBody": "Their old link stops working. You get a new one to send them.",
+      "days": "How long",
+      "daysOption": "{{days}} days",
+      "newDate": "Works until {{date}}",
+      "extendDo": "Extend link",
+      "reissueDo": "Make new link",
+      "expireTitle": "End {{name}}'s link now?",
+      "expireBody": "They are signed out at once. You can extend the link later.",
+      "expireDo": "End link",
+      "removeTitle": "Remove {{name}} from the room?",
+      "removeBody": "Their link and sign-in stop at once. To bring them back, invite them again.",
+      "removeDo": "Remove",
+      "extended": "Link extended to {{date}}.",
+      "expired": "Link ended.",
+      "removed": "{{name}} was removed from the room."
+    },
+    "invite": {
+      "title": "Invite someone to the room",
+      "name": "Name",
+      "email": "Work email",
+      "role": "Role on the prospect team",
+      "roleHint": "Their role decides the pages they see.",
+      "days": "Link works for",
+      "next": "Preview email",
+      "back": "Back",
+      "send": "Send invitation",
+      "previewTitle": "The email they get",
+      "to": "To",
+      "subject": "Subject",
+      "fill": "Fill in name, email and role.",
+      "linkNote": "The email carries their personal link. You see the link once, after you send."
+    },
+    "link": {
+      "title": "Link for {{name}}",
+      "body": "This link opens the room as {{name}}. Send it to them only. We show it once.",
+      "label": "Personal link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "until": "Works until {{date}}.",
+      "done": "Done"
+    },
+    "questions": {
+      "waiting": "Waiting for you",
+      "answered": "Answered",
+      "asked": "{{name}}, {{role}}, {{date}}",
+      "topic": {
+        "product": "Product",
+        "technical": "Technical",
+        "commercial": "Commercial",
+        "plan": "Plan"
+      },
+      "answerLabel": "Your answer",
+      "answerHint": "The prospect's team sees it in the room as soon as you send it.",
+      "send": "Send answer",
+      "fill": "Write your answer first.",
+      "sent": "Answer sent.",
+      "by": "{{name}}, {{role}}, {{date}}",
+      "emptyHeading": "No questions yet",
+      "emptyBody": "When someone in the room asks, the question shows here.",
+      "noneWaiting": "Every question has an answer."
+    },
+    "plan": {
+      "ours": "Our step",
+      "bank": "Bank step",
+      "done": "Done",
+      "doneBy": "Done by {{name}}, {{date}}",
+      "due": "Due {{date}}",
+      "overdue": "Overdue",
+      "markDone": "Mark done",
+      "reopen": "Reopen",
+      "ticked": "Step marked done.",
+      "reopened": "Step reopened.",
+      "bankTicks": "The bank ticks this one."
+    }
+  },
   "sandbox": {
     "common": {
       "loadError": "We could not load the sandbox workspace.",
@@ -1135,7 +1981,7 @@
       "actionSaved": "Internal lifecycle updated.",
       "readyInternal": "All readiness controls are recorded. Ready is an internal status only; no external provisioning is represented.",
       "emptyTitle": "Queue is clear",
-      "emptyBody": "New seller requests appear here for internal triage."
+      "emptyBody": "New requests from sales leads appear here for internal triage."
     },
     "lifetime": {
       "title": "Sandbox lifetime & reclaim",
@@ -1268,7 +2114,12 @@
       "decision": {
         "approve": "Approved",
         "return": "Returned"
-      }
+      },
+      "checksCount": "Checks: {{passed}} of {{total}} pass.",
+      "seeChecks": "See the checks",
+      "blocked": "Every check must pass before you can sign off.",
+      "open": "Open",
+      "close": "Close"
     },
     "bank": {
       "loadError": "We could not load the bank's view just now",
@@ -2447,6 +3298,7 @@
   "workbench": {
     "loadError": "We could not load the bid just now",
     "retry": "Try again",
+    "refusedTitle": "You do not have access to this bid",
     "loading": "Loading the bid",
     "due": "Due {{date}}",
     "daysLeft": "{{n}} days left",
@@ -2475,7 +3327,8 @@
       "toClear": "{{n}} to clear",
       "problems": "{{n}} problems block it",
       "problemsOne": "1 problem blocks it",
-      "noProblems": "No problems flagged"
+      "noProblems": "No problems flagged",
+      "scoreSubOne": "On 1 approved line"
     },
     "view": {
       "label": "View",
@@ -2485,7 +3338,9 @@
     "lanes": {
       "label": "What each line needs",
       "needs": "Needs you",
-      "needsHint": "Problems, missing answers, changes, checks",
+      "needsHint": "Lines waiting on you, the most urgent first",
+      "held": "Held by",
+      "heldHint": "Every open line and who holds it",
       "costs": "Costs or promises",
       "costsHint": "Priced builds, release dates, partners",
       "confident": "Confident",
@@ -2495,7 +3350,7 @@
       "all": "All lines",
       "allHint": "In the bank's order",
       "count": "{{n}} lines",
-      "loaded": "Counts cover the {{loaded}} lines loaded so far, of {{total}} in the bid."
+      "countOne": "1 line"
     },
     "whose": {
       "label": "Whose lines",
@@ -2509,19 +3364,19 @@
       "title": "Lines",
       "filtered": "{{lane}}, filtered",
       "label": "Lines in {{lane}}",
-      "loadedNote": "{{loaded}} of {{total}} lines are loaded. The rest arrive with the RFP import.",
       "emptyShort": {
         "needs": "Nothing needs you here.",
         "costs": "No priced, dated or partner lines here.",
         "confident": "No confident lines waiting.",
         "done": "Nothing approved here yet.",
-        "all": "No lines match this filter."
+        "all": "No lines match this filter.",
+        "held": "No line is waiting on anyone."
       }
     },
     "empty": {
       "needs": {
-        "t": "Nothing needs you right now",
-        "p": "Every flagged or weak line is handled. Confident lines are next.",
+        "t": "Nothing waits on you right now",
+        "p": "Lines that need someone else are with them. Every line is in All lines.",
         "go": "confident"
       },
       "costs": {
@@ -2545,7 +3400,12 @@
         "go": "needs"
       },
       "goTo": "Go to {{lane}}",
-      "clearFilter": "Clear the filter"
+      "clearFilter": "Clear the filter",
+      "held": {
+        "t": "No line is waiting on anyone",
+        "p": "Every line is approved or has nobody holding it.",
+        "go": "all"
+      }
     },
     "age": {
       "today": "today",
@@ -2563,7 +3423,7 @@
       "with": "With {{name}}",
       "days": "{{n}} days",
       "daysNeeded": "Days needed",
-      "release": "{{release}}",
+      "release": "{{release}} release",
       "dateNeeded": "Date needed",
       "partner": "Partner",
       "approved": "Approved",
@@ -2623,6 +3483,7 @@
       "bankSees": "The bank sees {{code}}, {{label}}",
       "noFit": "No fit picked yet",
       "noFitBody": "Pick our fit and we show the bank's code, its score and the cost.",
+      "plannedRelease": "Planned release",
       "bankScore": "Bank score",
       "scoreOf": "{{n}} of 5",
       "none": "None",
@@ -2665,12 +3526,12 @@
       "setDays": "Set days",
       "changeDays": "Change days",
       "daysInvalid": "Enter the days as a number above zero.",
-      "datedTitle": "Dated promise: {{release}}, {{date}}.",
+      "datedTitle": "Dated promise: the {{release}} release.",
       "datedNoRelease": "Dated promise: release not set yet.",
       "datedBody": "The date becomes part of the contract, so the product reviewer signs it off.",
       "releaseLabel": "Release for {{ref}}",
       "setRelease": "Set release",
-      "releaseOption": "{{release}}, {{date}}",
+      "releaseOption": "{{release}} release",
       "partnerTitle": "Partner cost: {{money}} {{per}}.",
       "partnerTitleNoCost": "Partner line: cost not set yet.",
       "partnerBody": "It shows as P to the bank, but the cost is ours to price.",
@@ -2709,7 +3570,7 @@
       "fit": "{{ref}} is now {{fit}}.",
       "fitCode": "{{ref}} is now {{fit}}. The bank sees {{code}}.",
       "days": "{{ref}} priced at {{days}} days.",
-      "release": "{{ref}} promised for {{release}}.",
+      "release": "{{ref}} promised for the {{release}} release.",
       "claim": "{{ref}} now says only what its source supports.",
       "failed": "That did not go through.",
       "stale": "Someone changed {{ref}} since you opened it. We loaded the latest version.",
@@ -2721,7 +3582,7 @@
       "pick": "Pick a line to see where its answer comes from.",
       "from": "From the {{line}} product library.",
       "cited": "Cited as [1] in our answer",
-      "release": "Release {{release}}",
+      "release": "In release {{release}}",
       "noneTitle": "No source found",
       "noneBody": "We searched the product library and the {{release}} release notes. Nothing covers this requirement.",
       "hidden": "The source is not shown to you.",
@@ -2798,7 +3659,7 @@
       "pricedSub": "{{n}} lines, {{days}} days",
       "dated": "Dated promises",
       "datedSub": "{{n}} of {{total}} have a release",
-      "earliest": "Earliest {{release}}",
+      "earliest": "Earliest: {{release}} release",
       "noRelease": "No release set",
       "partner": "Partner cost",
       "partnerSub": "{{n}} partner lines, a year",
@@ -2814,11 +3675,23 @@
       "marginPriceNone": "Not set yet",
       "marginPriceSub": "Comes from the commercial",
       "marginValue": "Margin",
-      "marginValueNone": "Shows once a price is set",
-      "emptyBody": "Try another lane, or clear the filter."
+      "marginValueNone": "Set a price to see the margin",
+      "emptyBody": "Try another lane, or clear the filter.",
+      "partnerSubOne": "1 partner line, a year",
+      "pricedSubOne": "1 line, {{days}} days",
+      "missingPartnerOne": "1 partner line has no cost yet. It is not in the totals.",
+      "hiddenNoteOne": "1 line carries money you do not see. It is not in the totals."
     },
     "keys": {
       "title": "Keyboard"
+    },
+    "chase": {
+      "button": "Chase {{name}}",
+      "held": "With {{name}} for {{age}}",
+      "done": "Approved. Nobody needs chasing on this line.",
+      "nobody": "Nobody holds this line yet.",
+      "message": "Hi {{first}}, can you finish {{ref}} on the {{bank}} bid? {{due}}.",
+      "copied": "Reminder for {{name}} copied. Paste it into email or chat."
     }
   }
 }

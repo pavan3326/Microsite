@@ -129,7 +129,7 @@ const ADMIN_META: Record<string, { title: string; description: string }> = {
               <h2 class="ps-h2">Approval chains ({{ d.approvalChains.length }})</h2>
               <div class="ps-list">
                 @for (c of d.approvalChains; track c.id) {
-                  <div class="ps-item"><div class="ps-row"><strong>{{ c.name }}</strong><span class="ps-pill ps-pill--pass">SoD verified</span></div><div class="ps-small">Trigger: {{ c.triggerRule }} · Steps: {{ c.steps }}</div></div>
+                  <div class="ps-item"><div class="ps-row"><strong>{{ c.name }}</strong>@if (c.sodChecked) { <span class="ps-pill ps-pill--pass">SoD verified</span> } @else { <span class="ps-pill">SoD not checked</span> }</div><div class="ps-small">Trigger: {{ c.triggerRule }} · Steps: {{ c.steps }}</div></div>
                 }
               </div>
             </section>

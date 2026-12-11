@@ -1,4 +1,4 @@
-<wc-page-header [title]="screen?.title ?? ''" [description]="'bidSetup.scale.description' | transloco" [loading]="state() === 'loading'">
+<wc-page-header [title]="ctx.head()?.title || (screen?.menu ?? '')" [description]="ctx.head() ? ((ctx.head()!.line ? ctx.head()!.line + ' · ' : '') + (screen?.menu ?? '')) : ('bidSetup.scale.description' | transloco)" [loading]="state() === 'loading'">
   @if (ctx.bid()) {
     <div wcPageActions class="ds-bs__head-actions">
       @if (opens('DS-BID-01')) {
@@ -17,7 +17,7 @@
   }
   @case ('gone') {
     @if (!ctx.bid()) {
-      <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.scale.noBidHeading' | transloco" [body]="'bidSetup.scale.noBidBody' | transloco" />
+      <ds-bid-picker [route]="ownRoute" [lead]="purpose" />
     } @else {
       <wc-state variant="not-applicable" size="page" [heading]="'bidSetup.plan.goneHeading' | transloco" [body]="'bidSetup.plan.goneBody' | transloco" />
     }
@@ -117,6 +117,27 @@
             </table>
           </div>
         </section>
+
+        @if (shows(s.access, 'dayRate')) {
+          <section class="ds-bs__card" aria-labelledby="ds-sc-rate-h" data-testid="DS-BID-03__rate">
+            <h3 class="ds-bs__h3" id="ds-sc-rate-h">{{ 'bidSetup.scale.rateHeading' | transloco }}</h3>
+            <p class="ds-bs__muted">{{ (edits(s.access, 'dayRate') ? 'bidSetup.scale.rateHintYou' : 'bidSetup.scale.rateHint') | transloco }}</p>
+            @if (edits(s.access, 'dayRate')) {
+              <div class="ds-sc__rate">
+                <wc-field [label]="'bidSetup.scale.rateAmount' | transloco" width="s">
+                  <input wcInput class="wc-input--numeric wc-input--end" type="number" min="0.01" max="999999.99" step="0.01" inputmode="decimal" [ngModel]="rate()" (ngModelChange)="rate.set(($event ?? '') + '')" data-testid="DS-BID-03__rate-amount" />
+                </wc-field>
+                <wc-field [label]="'bidSetup.scale.rateCurrency' | transloco" [hint]="'bidSetup.scale.rateCurrencyHint' | transloco" width="xs">
+                  <input wcInput maxlength="3" autocapitalize="characters" [ngModel]="ccy()" (ngModelChange)="ccy.set($event ?? '')" data-testid="DS-BID-03__rate-currency" />
+                </wc-field>
+              </div>
+            } @else if (s.dayRate) {
+              <p class="ds-sc__rate-read" data-testid="DS-BID-03__rate-read">{{ rateText() }}</p>
+            } @else {
+              <p class="ds-bs__muted" data-testid="DS-BID-03__rate-read">{{ 'bidSetup.scale.rateNotSet' | transloco }}</p>
+            }
+          </section>
+        }
       </div>
 
       @if (saveError()) {

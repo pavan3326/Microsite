@@ -76,7 +76,11 @@ public class RulesMinutesReader implements MinutesReader {
     }
 
     @Override
-    public Draft read(MinutesText text, Context ctx) {
+    public Draft read(MinutesText text, Context given) {
+        // A date written in the minutes themselves ("Date: 9 December 2026") says when the meeting was held better than
+        // the meeting record does (it may have been recorded later, or on the wrong day), so a day with no year in the
+        // actions is resolved against it first (slice 1 review, 9 Dec 2026).
+        Context ctx = new Context(given.team(), writtenDate(text, given.meetingDate()));
         Names names = new Names(ctx.team());
         List<DraftDecision> decisions = new ArrayList<>();
         List<DraftAction> actions = new ArrayList<>();
@@ -389,6 +393,27 @@ public class RulesMinutesReader implements MinutesReader {
             return null;
         }
         return null;
+    }
+
+    private static final Pattern DATE_LINE = Pattern.compile(
+            "^\\s*(?:meeting\\s+)?date(?:\\s+of\\s+(?:the\\s+)?meeting)?\\s*[:\\-–]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HAS_YEAR = Pattern.compile("\\b\\d{4}\\b|\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b");
+
+    /** The first "Date: ..." line of the minutes that names a full date with its year; else the meeting's own date. */
+    static LocalDate writtenDate(MinutesText text, LocalDate meeting) {
+        for (MinutesText.Line l : text.lines()) {
+            if (l.isRow() || l.text() == null) {
+                continue;
+            }
+            Matcher m = DATE_LINE.matcher(l.text());
+            if (m.find() && HAS_YEAR.matcher(m.group(1)).find()) {
+                LocalDate d = date(m.group(1), meeting);
+                if (d != null) {
+                    return d;
+                }
+            }
+        }
+        return meeting;
     }
 
     private static LocalDate withYear(int day, Month month, String year, LocalDate meeting) {

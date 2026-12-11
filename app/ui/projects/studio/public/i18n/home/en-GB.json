@@ -1,5 +1,5 @@
 {
   "title": "Hello, {{name}}",
   "actingAs": "You act as {{role}} for {{scope}}.",
-  "intro": "Your consoles and the {{count}} screens you work or review in. Screens you only read open from the deal, bid or room they belong to."
+  "intro": "This is the work you do here. Pick a job to start. Anything you only need to read opens from its deal or bid."
 }

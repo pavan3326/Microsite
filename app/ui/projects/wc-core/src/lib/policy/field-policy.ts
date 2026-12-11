@@ -9,6 +9,7 @@
  *   H          hidden (also: any persona not listed)
  *   E owner    edit when the person owns the record in hand (a bid line's assigned owner), else read
  *   E holder   edit when the record waits on this person (the reviewer holding a sign-off), else read
+ *   E own side edit when the record belongs to the person's own side (a deal room plan step: the bank's or ours), else read
  *
  * A person may hold several personas (roles at different scopes); the most open mode wins. A field the policy does
  * not name resolves to hidden, so a new field never appears by accident.
@@ -51,22 +52,25 @@ export interface WcFieldContext {
   readonly isOwner?: boolean;
   /** The record waits on this person (turns `E holder` into edit). */
   readonly isHolder?: boolean;
+  /** The record belongs to the person's own side (turns `E own side` into edit). */
+  readonly isOwnSide?: boolean;
 }
 
 const RANK: Record<WcFieldMode, number> = { hidden: 0, read: 1, edit: 2 };
 
 /** One rule, for one context. */
-export function ruleToMode(rule: WcFieldRule | undefined, ctx: Pick<WcFieldContext, 'isOwner' | 'isHolder'>): WcFieldMode {
+export function ruleToMode(rule: WcFieldRule | undefined, ctx: Pick<WcFieldContext, 'isOwner' | 'isHolder' | 'isOwnSide'>): WcFieldMode {
   switch (rule) {
     case 'E':
       return 'edit';
     case 'R':
       return 'read';
     case 'E owner':
-    case 'E own side':
       return ctx.isOwner ? 'edit' : 'read';
     case 'E holder':
       return ctx.isHolder ? 'edit' : 'read';
+    case 'E own side':
+      return ctx.isOwnSide ? 'edit' : 'read';
     default:
       return 'hidden';
   }

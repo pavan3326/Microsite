@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { WcErrorPage } from '@wc/ui/lib/shell';
 
@@ -12,20 +12,14 @@ import { WcErrorPage } from '@wc/ui/lib/shell';
   imports: [WcErrorPage, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <wc-error-page kind="no-access" [requestedUrl]="requested()" [reference]="reference" data-testid="DS-GLB-12__page">
+    <wc-error-page kind="no-access" [reference]="reference" data-testid="DS-GLB-12__page">
       <a routerLink="/" class="wc-shell-btn wc-shell-btn--primary" data-testid="DS-GLB-12__home">{{ 'nav.shell.errors.goHome' | transloco }}</a>
     </wc-error-page>
   `,
 })
 export class NotAvailablePage {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  // The page no longer prints the requested address (slice 1 review): an internal path means nothing to the person.
   protected readonly reference = 'REF-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-  protected readonly requested = computed(() => {
-    const from = this.route.snapshot.queryParamMap.get('from');
-    const url = from ?? this.router.url;
-    return url === '/no-access' ? '' : url;
-  });
 }
 
 /** Signed out (04 NV-09): outside the shell; Sign in returns to the start page. */

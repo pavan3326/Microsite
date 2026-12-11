@@ -137,7 +137,7 @@ class BidApiTest {
         assertThat(list.get("total").asInt()).isEqualTo(2);   // the demo bid and the ready-to-submit demo bid (V121)
         assertThat(ok(get("/api/ds/v1/bids"), "noor.haddad").get("total").asInt()).isZero();
         JsonNode lines = ok(get(BID + "/lines"), "asha.rao");
-        assertThat(lines.get("total").asInt()).isEqualTo(40);
+        assertThat(lines.get("total").asInt()).isEqualTo(48);   // V160: plus the sizing and legal sections
         JsonNode scale = ok(get(BID + "/scale"), "asha.rao");
         assertThat(scale.at("/ourFit/Extend").asText()).isEqualTo("C");
         assertThat(scale.get("codes").size()).isEqualTo(5);

@@ -80,9 +80,10 @@ class SubmissionApiTest {
     }
 
     @Test
-    void theDemoBidIsBlockedByUnloadedLinesAndProblems() throws Exception {
+    void theDemoBidIsBlockedByProblemsWithEveryLineIn() throws Exception {
         JsonNode s = ok(get(BID1 + "/submission"), "jordan.lee");
-        assertThat(check(s, "allLoaded").get("count").asInt()).isEqualTo(412 - 40);
+        // V160: the RFP is fully imported, so nothing is waiting to be loaded.
+        assertThat(check(s, "allLoaded").get("ok").asBoolean()).isTrue();
         assertThat(check(s, "noNameOrClaim").get("lines").toString()).contains("C.18");
         assertThat(s.at("/access/finalSignOff").asText()).isEqualTo("edit");
         assertThat(s.at("/actions/approve/ok").asBoolean()).isFalse();
@@ -131,12 +132,20 @@ class SubmissionApiTest {
 
     @Test
     void bulkApproveGivesAResultPerLine() throws Exception {
+        // Asha owns the four R lines and Li Wei the two S lines. Bulk accept takes only the caller's own lines
+        // (slice 1 review, 9 Dec 2026): Li Wei's lines in Asha's batch are refused one by one, then Li Wei accepts them.
         String body = bulkBody(BID2, BID2_LINES, "asha.rao");
         JsonNode r = ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON).content(body), "asha.rao");
-        assertThat(r.get("approved").asInt()).isEqualTo(6);
-        assertThat(r.get("refused").asInt()).isZero();
+        assertThat(r.get("approved").asInt()).isEqualTo(4);
+        assertThat(r.get("refused").asInt()).isEqualTo(2);
         assertThat(r.at("/items/0/line/status").asText()).isEqualTo("approved");
-        assertThat(count("SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'line.bulk_approve'")).isEqualTo(1);
+        assertThat(r.at("/items/4/code").asText()).isEqualTo("LINE-ACTION");
+        assertThat(r.at("/items/4/reason").asText()).contains("Li Wei").contains("only your own lines");
+        assertThat(ok(get(BID2 + "/lines/S.01"), "li.wei").get("status").asText()).isNotEqualTo("approved");
+        JsonNode li = ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON)
+                .content(bulkBody(BID2, List.of("S.01", "S.02"), "li.wei")), "li.wei");
+        assertThat(li.get("approved").asInt()).isEqualTo(2);
+        assertThat(count("SELECT COUNT(*) FROM DS_AUD_EVENT WHERE ACTION = 'line.bulk_approve'")).isEqualTo(2);
         assertThat(ok(get(BID2 + "/submission"), "tom.hale").get("ready").asBoolean()).isTrue();
     }
 
@@ -247,8 +256,7 @@ class SubmissionApiTest {
 
     @Test
     void finalApprovalLocksEveryLineAndEveryWriteIsRefusedAfter() throws Exception {
-        ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON)
-                .content(bulkBody(BID2, BID2_LINES, "asha.rao")), "asha.rao");
+        approveEveryLineOfBid2();
         assertThat(code(fail(get(BID2 + "/submission/export"), "tom.hale", 409))).isEqualTo("SUBMISSION-NOT-READY");
 
         JsonNode s = ok(post(BID2 + "/submission/actions/approve").contentType(MediaType.APPLICATION_JSON)
@@ -330,8 +338,7 @@ class SubmissionApiTest {
             jdbc.sql("INSERT INTO DS_BID_IMPORT_ROW (IMPORT_ID, ROW_KEY, SORT_ORDER, SOURCE_ROWS, LINE_REF) VALUES (:i, :k, :k, :rows, :ref)")
                     .param("i", importId).param("k", i).param("rows", String.valueOf(4 + i)).param("ref", BID2_LINES.get(i)).update();
         }
-        ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON)
-                .content(bulkBody(BID2, BID2_LINES, "asha.rao")), "asha.rao");
+        approveEveryLineOfBid2();
         ok(post(BID2 + "/submission/actions/approve"), "jordan.lee");
 
         MvcResult file = raw(get(BID2 + "/submission/export"), "jordan.lee");
@@ -349,6 +356,14 @@ class SubmissionApiTest {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Each owner accepts their own lines of the second bid: Asha the R lines, Li Wei the S lines. */
+    private void approveEveryLineOfBid2() throws Exception {
+        ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON)
+                .content(bulkBody(BID2, List.of("R.01", "R.02", "R.03", "R.04"), "asha.rao")), "asha.rao");
+        ok(post(BID2 + "/lines/actions/bulk-approve").contentType(MediaType.APPLICATION_JSON)
+                .content(bulkBody(BID2, List.of("S.01", "S.02"), "li.wei")), "li.wei");
+    }
 
     private String bulkBody(String bid, List<String> refs, String login) throws Exception {
         List<String> items = new ArrayList<>();

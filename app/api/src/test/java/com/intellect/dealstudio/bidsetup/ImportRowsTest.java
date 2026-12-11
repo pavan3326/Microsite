@@ -47,6 +47,34 @@ class ImportRowsTest {
         assertThat(ImportRows.resolveSection("Section b", null, SECTIONS)).isEqualTo("B");
         assertThat(ImportRows.resolveSection("", "A.17", SECTIONS)).isEqualTo("A");
         assertThat(ImportRows.resolveSection("Payments", "A.17", SECTIONS)).isNull();
+        // 10 Dec 2026: letters straight into digits, as many bank sheets number their lines.
+        assertThat(ImportRows.resolveSection("", "A1", SECTIONS)).isEqualTo("A");
+        assertThat(ImportRows.resolveSection("", "b12", SECTIONS)).isEqualTo("B");
+        assertThat(ImportRows.resolveSection("", "Z9", SECTIONS)).isNull();
+    }
+
+    @Test
+    void theBanksSectionHeadingsAreSkippedNotFlagged() {
+        Grid g = SheetReader.csv("Ref,Objective\nA. Client & party records,\nA1,Hold one record\nA2,\nB. Reference data,\nB1,Keep instruments\n".getBytes());
+        List<Row> rows = ImportRows.build(g, new Mapping(1, 0, null, 1, null), SECTIONS);
+        assertThat(rows).extracting(Row::ref).containsExactly("A1", "A2", "B1");
+        // A real line with its requirement missing is still flagged.
+        assertThat(ImportRows.problems(rows).get(rows.get(1).key())).contains("noRequirement");
+        assertThat(ImportRows.isHeading("1. Prospect management")).isTrue();
+        assertThat(ImportRows.isHeading("A1")).isFalse();
+        assertThat(ImportRows.isHeading("A.01")).isFalse();
+    }
+
+    @Test
+    void ourOwnAnswerColumnsAreNeverGuessedAsTheBanks() {
+        // The shape of a returned response sheet: the bank's reference and objective, then our columns.
+        Grid g = SheetReader.csv("Ref,Objective,Response,Notes,SPOC,Internal Fitment,Intellect Modules\nA1,Hold one record,S,x,y,Available,Wealth\n".getBytes());
+        Mapping m = ImportRows.suggest(g, 1);
+        assertThat(m.reference()).isEqualTo(0);
+        assertThat(m.requirement()).isEqualTo(1);
+        assertThat(m.section()).isNull();
+        Grid scope = SheetReader.csv("2.0,Scope of Work,Intellect Response,SPOC\n2.1,Open accounts,We do,L\n".getBytes());
+        assertThat(ImportRows.suggest(scope, 1).requirement()).isEqualTo(1);
     }
 
     @Test

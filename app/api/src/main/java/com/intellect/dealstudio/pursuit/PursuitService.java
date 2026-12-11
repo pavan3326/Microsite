@@ -1,7 +1,5 @@
 package com.intellect.dealstudio.pursuit;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.security.SecureRandom;
 import java.time.Instant;
@@ -15,14 +13,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellect.dealstudio.common.ApiException;
 import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.iam.Caller;
@@ -30,12 +25,17 @@ import com.intellect.dealstudio.workflow.WorkflowGate;
 import com.intellect.dealstudio.workflow.WorkflowStore;
 
 /**
- * Pursuit quick-room and opportunity lifecycle. Document persistence deliberately stays behind WorkflowStore;
- * all returned records are projected for the current caller and mutations append immutable change events.
+ * Pursuit quick-room and opportunity lifecycle. All returned records are projected for the current caller and
+ * mutations append immutable change events.
+ *
+ * <p>9 Dec 2026: rooms, guests, opportunities, handovers, campaigns and the shared id counter moved from the "pursuit"
+ * JSON document to their own tables (V170, behind {@link PursuitDao}). Every change now locks only the record it
+ * changes and checks that record's version, so two sellers working on different records never wait on each other.
+ * WorkflowStore still answers retries (idempotency keys) and records the audit entry and outbox event for each change.
+ * A new room or opportunity is registered for access scoping in DS_WF_RESOURCE when it is created, as before.
  */
 @Service
 public class PursuitService {
-    private static final String DOC = "pursuit";
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final List<String> STAGES = List.of("P0", "P1", "P2", "P3", "P4", "P5");
     private static final Set<String> LOST = Set.of("Deferred", "Customer No-Go", "Deal Lost", "Intellect No-Go", "Qualified Out");
@@ -50,15 +50,15 @@ public class PursuitService {
     private static final Map<String, String> ROLE_TITLES = Map.of("PBE", "Business evaluator", "PIT", "IT and security lead",
             "PSP", "Executive sponsor", "PPR", "Procurement lead");
 
+    private final PursuitDao dao;
     private final WorkflowStore store;
     private final WorkflowGate gate;
-    private final ObjectMapper json;
     private final Clock clock;
 
-    public PursuitService(WorkflowStore store, WorkflowGate gate, ObjectMapper json, Clock clock) {
+    public PursuitService(PursuitDao dao, WorkflowStore store, WorkflowGate gate, Clock clock) {
+        this.dao = dao;
         this.store = store;
         this.gate = gate;
-        this.json = json;
         this.clock = clock;
     }
 
@@ -142,7 +142,7 @@ public class PursuitService {
 
     public List<Map<String, Object>> rooms(Caller c) {
         Set<String> roles = requireAny(c, "DS-STU-01", "DS-STU-02", "DS-STU-03", "DS-SEL-01");
-        return records(db().get("rooms")).stream().filter(r -> visible(c, r)).map(r -> roomView(c, roles, r)).toList();
+        return dao.rooms().stream().filter(r -> visible(c, r)).map(r -> roomView(c, roles, r)).toList();
     }
 
     @Transactional
@@ -160,8 +160,7 @@ public class PursuitService {
             int days = integer(b.get("expiryDays"), "expiryDays", 7, 180);
             String primary = color(b.get("primaryColor"), "primaryColor");
             String accent = color(b.get("accentColor"), "accentColor");
-            Map<String, Object> d = db();
-            int seq = number(d.get("seq"), 100) + 1;
+            int seq = dao.nextSeq(c.login());
             Map<String, Object> brand = brand(account, website);
             String id = "RM-NEW-" + seq;
             String now = clock.instant().toString();
@@ -180,11 +179,9 @@ public class PursuitService {
                             map("id", "G-EXPIRY", "label", "Link expiry set", "detail", "Private access expires automatically after " + days + " days.", "status", "pass")),
                     "versions", List.of(map("versionNumber", 1, "status", "draft", "summary", "Generated from " + tpl.get("name") + " template.",
                             "createdBy", c.displayName(), "createdAt", now)), "guests", new ArrayList<>());
-            List<Map<String, Object>> all = records(d.get("rooms"));
-            all.add(0, room);
-            d.put("seq", seq);
-            d.put("rooms", all);
-            save(c, d, "room.created", "MICROSITE", id, map("templateId", template));
+            dao.insertRoom(room, c.login());
+            dao.register(id, room.get("productLine"), room.get("engagementType"), room.get("ownerName"));
+            store.changed(c, "room.created", "MICROSITE", id, map("templateId", template));
             return roomView(c, roles, room);
         });
     }
@@ -192,22 +189,22 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> resolveGuard(Caller c, String id, String guardId, String match) {
         Set<String> roles = gate.require(c, "DS-STU-02"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if ("published".equals(r.get("status"))) conflict("A published room cannot have draft guard checks changed.");
         Map<String, Object> guard = records(r.get("guards")).stream().filter(g -> guardId.equals(g.get("id"))).findFirst().orElseThrow(() -> notFound("Guard check not found."));
         guard.put("status", "pass"); guard.put("detail", guard.get("detail") + " Verified by " + c.displayName() + ".");
-        bump(r); save(c, d, "room.guard.resolved", "MICROSITE", id, map("guardId", guardId));
+        bump(r); saveRoom(c, r, was, "room.guard.resolved", map("guardId", guardId));
         return roomView(c, roles, r);
     }
 
     @Transactional
     public Map<String, Object> submitRoom(Caller c, String id, String match) {
         Set<String> roles = gate.require(c, "DS-STU-02"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if (!Set.of("draft", "returned").contains(r.get("status"))) conflict("Only a draft or returned microsite can be submitted for approval.");
         if (records(r.get("guards")).stream().anyMatch(g -> !"pass".equals(g.get("status")))) throw new ApiException(ErrorCode.GUARD_OPEN, "Resolve every guard item before submitting for approval.");
         r.put("status", "in_review"); r.remove("reviewNote"); bump(r);
-        save(c, d, "room.submitted", "MICROSITE", id, Map.of());
+        saveRoom(c, r, was, "room.submitted", Map.of());
         return roomView(c, roles, r);
     }
 
@@ -215,7 +212,7 @@ public class PursuitService {
     public Map<String, Object> approveRoom(Caller c, String id, String match) {
         Set<String> roles = gate.require(c, "DS-STU-02");
         if (!roles.contains("FAP")) throw new ApiException(ErrorCode.ROOM_READ_ONLY, "Only a Final Approver can publish a microsite.");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         if (!"in_review".equals(r.get("status"))) conflict("Submit this microsite for approval before publishing.");
         if (records(r.get("guards")).stream().anyMatch(g -> !"pass".equals(g.get("status")))) throw new ApiException(ErrorCode.GUARD_OPEN, "All guard checks must pass before publishing.");
         String slug = text(r.get("accountName")).toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
@@ -223,26 +220,26 @@ public class PursuitService {
         r.put("expiresAt", clock.instant().plus(number(r.get("expiryDays"), 30), ChronoUnit.DAYS).toString());
         r.putIfAbsent("shareUrl", "https://demo.deal-studio.example/rooms/" + slug); r.remove("reviewNote");
         records(r.get("versions")).forEach(v -> { if (number(v.get("versionNumber"), 0) == 1) { v.put("status", "live"); v.put("approvedBy", c.displayName()); v.put("approvedAt", clock.instant().toString()); } else v.put("status", "superseded"); });
-        bump(r); save(c, d, "room.published", "MICROSITE", id, Map.of());
+        bump(r); saveRoom(c, r, was, "room.published", Map.of());
         return roomView(c, roles, r);
     }
 
     @Transactional
     public Map<String, Object> returnRoom(Caller c, String id, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-STU-02"); gate.role(c, "FAP");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         String note = text(b.get("note")).trim();
         if (!"in_review".equals(r.get("status"))) conflict("Only a microsite awaiting approval can be returned.");
         if (note.length() < 4) invalid("Add a short note explaining what needs to change.", "note");
         r.put("status", "returned"); r.put("reviewNote", note); bump(r);
-        save(c, d, "room.returned", "MICROSITE", id, map("note", note));
+        saveRoom(c, r, was, "room.returned", map("note", note));
         return roomView(c, roles, r);
     }
 
     @Transactional
     public Map<String, Object> createVersion(Caller c, String id, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-STU-03"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         String summary = text(b.get("summary")).trim();
         if (!"published".equals(r.get("status"))) conflict("Publish the initial microsite before creating an update.");
         if (records(r.get("versions")).stream().anyMatch(v -> "draft".equals(v.get("status")))) conflict("Finish the current update before creating another.");
@@ -250,14 +247,14 @@ public class PursuitService {
         int next = records(r.get("versions")).stream().mapToInt(v -> number(v.get("versionNumber"), 0)).max().orElse(0) + 1;
         List<Map<String, Object>> versions = records(r.get("versions"));
         versions.add(0, map("versionNumber", next, "status", "draft", "summary", summary, "createdBy", c.displayName(), "createdAt", clock.instant().toString()));
-        r.put("versions", versions); bump(r); save(c, d, "room.version.created", "MICROSITE", id, map("versionNumber", next));
+        r.put("versions", versions); bump(r); saveRoom(c, r, was, "room.version.created", map("versionNumber", next));
         return roomView(c, roles, r);
     }
 
     @Transactional
     public Map<String, Object> approveVersion(Caller c, String id, int target, String match) {
         Set<String> roles = gate.require(c, "DS-STU-03"); gate.role(c, "FAP");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         List<Map<String, Object>> versions = records(r.get("versions"));
         Map<String, Object> selected = versions.stream().filter(v -> number(v.get("versionNumber"), 0) == target).findFirst().orElseThrow(() -> notFound("Version not found."));
         if (!"published".equals(r.get("status")) || !"draft".equals(selected.get("status"))) conflict("Only a pending update to a published microsite can be promoted.");
@@ -266,7 +263,7 @@ public class PursuitService {
             if (number(v.get("versionNumber"), 0) == target) { v.put("status", "live"); v.put("approvedBy", c.displayName()); v.put("approvedAt", clock.instant().toString()); }
             else if ("live".equals(v.get("status"))) v.put("status", "superseded");
         }
-        r.put("versions", versions); bump(r); save(c, d, "room.version.approved", "MICROSITE", id, map("versionNumber", target));
+        r.put("versions", versions); bump(r); saveRoom(c, r, was, "room.version.approved", map("versionNumber", target));
         return roomView(c, roles, r);
     }
 
@@ -274,22 +271,22 @@ public class PursuitService {
     public Map<String, Object> inviteGuest(Caller c, String id, String key, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-SEL-01"); gate.role(c, "SEL");
         return store.idempotent(c, checkedKey(key), "pursuit.invite-guest:" + id, b, () -> {
-            Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r);
+            Map<String, Object> r = lockRoom(id); gate.resource(c, r); long was = version(r);
             String name = required(b, "name", "Enter the guest name.");
             String email = required(b, "email", "Enter a valid email address.");
             if (!EMAIL.matcher(email).matches()) invalid("Enter a valid email address.", "email");
             String role = text(b.get("role"));
             if (!ROLE_TITLES.containsKey(role)) invalid("Choose a client buying-team role.", "role");
             int days = Math.max(7, Math.min(90, number(b.get("expiryDays"), 30)));
-            int seq = number(d.get("seq"), 100) + 1;
+            int seq = dao.nextSeq(c.login());
             String gid = "G-" + seq;
             String base = textOr(r.get("shareUrl"), "https://demo.deal-studio.example/rooms/" + id.toLowerCase());
             List<Map<String, Object>> guests = records(r.get("guests"));
             String inviteQuery = "RM-AH-2027".equals(id) ? "?invite=" + inviteSecret() : "?room=" + id + "&invite=" + inviteSecret();
             guests.add(0, map("id", gid, "name", name, "email", email, "role", role, "roleTitle", ROLE_TITLES.get(role), "status", "active",
                     "inviteUrl", base + inviteQuery, "expiresAt", clock.instant().plus(days, ChronoUnit.DAYS).toString()));
-            r.put("guests", guests); bump(r); d.put("seq", seq);
-            save(c, d, "room.guest.invited", "MICROSITE", id, map("guestId", gid, "role", role));
+            r.put("guests", guests); bump(r);
+            saveRoom(c, r, was, "room.guest.invited", map("guestId", gid, "role", role));
             return roomView(c, roles, r);
         });
     }
@@ -303,26 +300,26 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> guestAction(Caller c, String id, String guestId, String action, String match) {
         Set<String> roles = gate.require(c, "DS-SEL-01"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), r = room(d, id); gate.resource(c, r); gate.version(match, r);
+        Map<String, Object> r = lockRoom(id); gate.resource(c, r); gate.version(match, r); long was = version(r);
         Map<String, Object> g = records(r.get("guests")).stream().filter(x -> guestId.equals(x.get("id"))).findFirst().orElseThrow(() -> notFound("Guest not found."));
         if (!Set.of("expire", "extend", "reissue").contains(action)) invalid("Choose extend, reissue or revoke.", "action");
         if ("expire".equals(action)) { g.put("status", "expired"); g.put("expiresAt", clock.instant().toString()); }
         else {
             g.put("status", "active"); g.put("expiresAt", clock.instant().plus(30, ChronoUnit.DAYS).toString());
             if ("reissue".equals(action)) {
-                int seq = number(d.get("seq"), 100) + 1; d.put("seq", seq);
+                int seq = dao.nextSeq(c.login());
                 String inviteQuery = "RM-AH-2027".equals(id) ? "?invite=" + inviteSecret() : "?room=" + id + "&invite=" + inviteSecret();
                 String url = text(g.get("inviteUrl")).split("\\?", 2)[0] + inviteQuery;
                 g.put("inviteUrl", url);
             }
         }
-        bump(r); save(c, d, "room.guest." + ("expire".equals(action) ? "revoked" : action), "MICROSITE", id, map("guestId", guestId));
+        bump(r); saveRoom(c, r, was, "room.guest." + ("expire".equals(action) ? "revoked" : action), map("guestId", guestId));
         return roomView(c, roles, r);
     }
 
     public List<Map<String, Object>> opportunities(Caller c) {
         Set<String> roles = requireAny(c, "DS-SEL-04", "DS-SEL-05", "DS-SEL-06");
-        return records(db().get("opportunities")).stream().filter(o -> visible(c, o)).map(o -> oppView(c, roles, o)).toList();
+        return dao.opportunities().stream().filter(o -> visible(c, o)).map(o -> oppView(c, roles, o)).toList();
     }
 
     private boolean visible(Caller caller, Map<String, Object> record) {
@@ -345,7 +342,7 @@ public class PursuitService {
             String topic = required(b, "topic", "Enter the opportunity topic.");
             String stage = textOr(b.get("initialStage"), "P0");
             if (!Set.of("P0", "P3").contains(stage)) invalid("Start at P0 or P3.", "initialStage");
-            Map<String, Object> d = db(); int seq = number(d.get("seq"), 100) + 1;
+            int seq = dao.nextSeq(c.login());
             String ref = "OPP-2027-0" + seq;
             Map<String, Object> opp = map("ref", ref, "version", 1, "accountName", account, "contactName", contact, "topic", topic,
                     "leadSource", textOr(b.get("leadSource"), "Direct Outreach"), "businessUnit", textOr(b.get("businessUnit"), "iGCB / Wealth"),
@@ -353,9 +350,9 @@ public class PursuitService {
                     "stage", stage, "outcome", "open", "ownerName", c.displayName(), "updatedAt", clock.instant().toString(),
                     "currency", "GBP", "bidDecision", map("verdict", "pending", "winThemes", "", "competitiveEdge", "", "commercialNotes", "", "agreed", false));
             for (String f : List.of("dealType", "estRevenue", "estCloseDate")) if (b.containsKey(f)) opp.put(f, b.get(f));
-            List<Map<String, Object>> list = records(d.get("opportunities")); list.add(0, opp);
-            d.put("seq", seq); d.put("opportunities", list);
-            save(c, d, "opportunity.created", "OPPORTUNITY", ref, Map.of());
+            dao.insertOpportunity(opp, c.login());
+            dao.register(ref, opp.get("productLine"), opp.get("engagementType"), opp.get("ownerName"));
+            store.changed(c, "opportunity.created", "OPPORTUNITY", ref, Map.of());
             return oppView(c, roles, opp);
         });
     }
@@ -363,7 +360,7 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> updateOpportunity(Caller c, String ref, String match, Map<String, Object> patch) {
         Set<String> roles = gate.require(c, "DS-SEL-04"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), o = opportunity(d, ref); gate.resource(c, resourceRecord(o)); gate.version(match, o);
+        Map<String, Object> o = lockOpportunity(ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); long was = version(o);
         if (!"open".equals(o.get("outcome"))) throw new ApiException(ErrorCode.OPP_CLOSED, "Closed opportunities cannot be edited.");
         for (String field : patch.keySet()) {
             if (!EDITABLE.contains(field)) throw new ApiException(ErrorCode.FIELD_READ_ONLY, "Use the dedicated action to change this field.", field);
@@ -379,27 +376,27 @@ public class PursuitService {
             o.put("dwpScore", Math.round((total / 160.0) * 100));
         }
         patch.forEach(o::put); bump(o);
-        save(c, d, "opportunity.updated", "OPPORTUNITY", ref, map("fields", List.copyOf(patch.keySet())));
+        saveOpportunity(c, o, was, "opportunity.updated", map("fields", List.copyOf(patch.keySet())));
         return oppView(c, roles, o);
     }
 
     @Transactional
     public Map<String, Object> advance(Caller c, String ref, String match) {
         Set<String> roles = gate.require(c, "DS-SEL-04"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), o = opportunity(d, ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); requireOpen(o);
+        Map<String, Object> o = lockOpportunity(ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); long was = version(o); requireOpen(o);
         int idx = STAGES.indexOf(o.get("stage"));
         if (idx >= STAGES.size() - 1) conflict("Opportunity is already at P5 closure.");
         List<String> missing = missing(o);
         if (!missing.isEmpty()) throw new ApiException(ErrorCode.VAL_REQ, "Complete mandatory " + o.get("stage") + " fields before advancing: " + String.join(", ", missing) + ".", missing.get(0));
         o.put("stage", STAGES.get(idx + 1)); bump(o);
-        save(c, d, "opportunity.stage.advanced", "OPPORTUNITY", ref, map("stage", o.get("stage")));
+        saveOpportunity(c, o, was, "opportunity.stage.advanced", map("stage", o.get("stage")));
         return oppView(c, roles, o);
     }
 
     @Transactional
     public Map<String, Object> bidDecision(Caller c, String ref, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-SEL-05");
-        Map<String, Object> d = db(), o = opportunity(d, ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); requireOpen(o);
+        Map<String, Object> o = lockOpportunity(ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); long was = version(o); requireOpen(o);
         String mode = text(b.get("mode"));
         if (!Set.of("recommend", "agree").contains(mode)) invalid("Choose whether to recommend or confirm the decision.", "mode");
         Map<String, Object> bid = object(o.get("bidDecision"));
@@ -421,14 +418,14 @@ public class PursuitService {
             bid.remove("agreedBy"); bid.remove("agreedAt"); bid.put("agreed", false);
         }
         o.put("bidDecision", bid); bump(o);
-        save(c, d, "opportunity.bid-decision." + mode, "OPPORTUNITY", ref, map("verdict", bid.get("verdict")));
+        saveOpportunity(c, o, was, "opportunity.bid-decision." + mode, map("verdict", bid.get("verdict")));
         return oppView(c, roles, o);
     }
 
     @Transactional
     public Map<String, Object> close(Caller c, String ref, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-SEL-06"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), o = opportunity(d, ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); requireOpen(o);
+        Map<String, Object> o = lockOpportunity(ref); gate.resource(c, resourceRecord(o)); gate.version(match, o); long was = version(o); requireOpen(o);
         String outcome = text(b.get("outcome"));
         if (!Set.of("won", "lost").contains(outcome)) invalid("Choose Won or Lost.", "outcome");
         String date = required(b, "actualCloseDate", "Enter the actual close date.");
@@ -441,21 +438,20 @@ public class PursuitService {
                 "actualRevenue", revenue, "lostReason", "lost".equals(outcome) ? b.get("lostReason") : null,
                 "competitor", textOr(b.get("competitor"), text(o.get("competitor"))), "summary", summary,
                 "closedBy", c.displayName(), "closedAt", clock.instant().toString())); bump(o);
-        save(c, d, "opportunity.closed", "OPPORTUNITY", ref, map("outcome", outcome, "actualRevenue", revenue));
+        saveOpportunity(c, o, was, "opportunity.closed", map("outcome", outcome, "actualRevenue", revenue));
         return oppView(c, roles, o);
     }
 
     // --------------------------------------------------------------------- Delivery Handover (DS-SEL-08)
     public List<Map<String, Object>> handovers(Caller c) {
         Set<String> roles = requireAny(c, "DS-SEL-08");
-        Map<String, Object> d = db();
-        Map<String, Object> saved = object(d.get("handovers"));
+        Map<String, Map<String, Object>> saved = dao.handovers();
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> o : records(d.get("opportunities"))) {
+        for (Map<String, Object> o : dao.opportunities()) {
             if (!visible(c, o)) continue;
             if (!"won".equals(o.get("outcome")) && !"P4".equals(o.get("stage")) && !"P3".equals(o.get("stage"))) continue;
             String ref = text(o.get("ref"));
-            Map<String, Object> existing = saved.containsKey(ref) ? new LinkedHashMap<>(object(saved.get(ref))) : defaultHandover(o);
+            Map<String, Object> existing = saved.containsKey(ref) ? new LinkedHashMap<>(saved.get(ref)) : defaultHandover(o);
             existing.put("access", map("edit", roles.contains("SEL") && !"baselined".equals(existing.get("status")),
                     "baseline", roles.contains("SEL") && !"baselined".equals(existing.get("status")),
                     "viewCommercial", roles.contains("COM") || roles.contains("SEL")));
@@ -467,11 +463,11 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> updateHandover(Caller c, String oppRef, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-SEL-08"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), o = opportunity(d, oppRef);
+        Map<String, Object> o = lockOpportunity(oppRef);
         gate.resource(c, resourceRecord(o));
-        Map<String, Object> saved = new LinkedHashMap<>(object(d.get("handovers")));
-        Map<String, Object> h = saved.containsKey(oppRef) ? new LinkedHashMap<>(object(saved.get(oppRef))) : defaultHandover(o);
+        Map<String, Object> h = dao.handover(oppRef).map(found -> (Map<String, Object>) new LinkedHashMap<>(found)).orElseGet(() -> defaultHandover(o));
         gate.version(match, h);
+        long was = version(h);
         if ("baselined".equals(h.get("status"))) conflict("A baselined handover cannot be edited.");
         if (b.containsKey("deliveryLead")) h.put("deliveryLead", text(b.get("deliveryLead")).trim());
         if (b.containsKey("kickoffDate")) h.put("kickoffDate", text(b.get("kickoffDate")).trim());
@@ -486,9 +482,7 @@ public class PursuitService {
         }
         h.put("version", number(h.get("version"), 1) + 1);
         h.put("updatedAt", clock.instant().toString());
-        saved.put(oppRef, h);
-        d.put("handovers", saved);
-        save(c, d, "handover.updated", "HANDOVER", oppRef, Map.of());
+        saveHandover(c, h, was, "handover.updated", Map.of());
         Map<String, Object> out = new LinkedHashMap<>(h);
         out.put("access", map("edit", roles.contains("SEL"), "baseline", roles.contains("SEL"), "viewCommercial", true));
         return out;
@@ -497,11 +491,11 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> baselineHandover(Caller c, String oppRef, String match) {
         Set<String> roles = gate.require(c, "DS-SEL-08"); gate.role(c, "SEL");
-        Map<String, Object> d = db(), o = opportunity(d, oppRef);
+        Map<String, Object> o = lockOpportunity(oppRef);
         gate.resource(c, resourceRecord(o));
-        Map<String, Object> saved = new LinkedHashMap<>(object(d.get("handovers")));
-        Map<String, Object> h = saved.containsKey(oppRef) ? new LinkedHashMap<>(object(saved.get(oppRef))) : defaultHandover(o);
+        Map<String, Object> h = dao.handover(oppRef).map(found -> (Map<String, Object>) new LinkedHashMap<>(found)).orElseGet(() -> defaultHandover(o));
         gate.version(match, h);
+        long was = version(h);
         if ("baselined".equals(h.get("status"))) conflict("This handover is already baselined.");
         if (text(h.get("deliveryLead")).isBlank()) invalid("Assign a delivery lead before baselining.", "deliveryLead");
         boolean incomplete = records(h.get("checklist")).stream().anyMatch(item -> !Boolean.TRUE.equals(item.get("done")));
@@ -511,9 +505,7 @@ public class PursuitService {
         h.put("baselinedAt", clock.instant().toString());
         h.put("version", number(h.get("version"), 1) + 1);
         h.put("updatedAt", clock.instant().toString());
-        saved.put(oppRef, h);
-        d.put("handovers", saved);
-        save(c, d, "handover.baselined", "HANDOVER", oppRef, map("deliveryLead", h.get("deliveryLead")));
+        saveHandover(c, h, was, "handover.baselined", map("deliveryLead", h.get("deliveryLead")));
         Map<String, Object> out = new LinkedHashMap<>(h);
         out.put("access", map("edit", false, "baseline", false, "viewCommercial", roles.contains("COM") || roles.contains("SEL")));
         return out;
@@ -538,9 +530,7 @@ public class PursuitService {
     // --------------------------------------------------------------------- Campaign & Event Rooms (DS-STU-04)
     public List<Map<String, Object>> campaigns(Caller c) {
         Set<String> roles = requireAny(c, "DS-STU-04");
-        Map<String, Object> d = db();
-        List<Map<String, Object>> list = ensureCampaigns(d);
-        return list.stream().map(row -> campaignView(row, roles)).toList();
+        return dao.campaigns().stream().map(row -> campaignView(row, roles)).toList();
     }
 
     @Transactional
@@ -551,8 +541,7 @@ public class PursuitService {
             String eventName = required(b, "eventName", "Enter the event or programme name.");
             String productLine = textOr(b.get("productLine"), "iGCB / Wealth");
             int days = integer(b.get("expiryDays"), "expiryDays", 7, 180);
-            Map<String, Object> d = db();
-            int seq = number(d.get("seq"), 100) + 1;
+            int seq = dao.nextSeq(c.login());
             String id = "CMP-2027-" + seq;
             String slug = title.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
             Map<String, Object> campaign = map("id", id, "version", 1, "title", title, "eventName", eventName,
@@ -561,11 +550,8 @@ public class PursuitService {
                     "expiresAt", clock.instant().plus(days, ChronoUnit.DAYS).toString(),
                     "createdBy", c.displayName(), "updatedAt", clock.instant().toString(),
                     "invites", new ArrayList<>(), "leads", new ArrayList<>());
-            List<Map<String, Object>> list = new ArrayList<>(ensureCampaigns(d));
-            list.add(0, campaign);
-            d.put("seq", seq);
-            d.put("campaigns", list);
-            save(c, d, "campaign.created", "CAMPAIGN_ROOM", id, map("eventName", eventName));
+            dao.insertCampaign(campaign, c.login());
+            store.changed(c, "campaign.created", "CAMPAIGN_ROOM", id, map("eventName", eventName));
             return campaignView(campaign, roles);
         });
     }
@@ -573,11 +559,9 @@ public class PursuitService {
     @Transactional
     public Map<String, Object> inviteCampaign(Caller c, String campaignId, String match, Map<String, Object> b) {
         Set<String> roles = gate.require(c, "DS-STU-04"); gate.role(c, "MKT");
-        Map<String, Object> d = db();
-        List<Map<String, Object>> list = new ArrayList<>(ensureCampaigns(d));
-        Map<String, Object> campaign = list.stream().filter(x -> campaignId.equals(x.get("id"))).findFirst()
-                .orElseThrow(() -> notFound("Campaign room not found."));
+        Map<String, Object> campaign = dao.campaign(campaignId, true).orElseThrow(() -> notFound("Campaign room not found."));
         gate.version(match, campaign);
+        long was = version(campaign);
         List<String> rawEmails = b.get("emails") instanceof List<?> items
                 ? items.stream().map(PursuitService::text).map(String::trim).filter(s -> !s.isBlank()).toList()
                 : List.of();
@@ -599,26 +583,9 @@ public class PursuitService {
         campaign.put("leads", leads);
         campaign.put("version", number(campaign.get("version"), 1) + 1);
         campaign.put("updatedAt", now);
-        d.put("campaigns", list);
-        save(c, d, "campaign.bulk_invited", "CAMPAIGN_ROOM", campaignId, map("count", rawEmails.size()));
+        if (!dao.updateCampaign(campaign, was, c.login())) throw stale();
+        store.changed(c, "campaign.bulk_invited", "CAMPAIGN_ROOM", campaignId, map("count", rawEmails.size()));
         return campaignView(campaign, roles);
-    }
-
-    private List<Map<String, Object>> ensureCampaigns(Map<String, Object> d) {
-        if (d.containsKey("campaigns")) return records(d.get("campaigns"));
-        List<Map<String, Object>> seeded = new ArrayList<>(List.of(
-                map("id", "CMP-2027-01", "version", 1, "title", "UK Private Banking Leaders Forum",
-                        "eventName", "London Wealth Summit 2027", "productLine", "iGCB / Wealth", "status", "live",
-                        "shareUrl", "https://demo.deal-studio.example/campaigns/uk-wealth-summit-2027",
-                        "expiresAt", "2027-03-31T23:59:59Z", "createdBy", "Paolo Ricci", "updatedAt", "2027-01-10T10:00:00Z",
-                        "invites", List.of(
-                                map("email", "h.cole@ashcombehale.example", "status", "visited", "invitedAt", "2027-01-05T09:00:00Z"),
-                                map("email", "m.grant@albionprivate.example", "status", "invited", "invitedAt", "2027-01-06T11:30:00Z")),
-                        "leads", List.of(
-                                map("id", "CL-1", "accountName", "Albion Private Bank", "email", "m.grant@albionprivate.example",
-                                        "campaignTitle", "UK Private Banking Leaders Forum", "status", "qualified", "capturedAt", "2027-01-08T14:20:00Z")))));
-        d.put("campaigns", seeded);
-        return seeded;
     }
 
     private static Map<String, Object> campaignView(Map<String, Object> row, Set<String> roles) {
@@ -671,29 +638,37 @@ public class PursuitService {
         return out;
     }
 
-    private Map<String, Object> db() {
-        return store.read(DOC, this::initial);
+    private Map<String, Object> lockRoom(String id) {
+        return dao.room(id, true).orElseThrow(() -> notFound("Microsite not found."));
     }
 
-    private Map<String, Object> initial() {
-        try (InputStream in = new ClassPathResource("workflow-pursuit.json").getInputStream()) {
-            return json.readValue(in, new TypeReference<Map<String, Object>>() {});
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load pursuit seed document.", e);
-        }
+    private Map<String, Object> lockOpportunity(String ref) {
+        return dao.opportunity(ref, true).orElseThrow(() -> notFound("Opportunity not found."));
     }
 
-    private void save(Caller c, Map<String, Object> d, String action, String type, String id, Map<String, ?> detail) {
-        store.save(DOC, d);
-        store.changed(c, action, type, id, detail);
+    private void saveRoom(Caller c, Map<String, Object> r, long was, String action, Map<String, ?> detail) {
+        if (!dao.updateRoom(r, was, c.login())) throw stale();
+        store.changed(c, action, "MICROSITE", text(r.get("id")), detail);
     }
 
-    private static Map<String, Object> room(Map<String, Object> d, String id) {
-        return records(d.get("rooms")).stream().filter(r -> id.equals(r.get("id"))).findFirst().orElseThrow(() -> notFound("Microsite not found."));
+    private void saveOpportunity(Caller c, Map<String, Object> o, long was, String action, Map<String, ?> detail) {
+        if (!dao.updateOpportunity(o, was, c.login())) throw stale();
+        store.changed(c, action, "OPPORTUNITY", text(o.get("ref")), detail);
     }
 
-    private static Map<String, Object> opportunity(Map<String, Object> d, String ref) {
-        return records(d.get("opportunities")).stream().filter(r -> ref.equals(r.get("ref"))).findFirst().orElseThrow(() -> notFound("Opportunity not found."));
+    private void saveHandover(Caller c, Map<String, Object> h, long was, String action, Map<String, ?> detail) {
+        if (!dao.saveHandover(h, was, c.login())) throw stale();
+        store.changed(c, action, "HANDOVER", text(h.get("opportunityRef")), detail);
+    }
+
+    /** The record's version as loaded; the row lock taken on load keeps it until we save. */
+    private static long version(Map<String, Object> record) {
+        return number(record.get("version"), 1);
+    }
+
+    /** The same refusal gate.version gives, for the (locked, so unlikely) case where the row moved on anyway. */
+    private static ApiException stale() {
+        return new ApiException(ErrorCode.VERSION_STALE, "Refresh this record before saving.", "version");
     }
 
     private Set<String> requireAny(Caller c, String... screens) {

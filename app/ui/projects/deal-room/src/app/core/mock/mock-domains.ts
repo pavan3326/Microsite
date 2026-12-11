@@ -7,7 +7,7 @@ import type { MockDomain } from '@wc/api/lib/mock/mock-engine';
 export const DR_MOCK_DOMAINS: readonly MockDomain[] = [
   { name: 'session', prefixes: ['/session'] },
   { name: 'reference-data', prefixes: ['/reference-data', '/ui-text'] },
-  { name: 'room', prefixes: ['/rooms'] },
+  { name: 'room', prefixes: ['/rooms', '/guest-session'] },
 ];
 
 export const DR_MOCK_ALIASES: Readonly<Record<string, readonly string[]>> = {};

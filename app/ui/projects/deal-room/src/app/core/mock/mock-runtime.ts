@@ -1,9 +1,10 @@
 import type { MockRuntime } from '@wc/api/lib/mock/mock-engine';
-import { noContent, ok, validation } from '@wc/api/lib/mock/mock-helpers';
+import { noContent, ok, problem, validation } from '@wc/api/lib/mock/mock-helpers';
 import { MockHandler, MockRequest } from '@wc/api/lib/mock/mock-types';
 import { referenceDataMockHandlersFor } from '@wc/api/lib/domains/reference-data/reference-data.mock';
 import { GENERATED_REFERENCE_LISTS } from '@wc/api/lib/domains/reference-data/reference-data.seed.generated';
-import { roomMockHandlersFor } from '@wc/api/lib/domains/room/room.mock';
+import { roomGuestOfToken, roomMockHandlersFor } from '@wc/api/lib/domains/room/room.mock';
+import type { MockStore } from '@wc/api/lib/mock/mock-store';
 import { DR_SCREENS } from '../../policy/policy.generated';
 import { decodeDemoToken } from '../auth/demo-token';
 import { GUEST_ROLES } from '../guest-copy';
@@ -27,14 +28,50 @@ const ROOM_ACCESS = {
     return { name: g.name, persona: g.persona, roleTitle: GUEST_ROLES[g.persona]?.title ?? g.jobTitle, roomId: g.roomId };
   },
   screenMode: (screenId: string, persona: string) => DR_SCREENS.find((s) => s.screenId === screenId)?.personas[persona]?.mode ?? null,
+  screens: (persona: string) => DR_SCREENS.filter((s) => persona in s.personas).map((s) => ({ screenId: s.screenId, mode: s.personas[persona].mode })),
 };
 
 /**
+ * The house session for a guest who opened the room by link (a token the room stand-in issued): their seat, as a demo
+ * guest of the same role and name would read it, or the seat's own name for a guest the demo directory does not know.
+ */
+function sessionOf(req: MockRequest, store: MockStore) {
+  const auth = req.headers.get('Authorization');
+  const seat = roomGuestOfToken(store, auth);
+  if (!seat) {
+    // A room token that no longer resolves (signed out, removed, reissued) is refused, as the service does; it never
+    // falls back to the default demo guest.
+    if (auth?.replace(/^Bearer\s+/i, '').startsWith('room.')) return null;
+    return demoSession(userOf(req).userId);
+  }
+  const known = DR_GUESTS.find((g) => g.name === seat.name && g.persona === seat.persona);
+  if (known) return demoSession(known.id);
+  // A guest the demo directory does not know: the seat's own name and its role's title, the role's pages.
+  const base = demoSession(DR_GUESTS.find((g) => g.persona === seat.persona)?.id);
+  const parts = seat.name.split(' ');
+  const title = GUEST_ROLES[seat.persona]?.title ?? base.user.jobTitle;
+  return {
+    ...base,
+    user: { ...base.user, id: `guest:${seat.id}`, name: seat.name, firstName: parts[0], initials: parts.map((w) => w[0]).join('').slice(0, 2), jobTitle: title },
+    roles: [title],
+    activeRole: title,
+  };
+}
+
+/**
  * The deal room's in-browser mock: the session (3 operations), reference data with UI-text overrides (5) and the room
- * (10, `contracts/deal-room.yaml`).
+ * (`contracts/deal-room.yaml`: the ten room operations and the guest sign-in).
  */
 export const APP_MOCK_HANDLERS: readonly MockHandler[] = [
-  { method: 'GET', path: `${API}/session`, operationId: 'getSession', handle: (req) => ok(demoSession(userOf(req).userId)) },
+  {
+    method: 'GET',
+    path: `${API}/session`,
+    operationId: 'getSession',
+    handle: (req, ctx) => {
+      const s = sessionOf(req, ctx.store);
+      return s ? ok(s) : problem(401, 'Unauthorized', 'Your session has ended. Open the room again from your latest email.', [{ field: '', code: 'AUTH-INVALID', message: 'Your session has ended. Open the room again from your latest email.' }]); // i18n-ok: server-composed text
+    },
+  },
   { method: 'POST', path: `${API}/session/actions/sign-out`, operationId: 'signOut', handle: () => noContent() },
   {
     method: 'POST',

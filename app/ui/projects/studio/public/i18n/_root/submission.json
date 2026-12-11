@@ -105,7 +105,12 @@
       "decision": {
         "approve": "Approved",
         "return": "Returned"
-      }
+      },
+      "checksCount": "Checks: {{passed}} of {{total}} pass.",
+      "seeChecks": "See the checks",
+      "blocked": "Every check must pass before you can sign off.",
+      "open": "Open",
+      "close": "Close"
     },
     "bank": {
       "loadError": "We could not load the bank's view just now",

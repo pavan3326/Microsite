@@ -1,0 +1,134 @@
+{
+  "roomAccess": {
+    "description": "{{bank}}. {{title}}.",
+    "intro": {
+      "guests": "Who from the bank can open the room, and until when. Each person sees the pages for their role.",
+      "questions": "Questions the prospect's team asked in the room. They see your answer as soon as you send it.",
+      "plan": "The plan you agreed with the bank. You tick our steps; the bank ticks theirs."
+    },
+    "tabsLabel": "Room sections",
+    "tab": {
+      "guests": "Prospect team",
+      "questions": "Questions",
+      "plan": "Plan"
+    },
+    "room": "Room",
+    "noRooms": {
+      "heading": "No deal rooms yet",
+      "body": "A room appears here once you are on its deal team."
+    },
+    "loadError": "We could not load this room.",
+    "retry": "Try again",
+    "stale": "Someone changed this a moment ago. We have loaded the latest.",
+    "failed": "That did not work.",
+    "readOnly": "You can read this page. Changes are made by the sales lead on the deal team.",
+    "guests": {
+      "invite": "Invite someone",
+      "noun": "people",
+      "nounOne": "person",
+      "caption": "Prospect team",
+      "col": {
+        "person": "Person",
+        "role": "Role",
+        "link": "Link",
+        "seen": "Last in the room"
+      },
+      "emptyHeading": "Nobody is invited yet",
+      "emptyBody": "Invite the people evaluating with the bank. Each gets a personal link.",
+      "status": {
+        "active": "Active",
+        "invited": "Invited",
+        "expired": "Ended",
+        "removed": "Removed"
+      },
+      "endingSoon": "Ending soon",
+      "until": "Until {{date}}",
+      "ended": "Ended {{date}}",
+      "neverSeen": "Not yet",
+      "attention": "{{count}} links need a look: ending soon or ended.",
+      "attentionOne": "1 link needs a look: ending soon or ended.",
+      "action": {
+        "extend": "Extend link",
+        "reissue": "Send a new link",
+        "expire": "End link now",
+        "remove": "Remove from room"
+      },
+      "extendTitle": "Extend {{name}}'s link",
+      "reissueTitle": "Send {{name}} a new link",
+      "extendBody": "The link keeps working until the new date. Nothing is sent.",
+      "reissueBody": "Their old link stops working. You get a new one to send them.",
+      "days": "How long",
+      "daysOption": "{{days}} days",
+      "newDate": "Works until {{date}}",
+      "extendDo": "Extend link",
+      "reissueDo": "Make new link",
+      "expireTitle": "End {{name}}'s link now?",
+      "expireBody": "They are signed out at once. You can extend the link later.",
+      "expireDo": "End link",
+      "removeTitle": "Remove {{name}} from the room?",
+      "removeBody": "Their link and sign-in stop at once. To bring them back, invite them again.",
+      "removeDo": "Remove",
+      "extended": "Link extended to {{date}}.",
+      "expired": "Link ended.",
+      "removed": "{{name}} was removed from the room."
+    },
+    "invite": {
+      "title": "Invite someone to the room",
+      "name": "Name",
+      "email": "Work email",
+      "role": "Role on the prospect team",
+      "roleHint": "Their role decides the pages they see.",
+      "days": "Link works for",
+      "next": "Preview email",
+      "back": "Back",
+      "send": "Send invitation",
+      "previewTitle": "The email they get",
+      "to": "To",
+      "subject": "Subject",
+      "fill": "Fill in name, email and role.",
+      "linkNote": "The email carries their personal link. You see the link once, after you send."
+    },
+    "link": {
+      "title": "Link for {{name}}",
+      "body": "This link opens the room as {{name}}. Send it to them only. We show it once.",
+      "label": "Personal link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "until": "Works until {{date}}.",
+      "done": "Done"
+    },
+    "questions": {
+      "waiting": "Waiting for you",
+      "answered": "Answered",
+      "asked": "{{name}}, {{role}}, {{date}}",
+      "topic": {
+        "product": "Product",
+        "technical": "Technical",
+        "commercial": "Commercial",
+        "plan": "Plan"
+      },
+      "answerLabel": "Your answer",
+      "answerHint": "The prospect's team sees it in the room as soon as you send it.",
+      "send": "Send answer",
+      "fill": "Write your answer first.",
+      "sent": "Answer sent.",
+      "by": "{{name}}, {{role}}, {{date}}",
+      "emptyHeading": "No questions yet",
+      "emptyBody": "When someone in the room asks, the question shows here.",
+      "noneWaiting": "Every question has an answer."
+    },
+    "plan": {
+      "ours": "Our step",
+      "bank": "Bank step",
+      "done": "Done",
+      "doneBy": "Done by {{name}}, {{date}}",
+      "due": "Due {{date}}",
+      "overdue": "Overdue",
+      "markDone": "Mark done",
+      "reopen": "Reopen",
+      "ticked": "Step marked done.",
+      "reopened": "Step reopened.",
+      "bankTicks": "The bank ticks this one."
+    }
+  }
+}

@@ -25,6 +25,8 @@ import { BID_SEEDS, BidSeed, bidLines, bidMeta, saveBidLines, setBidMeta, type L
 import type { BidRecord, PersonRef, ScaleRecord } from '../bid/bid.records';
 import { BID_DEMO } from '../bid/bid.seed';
 import * as R from './import-rules';
+import { matchLine, matchPool } from './library-match';
+import { BID_SEED_IMPORTS } from '../bid/bid-complete.seed.generated';
 import { FileKind, Grid, MAX_BYTES, MAX_ROWS, SheetError, gridWidth, kindOf, readSheet } from './sheet-reader';
 
 // ------------------------------------------------------------------ the service's constants
@@ -232,7 +234,9 @@ const ORIGINAL_SEEDS: readonly BidSeed[] = [...BID_SEEDS];
 
 const storedBids = (store: MockStore) => store.getDoc<Record<string, SetupBid>>(BIDS, () => ({}));
 const scales = (store: MockStore) => store.getDoc<ScaleRec[]>(SCALES, () => LIBRARY.map((s) => ({ ...s, codes: s.codes.map((c) => ({ ...c })), fits: { ...s.fits } })));
-const imports = (store: MockStore) => store.getDoc<ImportRec[]>(IMPORTS, () => []);
+/** Each demo bid starts with its committed RFP import (demo migration V160), so set-up and the import page say the RFP is in. */
+const imports = (store: MockStore) =>
+  store.getDoc<ImportRec[]>(IMPORTS, () => BID_SEED_IMPORTS.map((i) => JSON.parse(JSON.stringify(i)) as ImportRec));
 
 /** What set-up knows of a demo bid it has not changed: the service's demo migrations V100, V112 and V121. */
 function defaultSetup(seed: BidSeed): SetupBid {
@@ -635,6 +639,8 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
       'moneyRule', fa['moneyRulePerCode'] ? r.moneyRule.toLowerCase() : null));
     const m = map('bidRef', o.b.record.ref, 'name', s.name, 'own', s.scopeType === 'BID', 'codes', codes, 'access', { ...fa }, 'version', s.version);
     if (fa['bankCodeForEachOfOurFits']) m['fits'] = FITS.map(([f, l]) => map('fit', l, 'code', s.fits[f]));
+    // 10 Dec 2026: the bid's blended day rate, as the service shows it.
+    if (fa['dayRate']) m['dayRate'] = o.b.record.dayRate ? map('amount', Number(o.b.record.dayRate), 'currency', o.b.record.currency) : null;
     return m;
   };
 
@@ -929,12 +935,13 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     const o = open(req, store, SCREEN_SCALE);
     const body = bodyOf(req);
     requireChange(store, o, 'BID_READ');
-    const unknown = Object.keys(body).filter((k) => !['fits', 'moneyRules', 'version'].includes(k)).sort(cmp);
+    const unknown = Object.keys(body).filter((k) => !['fits', 'moneyRules', 'dayRate', 'version'].includes(k)).sort(cmp);
     if (unknown.length) throw new Refusal('VAL-UNKNOWN', `${unknown[0]} cannot be changed here.`, unknown[0]);
     const keys: string[] = [];
     if ('fits' in body) keys.push('bankCodeForEachOfOurFits');
     if ('moneyRules' in body) keys.push('moneyRulePerCode');
-    if (!keys.length) throw new Refusal('VAL-REQ', 'Send the fit mapping or the money rules to change.', 'fits');
+    if ('dayRate' in body) keys.push('dayRate');
+    if (!keys.length) throw new Refusal('VAL-REQ', 'Send the fit mapping, the money rules or the day rate to change.', 'fits');
     requireEdit(fields(SCREEN_SCALE, 'scale', o.roles), keys);
     let all = scales(store);
     let s = all.find((x) => x.id === o.b.scaleId)!;
@@ -965,7 +972,32 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
         rulesIn[code] = rule;
       }
     }
+    let rateIn: { amount: number; currency: string } | null = null;
+    if ('dayRate' in body) {
+      const dm = body['dayRate'];
+      if (!isMap(dm)) throw new Refusal('VAL-FMT', 'Send the day rate as an amount and a currency.', 'dayRate');
+      const raw = dm['amount'];
+      if (raw === null || raw === undefined || String(raw).trim() === '') throw new Refusal('VAL-REQ', 'Enter the day rate.', 'dayRate.amount');
+      const amount = Number(raw);
+      if (!Number.isFinite(amount)) throw new Refusal('VAL-FMT', 'Enter the day rate as a number.', 'dayRate.amount');
+      if (amount <= 0 || amount >= 1_000_000 || Math.round(amount * 100) !== amount * 100) {
+        throw new Refusal('VAL-RANGE', 'A day rate is more than 0 and under 1,000,000, with at most two decimals.', 'dayRate.amount');
+      }
+      const currency = (text(dm['currency']) ?? '').toUpperCase();
+      if (!/^[A-Z]{3}$/.test(currency)) throw new Refusal('VAL-FMT', 'Give the currency as its three-letter code, such as USD.', 'dayRate.currency');
+      rateIn = { amount, currency };
+    }
     let b = o.b;
+    if (rateIn) {
+      b = { ...b, record: { ...b.record, dayRate: String(rateIn.amount), currency: rateIn.currency } };
+      saveSetup(store, b);
+    }
+    const scaleChanges = Object.keys(fitsIn).length > 0 || Object.keys(rulesIn).length > 0;
+    if (!scaleChanges && s.scopeType !== 'BID') {
+      // a day rate alone never copies the library scale
+      syncBidSeeds(store);
+      return withEtag(scaleView(open(req, store, SCREEN_SCALE), s));
+    }
     if (s.scopeType !== 'BID') {
       const copy: ScaleRec = { ...s, id: Math.max(...all.map((x) => x.id)) + 1, code: `BID:${b.record.ref}`, scopeType: 'BID', version: 1, codes: s.codes.map((c) => ({ ...c })), fits: { ...s.fits } };
       all = [...all, copy];
@@ -1004,7 +1036,7 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
       const kind = kindOf(name, bytes);
       return readSheet(kind, bytes).then((g) => {
         const list = imports(store).map((i) => (i.bidRef === o.b.record.ref && (i.status === 'UPLOADED' || i.status === 'MAPPED') ? { ...i, status: 'REPLACED' as const, version: i.version + 1 } : i));
-        const id = (store.getDoc<number>('bidsetup.importSeq', () => 0)) + 1;
+        const id = (store.getDoc<number>('bidsetup.importSeq', () => BID_SEED_IMPORTS.length)) + 1;
         store.setDoc('bidsetup.importSeq', id);
         const rec: ImportRec = {
           id, bidRef: o.b.record.ref, fileName: name, fileKind: kind, fileSize: bytes.length, grid: g, headerRow: R.detectHeader(g),
@@ -1111,7 +1143,8 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     const idx = rows.findIndex((r) => r.key === rowId);
     if (idx < 0) throw new Refusal('NOT-FOUND', `There is no line ${req.params['rowId']} in this import.`);
     const raw = bodyOf(req)['parts'];
-    if (!Array.isArray(raw) || raw.length < 2) throw new Refusal('VAL-REQ', 'Split a line into two or more parts.', 'parts');
+    // 10 Dec 2026: one part changes the line's reference only (same as RfpImportService.split).
+    if (!Array.isArray(raw) || raw.length < 1) throw new Refusal('VAL-REQ', 'Give the line at least one part.', 'parts');
     if (raw.length > MAX_PARTS) throw new Refusal('VAL-RANGE', 'A line can be split into up to 10 parts.', 'parts');
     const r = rows[idx];
     const refs: (string | null)[] = [], texts: string[] = [];
@@ -1165,13 +1198,19 @@ export function bidSetupMockHandlersFor(apiBasePath: string, access: BidSetupMoc
     }
     const owners = Object.fromEntries(b.record.sections.map((x) => [x.code, x.owner]));
     const since = iso(now().getTime());
-    const lines: Line[] = rows.map((r) => ({
-      ref: r.ref!, sectionCode: r.sectionCode!, priority: r.priority, requirement: r.requirement!, answer: null, fit: null, band: 'NONE', origin: 'NONE',
-      status: 'DRAFTED', owner: owners[r.sectionCode!] ?? null, waitingFor: null, sinceDays: 0, since, source: null, approvedText: null, changedWhy: null,
+    // Each new line is matched to the approved answer library, so it arrives with a band (library-match.ts).
+    const pool = matchPool(store, b.bu, b.record.productLine, b.region);
+    const lines: Line[] = rows.map((r) => {
+      const m = matchLine(r.requirement!, pool, b.record.release, BID_DEMO.businessDate);
+      return {
+      ref: r.ref!, sectionCode: r.sectionCode!, priority: r.priority, requirement: r.requirement!, answer: m?.answer ?? null, fit: m?.fit ?? null,
+      band: m?.band ?? 'NONE', origin: m ? 'LIBRARY' : 'NONE',
+      status: 'DRAFTED' as const, owner: owners[r.sectionCode!] ?? null, waitingFor: null, sinceDays: 0, since, source: m?.source ?? null, approvedText: null, changedWhy: null,
       nameFound: null, costDays: null, costNote: null, partnerCost: null, partnerCostPer: null, partnerCostNote: null, promiseRelease: null, promiseDate: null,
       claim: null, returnNote: null, returnNoteBy: null, approvedBy: null, approvedAt: null, approvedOnLabel: null, downgradeFrom: null, downgradeReason: null,
       flags: [], signedKinds: [], version: 1, contentBy: null,
-    }));
+      };
+    });
     saveBidLines(store, b.record.ref, lines);
     let total = 0;
     const newSections = b.record.sections.map((x) => {
