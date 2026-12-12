@@ -75,47 +75,14 @@ public class AiWorkflowArtifactsService {
             // DS_AI_RFP_CANDIDATE with provenance to DS_BID_IMPORT_ROW. Reaching here for A07 is a wiring error.
             case "RFP_EXTRACTION" -> throw new IllegalStateException(
                     "RFP_EXTRACTION must run through the A07 use-case definition (UseCaseRunner), not the legacy path.");
-            case "PRODUCT_FITMENT" -> {
-                // A08: Multi-product capability fitment — explicitly emits UNKNOWN when MSOCK/Sherlock is NOT_CONFIGURED
-                if (products.isEmpty()) {
-                    long fitId = dao.insertFitment(
-                            "FIT-" + shortId(), jobId, effectiveOpp, "UNMAPPED_PRODUCT",
-                            "REQ-FIT-01",
-                            "Core platform capability fitment check.",
-                            "UNKNOWN",
-                            "No Intellect product mapped on " + effectiveOpp + " yet and MSOCK/Sherlock connector is NOT_CONFIGURED. Explicit UNKNOWN emitted (no fabricated FIT).",
-                            firstFactId, inputRev);
-                    dao.insertDependency(effectiveOpp, "PRODUCT_SCOPE", effectiveOpp, "FITMENT", fitId);
-                    created = 1;
-                } else {
-                    int idx = 1;
-                    for (Map<String, Object> prod : products) {
-                        String pCode = String.valueOf(prod.get("productCode"));
-                        String pName = String.valueOf(prod.get("productName"));
-                        long fitId = dao.insertFitment(
-                                "FIT-" + shortId(), jobId, effectiveOpp, pCode,
-                                "REQ-CAP-0" + idx++,
-                                pName + " capability alignment for " + effectiveOpp + " (" + prod.get("assocRole") + ").",
-                                "UNKNOWN",
-                                "MSOCK/Sherlock connector is NOT_CONFIGURED; A08 explicitly marks unverified capability fitment as UNKNOWN for functional lead sign-off.",
-                                firstFactId, inputRev);
-                        dao.insertDependency(effectiveOpp, "PRODUCT_SCOPE", effectiveOpp, "FITMENT", fitId);
-                        if (firstFactId != null) {
-                            dao.insertDependency(effectiveOpp, "FACT", String.valueOf(firstFactId), "FITMENT", fitId);
-                        }
-                        created++;
-                    }
-                }
-            }
-            case "RESPONSE_SYNTHESIS" -> {
-                created = createVersionedArtifact(jobId, "A09", effectiveOpp, "RESPONSE_DRAFT",
-                        "Cited RFP Response Draft — " + effectiveOpp,
-                        "## Executive Response Draft (" + effectiveOpp + ")\n\n"
-                                + "- Mapped products: " + products.size() + "\n"
-                                + "- Citations: " + (firstFactId != null ? "DS_KNW_FACT #" + firstFactId : "Pending verified Knowledge Book facts") + "\n"
-                                + "- Governance: Internal draft only (`PUB-01`). Requires human approval before Deal Room publication.\n",
-                        firstFactId, actor);
-            }
+            // 12-Dec-2026 (feat/ai-usecases-delivery): the templated A08 branch is removed. It wrote one UNKNOWN row per product regardless of the RFP.
+            // PRODUCT_FITMENT is served by resources/ai/usecases/A08.json via UseCaseRunner; reaching here is a wiring error.
+            case "PRODUCT_FITMENT" -> throw new IllegalStateException(
+                    "PRODUCT_FITMENT must run through the A08 use-case definition (UseCaseRunner), not the legacy path.");
+            // 12-Dec-2026 (feat/ai-usecases-delivery): the templated A09 branch is removed. It wrote a fixed draft with a product count.
+            // RESPONSE_SYNTHESIS is served by resources/ai/usecases/A09.json via UseCaseRunner; reaching here is a wiring error.
+            case "RESPONSE_SYNTHESIS" -> throw new IllegalStateException(
+                    "RESPONSE_SYNTHESIS must run through the A09 use-case definition (UseCaseRunner), not the legacy path.");
             // 12-Dec-2026 (AI use cases, research wave): the templated A03 / A05 / A06 / A10 branches are removed.
             // They wrote the same canned markdown for every opportunity (e.g. "Pending client architecture pack upload",
             // "Buying committee coverage: N stakeholder(s)"). TECH_LANDSCAPE, REGULATORY_BRIEF, COMPETITIVE_INTEL and
@@ -125,29 +92,18 @@ public class AiWorkflowArtifactsService {
             // DRAFTs behind the same PUB-01 gate. Reaching here for one of them is a wiring error.
             case "TECH_LANDSCAPE", "REGULATORY_BRIEF", "COMPETITIVE_INTEL", "STRATEGY_BRIEF" -> throw new IllegalStateException(
                     jobType + " must run through its use-case definition (UseCaseRunner), not the legacy path.");
-            case "COLLATERAL_DRAFT" -> {
-                created = createVersionedArtifact(jobId, "A11", effectiveOpp, "COLLATERAL_DRAFT",
-                        "A11 Client Collateral Draft — " + effectiveOpp,
-                        "## Client Value Story & Collateral Draft (" + effectiveOpp + ")\n\n"
-                                + "- Drafted for internal review (`APPROVAL_STATUS=DRAFT`).\n"
-                                + "- Publication Gate (`PUB-01`): Must be approved by an authorised Deal Studio user before publishing to Deal Room.\n",
-                        firstFactId, actor);
-            }
-            case "ENGAGEMENT_SUMMARY" -> {
-                created = createVersionedArtifact(jobId, "A12", effectiveOpp, "ENGAGEMENT_SUMMARY",
-                        "A12 Permitted Engagement Intelligence Digest — " + effectiveOpp,
-                        "## Engagement Intelligence Digest (" + effectiveOpp + ")\n\n"
-                                + "- Summarises permitted Deal Room engagement signals and buying committee coverage (" + stakeholders.size() + " stakeholder(s)).\n"
-                                + "- Cadence: Weekly refresh policy (`ENGAGEMENT_WEEKLY_7D`).\n",
-                        firstFactId, actor);
-            }
-            case "OUTCOME_LEARNING" -> {
-                created = createVersionedArtifact(jobId, "A13", effectiveOpp, "OUTCOME_LESSON",
-                        "A13 Outcome Learning & Handover Lessons — " + effectiveOpp,
-                        "## Outcome Learning Candidate (" + effectiveOpp + ")\n\n"
-                                + "- Captures reusable lessons from pursuit decisions, baselines, and handover commitments for internal Knowledge Library curation.\n",
-                        firstFactId, actor);
-            }
+            // 12-Dec-2026 (feat/ai-usecases-delivery): the templated A11 branch is removed. It wrote a fixed governance note.
+            // COLLATERAL_DRAFT is served by resources/ai/usecases/A11.json via UseCaseRunner; reaching here is a wiring error.
+            case "COLLATERAL_DRAFT" -> throw new IllegalStateException(
+                    "COLLATERAL_DRAFT must run through the A11 use-case definition (UseCaseRunner), not the legacy path.");
+            // 12-Dec-2026 (feat/ai-usecases-delivery): the templated A12 branch is removed. It printed a stakeholder count only.
+            // ENGAGEMENT_SUMMARY is served by resources/ai/usecases/A12.json via UseCaseRunner; reaching here is a wiring error.
+            case "ENGAGEMENT_SUMMARY" -> throw new IllegalStateException(
+                    "ENGAGEMENT_SUMMARY must run through the A12 use-case definition (UseCaseRunner), not the legacy path.");
+            // 12-Dec-2026 (feat/ai-usecases-delivery): the templated A13 branch is removed. It wrote one fixed sentence.
+            // OUTCOME_LEARNING is served by resources/ai/usecases/A13.json via UseCaseRunner; reaching here is a wiring error.
+            case "OUTCOME_LEARNING" -> throw new IllegalStateException(
+                    "OUTCOME_LEARNING must run through the A13 use-case definition (UseCaseRunner), not the legacy path.");
             default -> created = 0;
         }
 

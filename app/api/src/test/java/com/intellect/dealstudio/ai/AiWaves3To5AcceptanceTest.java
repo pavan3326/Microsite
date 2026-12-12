@@ -19,7 +19,7 @@ import com.intellect.dealstudio.iam.CallerService;
 
 /**
  * Companion 03 AI Waves 3, 4 & 5 Acceptance Suite:
- * - Wave 3 (KN-02): A08 multi-product fitment emits explicit UNKNOWN; A09 response draft + dependency stale propagation.
+ * - Wave 3 (KN-02): A08 multi-product fitment (use-case run, A09 runs after it); A09 response draft + dependency stale propagation.
  * - Wave 4 (PUB-01): Versioned derived artifacts (A06/A11); blocks direct DRAFT publish; blocks internal-only battlecard publish.
  * - Wave 5: A12/A13 execution, usage ledger, Admin AI Ops overview, and freshness policy toggle.
  */
@@ -63,7 +63,15 @@ class AiWaves3To5AcceptanceTest {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> fitItems = (List<Map<String, Object>>) fitRes.get("items");
         assertThat(fitItems).isNotEmpty();
-        assertThat(fitItems).allSatisfy(f -> assertThat(f.get("fitStatus")).isEqualTo("UNKNOWN"));
+        // 12-Dec-2026 (feat/ai-usecases-delivery): A08 now classifies each committed requirement line against approved
+        // answers (FIT / PARTIAL / GAP / UNKNOWN), so "all UNKNOWN" no longer holds. Every row must come from a use-case
+        // run, carry a valid status and a source requirement line, and start PROPOSED for human review.
+        assertThat(fitItems).allSatisfy(f -> {
+            assertThat(f.get("fitStatus")).isIn("FIT", "PARTIAL", "GAP", "UNKNOWN");
+            assertThat(f.get("runId")).isNotNull();
+            assertThat(f.get("sourceTable")).isEqualTo("DS_BID_REQUIREMENT_LINE");
+            assertThat(f.get("reviewStatus")).isEqualTo("PROPOSED");
+        });
 
         // Propagate staleness on PRODUCT_SCOPE change (KN-02)
         Map<String, Object> staleRes = workflow.propagateStale(sel, Map.of(
