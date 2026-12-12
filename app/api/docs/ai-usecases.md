@@ -214,3 +214,32 @@ Spec v0.2 AI-18 (document extraction) and AI-19 (classification). The input is t
 A re-run supersedes the open candidates of the same import. A RESULT_REVIEW task sends the import preview to
 presales. Committing requirement lines stays a user action in bid set-up. The old path, which inserted the same
 fake "REQ-SEC-01" fitment on every run, is removed.
+
+## 10. Delivery use cases A08, A09, A11, A12, A13 and the Deal Room Concierge (V264)
+
+Added 12-Dec-2026. Each has a definition in `resources/ai/usecases/`, a fixture strategy and an output handler.
+The old templated branches in AiWorkflowArtifactsService now throw, like A07's.
+
+| Code | Job type | Spec | Context sources | Writes |
+|---|---|---|---|---|
+| A08 | PRODUCT_FITMENT | AI-23 (+AI-27, AI-13) | REQUIREMENT_LINES, OPPORTUNITY_PRODUCTS, LIBRARY_ANSWERS | DS_AI_RFP_FITMENT per line and product: FIT/PARTIAL/GAP/UNKNOWN, FIT_CLASS, evidence, REVIEW_STATUS PROPOSED |
+| A09 | RESPONSE_SYNTHESIS | AI-24 | FITMENT_FINDINGS (required), REQUIREMENT_LINES, LIBRARY_ANSWERS | DS_AI_DERIVED_ARTIFACT RESPONSE_DRAFT |
+| A11 | COLLATERAL_DRAFT | AI-32, AI-35 | OPPORTUNITY, ORG_PROFILE, OPPORTUNITY_PRODUCTS (confirmed), KNOWLEDGE_FACTS (eligible external), PROOF_POINTS, LIBRARY_ANSWERS | COLLATERAL_DRAFT |
+| A12 | ENGAGEMENT_SUMMARY | AI-43, AI-44, AI-46 | ENGAGEMENTS, ROOM_ACTIVITY, ROOM_QUESTIONS, OPPORTUNITY | ENGAGEMENT_SUMMARY only; never touches DS_ENG_* |
+| A13 | OUTCOME_LEARNING | AI-55, AI-52 | PURSUIT_OUTCOME, HANDOVER, ENGAGEMENTS, LESSONS | OUTCOME_LESSON only; never writes DS_ENG_LESSON or DS_HND_* |
+| CONCIERGE | DEAL_ROOM_CONCIERGE (never a job) | AI-47..AI-50, PC-08 | CONCIERGE_QUESTION, ROOM_PUBLISHED_SNAPSHOT (this room's live published version only) | nothing |
+
+Rules worth knowing:
+- A08 evidence is approved answers (DS_LIB_ANSWER) of the same product. FIT, PARTIAL or GAP without evidence is
+  stored as UNKNOWN. An answer from a later release than the candidate is UNKNOWN with a dependency. A re-run
+  supersedes the open findings; `listFitment` hides superseded rows.
+- A09 fails with SOURCE_UNAVAILABLE until A08 has run. A compliance label stronger than the fit becomes QUALIFIED.
+- A11 claims without evidence, or with figures the evidence does not contain, are demoted to hypotheses.
+- A12 recomputes every metric from the pack; a different reported value is replaced and noted.
+- Narrative drafts go through `DerivedArtifactWriter`: INTERNAL DRAFT, evidence in EVIDENCE_REFS_JSON, dependency
+  links on product scope and cited facts, earlier DRAFT of the same kind superseded.
+- The Concierge runs synchronously through `ConciergeUseCaseAdapter.answer(roomRef, question, injectionFlagged)`.
+  It is not yet wired into DealRoomConciergeService, and its calls are not persisted (a pack needs a JOB_ID).
+
+V264 adds RUN_ID, SOURCE_TABLE/ID/LOCATOR, FIT_CLASS, EVIDENCE_REFS, DETAIL_JSON, REVIEW_STATUS and EXECUTION_MODE
+to DS_AI_RFP_FITMENT, and RUN_ID, EXECUTION_MODE and EVIDENCE_REFS_JSON to DS_AI_DERIVED_ARTIFACT.

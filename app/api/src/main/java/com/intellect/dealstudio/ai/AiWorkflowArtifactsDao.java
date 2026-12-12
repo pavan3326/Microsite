@@ -57,6 +57,7 @@ public class AiWorkflowArtifactsDao {
         return jdbc.sql("""
                 SELECT * FROM DS_AI_RFP_FITMENT
                  WHERE (:oppRef IS NULL OR OPP_REF = :oppRef)
+                   AND REVIEW_STATUS <> 'SUPERSEDED'
                  ORDER BY CREATED_AT DESC, FITMENT_ID DESC""")
                 .param("oppRef", oppRef)
                 .query((rs, n) -> fitmentRow(rs))
@@ -287,6 +288,17 @@ public class AiWorkflowArtifactsDao {
         m.put("stale", rs.getInt("IS_STALE") == 1);
         m.put("staleReason", rs.getString("STALE_REASON"));
         m.put("createdAt", ts(rs.getTimestamp("CREATED_AT")));
+        // 12-Dec-2026 (feat/ai-usecases-delivery, A08 / V264): provenance and review columns of the A08 use case.
+        // Rows from before V264 carry nulls here and REVIEW_STATUS 'PROPOSED' by default.
+        Object runId = rs.getObject("RUN_ID");
+        m.put("runId", runId == null ? null : ((Number) runId).longValue());
+        m.put("fitClass", rs.getString("FIT_CLASS"));
+        m.put("sourceTable", rs.getString("SOURCE_TABLE"));
+        m.put("sourceId", rs.getString("SOURCE_ID"));
+        m.put("sourceLocator", rs.getString("SOURCE_LOCATOR"));
+        m.put("evidenceRefs", rs.getString("EVIDENCE_REFS"));
+        m.put("reviewStatus", rs.getString("REVIEW_STATUS"));
+        m.put("executionMode", rs.getString("EXECUTION_MODE"));
         return m;
     }
 
