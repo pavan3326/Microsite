@@ -13,6 +13,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intellect.dealstudio.ai.usecase.UseCaseDefinition;
+import com.intellect.dealstudio.ai.usecase.UseCaseRegistry;
+import com.intellect.dealstudio.ai.usecase.UseCaseRunResult;
+import com.intellect.dealstudio.ai.usecase.UseCaseRunner;
+import com.intellect.dealstudio.ai.usecase.UseCaseScopeResolver;
 import com.intellect.dealstudio.engagement.EngagementIntelService;
 import com.intellect.dealstudio.spine.SpineDao;
 
@@ -21,6 +26,12 @@ import com.intellect.dealstudio.spine.SpineDao;
  *
  * Runs independently of browser tabs/sessions using lease acquisition, step checkpoints,
  * abandoned-lease recovery (RT-01), cooperative cancellation, and budget limits (RT-03).
+ *
+ * 11-Dec-2026 (AI use-case framework): a job type that has a registered use-case definition
+ * (resources/ai/usecases/<CODE>.json, see UseCaseRegistry) runs its "record_candidates" step through
+ * UseCaseRunner (context pack -> masking -> provider -> schema validation -> output handler). Job types without
+ * a definition keep the legacy path below unchanged, so the remaining agents can migrate one by one.
+ * A failed use-case run fails the job with the run's typed error code (spec v0.2 6.2) instead of STEP_FAILED.
  */
 @Component
 public class AiJobWorker {
@@ -33,18 +44,27 @@ public class AiJobWorker {
     private final AiResearchAgentEngine agentEngine;
     private final AiWorkflowArtifactsService workflowArtifacts;
     private final EngagementIntelService engagementIntel;
+    private final UseCaseRegistry useCases;
+    private final UseCaseRunner useCaseRunner;
+    private final UseCaseScopeResolver scopeResolver;
     private final ObjectMapper json;
     private final String workerId = "worker-" + UUID.randomUUID().toString().substring(0, 8);
 
     public AiJobWorker(AiJobDao dao, SpineDao spineDao, AiResearchAgentEngine agentEngine,
                        AiWorkflowArtifactsService workflowArtifacts,
                        @Lazy EngagementIntelService engagementIntel,
+                       UseCaseRegistry useCases,
+                       @Lazy UseCaseRunner useCaseRunner,
+                       UseCaseScopeResolver scopeResolver,
                        ObjectMapper json) {
         this.dao = dao;
         this.spineDao = spineDao;
         this.agentEngine = agentEngine;
         this.workflowArtifacts = workflowArtifacts;
         this.engagementIntel = engagementIntel;
+        this.useCases = useCases;
+        this.useCaseRunner = useCaseRunner;
+        this.scopeResolver = scopeResolver;
         this.json = json;
     }
 
@@ -145,6 +165,22 @@ public class AiJobWorker {
 
                 dao.markStepCompleted(stepId, outcome.checkpointJson());
                 dao.insertEvent(jobId, "STEP_COMPLETED", stepLabel, outcome.summary());
+            } catch (UseCaseFailedException e) {
+                // AI use-case framework: a typed, already-recorded run failure (SOURCE_UNAVAILABLE, SCHEMA_INVALID,
+                // ...). Surface its code and message on the job; nothing was written to business tables.
+                UseCaseRunResult r = e.result;
+                dao.markStepFailed(stepId, "Use case " + r.useCaseCode() + " run " + r.runRef() + " failed: " + r.errorCode());
+                dao.finishJob(jobId, "FAILED", "Failed during: " + stepLabel,
+                        completedUnits, budgetUsed, null,
+                        "Completed " + completedUnits + " step(s) before failure.",
+                        reviewCount, r.errorCode(),
+                        clip(r.errorMessage() == null ? "Use case " + r.useCaseCode() + " failed." : r.errorMessage(), 480),
+                        "SOURCE_UNAVAILABLE".equals(r.errorCode())
+                                ? "Provide the missing input (for A07: upload and map the RFP), then retry."
+                                : "Open the AI review queue for run " + r.runRef() + ", then retry.");
+                dao.insertEvent(jobId, "JOB_FAILED", "Failed during " + stepLabel,
+                        r.useCaseCode() + " " + r.errorCode() + " (run " + r.runRef() + ").");
+                return;
             } catch (Exception e) {
                 log.warn("AI job {} step {} failed: {}", jobId, stepKey, e.getMessage());
                 dao.markStepFailed(stepId, "Step failed safely — inspect details or retry.");
@@ -189,6 +225,17 @@ public class AiJobWorker {
         if ("record_candidates".equals(stepKey)) {
             long jobId = ((Number) job.get("id")).longValue();
             String jobType = String.valueOf(job.get("jobType"));
+            // AI use-case framework (11-Dec-2026): definition-driven path first.
+            UseCaseDefinition def = useCases.forJobType(jobType).orElse(null);
+            if (def != null) {
+                UseCaseRunResult r = useCaseRunner.run(def, scopeResolver.fromJob(job), actor);
+                if (r.failed()) throw new UseCaseFailedException(r);
+                return new StepOutcome(1, r.created(),
+                        "{\"useCase\":\"" + r.useCaseCode() + "\",\"runRef\":\"" + r.runRef()
+                                + "\",\"status\":\"" + r.status() + "\",\"mode\":\"" + r.mode()
+                                + "\",\"created\":" + r.created() + "}",
+                        clip(r.summary() + " [" + r.mode() + (r.warnings().isEmpty() ? "" : "; " + r.warnings().size() + " warning(s)") + "]", 480));
+            }
             boolean isResearchAgent = "PROSPECT_RESEARCH".equals(jobType)
                     || "STRATEGIC_PRIORITIES".equals(jobType)
                     || "STAKEHOLDER_MAP".equals(jobType);
@@ -235,4 +282,19 @@ public class AiJobWorker {
     }
 
     private record StepOutcome(int budgetCost, int reviewDelta, String checkpointJson, String summary) {}
+
+    /** DS_AI_JOB.ERROR_MESSAGE and DS_AI_JOB_EVENT.MESSAGE are VARCHAR2(500). */
+    private static String clip(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max - 1) + "…";
+    }
+
+    /** A use-case run returned FAILED; carries the recorded result to the job-level failure handling. */
+    private static final class UseCaseFailedException extends RuntimeException {
+        private final transient UseCaseRunResult result;
+
+        UseCaseFailedException(UseCaseRunResult result) {
+            super(result.errorCode() + ": " + result.errorMessage());
+            this.result = result;
+        }
+    }
 }
