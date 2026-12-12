@@ -31,7 +31,7 @@ import com.intellect.dealstudio.spine.SpineDao;
  *
  * Dictionary (from the canonical spine, for the request's organisation / opportunity / bid): organisation legal
  * and display names, aliases, domain and website host, the opportunity / bid account and contact names, every
- * contact's full name, surname (4+ letters), email and phone. Regex on top: any e-mail address, phone numbers
+ * contact's full name, surname (4+ letters), email and phone, and the bid's RFP file names. Regex on top: any e-mail address, phone numbers
  * (international "+..." or grouped 3-5/3-4/3-4 digits) and any run of 9+ digits (account / id numbers).
  *
  * The map lives only inside one {@link Session} object for one request. It is NEVER persisted or logged
@@ -86,6 +86,9 @@ public class Masker {
         }
         if (scope.bidId() != null) {
             dao.bidLinks(scope.bidId()).ifPresent(b -> s.addTerm("ORG", (String) b.get("accountName")));
+            // 12-Dec-2026 (research wave A03/A05, BR-08): RFP file names often embed the client name with "_" between
+            // words, which no name term matches; the whole file name is masked as one FILE term.
+            dao.rfpImportFileNames(scope.bidId()).forEach(f -> s.addTerm("FILE", f));
         }
         return s;
     }
