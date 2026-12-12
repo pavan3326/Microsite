@@ -41,7 +41,8 @@
 
   @if (conciergeOpen()) {
     <wc-right-panel wcShellAside [mode]="panelMode()" title="AI Solution Concierge" headingId="dr-panel-concierge" testId="DR-CONCIERGE-ASIDE" (closed)="conciergeOpen.set(false)">
-      <dr-concierge-panel roomId="ROOM-1001" />
+      <!-- DEF-001: no literal room id; the panel uses the signed-in guest's own room. -->
+      <dr-concierge-panel />
     </wc-right-panel>
   } @else if (helpOpen()) {
     <wc-right-panel wcShellAside [mode]="panelMode()" [title]="'nav.shell.panel.help' | transloco" headingId="wc-panel-help" testId="DR-GLB-06" (closed)="closeHelp()">

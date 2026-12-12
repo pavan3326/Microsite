@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { injectApiUrl } from '@wc/api/lib/common/api-base';
+import { WcSessionService } from '@wc/core';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { firstValueFrom } from 'rxjs';
@@ -99,9 +101,28 @@ interface ConciergeReply {
   `,
 })
 export class DealRoomConciergePanel {
-  readonly roomId = input<string>('ROOM-1001');
+  /**
+   * DEF-001 (11-Dec-2026): the room used to default to the literal 'ROOM-1001' and the shell passed that literal, so
+   * every guest's question went to the demo room whatever room they had signed in to. The room is now the signed-in
+   * guest's own room (session officeId, the same source `roomContext()` uses for every room page); the input stays only
+   * as an explicit override for hosts that embed the panel for a known room.
+   */
+  readonly roomId = input<string | undefined>(undefined);
+  private readonly session = inject(WcSessionService);
+  protected readonly activeRoomId = computed(() => this.roomId() || this.session.user()?.officeId || '');
 
   private readonly http = inject(HttpClient);
+  /**
+   * DEF-001 (11-Dec-2026): calls went to the hard-coded prefix /api/deal-studio/v1, which no controller serves (the API
+   * is /api/ds/v1, WebConfig.API), so every ask and escalate failed. Worse, because the path was outside the market's
+   * API base path, authInterceptor never attached the guest's `Authorization: Bearer` token that RoomController's
+   * concierge endpoints require (`rooms.room(auth, roomId)`). Building the URL with the shared `injectApiUrl` helper
+   * fixes both: the path follows APP_MARKET.apiBasePath and the bearer token is added by the interceptor.
+   */
+  private readonly roomsUrl = injectApiUrl('rooms');
+  private conciergeUrl(action: 'ask' | 'escalate'): string {
+    return this.roomsUrl(`${encodeURIComponent(this.activeRoomId())}/concierge/${action}`);
+  }
   private readonly toast = inject(WcToastService);
 
   protected readonly question = signal('');
@@ -110,11 +131,11 @@ export class DealRoomConciergePanel {
 
   protected async ask(): Promise<void> {
     const q = this.question().trim();
-    if (!q || this.asking()) return;
+    if (!q || this.asking() || !this.activeRoomId()) return;
     this.asking.set(true);
     try {
       const res = await firstValueFrom(
-        this.http.post<ConciergeReply>(`/api/deal-studio/v1/rooms/${this.roomId()}/concierge/ask`, { question: q })
+        this.http.post<ConciergeReply>(this.conciergeUrl('ask'), { question: q })
       );
       this.history.update((list) => [res, ...list]);
       this.question.set('');
@@ -128,7 +149,7 @@ export class DealRoomConciergePanel {
   protected async escalate(item: ConciergeReply): Promise<void> {
     try {
       await firstValueFrom(
-        this.http.post(`/api/deal-studio/v1/rooms/${this.roomId()}/concierge/escalate`, { question: item.question })
+        this.http.post(this.conciergeUrl('escalate'), { question: item.question })
       );
       this.history.update((list) => list.map((m) => (m === item ? { ...m, escalated: true } : m)));
       this.toast.show({ tone: 'success', message: 'Question routed to your Intellect team in Q&A.' });
