@@ -68,22 +68,13 @@ public class AiWorkflowArtifactsService {
         int created = 0;
 
         switch (jobType) {
-            case "RFP_EXTRACTION" -> {
-                // A07: Extract baseline requirement items and link to RFP_REVISION for amendment diffing
-                String prodCode = products.isEmpty() ? "UNMAPPED_PRODUCT" : String.valueOf(products.get(0).get("productCode"));
-                long fitId = dao.insertFitment(
-                        "FIT-" + shortId(), jobId, effectiveOpp, prodCode,
-                        "REQ-SEC-01",
-                        "Client RFP requirement extracted (Rev " + inputRev + "): multi-entity auditability and regional data residency.",
-                        "UNKNOWN",
-                        "Extracted by A07 from RFP Rev " + inputRev + ". Capability verdict set to UNKNOWN until verified against MSOCK/Sherlock or functional lead review.",
-                        firstFactId, inputRev);
-                dao.insertDependency(effectiveOpp, "RFP_REVISION", effectiveOpp + ":rev:" + inputRev, "FITMENT", fitId);
-                if (firstFactId != null) {
-                    dao.insertDependency(effectiveOpp, "FACT", String.valueOf(firstFactId), "FITMENT", fitId);
-                }
-                created = 1;
-            }
+            // 11-Dec-2026 (AI use-case framework): the A07 branch that inserted the same fake requirement
+            // ("REQ-SEC-01 multi-entity auditability and regional data residency") on every run is removed.
+            // RFP_EXTRACTION is now served by the A07 use-case definition (resources/ai/usecases/A07.json):
+            // AiJobWorker routes it through UseCaseRunner, which classifies the actual imported RFP rows and writes
+            // DS_AI_RFP_CANDIDATE with provenance to DS_BID_IMPORT_ROW. Reaching here for A07 is a wiring error.
+            case "RFP_EXTRACTION" -> throw new IllegalStateException(
+                    "RFP_EXTRACTION must run through the A07 use-case definition (UseCaseRunner), not the legacy path.");
             case "PRODUCT_FITMENT" -> {
                 // A08: Multi-product capability fitment — explicitly emits UNKNOWN when MSOCK/Sherlock is NOT_CONFIGURED
                 if (products.isEmpty()) {
