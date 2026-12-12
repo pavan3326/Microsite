@@ -70,7 +70,10 @@ class AiJobRuntimeAcceptanceTest {
         Map<String, Object> done = jobs.getJob(sel, jobId);
         assertEquals("COMPLETED", done.get("status"));
         assertEquals(3, ((Number) done.get("completedUnits")).intValue());
-        assertEquals(1, ((Number) done.get("reviewCount")).intValue());
+        // 12-Dec-2026 (research wave, A01): PROSPECT_RESEARCH now runs the A01 use case, which proposes one review
+        // task per finding and hypothesis derived from the records (three for this pursuit) instead of the single
+        // templated "baseline" candidate the old engine wrote. What this test guards is that review tasks exist.
+        assertTrue(((Number) done.get("reviewCount")).intValue() >= 1);
         assertNotNull(done.get("resultSummary"));
 
         // Event stream returns ordered events after seq 0

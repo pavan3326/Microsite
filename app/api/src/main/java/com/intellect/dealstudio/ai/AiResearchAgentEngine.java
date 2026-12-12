@@ -3,10 +3,8 @@ package com.intellect.dealstudio.ai;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -23,105 +21,39 @@ import com.intellect.dealstudio.spine.SpineDao;
  * -> `DS_AI_EVIDENCE_SPAN` -> `DS_AI_CLAIM_EVIDENCE`), written as `SUGGESTED` into
  * `DS_KNW_FACT` with `INTERNAL` visibility, and queued in `DS_AI_REVIEW_TASK` for human review.
  * Never auto-confirms stakeholder authority or grants Deal Room access.
+ *
+ * 12-Dec-2026 (AI use cases, research wave): A01 / A02 / A04 no longer run here. The templated statements this class
+ * wrote ("Pursuit baseline verified against canonical spine ...", "Strategic alignment baseline ...", "Buying
+ * committee coverage ...") are replaced by the use-case definitions A01, A02 and A04 (resources/ai/usecases/), which
+ * AiJobWorker routes through UseCaseRunner. Their output handlers (ai.usecase.research) write to the same
+ * DS_KNW_FACT + evidence chain + DS_AI_REVIEW_TASK queue, but from the opportunity's actual records and with one
+ * evidence span per cited record. The org-creating fallback (ensureOrgId) is removed with it: an AI run must not
+ * create canonical organisations (spec v0.2 section 01). What stays is the untrusted-source ingestion helper below
+ * (SEC-02 / SEC-03), still used for externally sourced candidates.
  */
 @Service
 public class AiResearchAgentEngine {
 
     private final SpineDao spineDao;
     private final AiProvenanceDao provenanceDao;
-    private final SpineInternalConnector spineConnector;
     private final PromptInjectionSanitiser sanitiser;
-    private final AiModelProvider modelProvider;
 
     public AiResearchAgentEngine(
             SpineDao spineDao,
             AiProvenanceDao provenanceDao,
-            SpineInternalConnector spineConnector,
-            PromptInjectionSanitiser sanitiser,
-            AiModelProvider modelProvider) {
+            PromptInjectionSanitiser sanitiser) {
         this.spineDao = spineDao;
         this.provenanceDao = provenanceDao;
-        this.spineConnector = spineConnector;
         this.sanitiser = sanitiser;
-        this.modelProvider = modelProvider;
     }
 
+    /**
+     * Removed 12-Dec-2026: PROSPECT_RESEARCH, STRATEGIC_PRIORITIES and STAKEHOLDER_MAP run through their use-case
+     * definitions (A01, A02, A04). Reaching here means a definition failed to register: fail loudly, write nothing.
+     */
     public int executeCandidates(long jobId, Map<String, Object> job, String oppRef, String actor) {
-        if (oppRef == null || oppRef.isBlank()) {
-            return 0;
-        }
-        Optional<Map<String, Object>> oppOpt = spineDao.opportunitySummary(oppRef);
-        if (oppOpt.isEmpty()) {
-            return 0;
-        }
-        Map<String, Object> opp = oppOpt.get();
-        long orgId = ensureOrgId(opp, oppRef, actor);
-        String jobType = String.valueOf(job.get("jobType"));
-        String jobRef = String.valueOf(job.get("ref"));
-        String agentCode = agentCodeFor(jobType);
-        String sourceTag = "AI-JOB:" + jobType + ":" + oppRef;
-
-        List<Map<String, Object>> existingFacts = spineDao.factsForOpportunity(orgId, oppRef);
-        boolean alreadyRecorded = existingFacts.stream()
-                .anyMatch(f -> sourceTag.equals(f.get("sourceRef")));
-        if (alreadyRecorded) {
-            return 0;
-        }
-
-        List<SourceConnector.SourceDocument> docs = spineConnector.search(oppRef, jobType, Map.of());
-        if (docs.isEmpty()) {
-            return 0;
-        }
-
-        int productsCount = spineDao.opportunityProducts(oppRef).size();
-        List<Map<String, Object>> stakeholders = spineDao.stakeholders(oppRef);
-        long confirmedAuthCount = stakeholders.stream()
-                .filter(s -> "CONFIRMED".equals(s.get("authorityStatus")))
-                .count();
-
-        SourceConnector.SourceDocument primaryDoc = switch (jobType) {
-            case "STAKEHOLDER_MAP" -> docs.size() > 1 ? docs.get(1) : docs.get(0);
-            default -> docs.get(0);
-        };
-
-        String category;
-        String taskKind;
-        String statement;
-        String recommendedAction;
-
-        switch (jobType) {
-            case "STRATEGIC_PRIORITIES" -> {
-                category = "STRATEGY";
-                taskKind = "PRIORITY_INSIGHT";
-                statement = productsCount == 0
-                        ? "Strategic alignment gap on " + oppRef + ": define target business outcomes and map a primary Intellect product before drafting executive value propositions. (External filings connector is NOT_CONFIGURED.)"
-                        : "Strategic alignment baseline for " + oppRef + ": align " + productsCount + " mapped product(s) to measurable transformation outcomes and capture client-verified priorities. (External filings connector is NOT_CONFIGURED.)";
-                recommendedAction = "Verify strategic priority framing in Knowledge Book before executive brief synthesis.";
-            }
-            case "STAKEHOLDER_MAP" -> {
-                category = "STAKEHOLDER";
-                taskKind = "STAKEHOLDER_CANDIDATE";
-                statement = stakeholders.isEmpty()
-                        ? "Buying committee gap on " + oppRef + ": no stakeholders mapped yet. Identify economic buyer and technical evaluator; AI never auto-confirms authority or grants Deal Room access."
-                        : "Buying committee coverage on " + oppRef + ": " + stakeholders.size() + " stakeholder(s) tracked (" + confirmedAuthCount + " with confirmed decision authority). Confirm remaining roles manually before sharing Deal Room invites.";
-                recommendedAction = "Review buying committee gaps; confirm decision authority manually in Prospect Intelligence.";
-            }
-            default -> {
-                category = "READINESS";
-                taskKind = "FACT_REVIEW";
-                statement = productsCount == 0
-                        ? "Readiness gap: no primary product mapped yet on " + oppRef + ". Map primary product scope before RFP fitment."
-                        : "Pursuit baseline verified against canonical spine for " + oppRef + " (" + productsCount + " mapped product(s), " + stakeholders.size() + " stakeholder(s)); external web/MSOCK connectors remain NOT_CONFIGURED.";
-                recommendedAction = "Approve to mark baseline verified in Knowledge Book, or reject if scope has changed.";
-            }
-        }
-
-        // Route through model-agnostic provider SPI for consistent budget/tier accounting
-        modelProvider.synthesise(AiModelProvider.TaskTier.EXTRACTION, agentCode, statement, Map.of("oppRef", oppRef));
-
-        return recordEvidenceBackedCandidate(
-                jobId, jobRef, agentCode, orgId, oppRef, category, taskKind,
-                statement, sourceTag, primaryDoc, "MODERATE", recommendedAction, actor);
+        throw new IllegalStateException(job.get("jobType")
+                + " must run through its use-case definition (UseCaseRunner), not the legacy templated path.");
     }
 
     /**
@@ -136,16 +68,6 @@ public class AiResearchAgentEngine {
                 jobId, jobRef, agentCode, orgId, oppRef, category, taskKind,
                 candidateStatement, "AI-SRC:" + agentCode + ":" + oppRef,
                 doc, "WEAK", "Inspect sanitised evidence excerpt before approving into Knowledge Book.", actor);
-    }
-
-    private int recordEvidenceBackedCandidate(
-            long jobId, String jobRef, String agentCode, long orgId, String oppRef,
-            String category, String taskKind, String statement, String sourceTag,
-            SourceConnector.SourceDocument doc, String grade, String recommendedAction, String actor) {
-        recordEvidenceBackedCandidateReturnTaskId(
-                jobId, jobRef, agentCode, orgId, oppRef, category, taskKind,
-                statement, sourceTag, doc, grade, recommendedAction, actor);
-        return 1;
     }
 
     private long recordEvidenceBackedCandidateReturnTaskId(
@@ -203,25 +125,6 @@ public class AiResearchAgentEngine {
                 oppRef,
                 taskKind,
                 recommendedAction);
-    }
-
-    private long ensureOrgId(Map<String, Object> opp, String oppRef, String actor) {
-        if (opp.get("orgId") instanceof Number n) {
-            return n.longValue();
-        }
-        String acct = String.valueOf(opp.getOrDefault("accountName", oppRef));
-        List<Map<String, Object>> dup = spineDao.duplicateOrganisations(acct, null, null);
-        long orgId;
-        if (!dup.isEmpty()) {
-            orgId = ((Number) dup.get(0).get("id")).longValue();
-        } else {
-            Map<String, Object> createdOrg = spineDao.insertOrganisation(
-                    "ORG-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT),
-                    acct, acct, null, null, null, null, null, null, actor);
-            orgId = ((Number) createdOrg.get("id")).longValue();
-        }
-        spineDao.linkOpportunityOrg(oppRef, orgId);
-        return orgId;
     }
 
     public static String agentCodeFor(String jobType) {

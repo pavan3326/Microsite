@@ -70,6 +70,9 @@ A failed run fails the job with the run's error code. The run, its pack and its 
 | `KNOWLEDGE_FACTS` | DS_KNW_FACT | 1 per fact | **VERIFIED only**, and the filter cannot widen that. `{"visibility":"ELIGIBLE_EXTERNAL"}` narrows it |
 | `RFP_ROWS` | DS_BID_IMPORT_ROW | 1 per row | the bid's current import, or job input `importId`. Locator is `file / sheet / row(s)` |
 
+| `PURSUIT_PROFILE` | DS_PUR_OPPORTUNITY | 0 or 1 | added for the research wave (A01, A02, A03, A05, A10). BU, line of business, lead category, deal type, stage, pain points, competitors, win themes, competitive edge, close date. No revenue, commercial notes or owner. Empty when none of these is recorded |
+| `COMPETITORS` | DS_PUR_OPPORTUNITY + job input | 1 per competitor | added for A06 and A10. Names from COMPETITOR / CLOSE_COMPETITOR plus job input `competitors` (up to 5), de-duplicated. Comparison dimensions from job input `dimensions` (up to 8) or a default five |
+
 Still to add, by the use case that first needs them: `LIBRARY_ANSWERS`, `PROOF_POINTS`, `PRODUCT_FEATURES`,
 `ENGAGEMENTS` (with a visibility filter), `ROOM_PUBLISHED_SNAPSHOT` and `HANDOVER`.
 
@@ -162,7 +165,11 @@ replaced by the fixture. The run fails with `PROVIDER_ERROR`, `TIMEOUT` or `RATE
 `Masker.sessionFor(scope)` builds a dictionary from the spine:
 - organisation legal and display names, aliases, domain and website host;
 - the opportunity's account and contact names, and the bid's account name;
-- every contact's full name, surname (4 or more letters), email and phone.
+- every contact's full name, surname (4 or more letters), email and phone;
+- every RFP file name uploaded on the bid, as one `[[FILE_n]]` term. File names such as
+  `Client_Name_RFP.csv` join the client's name with `_`, which no name term matches.
+
+Short names ("Meridian" for "Meridian Wealth Zurich") are masked only when they are recorded as organisation aliases.
 
 On top of the dictionary, regexes catch any email, phone or run of 9 or more digits. Values become tokens such as
 `[[ORG_1]]`, `[[PERSON_2]]`, `[[EMAIL_1]]`, `[[PHONE_1]]`, `[[NUM_1]]` and `[[DOMAIN_1]]`. The tokens are restored
@@ -214,3 +221,30 @@ Spec v0.2 AI-18 (document extraction) and AI-19 (classification). The input is t
 A re-run supersedes the open candidates of the same import. A RESULT_REVIEW task sends the import preview to
 presales. Committing requirement lines stays a user action in bid set-up. The old path, which inserted the same
 fake "REQ-SEC-01" fitment on every run, is removed.
+
+## 10. Research use cases (A01 to A06 and A10)
+
+Spec v0.2 DE-01, DE-02 and DE-03. These work from internal spine data only: no web search and no research
+connector. Every output says what is not known. Nothing is written to a canonical record.
+
+| Code | Job type | Spec | Lands in |
+|---|---|---|---|
+| A01 | PROSPECT_RESEARCH | AI-01 + AI-06 | SUGGESTED facts (PROFILE, BUSINESS_LINE, OPPORTUNITY_HYPOTHESIS) + PENDING review tasks |
+| A02 | STRATEGIC_PRIORITIES | AI-01 priorities + AI-03 | SUGGESTED STRATEGY facts, PRIORITY_INSIGHT tasks. Undated and INFERRED |
+| A03 | TECH_LANDSCAPE | AI-05 | TECH_LANDSCAPE draft artifact. Confirmed, inferred, hypothesis and unknown kept apart |
+| A04 | STAKEHOLDER_MAP | AI-10 (+AI-08) | SUGGESTED STAKEHOLDER facts, STAKEHOLDER_CANDIDATE tasks. **Never confirms authority**: the handler overrules an output that claims it, and DS_OPP_STAKEHOLDER is not touched |
+| A05 | REGULATORY_BRIEF | AI-04 | REGULATORY_BRIEF draft artifact. Applicability is always UNRESOLVED and legal review is always required |
+| A06 | COMPETITIVE_INTEL | AI-15 + section 01 isolation | COMPETITIVE_BATTLECARD draft artifact, INTERNAL ONLY. A claim without an approved fact is shown as UNKNOWN |
+| A10 | STRATEGY_BRIEF | AI-16 + BR-04 | WIN_STRATEGY draft artifact. A theme with no priority behind it is a HYPOTHESIS. No win probability is ever stated |
+
+Shared writers in package `research`:
+- `ResearchFactWriter` writes each proposal as a SUGGESTED, INTERNAL fact with SOURCE_REF
+  `AI-UC:<code>:<runRef>:<mode>`, one DS_AI_SOURCE / version / span / claim link per cited context item, and a
+  PENDING review task. A re-run supersedes the open proposals of the same use case first, and also the old
+  `AI-JOB:<jobType>:<opp>` templated candidate.
+- `DerivedArtifactWriter` writes an INTERNAL DRAFT artifact with the next version number. The header names the
+  execution mode, a Sources section lists every cited item, and CITATIONS_JSON carries the run, the mode and the
+  item refs. Earlier drafts of the same kind become SUPERSEDED. Approved versions are kept.
+
+The templated research engine (`AiResearchAgentEngine.executeCandidates`) and the four templated artifact
+builders in `AiWorkflowArtifactsService` now throw if reached. These job types run only through their definitions.

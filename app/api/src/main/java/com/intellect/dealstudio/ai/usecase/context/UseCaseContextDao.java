@@ -66,6 +66,17 @@ public class UseCaseContextDao {
                 .param("id", orgId).query(String.class).list().stream().findFirst().orElse("[]");
     }
 
+    /**
+     * Every RFP file name uploaded on a bid (research wave A03/A05, 12-Dec-2026, BR-08). The RFP_ROWS locator carries
+     * the file name ("Ashcombe_Hale_RFP_requirements.csv / row 46") and bank file names usually embed the client's
+     * name joined by "_" or "-", which the dictionary's name terms cannot match. The masker adds the whole file name
+     * as one term so it leaves as [[FILE_n]] and is restored on the way back.
+     */
+    public List<String> rfpImportFileNames(long bidId) {
+        return jdbc.sql("SELECT DISTINCT FILE_NAME FROM DS_BID_IMPORT WHERE BID_ID = :b AND FILE_NAME IS NOT NULL")
+                .param("b", bidId).query(String.class).list();
+    }
+
     /** The import to read: the one named in the job input (must belong to the bid), else the bid's current one. */
     public Optional<Map<String, Object>> rfpImport(long bidId, Long importId) {
         String sql = """

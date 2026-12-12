@@ -116,38 +116,15 @@ public class AiWorkflowArtifactsService {
                                 + "- Governance: Internal draft only (`PUB-01`). Requires human approval before Deal Room publication.\n",
                         firstFactId, actor);
             }
-            case "TECH_LANDSCAPE" -> {
-                created = createVersionedArtifact(jobId, "A03", effectiveOpp, "TECH_LANDSCAPE",
-                        "A03 Technical & Architecture Landscape — " + effectiveOpp,
-                        "## Technical & Architecture Landscape (" + effectiveOpp + ")\n\n"
-                                + "- Mapped Intellect products: " + products.size() + "\n"
-                                + "- Integration & residency notes: Pending client architecture pack upload; external connectors NOT_CONFIGURED.\n",
-                        firstFactId, actor);
-            }
-            case "REGULATORY_BRIEF" -> {
-                created = createVersionedArtifact(jobId, "A05", effectiveOpp, "REGULATORY_BRIEF",
-                        "A05 Regulatory & Compliance Brief — " + effectiveOpp,
-                        "## Regulatory & Compliance Brief (" + effectiveOpp + ")\n\n"
-                                + "- Scope: Internal compliance checklist for " + effectiveOpp + ".\n"
-                                + "- Status: Draft requires legal/risk sign-off before client sharing (`PUB-01`).\n",
-                        firstFactId, actor);
-            }
-            case "COMPETITIVE_INTEL" -> {
-                created = createVersionedArtifact(jobId, "A06", effectiveOpp, "COMPETITIVE_BATTLECARD",
-                        "A06 Competitive Battlecard — " + effectiveOpp,
-                        "## Competitive Battlecard (" + effectiveOpp + ")\n\n"
-                                + "- Strictly INTERNAL visibility — never auto-published to Deal Room.\n"
-                                + "- Differentiators anchored to canonical spine (" + products.size() + " product(s), " + stakeholders.size() + " stakeholder(s)).\n",
-                        firstFactId, actor);
-            }
-            case "STRATEGY_BRIEF" -> {
-                created = createVersionedArtifact(jobId, "A10", effectiveOpp, "WIN_STRATEGY",
-                        "A10 Win Strategy & Executive Brief — " + effectiveOpp,
-                        "## Win Strategy Brief (" + effectiveOpp + ")\n\n"
-                                + "- Buying committee coverage: " + stakeholders.size() + " stakeholder(s).\n"
-                                + "- Recommended next move: Verify Knowledge Book gaps and confirm decision authority before Deal Room sharing.\n",
-                        firstFactId, actor);
-            }
+            // 12-Dec-2026 (AI use cases, research wave): the templated A03 / A05 / A06 / A10 branches are removed.
+            // They wrote the same canned markdown for every opportunity (e.g. "Pending client architecture pack upload",
+            // "Buying committee coverage: N stakeholder(s)"). TECH_LANDSCAPE, REGULATORY_BRIEF, COMPETITIVE_INTEL and
+            // STRATEGY_BRIEF are now served by the use-case definitions A03, A05, A06 and A10
+            // (resources/ai/usecases/), which AiJobWorker routes through UseCaseRunner: the drafts are derived from the
+            // opportunity's actual records, cite their sources and still land in DS_AI_DERIVED_ARTIFACT as INTERNAL
+            // DRAFTs behind the same PUB-01 gate. Reaching here for one of them is a wiring error.
+            case "TECH_LANDSCAPE", "REGULATORY_BRIEF", "COMPETITIVE_INTEL", "STRATEGY_BRIEF" -> throw new IllegalStateException(
+                    jobType + " must run through its use-case definition (UseCaseRunner), not the legacy path.");
             case "COLLATERAL_DRAFT" -> {
                 created = createVersionedArtifact(jobId, "A11", effectiveOpp, "COLLATERAL_DRAFT",
                         "A11 Client Collateral Draft — " + effectiveOpp,
