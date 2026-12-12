@@ -208,6 +208,24 @@ public class PursuitDao {
         return room;
     }
 
+    /**
+     * The opportunities a pursuit room is linked to (item 6, 11-Dec-2026). compose-editorial used to fall back to the
+     * hard-coded OPP-2027-014 when the caller sent no oppRef, so any room could be composed from Ashcombe &amp; Hale's
+     * Knowledge Book. The opportunity now comes from the room record: DS_PUR_ROOM.OPP_REF (V220) when set, otherwise
+     * the DS_PUR_OPPORTUNITY rows whose ROOM_ID points at this room (V170). Empty when the room is not linked or does
+     * not exist; the caller decides what that means.
+     */
+    public List<String> roomOpportunityRefs(String roomId) {
+        Optional<String> direct = jdbc.sql("SELECT OPP_REF FROM DS_PUR_ROOM WHERE ROOM_ID = :id")
+                .param("id", roomId).query((rs, n) -> Optional.ofNullable(rs.getString("OPP_REF")))
+                .optional().flatMap(o -> o);
+        if (direct.isPresent()) {
+            return List.of(direct.get());
+        }
+        return jdbc.sql("SELECT OPP_REF FROM DS_PUR_OPPORTUNITY WHERE ROOM_ID = :id ORDER BY OPP_REF")
+                .param("id", roomId).query(String.class).list();
+    }
+
     private static Map<String, Object> roomWithNote(ResultSet rs) throws SQLException {
         Map<String, Object> m = roomRow(rs);
         m.put("guards", new ArrayList<Map<String, Object>>());

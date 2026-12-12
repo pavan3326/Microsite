@@ -68,10 +68,13 @@ class MasterBacklogCapabilitiesTest {
         assertThat(second.getBody().get("reusedExistingOrganisation")).isEqualTo(true);
         assertThat(((Number) second.getBody().get("reusedKnowledgeFactsCount")).intValue()).isGreaterThanOrEqualTo(1);
 
-        // Editorial Microsite Composer returns 8-section draft blueprint requiring human approval
-        Map<String, Object> draft = quickPursuit.composeEditorial(sel, "ROOM-1001", Map.of(
-                "oppRef", "OPP-2027-014",
+        // Editorial Microsite Composer returns 8-section draft blueprint requiring human approval.
+        // 11-Dec-2026 (DEF-003 / item 6): compose-editorial now resolves {roomId} as the pursuit room the review screen
+        // sends (DS_PUR_ROOM.ROOM_ID) and takes the opportunity from that room, so this uses RM-AH-2027 rather than the
+        // guest-room ref ROOM-1001, and checks the opportunity came from the room.
+        Map<String, Object> draft = quickPursuit.composeEditorial(sel, "RM-AH-2027", Map.of(
                 "templateCode", "EXECUTIVE_TRANSFORMATION"));
+        assertThat(draft.get("oppRef")).isEqualTo("OPP-2027-014");
         assertThat((List<?>) draft.get("sections")).hasSize(8);
         assertThat(draft.get("requiresHumanApprovalBeforePublish")).isEqualTo(true);
     }

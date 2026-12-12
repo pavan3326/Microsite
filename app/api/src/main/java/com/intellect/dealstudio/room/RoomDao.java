@@ -81,6 +81,17 @@ public class RoomDao {
         return jdbc.sql(ROOM_SQL + " WHERE r.ROOM_REF = :ref").param("ref", ref).query((rs, n) -> room(rs)).optional();
     }
 
+    /**
+     * Concierge isolation fix (11-Dec-2026): the opportunity this deal room is linked to (DS_ROOM_ROOM.OPP_REF, V220),
+     * or empty when it has none. The concierge used to assume OPP-2027-014 for every room, so ROOM-1001's milestones
+     * could appear in another room; it now reads the room's own link from here.
+     */
+    public Optional<String> opportunityRef(long roomId) {
+        return jdbc.sql("SELECT OPP_REF FROM DS_ROOM_ROOM WHERE ROOM_ID = :id").param("id", roomId)
+                .query((rs, n) -> Optional.ofNullable(rs.getString("OPP_REF"))).optional().flatMap(o -> o)
+                .filter(s -> !s.isBlank());
+    }
+
     public Optional<RoomRow> room(long roomId) {
         return jdbc.sql(ROOM_SQL + " WHERE r.ROOM_ID = :id").param("id", roomId).query((rs, n) -> room(rs)).optional();
     }

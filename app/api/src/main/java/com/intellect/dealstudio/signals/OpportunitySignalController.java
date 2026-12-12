@@ -184,19 +184,25 @@ public class OpportunitySignalController {
                 .list();
 
         List<Map<String, Object>> attentionNeeded = new ArrayList<>();
+        // DEF-002 (11-Dec-2026): this query named OUTCOME_TYPE, OWNER_NAME and DUE_DATE, which do not exist on
+        // DS_ENG_OUTCOME. V246 defines OUTCOME_KIND, OWNER_LOGIN and DUE_AT, so Oracle raised ORA-00904 and the
+        // endpoint returned 500. Column names now follow V246; the JSON keys (id, kind, title, owner, dueDate) are
+        // unchanged because leadership-pipeline.page.ts reads exactly those. OUTCOME_ID as a tie-breaker keeps the
+        // order stable when two outcomes share a due time.
         jdbc.sql("""
-                SELECT OUTCOME_ID, OUTCOME_TYPE, SUMMARY, OWNER_NAME, DUE_DATE
+                SELECT OUTCOME_ID, OUTCOME_KIND, SUMMARY, OWNER_LOGIN, DUE_AT
                   FROM DS_ENG_OUTCOME
                  WHERE STATUS = 'OPEN'
-                 ORDER BY DUE_DATE ASC NULLS LAST
+                 ORDER BY DUE_AT ASC NULLS LAST, OUTCOME_ID ASC
                  FETCH FIRST 5 ROWS ONLY""")
                 .query((rs, n) -> {
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("id", "OUT-" + rs.getLong("OUTCOME_ID"));
-                    item.put("kind", rs.getString("OUTCOME_TYPE"));
+                    item.put("kind", rs.getString("OUTCOME_KIND"));
                     item.put("title", rs.getString("SUMMARY"));
-                    item.put("owner", rs.getString("OWNER_NAME"));
-                    item.put("dueDate", rs.getObject("DUE_DATE") == null ? null : rs.getObject("DUE_DATE").toString());
+                    item.put("owner", rs.getString("OWNER_LOGIN"));
+                    Timestamp dueAt = rs.getTimestamp("DUE_AT");
+                    item.put("dueDate", dueAt == null ? null : dueAt.toInstant().toString());
                     attentionNeeded.add(item);
                     return item;
                 }).list();
