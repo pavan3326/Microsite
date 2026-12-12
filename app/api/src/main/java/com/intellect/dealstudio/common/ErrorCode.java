@@ -69,6 +69,14 @@ public enum ErrorCode {
     /** Idempotency-Key (_common.yaml IdempotencyKey): missing is 400 VAL-REQ, reused for another request 422. */
     IDEMPOTENCY_KEY_MISSING("VAL-REQ", HttpStatus.BAD_REQUEST),
     IDEMPOTENCY_REUSED("VAL-IDEMPOTENCY", HttpStatus.UNPROCESSABLE_ENTITY),
+    /**
+     * DEF-004 (11-Dec-2026): a malformed request is 400 (_common.yaml BadRequest: "unparseable JSON, a wrong type, or
+     * an unknown query value"). Missing or wrongly typed request parameters used to fall through to 500 UNEXPECTED.
+     * These reuse the existing wire codes VAL-REQ / VAL-FMT, as IDEMPOTENCY_KEY_MISSING above already does for a
+     * missing header, so the UI contract (errors[].code) gains no new code.
+     */
+    REQUEST_INCOMPLETE("VAL-REQ", HttpStatus.BAD_REQUEST),
+    REQUEST_MALFORMED("VAL-FMT", HttpStatus.BAD_REQUEST),
     GUARD_OPEN("GUARD-OPEN", HttpStatus.CONFLICT),
     ROOM_READ_ONLY("ROOM-READ-ONLY", HttpStatus.FORBIDDEN),
     OPP_CLOSED("OPP-CLOSED", HttpStatus.CONFLICT),

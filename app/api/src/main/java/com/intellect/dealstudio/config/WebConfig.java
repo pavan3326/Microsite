@@ -57,7 +57,18 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(API + "/session/actions/demo-sign-in",
                         // The deal room's guests sign in by link; the room package resolves them (V150).
                         API + "/rooms/**", API + "/guest-session", API + "/guest-session/**");
+        // DEF-003 (11-Dec-2026): two staff endpoints live under /rooms/** (the editorial template list and
+        // compose-editorial, QuickPursuitAndComposerController). The guest exclusion above skipped them too, so their
+        // Caller was always null and every staff persona got 403. We resolve the staff caller on exactly these two
+        // paths and nowhere else under /rooms: no guest route gains staff access, and a guest token on these paths is
+        // refused by CallerService (401) because only staff tokens verify there. No guest route is named
+        // "templates" or "compose-editorial", so the patterns cannot catch a guest page.
+        registry.addInterceptor(auth)
+                .addPathPatterns(STAFF_ROOM_PATHS);
     }
+
+    /** DEF-003: staff-only endpoints that share the guest /rooms prefix. Keep this list exact, never a wildcard. */
+    public static final String[] STAFF_ROOM_PATHS = {API + "/rooms/templates", API + "/rooms/*/compose-editorial"};
 
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {

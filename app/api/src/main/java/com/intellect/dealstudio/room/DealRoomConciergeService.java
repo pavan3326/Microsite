@@ -22,6 +22,20 @@ import com.intellect.dealstudio.engagement.EngagementIntelService;
  * - NEVER reads INTERNAL/RESTRICTED Knowledge Book facts, commercial discounts, battlecards,
  *   or any other prospect's Deal Room.
  * - Sanitises every buyer prompt with {@link PromptInjectionSanitiser} (SEC-05).
+ *
+ * <p>11-Dec-2026 security fixes:
+ * <ul>
+ *   <li>Prompt echo: when no live model answered (no key, or the live call failed and the provider fell back), the
+ *       fixture "summary" is our own instruction text ("[CONCIERGE / local-deterministic-synthesiser] Answer the
+ *       prospect question strictly using ONLY ..."), and it was returned to the prospect as the answer. The guest now
+ *       only ever gets a live model answer or an answer assembled from this room's own published excerpts; a fixture
+ *       result is never shown.</li>
+ *   <li>Cross-room milestones: the opportunity defaulted to OPP-2027-014 and ROOM-1001 always read it, so one room's
+ *       milestones could surface in another room. Milestones now come only from the opportunity this room is itself
+ *       linked to (DS_ROOM_ROOM.OPP_REF); a room with no link gets none.</li>
+ *   <li>A question the published content does not answer gets a plain "can't answer from this room" reply with the
+ *       escalate option, and no internal wording.</li>
+ * </ul>
  */
 @Service
 public class DealRoomConciergeService {
@@ -99,15 +113,16 @@ public class DealRoomConciergeService {
             }
         } catch (Exception ignored) { /* journeys section may be disabled */ }
 
-        // Index CLIENT_SHAREABLE engagement milestones for this room's bank/opportunity ONLY
-        roomDao.room(roomId).ifPresent(rr -> {
-            if (rr.title() != null && !rr.title().isBlank()) {
-                corpus.add(Map.of("sourceType", "PUBLISHED_ROOM", "ref", rr.ref(), "text", rr.title() + " — " + rr.bank()));
-            }
-        });
-        Object oppRefObj = roomView.get("opportunityRef");
-        String oppRef = oppRefObj instanceof String s && !s.isBlank() ? s : "OPP-2027-014";
-        if ("ROOM-1001".equals(roomId) || (oppRefObj instanceof String s && !s.isBlank())) {
+        // Index CLIENT_SHAREABLE engagement milestones for this room's own opportunity ONLY.
+        // rooms.room(auth, roomId) above has already proved the guest's seat belongs to this room ref, so the row
+        // looked up here is the guest's own room.
+        RoomDao.RoomRow ownRoom = roomDao.room(roomId).orElse(null);
+        if (ownRoom != null && ownRoom.title() != null && !ownRoom.title().isBlank()) {
+            corpus.add(Map.of("sourceType", "PUBLISHED_ROOM", "ref", ownRoom.ref(), "text", ownRoom.title() + " — " + ownRoom.bank()));
+        }
+        // 11-Dec-2026: no hard-coded OPP-2027-014 / ROOM-1001 fallback; no link means no milestones.
+        String oppRef = ownRoom == null ? null : roomDao.opportunityRef(ownRoom.roomId()).orElse(null);
+        if (oppRef != null) {
             for (Map<String, Object> m : engagements.clientShareableMilestones(oppRef)) {
                 corpus.add(Map.of(
                         "sourceType", "SHARED_MILESTONE",
@@ -134,6 +149,7 @@ public class DealRoomConciergeService {
         String answer;
         boolean grounded;
         boolean knowledgeGap;
+        boolean liveAnswered = false;
 
         if (blockedInternalProbe || injectionHit) {
             grounded = false;
@@ -150,20 +166,26 @@ public class DealRoomConciergeService {
                 citations.add(Map.of("sourceType", m.get("sourceType"), "label", m.get("ref")));
                 contextBuilder.append("[").append(m.get("ref")).append("] ").append(m.get("text")).append(" ");
             }
+            String excerptAnswer = "Based on the published materials in this Deal Room: " + contextBuilder.toString().trim();
+            answer = excerptAnswer;
             if (modelProvider.isLiveModelConfigured()) {
                 AiModelProvider.ModelSynthesisResult res = modelProvider.synthesise(
                         AiModelProvider.TaskTier.SYNTHESIS, "CONCIERGE",
                         "Answer the prospect question strictly using ONLY these published Deal Room excerpts: " + cleanQuestion,
                         Map.of("excerpts", contextBuilder.toString()));
-                answer = res.summary();
-            } else {
-                answer = "Based on the published materials in this Deal Room: " + contextBuilder.toString().trim();
+                // 11-Dec-2026: a fixture result (live call failed and the provider fell back) carries our prompt text
+                // as its summary. Only a genuine live answer is shown; otherwise the excerpt answer above stands.
+                if (res != null && !res.fixtureMode() && res.summary() != null && !res.summary().isBlank()) {
+                    answer = res.summary();
+                    liveAnswered = true;
+                }
             }
         } else {
             grounded = false;
             knowledgeGap = true;
-            answer = "The published sections and documents currently shared in this Deal Room do not directly answer \""
-                    + cleanQuestion + "\". Click \"Ask the Intellect team\" below to route this directly to your pursuit team with full context.";
+            // 11-Dec-2026: plain refusal with the escalate option; nothing internal, no echo of our instructions.
+            answer = "I can't answer that from the content shared in this room. Would you like to ask the Intellect team? "
+                    + "Use \"Ask the Intellect team\" below and they will reply here.";
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -175,7 +197,8 @@ public class DealRoomConciergeService {
         result.put("knowledgeGapDetected", knowledgeGap);
         result.put("suggestedEscalation", !grounded);
         result.put("injectionGuardTriggered", injectionHit || blockedInternalProbe);
-        result.put("providerMode", modelProvider.isLiveModelConfigured() ? "LIVE_HTTP_LLM" : "GROUNDED_LOCAL_SYNTHESIS");
+        // 11-Dec-2026: report what actually produced the answer, not whether a key is configured.
+        result.put("providerMode", liveAnswered ? "LIVE_HTTP_LLM" : "GROUNDED_LOCAL_SYNTHESIS");
         return result;
     }
 

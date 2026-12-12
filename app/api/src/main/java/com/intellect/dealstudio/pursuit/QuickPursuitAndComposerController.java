@@ -24,6 +24,7 @@ import com.intellect.dealstudio.common.ErrorCode;
 import com.intellect.dealstudio.config.WebConfig;
 import com.intellect.dealstudio.iam.Caller;
 import com.intellect.dealstudio.spine.SpineDao;
+import com.intellect.dealstudio.workflow.WorkflowGate;
 
 /**
  * Quick Pursuit (QP-01..QP-09) & Editorial Microsite Templates (DR-01..DR-14).
@@ -79,10 +80,16 @@ public class QuickPursuitAndComposerController {
 
     private final SpineDao spineDao;
     private final AiJobService aiJobs;
+    // DEF-003 / item 6 (11-Dec-2026): the room record and the house screen/role/scope gate, as PursuitService uses.
+    private final PursuitDao pursuitDao;
+    private final WorkflowGate gate;
 
-    public QuickPursuitAndComposerController(SpineDao spineDao, AiJobService aiJobs) {
+    public QuickPursuitAndComposerController(SpineDao spineDao, AiJobService aiJobs, PursuitDao pursuitDao,
+                                             WorkflowGate gate) {
         this.spineDao = spineDao;
         this.aiJobs = aiJobs;
+        this.pursuitDao = pursuitDao;
+        this.gate = gate;
     }
 
     /**
@@ -164,23 +171,58 @@ public class QuickPursuitAndComposerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /** Reusable Editorial Microsite Templates (DR-09). */
+    /**
+     * Reusable Editorial Microsite Templates (DR-09).
+     *
+     * <p>DEF-003 (11-Dec-2026): this used to answer 403 to everyone because the /rooms/** guest exclusion left Caller
+     * null (fixed in WebConfig.STAFF_ROOM_PATHS). The list is read on the room set-up and room review screens, so it
+     * now follows the screen policy for those screens (R__screen_policy: DS-STU-01 SEL WORK; DS-STU-02 SEL WORK and FAP
+     * REVIEW). Other staff roles, including Admin, have neither screen and get 403.
+     */
     @GetMapping("/rooms/templates")
     public List<Map<String, Object>> editorialTemplates(Caller c) {
-        if (c == null || c.roles().isEmpty()) {
-            throw new ApiException(ErrorCode.NO_PERMISSION, "Sign in with an authorised Deal Studio role.");
-        }
+        requireStaff(c);
+        gate.requireAny(c, "DS-STU-01", "DS-STU-02");
         return EDITORIAL_TEMPLATES;
     }
 
-    /** Auto-compose an editorial microsite draft blueprint grounded in Knowledge Book facts (DR-01..DR-05). */
+    /**
+     * Auto-compose an editorial microsite draft blueprint grounded in Knowledge Book facts (DR-01..DR-05).
+     *
+     * <p>DEF-003 (11-Dec-2026): composing writes the room's draft content, which the screen policy gives to the Sales
+     * lead only (DS-STU-02: SEL WORK, FAP REVIEW), the same rule PursuitService applies to every other room edit
+     * (gate.require DS-STU-02 + gate.role SEL + gate.resource for scope and deal team). {roomId} is the pursuit room
+     * id (DS_PUR_ROOM.ROOM_ID) that the room review screen sends.
+     *
+     * <p>Item 6 (11-Dec-2026): the opportunity used to default to "OPP-2027-014" when the body had no oppRef, so any
+     * room could be composed from Ashcombe &amp; Hale's Knowledge Book. It now comes from the room record. A room with
+     * no linked opportunity is 400, and an oppRef in the body that is not the room's own is 400 too, so a caller cannot
+     * pull another opportunity's facts into this room.
+     */
     @PostMapping("/rooms/{roomId}/compose-editorial")
     public Map<String, Object> composeEditorial(
             Caller c, @PathVariable String roomId, @RequestBody(required = false) Map<String, Object> body) {
-        if (c == null || c.roles().isEmpty()) {
-            throw new ApiException(ErrorCode.NO_PERMISSION, "Sign in with an authorised Deal Studio role.");
+        requireStaff(c);
+        gate.require(c, "DS-STU-02");
+        gate.role(c, "SEL");
+        Map<String, Object> room = pursuitDao.room(roomId, false)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "This room is not available."));
+        gate.resource(c, room);
+        List<String> linked = pursuitDao.roomOpportunityRefs(roomId);
+        if (linked.isEmpty()) {
+            throw new ApiException(ErrorCode.REQUEST_INCOMPLETE,
+                    "This room is not linked to an opportunity yet. Link it to an opportunity before composing.", "oppRef");
         }
-        String oppRef = body == null ? "OPP-2027-014" : Optional.ofNullable(blankNull(body.get("oppRef"))).orElse("OPP-2027-014");
+        if (linked.size() > 1) {
+            throw new ApiException(ErrorCode.REQUEST_INCOMPLETE,
+                    "This room is linked to more than one opportunity. Link it to one opportunity before composing.", "oppRef");
+        }
+        String oppRef = linked.get(0);
+        String requestedOpp = body == null ? null : blankNull(body.get("oppRef"));
+        if (requestedOpp != null && !requestedOpp.equals(oppRef)) {
+            throw new ApiException(ErrorCode.REQUEST_MALFORMED,
+                    "This room belongs to a different opportunity. Leave oppRef out or send the room's own.", "oppRef");
+        }
         String templateCode = body == null ? "EXECUTIVE_TRANSFORMATION"
                 : Optional.ofNullable(blankNull(body.get("templateCode"))).orElse("EXECUTIVE_TRANSFORMATION");
         Map<String, Object> tpl = EDITORIAL_TEMPLATES.stream()
@@ -217,6 +259,13 @@ public class QuickPursuitAndComposerController {
                 "templateCode", tpl.get("code"),
                 "sections", composedSections,
                 "requiresHumanApprovalBeforePublish", true);
+    }
+
+    /** A null Caller means no staff interceptor ran; answer 401 (sign in), not 403. */
+    private static void requireStaff(Caller c) {
+        if (c == null) {
+            throw new ApiException(ErrorCode.AUTH_REQUIRED, "Sign in first.");
+        }
     }
 
     private static String blankNull(Object v) {

@@ -15,6 +15,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -66,9 +67,24 @@ public class ProblemHandler {
         return problem(ErrorCode.MEDIA_TYPE, "Send the body as application/json.", null);
     }
 
+    /**
+     * DEF-004 (11-Dec-2026): a request parameter of the wrong type (for example ?orgId=abc) is a malformed request,
+     * so 400 VAL-FMT per _common.yaml BadRequest. It was 422; no test or consumer relied on that status.
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ProblemDetail> mismatch(MethodArgumentTypeMismatchException e) {
-        return problem(ErrorCode.VAL_FMT, e.getName() + " is not in the expected form.", e.getName());
+        return problem(ErrorCode.REQUEST_MALFORMED, e.getName() + " is not in the expected form.", e.getName());
+    }
+
+    /**
+     * DEF-004 (11-Dec-2026): a required query parameter that was not sent (GET /engagements/client-milestones with no
+     * oppRef) used to reach the catch-all below and come back as 500 UNEXPECTED. It is the caller's mistake, so it is
+     * now 400 VAL-REQ naming the parameter, for every endpoint.
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ProblemDetail> missingParam(MissingServletRequestParameterException e) {
+        return problem(ErrorCode.REQUEST_INCOMPLETE, "The " + e.getParameterName() + " parameter is missing.",
+                e.getParameterName());
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
