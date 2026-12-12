@@ -44,7 +44,9 @@
       </div>
       @if (quickResult(); as qr) {
         <p class="ps-small" role="status" style="color: #14532d; font-weight: 600;">
-          Ready: Opportunity {{ qr.opportunityRef ?? 'linked' }} · Draft Room {{ qr.roomId ?? 'created' }} · {{ qr.aiJobIds?.length ?? 0 }} async AI job(s) running in the AI Activity Centre.
+          <!-- DEF-001: shows what POST /pursuit/quick-pursuit returns (organisation, queued AI jobs, recommended template);
+               the old line read opportunityRef / roomId / aiJobIds, which the API never returns. -->
+          Ready: {{ qr.organisationName }}@if (qr.organisationRef) { ({{ qr.organisationRef }})} · {{ qr.reusedOrganisation ? 'existing organisation reused' : 'new organisation' }} · {{ qr.aiJobRefs.length }} async AI job(s) queued in the AI Activity Centre@if (qr.templateName) { · Recommended template: {{ qr.templateName }}}.
         </p>
       }
     }

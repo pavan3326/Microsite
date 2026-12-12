@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
-import { IdempotentAction } from '@wc/api/lib/common/api-base';
+import { IdempotentAction, injectApiUrl } from '@wc/api/lib/common/api-base';
 import type { BrandExtraction, EngagementType } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { PURSUIT_TEMPLATES } from '@wc/api/lib/domains/pursuit/pursuit.seed';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -12,6 +12,37 @@ import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { WcPageHeader } from '@wc/ui/lib/shell';
 import { firstValueFrom } from 'rxjs';
 import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
+
+/**
+ * DEF-001 (11-Dec-2026): the response of POST /pursuit/quick-pursuit as QuickPursuitAndComposerController.createQuickPursuit
+ * returns it. Only the fields this page shows are typed.
+ */
+interface QuickPursuitResponse {
+  readonly organisation?: { readonly ref?: string; readonly displayName?: string } | null;
+  readonly reusedExistingOrganisation?: boolean;
+  readonly queuedAiJobs?: readonly { readonly ref?: string }[];
+  readonly recommendedMicrosite?: { readonly template?: { readonly name?: string } | null } | null;
+}
+
+/** What the Quick Pursuit confirmation line shows, mapped from QuickPursuitResponse. */
+export interface QuickPursuitResult {
+  readonly organisationRef: string;
+  readonly organisationName: string;
+  readonly reusedOrganisation: boolean;
+  readonly aiJobRefs: readonly string[];
+  readonly templateName: string;
+}
+
+/** Host name of a website the user typed ("https://www.bank.co.id/en" -> "www.bank.co.id"); null when blank or not a URL. */
+export function domainOf(website: string): string | null {
+  const raw = website.trim();
+  if (!raw) return null;
+  try {
+    return new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase() || null;
+  } catch {
+    return null;
+  }
+}
 
 @Component({
   selector: 'ds-intake-wizard',
@@ -23,6 +54,12 @@ import { PURSUIT, problemText, pursuitContext } from './pursuit-context';
 export class IntakeWizardPage {
   private readonly api = inject(PursuitApi);
   private readonly http = inject(HttpClient);
+  /**
+   * DEF-001 (11-Dec-2026): Quick Pursuit posted to the hard-coded prefix /api/deal-studio/v1, which no controller serves
+   * (QuickPursuitAndComposerController is under WebConfig.API = /api/ds/v1). The URL now comes from the shared
+   * `injectApiUrl` helper, so it follows APP_MARKET.apiBasePath and carries the bearer token.
+   */
+  private readonly pursuitUrl = injectApiUrl('pursuit');
   private readonly router = inject(Router);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
@@ -32,7 +69,7 @@ export class IntakeWizardPage {
 
   protected readonly quickMode = signal(true);
   protected readonly quickRegion = signal('APAC');
-  protected readonly quickResult = signal<{ opportunityRef?: string; roomId?: string; aiJobIds?: readonly string[] } | null>(null);
+  protected readonly quickResult = signal<QuickPursuitResult | null>(null);
 
   protected readonly step = signal<1 | 2 | 3>(1);
   protected readonly accountName = signal('');
@@ -85,16 +122,28 @@ export class IntakeWizardPage {
     if (this.busy() || this.accountName().trim().length < 2) return;
     this.busy.set(true);
     try {
+      // DEF-001 (11-Dec-2026): the body used names the controller does not read (prospectName, websiteUrl, productLine,
+      // region, triggerAiResearch), so the required organisationName was always missing and every call was refused with
+      // VAL_REQ. It now sends the controller's own names: organisationName, domain (host of the website, used for the
+      // organisation de-duplication) and products. The controller has no region field (countryCode is an ISO country,
+      // defaulting to GB), so the region choice is not sent; it is reported as an open item rather than guessed here.
+      const products = this.productLine().trim() ? [this.productLine().trim()] : [];
       const res = await firstValueFrom(
-        this.http.post<{ opportunityRef?: string; roomId?: string; aiJobIds?: readonly string[] }>('/api/deal-studio/v1/pursuit/quick-pursuit', {
-          prospectName: this.accountName().trim(),
-          websiteUrl: this.websiteUrl().trim() || undefined,
-          productLine: this.productLine(),
-          region: this.quickRegion(),
-          triggerAiResearch: true,
+        this.http.post<QuickPursuitResponse>(this.pursuitUrl('quick-pursuit'), {
+          organisationName: this.accountName().trim(),
+          domain: domainOf(this.websiteUrl()) ?? undefined,
+          products,
         }),
       );
-      this.quickResult.set(res);
+      // DEF-001: the page read opportunityRef / roomId / aiJobIds, none of which the controller returns. Map what it does
+      // return (organisation, reuse flag, queued AI jobs, recommended template) instead of showing "linked"/"created".
+      this.quickResult.set({
+        organisationRef: res.organisation?.ref ?? '',
+        organisationName: res.organisation?.displayName ?? this.accountName().trim(),
+        reusedOrganisation: !!res.reusedExistingOrganisation,
+        aiJobRefs: (res.queuedAiJobs ?? []).map((j) => j.ref ?? '').filter((r) => !!r),
+        templateName: res.recommendedMicrosite?.template?.name ?? '',
+      });
       this.toast.show({ tone: 'success', message: `Quick Pursuit created for ${this.accountName().trim()} with AI research queued.` });
     } catch (e) {
       this.toast.show({ tone: 'error', message: problemText(e, this.i18n.translate('pursuit.intake.failed')) });

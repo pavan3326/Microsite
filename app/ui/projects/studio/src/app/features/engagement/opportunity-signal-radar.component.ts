@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { injectApiUrl } from '@wc/api/lib/common/api-base';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
 import { WcToastService } from '@wc/ui/lib/feedback/toast.service';
 import { firstValueFrom } from 'rxjs';
@@ -136,6 +137,15 @@ export interface OpportunitySignal {
 export class OpportunitySignalRadarComponent {
   private readonly http = inject(HttpClient);
   private readonly toast = inject(WcToastService);
+  /**
+   * DEF-001 (11-Dec-2026): all four signal calls (list, observe, validate, convert) used the hard-coded prefix
+   * /api/deal-studio/v1, which no controller serves (OpportunitySignalController is under WebConfig.API = /api/ds/v1),
+   * and outside the market base path the auth interceptor sent no bearer token. The list's catch turned the 404 into an
+   * empty radar. URLs now come from the shared `injectApiUrl` helper. Request and response field names (orgName,
+   * category, headline, matchedProducts, sourceCitation, decision; items[] rows) were checked against the controller:
+   * they match.
+   */
+  private readonly signalsUrl = injectApiUrl('signals');
 
   protected readonly signals = signal<readonly OpportunitySignal[]>([]);
   protected readonly showForm = signal(false);
@@ -152,7 +162,7 @@ export class OpportunitySignalRadarComponent {
 
   protected async load(): Promise<void> {
     try {
-      const res = await firstValueFrom(this.http.get<{ items: readonly OpportunitySignal[] }>('/api/deal-studio/v1/signals'));
+      const res = await firstValueFrom(this.http.get<{ items: readonly OpportunitySignal[] }>(this.signalsUrl()));
       this.signals.set(res.items ?? []);
     } catch {
       this.signals.set([]);
@@ -163,7 +173,7 @@ export class OpportunitySignalRadarComponent {
     if (this.busy() || !this.newOrg().trim() || !this.newHeadline().trim()) return;
     this.busy.set(true);
     try {
-      await firstValueFrom(this.http.post('/api/deal-studio/v1/signals', {
+      await firstValueFrom(this.http.post(this.signalsUrl(), {
         orgName: this.newOrg().trim(),
         category: this.newCategory(),
         headline: this.newHeadline().trim(),
@@ -187,7 +197,7 @@ export class OpportunitySignalRadarComponent {
     if (this.busy()) return;
     this.busy.set(true);
     try {
-      await firstValueFrom(this.http.post(`/api/deal-studio/v1/signals/${encodeURIComponent(id)}/actions/validate`, { decision }));
+      await firstValueFrom(this.http.post(this.signalsUrl(`${encodeURIComponent(id)}/actions/validate`), { decision }));
       this.toast.show({ tone: 'success', message: decision === 'VALIDATE' ? 'Signal validated by Sales.' : 'Signal dismissed.' });
       await this.load();
     } catch {
@@ -201,7 +211,7 @@ export class OpportunitySignalRadarComponent {
     if (this.busy()) return;
     this.busy.set(true);
     try {
-      const updated = await firstValueFrom(this.http.post<OpportunitySignal>(`/api/deal-studio/v1/signals/${encodeURIComponent(id)}/actions/convert`, {}));
+      const updated = await firstValueFrom(this.http.post<OpportunitySignal>(this.signalsUrl(`${encodeURIComponent(id)}/actions/convert`), {}));
       this.toast.show({ tone: 'success', message: `Signal converted to pursuit ${updated.convertedOppRef ?? ''}.` });
       await this.load();
     } catch {

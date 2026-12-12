@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, e
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { injectApiUrl } from '@wc/api/lib/common/api-base';
 import { PursuitApi } from '@wc/api/lib/domains/pursuit/pursuit.api';
 import type { ClientRoleCode, MicrositeDocument, MicrositeRecord, MicrositeSection, MicrositeSectionKind } from '@wc/api/lib/domains/pursuit/pursuit.models';
 import { WcButton } from '@wc/ui/lib/actions/button.component';
@@ -44,6 +45,12 @@ interface EditableSection {
 export class StudioReviewPage {
   private readonly api = inject(PursuitApi);
   private readonly http = inject(HttpClient);
+  /**
+   * DEF-001 (11-Dec-2026): compose-editorial posted to the hard-coded prefix /api/deal-studio/v1, which no controller
+   * serves (QuickPursuitAndComposerController is under WebConfig.API = /api/ds/v1). The URL now comes from the shared
+   * `injectApiUrl` helper.
+   */
+  private readonly roomsUrl = injectApiUrl('rooms');
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(WcToastService);
   private readonly i18n = inject(TranslocoService);
@@ -128,8 +135,12 @@ export class StudioReviewPage {
     if (!r || this.composing()) return;
     this.composing.set(true);
     try {
-      await firstValueFrom(this.http.post(`/api/deal-studio/v1/rooms/${encodeURIComponent(r.id)}/compose-editorial`, {
-        templateId: 'TPL-TRANSFORMATION-8',
+      // DEF-001 (11-Dec-2026): the body sent `templateId: 'TPL-TRANSFORMATION-8'`, a key and value the controller does not
+      // read (it reads templateCode, one of its EDITORIAL_TEMPLATES codes), so the choice was silently dropped. The
+      // intended 8-section transformation template is EXECUTIVE_TRANSFORMATION. oppRef is not sent: MicrositeRecord has
+      // no opportunity reference, and the controller's fallback to a fixed demo opportunity is a server-side defect.
+      await firstValueFrom(this.http.post(this.roomsUrl(`${encodeURIComponent(r.id)}/compose-editorial`), {
+        templateCode: 'EXECUTIVE_TRANSFORMATION',
       }));
       this.toast.show({ tone: 'success', message: 'AI editorial blueprint composed for this Deal Room.' });
     } catch {
